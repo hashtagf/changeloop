@@ -18,6 +18,7 @@ import { providerCommandHints, slowLaneHint } from "./quality-doctor-hints.mjs";
 import { durationPatterns } from "./language-profiles.mjs";
 import { laneDirectory, laneFile, laneLabel, lanesOf, runnableLanes } from "./quality-lanes.mjs";
 import { qualitySourceRoot } from "./quality-source.mjs";
+import { createBaselineWriter } from "./quality-baseline.mjs";
 import {
   FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
 } from "./findings-ratchet.mjs";
@@ -584,50 +585,9 @@ export function createQualityRuntime({
     return value;
   }
 
-  function baseline(options = {}) {
-    // A change's baselines are written into its sandbox and land with it.
-    const qualitySource = sourceFor(options.change || process.env.FOUNDATION_CHANGE_ID || null);
-    const config = configured(qualitySource);
-    const changes = [];
-    for (const repository of config.repositories) {
-      if (options.repository && repository.id !== options.repository) continue;
-      const ratcheted = new Set(["crap", "automated-mutation", ...FINDINGS_CAPABILITIES]);
-      for (const { key, capability } of lanesOf(repository)) {
-        if (!ratcheted.has(capability) || (options.capability && capability !== options.capability)) continue;
-        const source = providerResultPath(root, repository.id, laneFile(key));
-        if (!existsSync(source)) continue;
-        const target = baselinePath(qualitySource, repository.id, laneFile(key));
-        changes.push({ repository: repository.id, capability,
-          source: relative(root, source), target: relative(qualitySource, target), value: readJsonFile(source) });
-      }
-    }
-    if (!changes.length) fail("no quality reports are available to baseline");
-    if (options.write) {
-      if (!options["decision-ref"] || !options.reason)
-        fail("quality baseline --write requires --decision-ref and --reason");
-      for (const change of changes) writeJson(join(qualitySource, change.target), change.value);
-      const manifestPath = join(qualitySource, "quality", "baselines", "manifest.json");
-      const manifest = existsSync(manifestPath) ? readJson(manifestPath) : {
-        protocol: "foundation-quality-baseline-manifest-v1", entries: []
-      };
-      manifest.entries.push({
-        updatedAt: new Date().toISOString(),
-        decisionRef: options["decision-ref"],
-        reason: options.reason,
-        reports: changes.map(({ repository, capability, target, value }) => ({
-          repository, capability, target,
-          tool: value.tool || null,
-          repositoryCommit: value.repositoryCommit || null
-        }))
-      });
-      writeJson(manifestPath, manifest);
-      log(`quality baseline written: ${changes.length} report(s)`);
-    } else {
-      log(JSON.stringify(changes.map(({ value: _value, ...change }) => change), null, 2));
-      log("preview only; pass --write to update versioned baselines");
-    }
-    return changes;
-  }
+  const baseline = createBaselineWriter({ root, sourceFor, configured, repositoriesFor, readJson, writeJson, fail, log,
+    resultPath: providerResultPath, baselinePath, readResult: readJsonFile });
+
 
   function debt() {
     const summaryPath = join(root, QUALITY_RESULT_RELATIVE, "summary.json");

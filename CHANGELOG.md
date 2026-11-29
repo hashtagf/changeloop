@@ -24,6 +24,18 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   the same way. `usage-invalid` and `unknown-change` count as enforced by the
   refusal itself, which names the fix. In this repository authority-required
   fell from six changes to four, all real authority stops.
+- `cloop quality baseline --write` inside a change refuses a result that was
+  not measured on that change's workspace as it is now (the main checkout, or
+  content before the last edit) and names the `quality run --change` to run;
+  nothing is written. A baseline could otherwise keep findings the change had
+  removed, so the ratchet would let them back.
+
+### Changed
+
+- `advance-recovery.test.mjs` and `sandbox-create-phases.test.mjs` are split in
+  two around a shared fixture; files over the 1000-line ceiling fall from 14
+  to 12 and the file-size baseline drops them. A repeated prepareBuild context
+  became one helper; duplicate blocks fall from 418 to 415.
 
 ### Fixed
 

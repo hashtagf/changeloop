@@ -305,7 +305,7 @@ release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.m
 consumer quality protocols|node --test "$HERE/harness/run-quality-protocol-tests.mjs"
 consumer quality policy|node --test "$HERE/harness/run-quality-policy-tests.mjs"
 consumer quality discovery|node --test "$HERE/harness/run-quality-discovery-tests.mjs"
-consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtime.test.mjs" "$ROOT/.claude/harness/tests/quality-source-sandbox.test.mjs" "$ROOT/.claude/harness/tests/quality-preflight.test.mjs" "$ROOT/.claude/harness/tests/affected-prove-full-land.test.mjs"
+consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtime.test.mjs" "$ROOT/.claude/harness/tests/quality-source-sandbox.test.mjs" "$ROOT/.claude/harness/tests/quality-preflight.test.mjs" "$ROOT/.claude/harness/tests/affected-prove-full-land.test.mjs" "$ROOT/.claude/harness/tests/quality-baseline.test.mjs"
 consumer quality adapters|node --test "$ROOT/.claude/harness/tests/quality-adapters.test.mjs"
 consumer findings ratchet|node --test "$ROOT/.claude/harness/tests/findings-ratchet.test.mjs"
 pyramid readiness|node --test "$ROOT/.claude/harness/tests/pyramid-readiness.test.mjs" "$ROOT/.claude/harness/tests/readiness-truth.test.mjs"

@@ -428,7 +428,11 @@ cloop quality run --full \
 cloop quality debt
 ```
 
-Baseline writes require explicit decision provenance. Exceptions identify one
+Baseline writes require explicit decision provenance. Inside a change
+(`--change` or `FOUNDATION_CHANGE_ID`) every result must have been measured on
+that change's workspace as it is now; a result from the main checkout or from
+earlier content is refused before anything is written, naming the
+`cloop quality run --change <id> --capability <c>` to run first. Exceptions identify one
 function or mutant, never a glob, and require compensating evidence, owner,
 approver, tracking issue, risk, and expiry within 90 days.
 
