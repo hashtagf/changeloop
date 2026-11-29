@@ -26,6 +26,15 @@ preference.
    working for existing users, or the change states the migration.
 5. **Documentation.** User-facing docs and examples match the new behavior.
 
+## Risk levels
+
+<!-- List the risky areas of this project and the approval each needs; onboard drafts this from sensitive paths. -->
+
+| Level | Paths | Approval |
+|---|---|---|
+| low | `docs/**` | AI review |
+| high | `<payments, auth, or data paths>` | AI review + <tech lead> |
+
 ## Severity
 
 | Severity | Meaning |

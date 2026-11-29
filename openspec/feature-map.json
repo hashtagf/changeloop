@@ -6,7 +6,8 @@
       "name": "Investigate",
       "summary": "Research a problem, a bug's mechanics, or bounded alternatives without editing product code; hands grounded findings to Change.",
       "paths": [
-        ".claude/harness/runtime/workflow/investigation/investigation-runtime.mjs"
+        ".claude/harness/runtime/workflow/investigation/investigation-runtime.mjs",
+        ".claude/harness/runtime/workflow/investigation/**"
       ],
       "tests": [
         ".claude/harness/tests/investigation-runtime.test.mjs"
@@ -14,7 +15,8 @@
       "docs": [
         ".claude/harness/lifecycle/investigate.md",
         "website/docs/src/content/docs/loop/investigate.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "agreement",
@@ -23,7 +25,9 @@
       "paths": [
         ".claude/harness/runtime/workflow/change/change-lifecycle.mjs",
         ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
-        ".claude/harness/runtime/workflow/draft/draft-folder.mjs"
+        ".claude/harness/runtime/workflow/draft/draft-folder.mjs",
+        ".claude/harness/runtime/workflow/draft/**",
+        ".claude/harness/runtime/workflow/change/**"
       ],
       "tests": [
         ".claude/harness/tests/change-atomic-start.test.mjs",
@@ -33,7 +37,8 @@
       "docs": [
         ".claude/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "approval-page",
@@ -44,7 +49,8 @@
         ".claude/harness/runtime/workflow/change/spec-review.mjs",
         ".claude/harness/runtime/workflow/change/spec-drift.mjs",
         ".claude/harness/runtime/workflow/prototype/preview-runtime.mjs",
-        ".claude/harness/runtime/workflow/prototype/prototype-binding.mjs"
+        ".claude/harness/runtime/workflow/prototype/prototype-binding.mjs",
+        ".claude/harness/runtime/workflow/prototype/**"
       ],
       "tests": [
         ".claude/harness/tests/approval-package.test.mjs",
@@ -56,7 +62,8 @@
       ],
       "docs": [
         "website/docs/src/content/docs/approval.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "amendment",
@@ -72,7 +79,8 @@
       ],
       "docs": [
         ".claude/harness/lifecycle/change.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "validation",
@@ -81,7 +89,8 @@
       "paths": [
         ".claude/harness/runtime/workflow/change/change-validation.mjs",
         ".claude/harness/runtime/workflow/change/grounding-validation.mjs",
-        ".claude/harness/runtime/workflow/change/gate-waivers.mjs"
+        ".claude/harness/runtime/workflow/change/gate-waivers.mjs",
+        ".claude/harness/runtime/workflow/validation/**"
       ],
       "tests": [
         ".claude/harness/tests/change-validation-phases.test.mjs",
@@ -90,7 +99,8 @@
       ],
       "docs": [
         "website/docs/src/content/docs/evidence/claims.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "advance",
@@ -99,7 +109,8 @@
       "paths": [
         ".claude/harness/runtime/workflow/advance/advance-runtime.mjs",
         ".claude/harness/runtime/workflow/advance/advance-envelope.mjs",
-        ".claude/harness/runtime/core/lifecycle-outcome.mjs"
+        ".claude/harness/runtime/core/lifecycle-outcome.mjs",
+        ".claude/harness/runtime/workflow/advance/**"
       ],
       "tests": [
         ".claude/harness/tests/advance-runtime.test.mjs",
@@ -109,7 +120,8 @@
       "docs": [
         "WORKFLOW.md",
         "website/docs/src/content/docs/cli.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "build-sandbox",
@@ -117,7 +129,8 @@
       "summary": "Implement the change in an isolated workspace so the main checkout stays untouched until Land; keep it in sync with agreement revisions and target moves.",
       "paths": [
         ".claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs",
-        ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs"
+        ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs",
+        ".claude/harness/runtime/workflow/sandbox/**"
       ],
       "tests": [
         ".claude/harness/tests/sandbox-create-phases.test.mjs",
@@ -127,7 +140,8 @@
       "docs": [
         ".claude/harness/lifecycle/build.md",
         "website/docs/src/content/docs/loop/build.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "parallel-agents",
@@ -137,7 +151,9 @@
         ".claude/harness/runtime/workflow/authority/agent-planning.mjs",
         ".claude/harness/runtime/workflow/authority/agent-dispatch.mjs",
         ".claude/harness/runtime/workflow/authority/lease-runtime.mjs",
-        ".claude/harness/runtime/workflow/packet/packet-runtime.mjs"
+        ".claude/harness/runtime/workflow/packet/packet-runtime.mjs",
+        ".claude/harness/runtime/workflow/authority/**",
+        ".claude/harness/runtime/workflow/packet/**"
       ],
       "tests": [
         ".claude/harness/tests/agent-dispatch.test.mjs",
@@ -146,7 +162,8 @@
       ],
       "docs": [
         ".claude/harness/lifecycle/build.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "prove",
@@ -156,7 +173,8 @@
         ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
         ".claude/harness/runtime/evidence/evidence-contract.mjs",
         ".claude/harness/runtime/evidence/receipt-runtime.mjs",
-        ".claude/harness/runtime/evidence/app-smoke-check.mjs"
+        ".claude/harness/runtime/evidence/app-smoke-check.mjs",
+        ".claude/harness/runtime/evidence/**"
       ],
       "tests": [
         ".claude/harness/tests/proof-advance.test.mjs",
@@ -169,7 +187,8 @@
         ".claude/harness/EVIDENCE.md",
         "website/docs/src/content/docs/loop/prove.md",
         "website/docs/src/content/docs/evidence/receipts.md"
-      ]
+      ],
+      "domain": "evidence"
     },
     {
       "id": "review",
@@ -187,7 +206,8 @@
       ],
       "docs": [
         ".claude/harness/EVIDENCE.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "land",
@@ -196,7 +216,9 @@
       "paths": [
         ".claude/harness/runtime/workflow/land/land-runtime.mjs",
         ".claude/harness/runtime/workflow/land/apply-runtime.mjs",
-        ".claude/harness/runtime/workflow/transaction/land-journal.mjs"
+        ".claude/harness/runtime/workflow/transaction/land-journal.mjs",
+        ".claude/harness/runtime/workflow/land/**",
+        ".claude/harness/runtime/workflow/transaction/**"
       ],
       "tests": [
         ".claude/harness/tests/apply-runtime-archive.test.mjs",
@@ -206,7 +228,8 @@
       "docs": [
         ".claude/harness/lifecycle/land.md",
         "website/docs/src/content/docs/loop/land.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "deliver",
@@ -214,7 +237,8 @@
       "summary": "Optionally commit an archived change on its own branch and open a pull request; needs separate delivery authority.",
       "paths": [
         ".claude/harness/runtime/workflow/delivery/pull-request-runtime.mjs",
-        ".claude/harness/runtime/workflow/delivery/repository-delivery-saga.mjs"
+        ".claude/harness/runtime/workflow/delivery/repository-delivery-saga.mjs",
+        ".claude/harness/runtime/workflow/delivery/**"
       ],
       "tests": [
         ".claude/harness/tests/pull-request-runtime.test.mjs",
@@ -222,7 +246,8 @@
       ],
       "docs": [
         ".claude/harness/lifecycle/deliver.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "multi-repository",
@@ -230,7 +255,8 @@
       "summary": "Work across submodules and sibling repositories: select them, isolate each, and land them in dependency order.",
       "paths": [
         ".claude/harness/runtime/workflow/repository/repository-topology.mjs",
-        ".claude/harness/runtime/workflow/repository/repository-snapshot.mjs"
+        ".claude/harness/runtime/workflow/repository/repository-snapshot.mjs",
+        ".claude/harness/runtime/workflow/repository/**"
       ],
       "tests": [
         ".claude/harness/tests/repository-topology.test.mjs",
@@ -238,7 +264,8 @@
       ],
       "docs": [
         "website/docs/src/content/docs/multi-repository.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "status",
@@ -247,7 +274,8 @@
       "paths": [
         ".claude/harness/runtime/core/diagnostics-runtime.mjs",
         ".claude/harness/runtime/observability/metrics-runtime.mjs",
-        ".claude/harness/runtime/observability/outcomes-runtime.mjs"
+        ".claude/harness/runtime/observability/outcomes-runtime.mjs",
+        ".claude/harness/runtime/observability/**"
       ],
       "tests": [
         ".claude/harness/tests/diagnostics-changes.test.mjs",
@@ -255,7 +283,8 @@
       ],
       "docs": [
         "website/docs/src/content/docs/cli.md"
-      ]
+      ],
+      "domain": "observability"
     },
     {
       "id": "operations-handoff",
@@ -270,7 +299,8 @@
       ],
       "docs": [
         "WORKFLOW.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "abandon",
@@ -284,7 +314,8 @@
       ],
       "docs": [
         "WORKFLOW.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "consumer-quality",
@@ -295,7 +326,8 @@
         ".claude/harness/runtime/quality/findings-ratchet.mjs",
         ".claude/harness/runtime/quality/module-boundary-proposal.mjs",
         ".claude/harness/runtime/quality/onboarding-candidates.mjs",
-        ".claude/harness/runtime/quality/verify-readiness.mjs"
+        ".claude/harness/runtime/quality/verify-readiness.mjs",
+        ".claude/harness/runtime/quality/**"
       ],
       "tests": [
         ".claude/harness/tests/quality-runtime.test.mjs",
@@ -305,30 +337,66 @@
       "docs": [
         ".claude/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
-      ]
+      ],
+      "domain": "quality"
     },
     {
       "id": "pyramid-readiness",
       "name": "Pyramid readiness",
-      "summary": "Per-layer readiness (codebase, static checks, verification, prose, review) of the user project, the same criteria Change Loop's own scorecard uses, with the next step for the weakest layer; a project with a user interface also gets UI rows (tokens, accessibility lint, rendered and accessibility checks, DESIGN.md).",
+      "summary": "Per-layer readiness (codebase judged top down from data domains through architecture and code architecture to functions under fixed floors, static checks, verification, prose, review, feedback loop) of the user project, the same criteria Change Loop's own scorecard uses, with the next step for the weakest layer; a project with a user interface also gets UI rows (tokens, accessibility lint, rendered and accessibility checks, DESIGN.md).",
       "paths": [
         ".claude/harness/runtime/quality/pyramid-readiness.mjs",
         ".claude/harness/runtime/quality/rule-registry.mjs",
         ".claude/harness/runtime/quality/guide-rules.mjs",
         ".claude/harness/runtime/quality/incident-records.mjs",
         ".claude/harness/runtime/quality/ui-readiness.mjs",
-        ".claude/harness/runtime/composition/pyramid-readiness-command.mjs"
+        ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
+        ".claude/harness/runtime/quality/import-graph.mjs",
+        ".claude/harness/runtime/quality/function-metrics.mjs",
+        ".claude/harness/runtime/quality/data-domains.mjs",
+        ".claude/harness/runtime/quality/domain-declarations.mjs",
+        ".claude/harness/runtime/quality/feature-ownership.mjs",
+        ".claude/harness/runtime/quality/dead-code.mjs",
+        ".claude/harness/runtime/quality/reference-implementations.mjs",
+        ".claude/harness/runtime/quality/shared-sdk.mjs",
+        ".claude/harness/runtime/quality/secret-scan.mjs",
+        ".claude/harness/runtime/quality/static-adapters.mjs",
+        ".claude/harness/runtime/quality/verification-readiness.mjs",
+        ".claude/harness/runtime/quality/prose-readiness.mjs",
+        ".claude/harness/runtime/quality/review-readiness.mjs",
+        ".claude/harness/runtime/quality/feedback-readiness.mjs"
       ],
       "tests": [
         ".claude/harness/tests/pyramid-readiness.test.mjs",
         ".claude/harness/tests/consumer-onboarding-path.test.mjs",
         ".claude/harness/tests/repository-onboarding.test.mjs",
-        ".claude/harness/tests/checks-outside-the-change.test.mjs"
+        ".claude/harness/tests/checks-outside-the-change.test.mjs",
+        ".claude/harness/tests/codebase-floors.test.mjs",
+        ".claude/harness/tests/codebase-golden.test.mjs",
+        ".claude/harness/tests/data-domains.test.mjs",
+        ".claude/harness/tests/import-graph.test.mjs",
+        ".claude/harness/tests/function-metrics.test.mjs",
+        ".claude/harness/tests/dead-code.test.mjs",
+        ".claude/harness/tests/domain-declarations.test.mjs",
+        ".claude/harness/tests/reference-implementations.test.mjs",
+        ".claude/harness/tests/shared-sdk.test.mjs",
+        ".claude/harness/tests/feature-ownership.test.mjs",
+        ".claude/harness/tests/type2-duplication.test.mjs",
+        ".claude/harness/tests/codebase-discovery.test.mjs",
+        ".claude/harness/tests/secret-scan.test.mjs",
+        ".claude/harness/tests/static-adapters.test.mjs",
+        ".claude/harness/tests/static-readiness.test.mjs",
+        ".claude/harness/tests/verification-readiness.test.mjs",
+        ".claude/harness/tests/verification-properties.test.mjs",
+        ".claude/harness/tests/prose-readiness.test.mjs",
+        ".claude/harness/tests/review-readiness.test.mjs",
+        ".claude/harness/tests/feedback-readiness.test.mjs"
       ],
       "docs": [
         ".claude/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
-      ]
+      ],
+      "domain": "quality"
     },
     {
       "id": "project-feature-map",
@@ -344,7 +412,8 @@
       "docs": [
         "website/docs/src/content/docs/artifacts.md",
         "WORKFLOW.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "product-handoff",
@@ -367,7 +436,8 @@
         ".claude/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md",
         "website/docs/src/content/docs/cli.md"
-      ]
+      ],
+      "domain": "workflow"
     },
     {
       "id": "install-and-hosts",
@@ -378,7 +448,12 @@
         ".claude/harness/runtime/core/host-instruction.mjs",
         ".claude/harness/runtime/observability/telemetry-runtime.mjs",
         ".claude/harness/runtime/quality/guide-readiness.mjs",
-        ".claude/skills/onboard/SKILL.md"
+        ".claude/skills/onboard/SKILL.md",
+        ".claude/harness/adapters/**",
+        ".claude/hooks/**",
+        ".claude/harness/*.mjs",
+        ".claude/harness/runtime/core/host-*.mjs",
+        ".claude/harness/runtime/version.mjs"
       ],
       "tests": [
         ".claude/harness/tests/host-capability-matrix.test.mjs",
@@ -405,5 +480,164 @@
         "dashboard/README.md"
       ]
     }
+  ],
+  "domains": [
+    {
+      "id": "contracts",
+      "name": "Contracts",
+      "summary": "Wire-visible shapes and catalogs every other domain reads",
+      "paths": [
+        ".claude/harness/runtime/contracts/**"
+      ],
+      "references": [
+        {
+          "pattern": "a small catalog of named values",
+          "path": ".claude/harness/runtime/contracts/lesson-enforcement.mjs"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "Core",
+      "summary": "Process, file, Git, and CLI primitives shared by every domain",
+      "paths": [
+        ".claude/harness/runtime/core/**"
+      ],
+      "references": [
+        {
+          "pattern": "a pure helper module with focused functions",
+          "path": ".claude/harness/runtime/core/node-test-exit.mjs"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence",
+      "summary": "Providers, receipts, and proof that a change works",
+      "paths": [
+        ".claude/harness/runtime/evidence/**"
+      ],
+      "data": [
+        {
+          "name": "evidence-store",
+          "match": "\\.foundation/evidence"
+        }
+      ],
+      "invariants": [
+        {
+          "id": "receipt-valid-for-proven-content",
+          "statement": "A receipt counts only while it is valid for the content it proved",
+          "tests": [
+            ".claude/harness/tests/receipt-validity.test.mjs"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "parsing a tool's output into results",
+          "path": ".claude/harness/runtime/evidence/adapter-results.mjs"
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observability",
+      "summary": "Telemetry, metrics, outcomes, and lessons read from past runs",
+      "paths": [
+        ".claude/harness/runtime/observability/**"
+      ],
+      "references": [
+        {
+          "pattern": "summarizing recorded runs",
+          "path": ".claude/harness/runtime/observability/model-drift.mjs"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Quality",
+      "summary": "Quality lanes, ratchets, and pyramid readiness for installed projects",
+      "paths": [
+        ".claude/harness/runtime/quality/**"
+      ],
+      "data": [
+        {
+          "name": "quality-state",
+          "match": "\\.foundation/quality"
+        }
+      ],
+      "invariants": [
+        {
+          "id": "unmeasured-is-not-pass",
+          "statement": "Readiness never scores an unmeasured criterion as met or as zero",
+          "tests": [
+            ".claude/harness/tests/pyramid-readiness.test.mjs"
+          ]
+        },
+        {
+          "id": "floor-cannot-be-loosened",
+          "statement": "A codebase lane set looser than its floor is never met",
+          "tests": [
+            ".claude/harness/tests/codebase-floors.test.mjs",
+            ".claude/harness/tests/codebase-golden.test.mjs"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "a readiness fact read from project files",
+          "path": ".claude/harness/runtime/quality/ui-readiness.mjs"
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "name": "Workflow",
+      "summary": "Change, Build, Prove orchestration, Land, and Deliver",
+      "paths": [
+        ".claude/harness/runtime/workflow/**"
+      ],
+      "data": [
+        {
+          "name": "sandboxes",
+          "match": "\\.foundation/sandboxes"
+        }
+      ],
+      "invariants": [
+        {
+          "id": "land-never-overwrites-drift",
+          "statement": "Land never overwrites a target that changed after Prove",
+          "tests": [
+            ".claude/harness/tests/land-journal-apply-entry.test.mjs"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "a workflow step over files with a projection",
+          "path": ".claude/harness/runtime/workflow/sandbox/sandbox-copy.mjs"
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "name": "Composition",
+      "summary": "Wires the domains into commands; holds no behavior of its own",
+      "paths": [
+        ".claude/harness/runtime/composition/**"
+      ],
+      "references": [
+        {
+          "pattern": "wiring a command from injected runtimes",
+          "path": ".claude/harness/runtime/composition/operation-state.mjs"
+        }
+      ]
+    }
+  ],
+  "ignore": [
+    ".claude/harness/runtime/core/**",
+    ".claude/harness/runtime/contracts/**",
+    ".claude/harness/runtime/composition/**",
+    ".claude/harness/adapters/*.sh"
   ]
 }

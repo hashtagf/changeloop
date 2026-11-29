@@ -422,8 +422,11 @@
       "command": [
         "sh",
         "-c",
-        "(node --test .claude/harness/tests/codebase-floors.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs) && (node --test .claude/harness/tests/data-domains.test.mjs) && (node --test .claude/harness/tests/import-graph.test.mjs) && (node --test .claude/harness/tests/feature-ownership.test.mjs) && (node --test .claude/harness/tests/function-metrics.test.mjs) && (node --test .claude/harness/tests/dead-code.test.mjs) && (node --test .claude/harness/tests/type2-duplication.test.mjs) && (node --test .claude/harness/tests/codebase-discovery.test.mjs) && (node --test .claude/harness/tests/domain-declarations.test.mjs) && (node --test .claude/harness/tests/reference-implementations.test.mjs) && (node --test .claude/harness/tests/shared-sdk.test.mjs) && (node --test .claude/harness/tests/codebase-golden.test.mjs) && (node --test scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs) && (bash .claude/tests/docs/run-doc-consistency.sh)"
+        "(node --test .claude/harness/tests/codebase-floors.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs) && (node --test .claude/harness/tests/data-domains.test.mjs) && (node --test .claude/harness/tests/import-graph.test.mjs) && (node --test .claude/harness/tests/feature-ownership.test.mjs) && (node --test .claude/harness/tests/function-metrics.test.mjs) && (node --test .claude/harness/tests/dead-code.test.mjs) && (node --test .claude/harness/tests/type2-duplication.test.mjs) && (node --test .claude/harness/tests/codebase-discovery.test.mjs) && (node --test .claude/harness/tests/domain-declarations.test.mjs) && (node --test .claude/harness/tests/reference-implementations.test.mjs) && (node --test .claude/harness/tests/shared-sdk.test.mjs) && (node --test .claude/harness/tests/codebase-golden.test.mjs .claude/harness/tests/repository-onboarding.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs) && (node --test scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs .claude/tests/docs/feature-map.test.mjs) && (bash .claude/tests/docs/run-doc-consistency.sh)"
       ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
       "segments": [
         "node --test .claude/harness/tests/codebase-floors.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs",
         "node --test .claude/harness/tests/data-domains.test.mjs",
@@ -436,13 +439,10 @@
         "node --test .claude/harness/tests/domain-declarations.test.mjs",
         "node --test .claude/harness/tests/reference-implementations.test.mjs",
         "node --test .claude/harness/tests/shared-sdk.test.mjs",
-        "node --test .claude/harness/tests/codebase-golden.test.mjs",
-        "node --test scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs",
+        "node --test .claude/harness/tests/codebase-golden.test.mjs .claude/harness/tests/repository-onboarding.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs",
+        "node --test scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs .claude/tests/docs/feature-map.test.mjs",
         "bash .claude/tests/docs/run-doc-consistency.sh"
-      ],
-      "minimum": 1,
-      "reportFormat": "auto",
-      "claims": "declared"
+      ]
     }
   }
 }

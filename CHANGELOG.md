@@ -11,6 +11,51 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- `cloop quality readiness` has a sixth layer, **feedback**: the recurring
+  lessons and closed-incident rows move there, every lesson in
+  `openspec/lessons.md` must name an existing check or a judgment, and review
+  repairs must not rise from the earlier half of the archived history to the
+  later.
+- The review layer of `cloop quality readiness` reads a "Risk levels" table
+  in REVIEW.md (Level | Paths | Approval): risky areas need a level whose
+  paths match files, every level names its approval, and critical areas name
+  an approver (or CODEOWNERS) and a rollback plan. The guide-map row no longer
+  counts the trailing newline and fails a guide too large to read.
+- The prose layer of `cloop quality readiness` adds a guide-map row (agent
+  guides under 200 lines with defined commands and working links), domain
+  language, decision records (docs/adr or OpenSpec Rationale), SECURITY.md,
+  and runbooks for projects that deploy.
+- The verification layer of `cloop quality readiness` adds critical
+  journeys (`features[].journey` in the feature map, each with outcomes and an
+  end-to-end test that exists), a reproducible test environment
+  (docker-compose.test.yml, testcontainers, a test:env script), and
+  property-based tests for every domain invariant.
+- The static layer of `cloop quality readiness` adds formatting, a built-in
+  secret scan (no tool needed), vulnerable dependencies, security findings,
+  and API changes that break clients, with adapters for prettier, gofmt,
+  ruff, gitleaks, npm audit, osv-scanner, govulncheck, pip-audit, semgrep,
+  gosec, bandit, and oasdiff. Discovery proposes the tools a project declares.
+
+### Fixed
+
+- An AI review attempt whose result was refused and that a later attempt
+  superseded no longer blocks `authority extend-review`, `authority
+  reset-infra`, or a base-move reset: only the chain head counts as in flight,
+  the same rule `authority abort` uses.
+
+### Added
+
+- The codebase layer of `cloop quality readiness` is judged top down: data
+  domains, architecture, code architecture, then code. The feature map
+  declares `domains` (owned data, API, contract, invariants with their tests,
+  reference files) and shared `sdks`; new lanes report cross-domain access,
+  untested invariants, missing contracts, import cycles (JavaScript/TypeScript,
+  Python, Go, Java/Kotlin, PHP, Ruby), SDK bypasses, files no feature owns,
+  unused files (or knip/vulture output), unclean references, long and complex
+  functions, and renamed copies (Type-2 duplication). Every codebase lane has a
+  floor; a looser setting leaves its row unmet. A golden fixture proves each
+  defect lowers only its own criterion. The onboard skill drafts domains and
+  ships the Engineering Playbook in English and Thai.
 - A draft binds its investigation as `"investigation": "<id>"`; the harness
   fills the binding from the investigation's current state, and binding
   repairs name this form.

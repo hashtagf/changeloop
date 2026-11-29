@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "0a1f7a3feaa089a743630c22810f1ba4ad00b1f9",
-  "workspaceDigest": "sha256:d33a5751e9f3c4938935c34b74f71c1891550181f4926ecf1257803d1605939b",
+  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
+  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",

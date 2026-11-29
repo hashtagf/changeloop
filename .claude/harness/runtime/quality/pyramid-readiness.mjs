@@ -6,11 +6,16 @@
 // Each findings lane is judged twice: does it ratchet (growth is stopped),
 // and is it clear (the existing debt is gone).
 //
-//   1 codebase      the code itself resists misuse: sizes, nesting, copies, boundaries, a feature map
+//   1 codebase      the code itself resists misuse, judged top down in four sublayers:
+//                   domain (data domains own their data, invariants have tests, APIs have contracts),
+//                   architecture (directed boundaries, no import cycles, shared SDKs not bypassed),
+//                   code architecture (feature map owns every file, no dead code, no copies, clean references),
+//                   code (file and function size, cognitive complexity, nesting), each under a floor
 //   2 static        tools catch the rest: lint, types, stopgap comments
 //   3 verification  behavior is proven: tests, coverage, mutation
 //   4 prose         guidance is the last resort: recurring lessons and guide rules have checks
-//   5 review        people see what the layers above missed, that stays rare, and each escape becomes a regression
+//   5 review        people review by risk level, critical areas have an owner and a rollback, few defects escape
+//   6 feedback      every mistake becomes a guardrail: lessons and incidents name their checks, repeats fall
 //
 // A criterion is met, unmet (with the next step that meets it), or unmeasured
 // (no fact yet). A layer's percent counts only measured criteria; nothing
@@ -20,9 +25,13 @@
 // `onboard` skill: the agent sets the project up, the user only confirms.
 
 import { lingeringFix } from "../core/node-test-exit.mjs";
+import { CODEBASE_FLOORS } from "./quality-policy.mjs";
+import { REPEAT_MINIMUM_PER_HALF } from "./feedback-readiness.mjs";
 
 export const READINESS_PROTOCOL = "foundation-pyramid-readiness-v1";
-export const LAYERS = Object.freeze(["codebase", "static", "verification", "prose", "review"]);
+export const LAYERS = Object.freeze(["codebase", "static", "verification", "prose", "review", "feedback"]);
+// The codebase layer's order: a gap in a higher sublayer is fixed first.
+export const CODEBASE_SUBLAYERS = Object.freeze(["domain", "architecture", "code-architecture", "code"]);
 // Outcome targets for the review layer; three archived changes before judging.
 // A test lane slower than this is skipped between edits, so it stops guiding the agent.
 export const FAST_TEST_MS = 120000;
@@ -45,16 +54,39 @@ const LANE_NEXT = {
     `cloop quality baseline --write --capability ${capability} --decision-ref <ref> --reason <why>`
 };
 
+// A lane set looser than its floor still ratchets, but its row is unmet: a
+// lax ceiling must not buy the score. `settings` holds each lane's applied
+// threshold (null when a tool lane does not declare it); absent, no check.
+function floorVerdict(capability, settings) {
+  const floor = CODEBASE_FLOORS[capability];
+  if (!floor || !settings || !(capability in settings)) return null;
+  const value = settings[capability];
+  if (value === null || value === undefined) return { status: "unmet",
+    detail: `${capability}: the lane does not declare its ${floor.setting}, so it cannot be compared with the floor ${floor.limit}`,
+    next: `declare "${floor.setting}": ${floor.limit} or stricter on the ${capability} provider in quality/foundation-quality.json` };
+  if (value > floor.limit) return { status: "unmet",
+    detail: `${capability}: ${floor.setting} ${value} is looser than the floor ${floor.limit}`,
+    next: `lower ${floor.setting} to ${floor.limit} or less; record what the stricter limit adds as baseline debt` };
+  return null;
+}
+
 // A quality lane is met only while it ratchets: configured, run, and compared
-// against a compatible baseline.
-function lane(id, layer, label, capability, alternatives = []) {
+// against a compatible baseline, at or under its floor.
+function lane(id, layer, label, capability, alternatives = [], sublayer = null) {
   return {
-    id, layer, label,
-    evaluate: ({ lanes = {}, configured, notApplicable = {} }) => {
+    id, layer, label, sublayer,
+    evaluate: ({ lanes = {}, configured, notApplicable = {}, settings, unscanned = {} }) => {
       if (notApplicable[capability]) return { status: "not-applicable", detail: notApplicable[capability] };
       const state = [capability, ...alternatives].map((name) => lanes[name]).find((value) => value === "ratcheting")
         || lanes[capability] || (configured === false ? "unconfigured" : "no-lane");
-      if (state === "ratcheting") return { status: "met", detail: `${capability} ratchets against its baseline` };
+      if (state === "ratcheting" && unscanned[capability])
+        return { status: "unmeasured", detail: `${capability} found no file in a language it reads` };
+      if (state === "ratcheting") {
+        if (capability === "module-boundaries" && settings?.[capability] === "undirected")
+          return { status: "unmet", detail: "module-boundaries lets every module import every other, so it has no direction",
+            next: "list in allow only the directions the architecture intends (for example handler -> application -> domain) and break the rest" };
+        return floorVerdict(capability, settings) || { status: "met", detail: `${capability} ratchets against its baseline` };
+      }
       return { status: "unmet", detail: `${capability}: ${state}`, next: (LANE_NEXT[state] || LANE_NEXT["no-lane"])(capability) };
     }
   };
@@ -62,11 +94,12 @@ function lane(id, layer, label, capability, alternatives = []) {
 
 // A ratchet stops growth; this asks whether the existing debt is gone. Unmet
 // while the lane's latest result still carries findings, unmeasured before it runs.
-function clear(id, layer, label, capability) {
+function clear(id, layer, label, capability, sublayer = null) {
   return {
-    id, layer, label,
-    evaluate: ({ findings = {}, notApplicable = {} }) => {
+    id, layer, label, sublayer,
+    evaluate: ({ findings = {}, notApplicable = {}, unscanned = {} }) => {
       if (notApplicable[capability]) return { status: "not-applicable", detail: notApplicable[capability] };
+      if (unscanned[capability]) return { status: "unmeasured", detail: `${capability} found no file in a language it reads` };
       const count = findings[capability];
       if (count === undefined || count === null) return { status: "unmeasured", detail: `${capability} has no result` };
       return count === 0 ? { status: "met", detail: `no ${capability} findings` }
@@ -124,9 +157,39 @@ const WHY = Object.freeze({
   "module-boundaries": "an agent cannot quietly wire parts of the system together that should stay apart",
   "module-boundaries-clear": "the architecture the team intended is the one in the code",
   "feature-map": "the agent finds the right code for a feature instead of guessing",
+  "data-domains": "each piece of data has one owner, so no code changes another domain's data behind its back",
+  "data-domains-clear": "no code reaches into another domain's internals or data",
+  "domain-invariants": "business rules that must never break are enforced by tests, not by memory",
+  "domain-invariants-clear": "every declared business rule has a test that exists",
+  "api-contracts": "every part of the system talks to a domain through one written contract",
+  "api-contracts-clear": "every domain API names a contract file that exists",
+  "import-cycles": "parts that import each other change together; a cycle spreads every edit (Oyetoyan et al. 2015)",
+  "import-cycles-clear": "no module or file imports itself back through others",
+  "shared-sdk": "critical logic such as payments goes through one SDK that enforces it, instead of each caller remembering",
+  "shared-sdk-clear": "no code calls a wrapped package around its SDK",
+  "feature-ownership": "every file belongs to a feature, so an agent finds all the code of the feature it changes",
+  "feature-ownership-clear": "no source file is missing from the feature map",
+  "dead-code": "code nothing uses still misleads the agent that reads and copies it",
+  "dead-code-clear": "no unused file is left",
+  "reference-implementations": "the agent copies a correct, clean example instead of inventing a pattern",
+  "reference-implementations-clear": "every domain has a reference and every reference is clean",
+  "function-size": "agents most often pick the wrong function inside the right file; short functions narrow the choice",
+  "function-size-clear": "no function is over the length limit",
+  "cognitive-complexity": "code that is hard to follow is where agents' edits break behavior (Borg et al. 2026)",
+  "cognitive-complexity-clear": "no function is over the complexity limit",
   "ui-tokens": "colors and spacing stay consistent across screens",
   lint: "common mistakes are caught automatically before review, and new ones cannot be added",
   "lint-clear": "no known lint problem is left in the code",
+  formatting: "one format for every file, so diffs show only real changes and agents never reformat by hand",
+  "formatting-clear": "no file is left out of the formatter",
+  "secret-scan": "a key or password committed by an agent is caught before it ships",
+  "secret-scan-clear": "no committed secret is waiting to be rotated",
+  "dependency-vulnerabilities": "a dependency with a known vulnerability cannot be added unnoticed",
+  "dependency-vulnerabilities-clear": "no known vulnerable dependency is left",
+  "security-scan": "risky patterns (injection, weak crypto) are caught by a tool, not by review",
+  "security-scan-clear": "no security finding is left open",
+  "api-compatibility": "an API change that would break existing clients is caught before merge",
+  "api-compatibility-clear": "no breaking API change is pending",
   "type-check": "type mistakes are caught before the code runs, and new ones cannot be added",
   "type-check-clear": "no known type error is left in the code",
   "workaround-comments": "TODO and workaround notes cannot pile up unnoticed",
@@ -136,6 +199,9 @@ const WHY = Object.freeze({
   "tests-fast": "an agent runs a fast suite after every edit; a slow one it skips, and then it guides nothing",
   "tests-stable": "a flaky failure teaches the agent to rerun instead of fixing the code",
   verify: "running the change end to end catches what unit tests and types miss, and is hard to fool",
+  "critical-journeys": "an agent cannot call a change done while a journey users depend on is untested end to end",
+  "test-environment": "an agent can start the system and its data itself, and prove its work without waiting for a person",
+  "invariant-properties": "rules that must never break are checked against many generated inputs, not one example",
   coverage: "tested code stays tested; risky untested code cannot grow",
   mutation: "proves the tests actually catch bugs instead of only running the code",
   "ui-rendered": "the screen is checked as users see it, not only as code",
@@ -143,38 +209,184 @@ const WHY = Object.freeze({
   lessons: "a mistake that already happened twice is caught by a check, not by memory",
   "guide-rules": "rules written for agents are enforced by checks instead of hoping they are read",
   "ui-design-doc": "every agent follows the same design rules",
+  "guide-map": "a short guide whose commands and links work is read and followed; a long or stale one misleads every session",
+  "domain-language": "people and agents use the same words for the same business things",
+  "decision-records": "an agent that knows why a choice was made does not undo it",
+  "security-guide": "security expectations are written once, where agents and reporters look",
+  runbooks: "a failure in production is fixed by following written steps, not by guessing",
+  "lesson-enforcement": "a lesson that names its check cannot be forgotten by the next agent",
+  "repeat-mistakes": "the same kind of mistake gets rarer as each one becomes a guardrail",
+  "risk-levels": "people review the risky changes closely and let the safe ones through, instead of reviewing everything the same way",
+  "review-policy": "every change knows who must approve it before it lands",
+  "critical-approval": "a critical change always has an owner who approves it and a way back if it fails",
   "incident-regressions": "a bug that reached users cannot come back unnoticed",
   "first-proof-pass": "most changes are right the first time, so work finishes sooner",
   "escaped-defects": "few bugs slip past the checks into later fixes"
 });
 
+const DOMAINS_NEXT = "run the onboard skill: it drafts domains in openspec/feature-map.json (the data each owns, " +
+  "its API and contract, its invariants and their tests, a reference file) for the user to confirm";
+
+// Lane and clear rows of one static capability; a lane without a tool says
+// which tools it reads, and the secret lane needs none.
+const STATIC_NEXT = {
+  formatting: "add a 'formatting' lane with adapter format-list over prettier --list-different, gofmt -l, or ruff format --check",
+  "secret-scan": "add the built-in 'secret-scan' lane (no tool needed), or adapter gitleaks-json over gitleaks",
+  "dependency-vulnerabilities": "add a 'dependency-vulnerabilities' lane over npm audit --json (npm-audit-json), osv-scanner (osv-json), govulncheck -json (govulncheck-json), or pip-audit -f json (pip-audit-json)",
+  "security-scan": "add a 'security-scan' lane over semgrep --json (semgrep-json), gosec -fmt json (gosec-json), or bandit -f json (bandit-json)",
+  "api-compatibility": "add an 'api-compatibility' lane over oasdiff breaking --format json against the main branch's spec (oasdiff-json)"
+};
+function staticRows(capability, laneLabel, clearLabel) {
+  const row = lane(capability, "static", laneLabel, capability);
+  return [{ ...row, evaluate: (facts) => {
+    const verdict = row.evaluate(facts);
+    return verdict.status === "unmet" && verdict.detail.endsWith(": no-lane") ? { ...verdict, next: STATIC_NEXT[capability] } : verdict;
+  } }, clear(`${capability}-clear`, "static", clearLabel, capability)];
+}
+
+// The human-review policy, judged from REVIEW.md's Risk levels table.
+const POLICY_NEXT = "add a 'Risk levels' table to REVIEW.md (Level | Paths | Approval) naming the risky areas, " +
+  "for example payments and auth as high or critical; onboard drafts it from the project's sensitive paths";
+const REVIEW_CRITERIA = Object.freeze([
+  { id: "risk-levels", layer: "review", label: "Risky areas of the code have a declared risk level",
+    // A project without REVIEW.md has no review policy to judge yet: the
+    // installer seeds the file, and the guide row says to restore it.
+    evaluate: ({ reviewPolicy: policy }) => policy === undefined || policy === null ? unread("REVIEW.md")
+      : !policy.rows?.length ? { status: "unmet", detail: "REVIEW.md has no Risk levels table", next: POLICY_NEXT }
+        : !policy.rows.some((row) => ["high", "critical"].includes(row.level)) ? { status: "unmet",
+          detail: "no area is high or critical", next: POLICY_NEXT }
+          : policy.unmatched.length ? { status: "unmet", detail: `risk path(s) match no file: ${policy.unmatched.slice(0, 3).join(", ")}`,
+            next: "point each risk level at paths that exist" }
+            : { status: "met", detail: `${policy.rows.length} risk level row(s)` } },
+  { id: "review-policy", layer: "review", label: "Each risk level says what approval it needs",
+    evaluate: ({ reviewPolicy: policy }) => policy === undefined || policy === null ? unread("REVIEW.md")
+      : !policy.rows?.length ? { status: "unmeasured", detail: "no risk levels declared" }
+        : policy.unapproved.length ? { status: "unmet", detail: `no approval for: ${policy.unapproved.join(", ")}`,
+          next: "write the approval each level needs (for example: AI review; AI review + developer; tech lead + tester)" }
+          : { status: "met", detail: "every level names its approval" } },
+  { id: "critical-approval", layer: "review", label: "Critical areas have a named approver and a rollback plan",
+    evaluate: ({ reviewPolicy: policy }) => policy === undefined || policy === null || !policy.rows?.length ? unread("REVIEW.md risk levels")
+      : !policy.critical ? { status: "not-applicable", detail: "no critical risk level" }
+        : !policy.critical.owner || !policy.critical.rollback ? { status: "unmet",
+          detail: `critical approval lacks ${[!policy.critical.owner && "a named approver (@name or CODEOWNERS)", !policy.critical.rollback && "a rollback plan"].filter(Boolean).join(" and ")}`,
+          next: "name the critical approver (@name, or CODEOWNERS for those paths) and state the rollback plan in its Approval cell" }
+          : { status: "met", detail: "critical areas have an approver and a rollback plan" } }
+]);
+
+// The feedback loop: every mistake becomes a guardrail and repeats less.
+const percent = (value) => `${Math.round(value * 100)}%`;
+const FEEDBACK_CRITERIA = Object.freeze([
+  { id: "lesson-enforcement", layer: "feedback", label: "Every written lesson names what enforces it",
+    evaluate: ({ lessonEnforcement: facts }) => facts === undefined ? unread("lessons")
+      : facts === null ? { status: "unmeasured", detail: "no openspec/lessons.md lessons" }
+        : facts.unenforced ? { status: "unmet", detail: `${facts.unenforced} of ${facts.lessons} lesson(s) name no existing check or judgment`,
+          next: "name the test, lint rule, or check file that enforces each lesson in its Enforced by cell, or record judgment: <why>" }
+          : { status: "met", detail: `${facts.lessons} lesson(s), each enforced` } },
+  { id: "repeat-mistakes", layer: "feedback", label: "Changes need review repairs less often over time",
+    evaluate: ({ repeatMistakes: facts }) => facts === undefined ? unread("outcomes")
+      : facts === null ? { status: "unmeasured", detail: `need ${REPEAT_MINIMUM_PER_HALF * 2} archived changes with review history` }
+        : facts.later <= facts.earlier ? { status: "met",
+          detail: `review repairs ${percent(facts.earlier)} -> ${percent(facts.later)} of changes over ${facts.measured}` }
+          : { status: "unmet", detail: `review repairs rose ${percent(facts.earlier)} -> ${percent(facts.later)} of changes over ${facts.measured}`,
+            next: "cloop lessons --pretty: turn each recurring review finding into a check so the same mistake cannot pass again" } }
+]);
+
+// The prose layer's documents, judged from facts the command reads.
+const unread = (name) => ({ status: "unmeasured", detail: `${name} not read` });
+const PROSE_CRITERIA = Object.freeze([
+  { id: "guide-map", layer: "prose", label: "The agent guide is a short map whose commands and links work",
+    evaluate: ({ guideMap }) => guideMap === undefined ? unread("agent guide")
+      : !guideMap.guides ? { status: "unmet", detail: "no CLAUDE.md or AGENTS.md",
+        next: "ask the agent to write a short agent guide that links to docs (skill: claude-md)" }
+        : guideMap.problems.length ? { status: "unmet", detail: guideMap.problems.join("; "),
+          next: "fix the named commands and links, and move long sections into docs the guide links to (skill: claude-md)" }
+          : { status: "met", detail: `${guideMap.guides} guide(s), short, with working commands and links` } },
+  { id: "domain-language", layer: "prose", label: "Every data domain is named and explained",
+    evaluate: ({ domainLanguage }) => domainLanguage === undefined ? unread("domain language")
+      : domainLanguage === null ? { status: "unmeasured", detail: "no data domain is declared" }
+        : domainLanguage.unexplained.length ? { status: "unmet",
+          detail: `domain(s) without a name or summary: ${domainLanguage.unexplained.slice(0, 5).join(", ")}`,
+          next: "give each domain in openspec/feature-map.json a name and a one-sentence summary in the business's words" }
+          : { status: "met", detail: `${domainLanguage.domains} domain(s), each named and explained` } },
+  { id: "decision-records", layer: "prose", label: "Decisions are recorded with their reasons",
+    evaluate: ({ decisions }) => decisions === undefined ? unread("decision records")
+      : decisions ? { status: "met", detail: `${decisions.count} in ${decisions.source}` }
+        : { status: "unmet", detail: "no docs/adr records and no OpenSpec Rationale",
+          next: "record each hard-to-reverse choice with its reason (docs/adr/NNNN-<title>.md, or a durable decision in the change)" } },
+  { id: "security-guide", layer: "prose", label: "SECURITY.md states the project's security expectations",
+    evaluate: ({ security }) => security === undefined ? unread("SECURITY.md")
+      : security ? { status: "met", detail: "SECURITY.md has guidance" }
+        : { status: "unmet", detail: "no SECURITY.md with guidance",
+          next: "write SECURITY.md: how to report a vulnerability, secrets handling, and the areas that need extra review (onboard offers a draft)" } },
+  { id: "runbooks", layer: "prose", label: "A deployed system has runbooks",
+    evaluate: ({ runbooks }) => runbooks === undefined ? unread("runbooks")
+      : !runbooks.applicable ? { status: "not-applicable", detail: "no deployment configuration" }
+        : runbooks.source ? { status: "met", detail: runbooks.source }
+          : { status: "unmet", detail: "the project deploys but has no runbook",
+            next: "write docs/runbooks/<failure>.md for each known failure: symptoms, checks, fix, and who to call" } }
+]);
+
+const declaredDomains = (facts) => (facts.domains ?? facts.featureMap?.domains) > 0;
+
+// Lane and clear rows of one codebase capability.
+const codebase = (sublayer, capability, laneLabel, clearLabel) => [
+  lane(capability, "codebase", laneLabel, capability, [], sublayer),
+  clear(`${capability}-clear`, "codebase", clearLabel, capability, sublayer)
+];
+
 /** @typedef {{ status: string, detail: string, next?: string }} Verdict */
-/** @type {ReadonlyArray<{ id: string, layer: string, label: string, evaluate: (facts: any) => Verdict }>} */
+/** @type {ReadonlyArray<{ id: string, layer: string, label: string, sublayer?: string | null, evaluate: (facts: any) => Verdict }>} */
 export const CRITERIA = Object.freeze([
-  lane("file-size", "codebase", "No file grows past the size ceiling", "file-size"),
-  clear("file-size-clear", "codebase", "No file is over the size ceiling", "file-size"),
-  lane("nesting-depth", "codebase", "No file nests deeper than its baseline", "nesting-depth"),
-  clear("nesting-depth-clear", "codebase", "No file nests past the depth limit", "nesting-depth"),
-  lane("duplication", "codebase", "No new copied blocks", "duplication"),
-  clear("duplication-clear", "codebase", "No copied blocks remain", "duplication"),
-  lane("module-boundaries", "codebase", "Modules import only what they may", "module-boundaries"),
-  clear("module-boundaries-clear", "codebase", "No boundary violations remain", "module-boundaries"),
   {
-    id: "feature-map", layer: "codebase", label: "Features map to the code behind them",
+    id: "data-domains", layer: "codebase", sublayer: "domain", label: "Data domains own their data and code",
+    // Judged from the declared domain count: no feature map, or one without
+    // domains, is unmet whatever the lane says.
+    evaluate: (facts) => !declaredDomains(facts)
+      ? { status: "unmet", detail: "no data domains are declared (openspec/feature-map.json domains)", next: DOMAINS_NEXT }
+      : lane("data-domains", "codebase", "", "data-domains").evaluate(facts)
+  },
+  {
+    id: "data-domains-clear", layer: "codebase", sublayer: "domain", label: "No code reaches into another domain's internals or data",
+    // With no domain declared, nothing was checked: not clean, unmeasured.
+    evaluate: (facts) => declaredDomains(facts) ? clear("", "codebase", "", "data-domains").evaluate(facts)
+      : { status: "unmeasured", detail: "no data domains to check against" }
+  },
+  ...codebase("domain", "domain-invariants", "Domain invariants ratchet", "Every domain invariant has a test that exists"),
+  ...codebase("domain", "api-contracts", "API contracts ratchet", "Every domain API has a contract that exists"),
+  ...codebase("architecture", "module-boundaries", "Modules import only what they may", "No boundary violations remain"),
+  ...codebase("architecture", "import-cycles", "No new import cycles", "No import cycles remain"),
+  ...codebase("architecture", "shared-sdk", "No new SDK bypasses", "No code bypasses a shared SDK"),
+  {
+    id: "feature-map", layer: "codebase", sublayer: "code-architecture", label: "Features map to the code behind them",
     evaluate: ({ featureMap }) => featureMap === undefined ? { status: "unmeasured", detail: "feature map not read" }
       : featureMap?.features > 0 && !featureMap.issues
         ? { status: "met", detail: `${featureMap.features} feature(s)` }
         : { status: "unmet", detail: featureMap ? `${featureMap.features} feature(s), ${featureMap.issues || 0} issue(s)` : "no feature map",
           next: "onboard the project (skill: onboard) to draft openspec/feature-map.json, then cloop features --strict" }
   },
-  { id: "ui-tokens", layer: "codebase", label: "UI colors come from design tokens",
+  ...codebase("code-architecture", "feature-ownership", "No new file outside the feature map", "Every source file belongs to a feature"),
+  ...codebase("code-architecture", "dead-code", "No new unused files", "No unused files remain"),
+  ...codebase("code-architecture", "duplication", "No new copied blocks", "No copied blocks remain"),
+  ...codebase("code-architecture", "reference-implementations", "Reference implementations ratchet",
+    "Every domain has a clean reference implementation"),
+  { id: "ui-tokens", layer: "codebase", sublayer: "code-architecture", label: "UI colors come from design tokens",
     evaluate: ({ ui: facts }) => uiOutsideScope(facts) || tokensVerdict(facts) },
+  ...codebase("code", "file-size", "No file grows past the size ceiling", "No file is over the size ceiling"),
+  ...codebase("code", "function-size", "No function grows past the length limit", "No function is over the length limit"),
+  ...codebase("code", "cognitive-complexity", "No function grows past the complexity limit",
+    "No function is over the complexity limit"),
+  ...codebase("code", "nesting-depth", "No file nests deeper than its baseline", "No file nests past the depth limit"),
   lane("lint", "static", "Lint findings ratchet", "lint"),
   clear("lint-clear", "static", "No lint findings remain", "lint"),
   lane("type-check", "static", "Type findings ratchet", "type-check"),
   clear("type-check-clear", "static", "No type findings remain", "type-check"),
   lane("workaround-comments", "static", "Stopgap comments ratchet", "workaround-comments"),
   clear("workaround-comments-clear", "static", "No stopgap comments remain", "workaround-comments"),
+  ...staticRows("formatting", "Formatting ratchets", "Every file matches the formatter"),
+  ...staticRows("secret-scan", "No new committed secret", "No committed secret remains"),
+  ...staticRows("dependency-vulnerabilities", "No new vulnerable dependency", "No known vulnerable dependency remains"),
+  ...staticRows("security-scan", "No new security finding", "No security finding remains"),
+  ...staticRows("api-compatibility", "No API change breaks a client", "No breaking API change remains"),
   ui("ui-a11y-lint", "static", "An accessibility lint covers the UI", "a11yLint",
     "add the framework's accessibility lint (eslint-plugin-jsx-a11y, eslint-plugin-vuejs-accessibility, " +
     "svelte-check, @angular-eslint template rules, @html-eslint for plain HTML, or Biome) to the lint lane"),
@@ -236,6 +448,32 @@ export const CRITERIA = Object.freeze([
         : { status: "unmet", detail: "no verify skill, end-to-end or smoke suite",
           next: "onboard drafts a verify skill that starts the app and drives one real flow (references/verify.md)" }
   },
+  {
+    id: "critical-journeys", layer: "verification", label: "Every critical user journey has an end-to-end test",
+    evaluate: ({ journeys }) => journeys === undefined ? { status: "unmeasured", detail: "journeys not read" }
+      : !journeys?.critical ? { status: "unmet", detail: "no feature map journey is marked critical",
+        next: "run the onboard skill: it drafts each critical journey in openspec/feature-map.json (preconditions, outcomes, e2e test) for the user to confirm" }
+        : journeys.gaps.length ? { status: "unmet",
+          detail: `${journeys.gaps.length} of ${journeys.critical} critical journey(s) lack ${journeys.gaps.slice(0, 3).map((row) => `${row.id} (${row.missing.join(", ")})`).join(", ")}`,
+          next: "give each critical journey its expected outcomes and an end-to-end test that exists (Playwright, Cypress, an API suite)" }
+          : { status: "met", detail: `${journeys.critical} critical journey(s), each with an end-to-end test` }
+  },
+  {
+    id: "test-environment", layer: "verification", label: "A reproducible test environment starts on demand",
+    evaluate: ({ environment }) => environment === undefined ? { status: "unmeasured", detail: "test environment not read" }
+      : environment ? { status: "met", detail: `${environment.source} (${environment.kind})` }
+        : { status: "unmet", detail: "no docker-compose.test.yml, testcontainers, devcontainer, or test:env script",
+          next: "add docker-compose.test.yml (or testcontainers) that starts the app's services with seeded test data, never production" }
+  },
+  {
+    id: "invariant-properties", layer: "verification", label: "Business invariants are tested with generated inputs",
+    evaluate: ({ properties }) => properties === undefined ? { status: "unmeasured", detail: "invariants not read" }
+      : properties === null ? { status: "unmeasured", detail: "no domain invariant is declared" }
+        : properties.missing.length ? { status: "unmet",
+          detail: `${properties.missing.length} of ${properties.invariants} invariant(s) without a property-based test: ${properties.missing.slice(0, 3).join(", ")}`,
+          next: "test each invariant with a property library (fast-check, hypothesis, rapid, jqwik, proptest) and name that test in the invariant" }
+          : { status: "met", detail: `${properties.invariants} invariant(s), each with a property-based test` }
+  },
   lane("coverage", "verification", "Coverage or CRAP ratchets", "crap", ["coverage"]),
   lane("mutation", "verification", "Mutation testing ratchets", "automated-mutation"),
   ui("ui-rendered", "verification", "The UI is checked rendered in a browser", "rendered",
@@ -245,7 +483,7 @@ export const CRITERIA = Object.freeze([
     "add an accessibility check on rendered pages (@axe-core/playwright, jest-axe, or pa11y) as a " +
     "'test:accessibility' script; Prove runs it as the accessibility provider"),
   {
-    id: "lessons", layer: "prose", label: "Every recurring lesson has a check or a recorded judgment",
+    id: "lessons", layer: "feedback", label: "Every recurring lesson has a check or a recorded judgment",
     evaluate: ({ lessons }) => !lessons ? { status: "unmeasured", detail: "lessons not read" }
       : lessons.pending === 0 ? { status: "met", detail: `${lessons.recurring} recurring lesson(s), none prose-only` }
         : { status: "unmet", detail: `${lessons.pending} of ${lessons.recurring} recurring lesson(s) without a check`,
@@ -265,11 +503,14 @@ export const CRITERIA = Object.freeze([
           : { status: "unmet", detail: `${rules.prose} of ${rules.registered} rule(s) are prose only`,
             next: "enforce each prose-only rule with a test, lint rule, or type, or record judgment: <why>" }
   },
+  ...PROSE_CRITERIA,
   ui("ui-design-doc", "prose", "UI rules live in one DESIGN.md", "design",
     "write DESIGN.md (direction, tokens, components, states) so agents follow one source; skill " +
     "ux-ui-principles can extract it from the code"),
+  ...REVIEW_CRITERIA,
+  ...FEEDBACK_CRITERIA,
   {
-    id: "incident-regressions", layer: "review", label: "Every closed incident names a regression test that exists",
+    id: "incident-regressions", layer: "feedback", label: "Every closed incident names a regression test that exists",
     evaluate: ({ incidents }) => incidents === undefined || incidents === null
       ? { status: "unmeasured", detail: "no openspec/incidents records" }
       : incidents.closed === 0 ? { status: "unmeasured", detail: `${incidents.total} incident(s), none closed` }
@@ -305,7 +546,8 @@ export const CRITERIA = Object.freeze([
 ]);
 
 /**
- * @param {{ lanes?: Record<string, string>, statuses?: Record<string, string>, configured?: boolean, findings?: Record<string, number>, featureMap?: { features: number, issues?: number } | null,
+ * @param {{ lanes?: Record<string, string>, statuses?: Record<string, string>, configured?: boolean, findings?: Record<string, number>, featureMap?: { features: number, issues?: number, domains?: number } | null,
+ *   settings?: Record<string, number | string | null>, unscanned?: Record<string, boolean>, domains?: number,
  *   lessons?: { recurring: number, pending: number } | null,
  *   rules?: { registered: number, prose: number, issues?: number, unregistered?: number } | null,
  *   incidents?: { total: number, closed: number, missing: string[] } | null,
@@ -313,7 +555,8 @@ export const CRITERIA = Object.freeze([
  *   ui?: { present: boolean, framework?: string | null, uiFiles?: number } & Record<string, any> | null }} facts
  */
 export function pyramidReadiness(facts = {}) {
-  const criteria = CRITERIA.map(({ id, layer, label, evaluate }) => ({ id, layer, label, why: WHY[id], ...evaluate(facts) }));
+  const criteria = CRITERIA.map(({ id, layer, label, sublayer, evaluate }) => ({ id, layer, label,
+    ...(sublayer ? { sublayer } : {}), why: WHY[id], ...evaluate(facts) }));
   const layers = LAYERS.map((layer) => {
     const rows = criteria.filter((row) => row.layer === layer && row.status !== "not-applicable");
     const met = rows.filter((row) => row.status === "met").length;
@@ -346,7 +589,7 @@ export function readinessText(value) {
   // Debt rows of an unconfigured lane only repeat the setup gap.
   const shown = (row) => !setup.has(row.id) && !(setup.size && row.status === "unmeasured" && row.id.endsWith("-clear"));
   for (const row of value.criteria.filter((row) => !["met", "not-applicable"].includes(row.status) && shown(row)))
-    lines.push(`  - [${row.layer}] ${row.label}: ${row.status}, ${row.detail}${
+    lines.push(`  - [${row.layer}${row.sublayer ? `/${row.sublayer}` : ""}] ${row.label}: ${row.status}, ${row.detail}${
       row.status === "unmet" && row.why ? `\n      why: ${row.why}` : ""}${row.next ? `\n      next: ${row.next}` : ""}`);
   if (value.focus) lines.push(`Focus: ${value.focus.layer}; ${value.focus.next}`);
   if (value.onboarding) lines.push(...onboardingLines(value));

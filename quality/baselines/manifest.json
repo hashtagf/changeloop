@@ -110,6 +110,248 @@
           "repositoryCommit": "8aeb82ff2802d89057a5aa14cfa847dcb4c01fd1"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-28T18:10:51.044Z",
+      "decisionRef": "user-continue-all",
+      "reason": "codebase-layer-strength landed: record today's codebase findings as the baseline (debt does not block; growth fails)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "lint",
+          "target": "quality/baselines/root/lint-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "type-check",
+          "target": "quality/baselines/root/type-check-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "nesting-depth",
+          "target": "quality/baselines/root/nesting-depth-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:ac61160c2f687d97483899194d11322ae7f2d403e1f7e2965f969808aa5286d6"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "workaround-comments",
+          "target": "quality/baselines/root/workaround-comments-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "module-boundaries",
+          "target": "quality/baselines/root/module-boundaries-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "data-domains",
+          "target": "quality/baselines/root/data-domains-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "domain-invariants",
+          "target": "quality/baselines/root/domain-invariants-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "api-contracts",
+          "target": "quality/baselines/root/api-contracts-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "import-cycles",
+          "target": "quality/baselines/root/import-cycles-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "shared-sdk",
+          "target": "quality/baselines/root/shared-sdk-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "feature-ownership",
+          "target": "quality/baselines/root/feature-ownership-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "dead-code",
+          "target": "quality/baselines/root/dead-code-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "reference-implementations",
+          "target": "quality/baselines/root/reference-implementations-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "function-size",
+          "target": "quality/baselines/root/function-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:5c123766b86034b8445452d5fc28b27587c4e1fe346cfb25198533d09e8f0f38"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "cognitive-complexity",
+          "target": "quality/baselines/root/cognitive-complexity-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:d81d651c9411af74015a35da76c85199f0baa1bd773159246659162478b7324f"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        },
+        {
+          "repository": "root",
+          "capability": "automated-mutation",
+          "target": "quality/baselines/root/automated-mutation-v1.json",
+          "tool": {
+            "name": "generic-mutation-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1c04783f3e701ed852f618ecf430827a8fa4b0dcf3335a3e1c4a3d7c46c33c50"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-28T18:28:37.419Z",
+      "decisionRef": "user-continue-all",
+      "reason": "static-layer-strength landed: record the secret-scan baseline (0 findings)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "secret-scan",
+          "target": "quality/baselines/root/secret-scan-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
+        }
+      ]
     }
   ]
 }

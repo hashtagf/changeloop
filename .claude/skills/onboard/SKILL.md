@@ -14,16 +14,16 @@ user decides what becomes binding.
 2. Quality: `cloop quality discover`, then `cloop quality init --write` when the
    config is missing (`references/multi-repository.md`); offer
    `test-commands`, or `test-setup` via `/change`.
-3. Baselines: `cloop quality run`; ask once whether today's findings become
-   the baseline; after yes run
+3. Baselines: `cloop quality run`; ask once to baseline today's findings;
+   on yes run
    `cloop quality baseline --write --decision-ref <answer> --reason <why>`.
 4. Feature map: draft 5–20 user-facing features per
    `references/feature-map-guide.md`; the user edits them.
-5. Module boundaries (optional): show discovery's
-   `proposals.module-boundaries`; add its `provider` if the user agrees.
-6. Lessons: offer each warned lesson's `adoption.draft` through `/change`.
-7. Guides (`references/guides.md`): agent guide to `claude-md`, draft
-   `REVIEW.md`, offer `SECURITY.md` once.
+5. Codebase, static, verification (`references/codebase-guide.md`):
+   domains, SDKs, boundaries, tool lanes, journeys, test environment.
+6. Lessons: offer each `adoption.draft`; fill each Enforced by cell.
+7. Guides (`references/guides.md`): agent guide, `REVIEW.md` risk levels,
+   `SECURITY.md`, ADRs, runbooks.
 8. Rules: draft `quality/rule-enforcement.json` per
    `references/rule-registry-guide.md`; the user confirms each layer.
 9. UI and `verify` rows: `references/ui-readiness-guide.md`,
@@ -39,10 +39,10 @@ Without `cloop init`: skip doctor and lessons; Prove enforces nothing until init
 
 ## References
 
-- `references/feature-map-guide.md` — choosing features and the JSON shape.
+- `references/feature-map-guide.md` — features and JSON shape.
+- `playbook/engineering-playbook.md` — team playbook (Thai `.th.md`).
+- `references/guides.md`, `references/verify.md`.
 - `references/rule-registry-guide.md` — pyramid layers, registry.
 - `references/ui-readiness-guide.md` — UI rows.
 - `references/multi-repository.md` — many repositories.
-- `references/guides.md` — project guides.
-- `references/verify.md` — verify skill.
 - `references/fast-checks.md` — fast checks.

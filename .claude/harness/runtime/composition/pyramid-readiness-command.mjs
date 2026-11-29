@@ -3,7 +3,7 @@
 // feature map, recurring lessons, the rule registry, and archived outcomes.
 // Read-only; the criteria live in quality/pyramid-readiness.mjs, shared with
 // Change Loop's own repository scorecard.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pyramidReadiness, readinessText } from "../quality/pyramid-readiness.mjs";
 import { ruleRegistrySummary } from "../quality/rule-registry.mjs";
@@ -15,11 +15,83 @@ import { typeCheckExemption } from "../quality/quality-discovery.mjs";
 import { verifyFacts } from "../quality/verify-readiness.mjs";
 import { knownTestFileCount } from "../quality/test-gap-discovery.mjs";
 import { discoverRepositoryQuality } from "../quality/quality-discovery.mjs";
+import { laneThreshold } from "../quality/quality-policy.mjs";
+import { laneFile, lanesOf } from "../quality/quality-lanes.mjs";
+import { journeyFacts, propertyFacts, testEnvironment } from "../quality/verification-readiness.mjs";
+import { decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../quality/prose-readiness.mjs";
+import { reviewPolicyFacts } from "../quality/review-readiness.mjs";
+import { lessonEnforcementFacts, repeatMistakeFacts } from "../quality/feedback-readiness.mjs";
+import { sourceFiles } from "../quality/source-scan.mjs";
+import { QUALITY_RESULT_RELATIVE } from "../quality/quality-runtime.mjs";
+
+// A module-boundaries lane that lets every module import every other one
+// has no direction; a built-in lane's allow list says which it is.
+function boundaryDirection(provider) {
+  if (!(provider.kind === "builtin" && provider.adapter === "module-boundaries")) return undefined;
+  const names = (provider.modules || []).map((module) => module.name);
+  if (names.length < 2) return "directed";
+  return names.every((name) => names.every((other) => other === name || (provider.allow?.[name] || []).includes(other)))
+    ? "undirected" : "directed";
+}
+
+// The loosest of two applied settings: unknown (null) and undirected win.
+function looser(current, next) {
+  if (current === undefined) return next;
+  if (current === null || next === null) return null;
+  if (current === "undirected" || next === "undirected") return "undirected";
+  return typeof current === "number" && typeof next === "number" ? Math.max(current, next) : current;
+}
+
+// Each codebase lane's applied threshold and the lanes whose latest result
+// read no file, project-wide and per repository, from the quality config.
+function laneSettings(root) {
+  let config;
+  try { config = JSON.parse(readFileSync(join(root, "quality", "foundation-quality.json"), "utf8")); }
+  catch { return { settings: undefined, unscanned: {}, repositories: {} }; }
+  const settings = {};
+  const unscanned = {};
+  const repositories = {};
+  for (const repository of config.repositories || []) {
+    const own = repositories[repository.id] = { settings: {}, unscanned: {} };
+    for (const { key, capability, provider } of lanesOf(repository)) {
+      const applied = capability === "module-boundaries" ? boundaryDirection(provider)
+        : laneThreshold(capability, provider, config.policy);
+      if (applied !== undefined) {
+        own.settings[capability] = looser(own.settings[capability], applied);
+        settings[capability] = looser(settings[capability], applied);
+      }
+      const result = attempt(() => JSON.parse(readFileSync(join(root, QUALITY_RESULT_RELATIVE, repository.id, `${laneFile(key)}.json`), "utf8")));
+      if (result?.scanned === 0) { own.unscanned[capability] = true; unscanned[capability] = true; }
+    }
+  }
+  return { settings, unscanned, repositories };
+}
 
 // Criteria that do not apply to a repository, by capability.
-function exemptions(path) {
+function exemptions(path, root = path) {
   const typeCheck = attempt(() => typeCheckExemption(path));
-  return typeCheck ? { "type-check": typeCheck } : {};
+  const contracts = attempt(() => apiContractPresent(path, root));
+  return { ...(typeCheck ? { "type-check": typeCheck } : {}),
+    ...(contracts === false ? { "api-compatibility": "no OpenAPI file and no domain contract" } : {}) };
+}
+
+// Whether a repository has an API contract a breaking change could violate:
+// any YAML or JSON file whose top level declares `openapi` or `swagger`
+// (within a bounded scan), or a domain contract in its own or the
+// project-wide feature map.
+function apiContractPresent(path, root = path) {
+  const maps = [readProjectFeatureMap(path), path === root ? null : attempt(() => readProjectFeatureMap(root))];
+  if (maps.some((map) => map?.domains?.some((domain) => Array.isArray(domain.contract) && domain.contract.length))) return true;
+  // Likely spec names first, then the rest; a top-level key only (column 0
+  // in YAML after comments, any top-level key position in JSON).
+  const files = sourceFiles(path, {}, [".yaml", ".yml", ".json"]);
+  const ranked = [...files.filter((file) => /openapi|swagger|api/i.test(file)), ...files.filter((file) => !/openapi|swagger|api/i.test(file))];
+  return ranked.slice(0, 5000).some((file) => {
+    const text = attempt(() => readFileSync(join(path, file), "utf8").slice(0, 8192)) || "";
+    if (file.endsWith(".json")) return /^\s*\{[\s\S]*?"(?:openapi|swagger)"\s*:\s*"\d/.test(text) &&
+      Boolean(attempt(() => { const value = JSON.parse(readFileSync(join(path, file), "utf8")); return value.openapi || value.swagger; }));
+    return /^(?:openapi|swagger)\s*:\s*["']?\d/m.test(text);
+  });
 }
 import {
   readProjectFeatureMap, validateProjectFeatureMap
@@ -37,6 +109,61 @@ function attempt(read) {
   try { return read(); } catch { return undefined; }
 }
 
+// The prose facts read from the project's documents.
+function proseFacts(root, map) {
+  return { guideMap: attempt(() => guideMapFacts(root)),
+    domainLanguage: map === undefined ? undefined : attempt(() => domainLanguageFacts(map)) ?? null,
+    decisions: attempt(() => decisionRecords(root)) ?? null,
+    security: attempt(() => securityGuide(root)) ?? false,
+    runbooks: attempt(() => runbookFacts(root)),
+    reviewPolicy: attempt(() => reviewPolicyFacts(root)) ?? null };
+}
+
+// The verification facts read from project files and the feature map.
+function verificationFacts(root, map) {
+  const known = map !== undefined;
+  return { verify: attempt(() => verifyFacts(root)),
+    journeys: known ? attempt(() => journeyFacts(root, map)) ?? null : undefined,
+    environment: attempt(() => testEnvironment(root)) ?? null,
+    properties: known ? attempt(() => propertyFacts(root, map)) ?? null : undefined };
+}
+
+function featureMapFacts(root, map) {
+  if (map === undefined || !map) return map;
+  return { features: Array.isArray(map.features) ? map.features.length : 0,
+    domains: Array.isArray(map.domains) ? map.domains.length : 0,
+    issues: validateProjectFeatureMap(map, { exists: (path) => existsSync(join(root, path)) }).length };
+}
+
+function lessonFacts(lessons) {
+  return Array.isArray(lessons) ? { recurring: lessons.length,
+    pending: lessons.filter((lesson) => PENDING_LESSONS.has(lesson.status)).length } : null;
+}
+
+function ruleFacts(registry) {
+  if (registry === undefined || !registry) return registry;
+  return { registered: registry.rules, prose: registry.proseOnly.length, issues: registry.registryIssues.length,
+    unregistered: registry.unregistered.length };
+}
+
+function outcomeFacts(changes) {
+  if (!Array.isArray(changes)) return null;
+  return { archived: changes.length,
+    measured: changes.filter((change) => change.firstProofPass !== null).length,
+    firstProofPasses: changes.filter((change) => change.firstProofPass === true).length,
+    escapedDefects: changes.reduce((total, change) => total + (change.escapedDefects || 0), 0) };
+}
+
+// A sibling repository's own UI, exemptions, verify route, and test
+// environment; the control root's row reuses the project's.
+function repositoryOwnFacts(repository, facts, root) {
+  if (!repository) return { ui: undefined, notApplicable: facts.notApplicable, verify: facts.verify, environment: facts.environment };
+  if (repository.type === "root")
+    return { ui: { perRepository: true }, notApplicable: facts.notApplicable, verify: facts.verify, environment: facts.environment };
+  return { ui: attempt(() => uiReadinessFacts(repository.path)), notApplicable: exemptions(repository.path, root),
+    verify: attempt(() => verifyFacts(repository.path)), environment: attempt(() => testEnvironment(repository.path)) ?? null };
+}
+
 // Layers a single repository owns; prose and review stay project-wide.
 const REPOSITORY_LAYERS = ["codebase", "static", "verification"];
 
@@ -47,7 +174,11 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
     const lessons = attempt(() => lessonsValue())?.lessons;
     const registry = attempt(() => ruleRegistrySummary(root));
     const changes = attempt(() => outcomesValue())?.changes;
+    const applied = laneSettings(root);
     return {
+      settings: applied.settings,
+      unscanned: applied.unscanned,
+      repositorySettings: applied.repositories,
       notApplicable: exemptions(root),
       // Without a quality config every lane routes to one onboarding pass.
       configured: existsSync(join(root, "quality", "foundation-quality.json")),
@@ -57,27 +188,17 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
       histories: quality?.histories || {},
       // Counted only where there is no test lane: the readiness row names "no tests".
       testFiles: quality?.lanes?.test ? null : attempt(() => testFilesOf(root)) ?? null,
-      verify: attempt(() => verifyFacts(root)),
-      featureMap: map === undefined ? undefined : map && {
-        features: Array.isArray(map.features) ? map.features.length : 0,
-        issues: validateProjectFeatureMap(map, { exists: (path) => existsSync(join(root, path)) }).length
-      },
-      lessons: Array.isArray(lessons) ? {
-        recurring: lessons.length,
-        pending: lessons.filter((lesson) => PENDING_LESSONS.has(lesson.status)).length
-      } : null,
-      rules: registry === undefined ? undefined : registry && {
-        registered: registry.rules, prose: registry.proseOnly.length, issues: registry.registryIssues.length,
-        unregistered: registry.unregistered.length
-      },
+      ...verificationFacts(root, map),
+      ...proseFacts(root, map),
+      featureMap: featureMapFacts(root, map),
+      lessons: lessonFacts(lessons),
+      rules: ruleFacts(registry),
       incidents: attempt(() => incidentSummary(root)),
       ui: uiFacts || attempt(() => uiReadinessFacts(root)),
-      outcomes: Array.isArray(changes) ? {
-        archived: changes.length,
-        measured: changes.filter((change) => change.firstProofPass !== null).length,
-        firstProofPasses: changes.filter((change) => change.firstProofPass === true).length,
-        escapedDefects: changes.reduce((total, change) => total + (change.escapedDefects || 0), 0)
-      } : null
+      outcomes: outcomeFacts(changes),
+      // A failed read stays undefined ("not read"), never "no lessons".
+      lessonEnforcement: attempt(() => lessonEnforcementFacts(root)),
+      repeatMistakes: Array.isArray(changes) ? repeatMistakeFacts(changes) : undefined
     };
   }
 
@@ -90,14 +211,13 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
     const paths = new Map((catalog?.repositories || []).map((row) => [row.id, row]));
     return Object.entries(quality?.repositories || {}).map(([id, own]) => {
       const repository = paths.get(id);
-      const ui = !repository ? undefined : repository.type === "root" ? { perRepository: true }
-        : attempt(() => uiReadinessFacts(repository.path));
       // The feature map is project-wide; a repository row judges its lanes and UI.
-      const value = pyramidReadiness({ ...facts, featureMap: undefined, ui, configured: true,
-        notApplicable: repository && repository.type !== "root" ? exemptions(repository.path) : facts.notApplicable,
+      // Domains are project-wide too, but every repository is judged against them.
+      const value = pyramidReadiness({ ...facts, featureMap: undefined, domains: facts.featureMap?.domains ?? 0, configured: true,
+        ...repositoryOwnFacts(repository, facts, root),
         lanes: own.lanes, findings: own.findings, statuses: own.statuses, histories: own.histories || {},
-        testFiles: own.lanes?.test || !repository ? null : attempt(() => testFilesOf(repository.path)) ?? null,
-        verify: repository && repository.type !== "root" ? attempt(() => verifyFacts(repository.path)) : facts.verify });
+        settings: facts.repositorySettings?.[id]?.settings, unscanned: facts.repositorySettings?.[id]?.unscanned || {},
+        testFiles: own.lanes?.test || !repository ? null : attempt(() => testFilesOf(repository.path)) ?? null });
       return { id, onboardedAt: own.onboardedAt || null,
         layers: value.layers.filter((layer) => REPOSITORY_LAYERS.includes(layer.layer))
           .map(({ layer, percent, met, measured }) => ({ layer, percent, met, measured })),

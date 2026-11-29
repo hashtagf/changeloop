@@ -121,10 +121,14 @@ test("readiness reports each onboarded repository and proposes the next ones", (
   assert.deepEqual(value.onboarding.candidates.map((row) => row.id), ["search", "billing"]);
   assert.deepEqual(value.repositories.map((row) => row.id), ["docs"]);
   const codebase = value.repositories[0].layers.find((layer) => layer.layer === "codebase");
-  // file-size, nesting, and duplication ratchet and are clear, and the
-  // repository's own tokens.css counts; one source directory gets no
-  // module-boundaries lane.
-  assert.deepEqual([codebase.met, codebase.measured], [7, 8]);
+  // Discovery's tool-free lanes (file and function size, complexity, nesting,
+  // copies, import cycles, dead code) ratchet, and all but dead code are
+  // clear: nothing imports src/index.js or App.jsx. The repository's own
+  // tokens.css counts. Unmet: no data domains, and no lane yet for
+  // invariants, contracts, SDKs, feature ownership, references, or module
+  // boundaries (one source directory).
+  assert.deepEqual([codebase.met, codebase.measured], [14, 22]);
+
   const text = readinessText(value);
   assert.match(text, /Repositories onboarded: 1\/3/);
   assert.match(text, /Onboard next \(ask the user which\):\n  search: 1 change/);

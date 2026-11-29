@@ -47,6 +47,68 @@ export function validateProjectFeatureMap(map, { exists = null } = {}) {
       if (!/[*?]/.test(literal) && !exists(literal)) issues.push(`${label}: paths entry does not exist: ${path}`);
     }
   }
+  issues.push(...domainIssues(map), ...journeyIssues(map));
+  return issues;
+}
+
+// A feature's journey: { critical, preconditions, outcomes, e2e }.
+function journeyIssues(map) {
+  return map.features.flatMap((feature, index) => feature?.journey === undefined ? []
+    : oneJourneyIssues(feature.journey, `${text(feature?.id) || `features[${index}]`}: journey`));
+}
+
+const stringList = (value) => Array.isArray(value) && value.every((item) => text(item));
+
+function oneJourneyIssues(journey, label) {
+  if (!journey || typeof journey !== "object" || Array.isArray(journey)) return [`${label} must be an object`];
+  const issues = journey.critical === undefined || typeof journey.critical === "boolean" ? []
+    : [`${label}.critical must be true or false`];
+  for (const field of ["preconditions", "outcomes", "e2e"])
+    if (journey[field] !== undefined && !stringList(journey[field])) issues.push(`${label}.${field} must be a list of non-empty strings`);
+  return issues;
+}
+
+const DOMAIN_FIELDS = new Set(["id", "name", "summary", "paths", "api", "contract", "data", "invariants", "references"]);
+const pathList = (value) => Array.isArray(value) && value.every((path) => text(path));
+
+// Optional data domains, shared SDKs, references, and ignore globs: the codebase
+// layer's declarations. Each piece of data has exactly one owning domain.
+function domainIssues(map) {
+  const issues = [];
+  if (map.domains !== undefined && !Array.isArray(map.domains)) return ["domains must be a list"];
+  const domainIds = new Set();
+  const owners = new Map();
+  for (const [index, domain] of list(map.domains).entries()) {
+    const label = `domain ${text(domain?.id) || `domains[${index}]`}`;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(text(domain?.id))) issues.push(`${label}: id must be kebab-case`);
+    else if (domainIds.has(domain.id)) issues.push(`${label}: duplicate id`);
+    domainIds.add(domain?.id);
+    for (const field of Object.keys(domain || {}))
+      if (!DOMAIN_FIELDS.has(field)) issues.push(`${label}: unknown field '${field}'`);
+    if (!list(domain?.paths).length || !pathList(domain.paths)) issues.push(`${label}: paths must list the code it owns`);
+    for (const field of ["api", "contract"])
+      if (domain?.[field] !== undefined && !pathList(domain[field])) issues.push(`${label}: ${field} must be a list of paths`);
+    for (const entry of list(domain?.data)) {
+      const name = typeof entry === "string" ? entry : text(entry?.name);
+      if (!name) { issues.push(`${label}: each data entry needs a name`); continue; }
+      if (owners.has(name)) issues.push(`${label}: data '${name}' is already owned by domain ${owners.get(name)}; one owner per data`);
+      else owners.set(name, domain.id);
+    }
+    for (const invariant of list(domain?.invariants))
+      if (!text(invariant?.id) || !text(invariant?.statement) || (invariant.tests !== undefined && !Array.isArray(invariant.tests)))
+        issues.push(`${label}: each invariant needs id, statement, and a tests list`);
+  }
+  for (const [index, feature] of map.features.entries())
+    if (feature?.domain !== undefined && !domainIds.has(feature.domain))
+      issues.push(`${text(feature?.id) || `features[${index}]`}: domain '${feature.domain}' is not declared`);
+  for (const sdk of list(map.sdks))
+    if (!text(sdk?.id) || !pathList(sdk?.paths) || !list(sdk?.forbids).length || !pathList(sdk.forbids))
+      issues.push(`sdk ${text(sdk?.id) || "(no id)"}: needs id, paths, and the imports it forbids`);
+  for (const reference of [...list(map.references), ...list(map.domains).flatMap((domain) => list(domain?.references))])
+    if (!text(reference?.path)) issues.push("each reference needs a path");
+    else if (reference.domain !== undefined && !domainIds.has(reference.domain))
+      issues.push(`reference ${reference.path}: domain '${reference.domain}' is not declared`);
+  if (map.ignore !== undefined && !pathList(map.ignore)) issues.push("ignore must be a list of globs");
   return issues;
 }
 

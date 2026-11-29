@@ -17,8 +17,20 @@ import { pyramidReadiness } from "../../.claude/harness/runtime/quality/pyramid-
 import { incidentSummary } from "../../.claude/harness/runtime/quality/incident-records.mjs";
 import { createOutcomesRuntime } from "../../.claude/harness/runtime/observability/outcomes-runtime.mjs";
 import { uiReadinessFacts } from "../../.claude/harness/runtime/quality/ui-readiness.mjs";
-import { enforcedLessons, enforcementKind } from "../../.claude/harness/runtime/observability/lessons-runtime.mjs";
+import { enforcedLessons } from "../../.claude/harness/runtime/observability/lessons-runtime.mjs";
+import { enforcementKind } from "../../.claude/harness/runtime/contracts/lesson-enforcement.mjs";
 import { COVERAGE_BASELINE } from "./coverage-ratchet.mjs";
+import { CODEBASE, allCode } from "./repository-codebase.mjs";
+import { secretScanFindings } from "../../.claude/harness/runtime/quality/secret-scan.mjs";
+import { journeyFacts, propertyFacts, testEnvironment } from "../../.claude/harness/runtime/quality/verification-readiness.mjs";
+import {
+  decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide
+} from "../../.claude/harness/runtime/quality/prose-readiness.mjs";
+import { reviewPolicyFacts } from "../../.claude/harness/runtime/quality/review-readiness.mjs";
+import { lessonEnforcementFacts, repeatMistakeFacts } from "../../.claude/harness/runtime/quality/feedback-readiness.mjs";
+import { FINDINGS_ADAPTERS } from "../../.claude/harness/runtime/quality/findings-ratchet.mjs";
+import { laneThreshold } from "../../.claude/harness/runtime/quality/quality-policy.mjs";
+import { validateProjectFeatureMap } from "../../.claude/harness/runtime/workflow/validation/project-feature-map.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../..");
@@ -127,6 +139,7 @@ export function repositoryOutcomes(root) {
     }
   }).outcomesValue().changes;
   return {
+    changes,
     archived: changes.length,
     measured: changes.filter((change) => change.firstProofPass !== null).length,
     firstProofPasses: changes.filter((change) => change.firstProofPass === true).length,
@@ -134,10 +147,45 @@ export function repositoryOutcomes(root) {
   };
 }
 
+// A recorded baseline counts only while the lane's configuration still matches it.
+function laneState(root, provider, baselinePath) {
+  if (!existsSync(join(root, baselinePath))) return "no-baseline";
+  const current = FINDINGS_ADAPTERS["generic-findings-json"].run({ repository: { id: "root", path: root }, provider,
+    inputs: { report: "{\"findings\":[]}" } }).tool.configDigest;
+  return readJson(root, baselinePath).tool?.configDigest === current ? "ratcheting" : "incompatible";
+}
+
+// The codebase layer's lanes, measured live (they take about a second): a
+// lane ratchets once its consumer baseline is recorded, and each declares
+// the threshold readiness compares with the floor.
+const repositorySecrets = (root) => secretScanFindings(root, {}, { files: allCode(root) }).length;
+
+export function codebaseFacts(root) {
+  const config = existsSync(join(root, "quality/foundation-quality.json")) ? readJson(root, "quality/foundation-quality.json") : null;
+  const providers = config?.repositories?.find((row) => row.id === "root")?.providers || {};
+  const lanes = {};
+  const findings = {};
+  const settings = {};
+  // The codebase lanes, and the static lanes this repository configures.
+  for (const capability of [...Object.keys(CODEBASE), "secret-scan"].filter((name) => providers[name])) {
+    lanes[capability] = laneState(root, providers[capability], `quality/baselines/root/${capability}-v1.json`);
+    findings[capability] = capability === "secret-scan" ? repositorySecrets(root) : CODEBASE[capability](root).length;
+    const threshold = laneThreshold(capability, providers[capability], config.policy);
+    if (threshold !== undefined) settings[capability] = threshold;
+  }
+  return { lanes, findings, settings };
+}
+
 export function repositoryReadiness(root, card) {
   const ratcheting = "ratcheting";
+  const projectMap = existsSync(join(root, "openspec/feature-map.json")) ? readJson(root, "openspec/feature-map.json") : null;
   const featureMap = existsSync(join(root, "docs/feature-map.json"))
-    ? { features: (readJson(root, "docs/feature-map.json").features || []).length } : null;
+    ? { features: (readJson(root, "docs/feature-map.json").features || []).length,
+      domains: (projectMap?.domains || []).length,
+      issues: projectMap ? validateProjectFeatureMap(projectMap, { exists: (path) => existsSync(join(root, path)) }).length : 0 }
+    : null;
+  const codebase = codebaseFacts(root);
+  const outcomes = repositoryOutcomes(root);
   const mutationBaselines = existsSync(join(root, "quality/baselines"))
     ? readdirSync(join(root, "quality/baselines")).filter((name) => /mutation/.test(name)).length : 0;
   return pyramidReadiness({
@@ -148,19 +196,33 @@ export function repositoryReadiness(root, card) {
       duplication: ratcheting, "module-boundaries": ratcheting, lint: ratcheting, "type-check": ratcheting,
       "workaround-comments": ratcheting, test: "configured",
       ...(existsSync(join(root, COVERAGE_BASELINE)) ? { coverage: ratcheting } : {}),
-      ...(mutationBaselines ? { "automated-mutation": ratcheting } : {})
+      ...(mutationBaselines ? { "automated-mutation": ratcheting } : {}),
+      ...codebase.lanes
     },
+    settings: codebase.settings,
     // run-all.sh is the test lane; on a green build it passed.
     statuses: { test: "pass" },
     // Change Loop verifies itself end to end in disposable consumer projects.
     verify: existsSync(join(root, ".claude/tests/e2e")) ? { source: ".claude/tests/e2e", kind: "directory" } : null,
+    journeys: journeyFacts(root, projectMap),
+    environment: testEnvironment(root),
+    properties: propertyFacts(root, projectMap),
+    guideMap: guideMapFacts(root),
+    domainLanguage: domainLanguageFacts(projectMap),
+    decisions: decisionRecords(root),
+    security: securityGuide(root),
+    runbooks: runbookFacts(root),
+    reviewPolicy: reviewPolicyFacts(root),
     // On a green build the committed baseline equals the code.
     findings: {
-      "file-size": card.code.filesOverSizeCeiling, "nesting-depth": card.code.filesNestedOverLimit,
-      duplication: card.code.duplicateBlocks, "module-boundaries": 0, lint: card.code.lintFindings,
-      "type-check": card.code.typeFindings, "workaround-comments": card.code.workaroundComments
+      "module-boundaries": 0, lint: card.code.lintFindings,
+      "type-check": card.code.typeFindings, "workaround-comments": card.code.workaroundComments,
+      ...codebase.findings
     },
     featureMap,
+    // Formatting, vulnerability, security, and API tools are not run on this
+    // repository (prettier, npm audit, semgrep, oasdiff are not dependencies):
+    // those rows stay not set up rather than claiming a pass.
     lessons: repositoryLessons(root),
     rules: { registered: card.pyramid.rules, prose: card.pyramid.proseOnly.length,
       issues: card.pyramid.registryIssues.length, unregistered: card.pyramid.unregistered.length },
@@ -168,7 +230,10 @@ export function repositoryReadiness(root, card) {
     ui: uiReadinessFacts(root),
     // Archived-change outcomes live in .foundation state: a maintainer's
     // checkout measures them, CI (no state) reports them unmeasured.
-    outcomes: repositoryOutcomes(root)
+    outcomes,
+    lessonEnforcement: lessonEnforcementFacts(root),
+    // A checkout without a change store (CI) has no history to compare.
+    repeatMistakes: outcomes ? repeatMistakeFacts(outcomes.changes) : null
   });
 }
 
@@ -201,7 +266,7 @@ export function markdown(card) {
     ...card.readiness.layers.map((layer, index) => row(`${index + 1} ${layer.layer}`,
       layer.percent === null ? "unmeasured" : `${layer.percent}% (${layer.met}/${layer.measured}; ${layer.total - layer.measured} unmeasured)`)),
     ...card.readiness.criteria.filter((row) => !["met", "not-applicable"].includes(row.status))
-      .map((item) => `- [${item.layer}] ${item.label}: ${item.status}, ${item.detail}`)
+      .map((item) => `- [${item.layer}${item.sublayer ? `/${item.sublayer}` : ""}] ${item.label}: ${item.status}, ${item.detail}`)
   ].join("\n");
 }
 

@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "orders",
+      "name": "Orders",
+      "summary": "Place an order",
+      "paths": [
+        "src/index.js",
+        "src/orders/**"
+      ],
+      "domain": "orders"
+    },
+    {
+      "id": "billing",
+      "name": "Billing",
+      "summary": "Invoice and charge an order",
+      "paths": [
+        "src/billing/**",
+        "src/payments/**"
+      ],
+      "domain": "billing"
+    },
+    {
+      "id": "reporting",
+      "name": "Reporting",
+      "summary": "Summarize the day's revenue",
+      "paths": [
+        "pkg/**"
+      ],
+      "domain": "reporting"
+    }
+  ],
+  "domains": [
+    {
+      "id": "orders",
+      "name": "Orders",
+      "paths": [
+        "src/orders/**"
+      ],
+      "api": [
+        "src/orders/index.js"
+      ],
+      "contract": [
+        "contracts/orders.json"
+      ],
+      "data": [
+        {
+          "name": "orders"
+        }
+      ],
+      "invariants": [
+        {
+          "id": "total-never-negative",
+          "statement": "An order total is never negative",
+          "tests": [
+            "test/orders.test.js"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "create a domain record",
+          "path": "src/orders/create-order.js"
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "name": "Billing",
+      "paths": [
+        "src/billing/**"
+      ],
+      "api": [
+        "src/billing/index.js"
+      ],
+      "contract": [
+        "contracts/billing.json"
+      ],
+      "data": [
+        {
+          "name": "invoices"
+        }
+      ],
+      "invariants": [
+        {
+          "id": "invoice-once",
+          "statement": "An order is invoiced at most once",
+          "tests": [
+            "test/billing.test.js"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "build a document from lines",
+          "path": "src/billing/create-invoice.js"
+        }
+      ]
+    },
+    {
+      "id": "reporting",
+      "name": "Reporting",
+      "paths": [
+        "pkg/**"
+      ],
+      "invariants": [
+        {
+          "id": "report-sums-paid",
+          "statement": "A report sums paid invoices only",
+          "tests": [
+            "tests/test_report.py"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "pattern": "a report function",
+          "path": "pkg/report.py"
+        }
+      ]
+    }
+  ],
+  "sdks": [
+    {
+      "id": "payments",
+      "paths": [
+        "src/payments/**"
+      ],
+      "forbids": [
+        "stripe"
+      ],
+      "reason": "every charge needs an idempotency key"
+    }
+  ]
+}

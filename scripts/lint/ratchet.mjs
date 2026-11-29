@@ -104,7 +104,9 @@ export function typeFindings(root, files) {
 export function codeHealthFindings(texts) {
   const nesting = texts.flatMap(({ path, text }) => nestingIn(path, text))
     .map((finding) => ({ ...finding, count: finding.value }));
-  const duplicates = duplicatesIn(texts).map((finding) => ({ ...finding, count: 1 }));
+  // Identical copies (Type-1), as recorded in this baseline; the codebase
+  // lane in repository-codebase.mjs also finds renamed copies (Type-2).
+  const duplicates = duplicatesIn(texts, undefined, { clones: 1 }).map((finding) => ({ ...finding, count: 1 }));
   return [...nesting, ...duplicates];
 }
 

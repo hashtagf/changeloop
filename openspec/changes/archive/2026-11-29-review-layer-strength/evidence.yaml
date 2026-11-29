@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "risk-levels-readiness",
+      "requirementKey": "risk-levels",
+      "scenario": "มีระดับ high และ path ตรงไฟล์",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "risk-levels-readiness-2",
+      "requirementKey": "risk-levels",
+      "scenario": "path ไม่ตรงไฟล์ใด",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "risk-levels-readiness-3",
+      "requirementKey": "risk-levels",
+      "scenario": "ไม่มีตาราง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "review-policy-readiness",
+      "requirementKey": "review-policy",
+      "scenario": "ทุกระดับมี approval",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "review-policy-readiness-2",
+      "requirementKey": "review-policy",
+      "scenario": "ระดับไม่มี approval",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-approval-readiness",
+      "requirementKey": "critical-approval",
+      "scenario": "มีผู้อนุมัติและ rollback",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-approval-readiness-2",
+      "requirementKey": "critical-approval",
+      "scenario": "ไม่มี rollback",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-approval-readiness-3",
+      "requirementKey": "critical-approval",
+      "scenario": "ไม่มีระดับ critical",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "guide-map-accuracy-readiness",
+      "requirementKey": "guide-map-accuracy",
+      "scenario": "200 บรรทัดพอดี",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "guide-map-accuracy-readiness-2",
+      "requirementKey": "guide-map-accuracy",
+      "scenario": "ไฟล์ใหญ่เกินอ่าน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/review-readiness.test.mjs .claude/harness/tests/prose-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs)"
+      ],
+      "segments": [
+        "node --test .claude/harness/tests/review-readiness.test.mjs .claude/harness/tests/prose-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

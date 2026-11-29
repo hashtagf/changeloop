@@ -13,20 +13,25 @@ import { createPyramidReadinessCommand } from "../runtime/composition/pyramid-re
 import { registryIssues, ruleRegistrySummary } from "../runtime/quality/rule-registry.mjs";
 import { rawColorLiterals, uiReadinessFacts } from "../runtime/quality/ui-readiness.mjs";
 import { verifyFacts } from "../runtime/quality/verify-readiness.mjs";
+import { CODEBASE_CAPABILITIES, STATIC_CAPABILITIES } from "../runtime/quality/findings-ratchet.mjs";
 
-const ALL_LANES = ["file-size", "nesting-depth", "duplication", "module-boundaries", "lint", "type-check",
-  "workaround-comments", "test", "crap", "automated-mutation"];
+const FINDINGS_LANES = ["file-size", "nesting-depth", "duplication", "module-boundaries", "lint", "type-check",
+  "workaround-comments", ...CODEBASE_CAPABILITIES, ...STATIC_CAPABILITIES];
+const ALL_LANES = [...FINDINGS_LANES, "test", "crap", "automated-mutation"];
 const ready = () => ({
   lanes: Object.fromEntries(ALL_LANES.map((lane) => [lane, "ratcheting"])),
-  findings: Object.fromEntries(ALL_LANES.slice(0, 7).map((lane) => [lane, 0])),
+  findings: Object.fromEntries(FINDINGS_LANES.map((lane) => [lane, 0])),
   statuses: { test: "pass" },
   histories: { test: [{ status: "pass", durationMs: 40000, workspaceDigest: "a" },
     { status: "pass", durationMs: 41000, workspaceDigest: "a" }] },
   verify: { source: ".claude/skills/verify", kind: "skill" },
-  featureMap: { features: 6, issues: 0 },
+  featureMap: { features: 6, issues: 0, domains: 3 },
   lessons: { recurring: 2, pending: 0 },
   rules: { registered: 10, prose: 0, issues: 0, unregistered: 0 },
   incidents: { total: 2, closed: 2, missing: [] },
+  guideMap: { guides: 1, problems: [] }, domainLanguage: { domains: 3, unexplained: [] },
+  decisions: { source: "docs/adr", count: 2 }, security: true, runbooks: { applicable: false, source: null },
+  reviewPolicy: { rows: [{ level: "high", paths: ["src/**"], approval: "tech lead" }], unmatched: [], unapproved: [], critical: null },
   outcomes: { archived: 5, measured: 5, firstProofPasses: 4, escapedDefects: 0 }
 });
 
@@ -43,7 +48,7 @@ function project(t, files) {
 test("every layer has criteria, and a fully ready project is 100% everywhere", () => {
   for (const layer of LAYERS) assert.ok(CRITERIA.some((row) => row.layer === layer), layer);
   const value = pyramidReadiness(ready());
-  assert.deepEqual(value.layers.map((layer) => layer.percent), [100, 100, 100, 100, 100]);
+  assert.deepEqual(value.layers.map((layer) => layer.percent), [100, 100, 100, 100, 100, 100]);
   assert.equal(value.focus, null);
 });
 
@@ -55,7 +60,9 @@ test("a ratchet stops growth; clearing the debt is a separate criterion", () => 
   assert.equal(row("file-size").status, "met");
   assert.equal(row("file-size-clear").status, "unmet");
   assert.match(row("file-size-clear").detail, /4 file-size finding\(s\) remain/);
-  assert.equal(value.layers[0].percent, 89);
+  const codebase = value.layers[0];
+  assert.deepEqual([codebase.met, codebase.measured], [codebase.measured - 1, codebase.measured]);
+  assert.equal(codebase.percent, Math.round((codebase.measured - 1) / codebase.measured * 100));
   assert.deepEqual(value.focus, { layer: "codebase", next: row("file-size-clear").next, why: row("file-size-clear").why });
 });
 
@@ -226,7 +233,7 @@ test("a failing fact source leaves its criteria unmeasured instead of failing th
     outcomesValue: () => { throw new Error("broken store"); } });
   const value = command.readinessValue();
   assert.equal(value.criteria.find((row) => row.id === "lessons").status, "unmeasured");
-  assert.equal(value.layers[4].percent, null);
+  assert.equal(value.layers.find((layer) => layer.layer === "review").percent, null);
 });
 
 test("guide rule sentences are imperative prose outside code, tables, and list lead-ins", async () => {

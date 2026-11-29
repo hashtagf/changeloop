@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "feedback-layer-readiness",
+      "requirementKey": "feedback-layer",
+      "scenario": "ชั้นที่ 6",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "feedback-layer-readiness-pretty",
+      "requirementKey": "feedback-layer",
+      "scenario": "ข้อความ pretty",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lesson-enforcement-readiness",
+      "requirementKey": "lesson-enforcement",
+      "scenario": "ทุกบทเรียนชี้ไฟล์ที่มี",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lesson-enforcement-readiness-2",
+      "requirementKey": "lesson-enforcement",
+      "scenario": "บทเรียนไม่มีตัวบังคับ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lesson-enforcement-readiness-3",
+      "requirementKey": "lesson-enforcement",
+      "scenario": "ไม่มี lessons.md",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "repeat-mistakes-readiness",
+      "requirementKey": "repeat-mistakes",
+      "scenario": "ลดลง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "repeat-mistakes-readiness-2",
+      "requirementKey": "repeat-mistakes",
+      "scenario": "เพิ่มขึ้น",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "repeat-mistakes-readiness-3",
+      "requirementKey": "repeat-mistakes",
+      "scenario": "งานน้อย",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/feedback-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs .claude/harness/tests/outcomes-lessons.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/feedback-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs .claude/harness/tests/outcomes-lessons.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs"
+      ]
+    }
+  }
+}

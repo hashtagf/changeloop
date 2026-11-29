@@ -31,6 +31,19 @@ agreement, not against the reviewer's preferences.
 6. **Documentation.** The canonical contract changed first; summaries follow.
    English and Thai pages stay aligned in behavior.
 
+## Risk levels
+
+How closely a person reviews a change depends on what it touches. The
+harness's AI review already scales by risk; this table says which areas need
+a person as well. `cloop quality readiness` checks each path matches files.
+
+| Level | Paths | Approval |
+|---|---|---|
+| low | `docs/**`, `website/**` | AI review; the maintainer reads the final diff at Land |
+| medium | `.claude/skills/**`, `.claude/harness/runtime/quality/**`, `scripts/**` | AI review + maintainer review of evidence |
+| high | `.claude/harness/runtime/evidence/**`, `.claude/harness/runtime/workflow/authority/**`, `install.sh` | AI review at the high tier + maintainer review before Land |
+| critical | `.claude/harness/runtime/workflow/land/**`, `.claude/harness/runtime/workflow/transaction/**` | @hashtagf approves; rollback: Land undo restores the target, or revert the release tag |
+
 ## Severity
 
 | Severity | Meaning | Examples |

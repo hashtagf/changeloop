@@ -113,7 +113,8 @@
           ],
           "inputs": {
             "report": "-"
-          }
+          },
+          "ceiling": 1000
         },
         "nesting-depth": {
           "kind": "builtin",
@@ -126,7 +127,8 @@
           ],
           "inputs": {
             "report": "-"
-          }
+          },
+          "maxDepth": 5
         },
         "duplication": {
           "kind": "builtin",
@@ -139,7 +141,8 @@
           ],
           "inputs": {
             "report": "-"
-          }
+          },
+          "window": 8
         },
         "workaround-comments": {
           "kind": "builtin",
@@ -162,6 +165,152 @@
             "node",
             "scripts/quality/repository-findings.mjs",
             "module-boundaries"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "data-domains": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "data-domains"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "domain-invariants": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "domain-invariants"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "api-contracts": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "api-contracts"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "import-cycles": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "import-cycles"
+          ],
+          "inputs": {
+            "report": "-"
+          },
+          "maxCycles": 0
+        },
+        "shared-sdk": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "shared-sdk"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "feature-ownership": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "feature-ownership"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "dead-code": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "dead-code"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "reference-implementations": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "reference-implementations"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "function-size": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "function-size"
+          ],
+          "inputs": {
+            "report": "-"
+          },
+          "maxLines": 80
+        },
+        "cognitive-complexity": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "cognitive-complexity"
+          ],
+          "inputs": {
+            "report": "-"
+          },
+          "maxComplexity": 15
+        },
+        "secret-scan": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "secret-scan"
           ],
           "inputs": {
             "report": "-"

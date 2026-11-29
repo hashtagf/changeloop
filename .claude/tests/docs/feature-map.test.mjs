@@ -6,8 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 
 import {
-  DOC_PATH, MAP_PATH, REPO_ROOT, main, renderFeatureMap, validateFeatureMap
+  DOC_PATH, MAP_PATH, REPO_ROOT, main, projectFeatureMap, renderFeatureMap, validateFeatureMap
 } from "../../../scripts/docs/feature-map.mjs";
+import { validateProjectFeatureMap } from "../../harness/runtime/workflow/validation/project-feature-map.mjs";
 
 const load = () => JSON.parse(readFileSync(join(REPO_ROOT, MAP_PATH), "utf8"));
 const quiet = { log() {}, error() {} };
@@ -16,6 +17,18 @@ test("the committed feature map is valid and its page is current", () => {
   assert.deepEqual(validateFeatureMap(load()), []);
   assert.equal(readFileSync(join(REPO_ROOT, DOC_PATH), "utf8"), renderFeatureMap(load()));
   assert.equal(main([], REPO_ROOT, quiet), 0);
+});
+
+test("the project map carries owned globs, each feature's domain, and the codebase declarations", () => {
+  const map = load();
+  const project = projectFeatureMap(map);
+  const quality = project.features.find((feature) => feature.id === "consumer-quality");
+  assert.ok(quality.paths.includes(".claude/harness/runtime/quality/**"), "owns globs join the listed code");
+  assert.equal(quality.domain, "quality");
+  assert.deepEqual(project.domains.map((domain) => domain.id).sort(),
+    ["composition", "contracts", "core", "evidence", "observability", "quality", "workflow"]);
+  assert.deepEqual(project.ignore, map.ignore);
+  assert.deepEqual(validateProjectFeatureMap(project), [], "the generated map passes the shipped validator");
 });
 
 test("a command, slash command, state, or group without a feature is reported", () => {

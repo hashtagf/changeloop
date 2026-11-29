@@ -183,11 +183,32 @@ export function duplicationWindow(provider) {
 // logic), and markup that only closes elements (`</div>`, `</template>`,
 // `/>`) never make two blocks look alike: every Vue or HTML screen ends the
 // same way without sharing any code.
+//
+// Lines compare as Type-2 clones (Roy and Cordy): every identifier and
+// literal becomes one token and keywords stay, so a block copied and then
+// renamed (other variable names, other numbers or strings) still matches,
+// while an `if` and a `for` never do. Import and package lines are wiring,
+// not logic, and never count.
+const KEYWORDS = new Set(("if else for while do switch case default break continue return function func def class " +
+  "new this self super try catch finally throw throws raise async await yield import from export const let var " +
+  "static public private protected void true false null nil None True False undefined typeof instanceof in of " +
+  "and or not is lambda pass with as elif except struct interface type enum go defer select chan map range fn " +
+  "mut impl match loop where pub echo foreach end begin unless until module get set fun val when override").split(" "));
+const WIRING = /^(?:import\b|export\s+(?:\*|\{[^}]*\})\s+from\b|from\s+\S+\s+import\b|package\s|use\s|require(?:_relative)?\b|#include\b|using\s)/;
+
+export function normalizedLine(text) {
+  return text
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g, "S")
+    .replace(/\b\d[\w.]*\b/g, "N")
+    .replace(/[A-Za-z_$][\w$]*/g, (word) => KEYWORDS.has(word) || word === "S" || word === "N" ? word : "I");
+}
+
 function significantLines(text) {
   return text.split("\n").map((raw, index) => ({ text: raw.trim().replace(/\s+/g, " "), line: index + 1 }))
     .filter((row) => row.text.length >= 3 && row.text.length <= MAXIMUM_LINE_CHARACTERS &&
       !/^[\s{}()[\];,]*$/.test(row.text) && !/^[\w$][\w$, ]*,?$/.test(row.text) &&
-      !/^(?:<\/[\w.:-]+>\s*)+$|^\/?>$/.test(row.text));
+      !/^(?:<\/[\w.:-]+>\s*)+$|^\/?>$/.test(row.text) && !WIRING.test(row.text))
+    .map((row) => ({ ...row, key: normalizedLine(row.text) }));
 }
 
 // A run of `window` significant lines that appears earlier (in path order, or
@@ -199,16 +220,24 @@ export function duplicationFindings(root, provider) {
     duplicationWindow(provider));
 }
 
-// `files` in path order: [{ path, text }].
-export function duplicatesIn(files, window = DEFAULT_DUPLICATION_WINDOW) {
+// `files` in path order: [{ path, text }]. `clones: 1` compares lines as
+// written (Type-1), for a ratchet whose baseline predates Type-2.
+export function duplicatesIn(files, window = DEFAULT_DUPLICATION_WINDOW, { clones = 2 } = {}) {
+  const field = clones === 1 ? "text" : "key";
   const firstSeen = new Map();
   const duplicateStarts = new Map();
   for (const { path, text } of files) {
     const lines = significantLines(text);
     for (let index = 0; index + window <= lines.length; index += 1) {
-      const key = lines.slice(index, index + window).map((row) => row.text).join("\n");
+      const rows = lines.slice(index, index + window);
+      // A run of same-shaped lines (a constant table, a list of calls) is
+      // data, not a copied block: a window needs at least half its lines distinct.
+      if (new Set(rows.map((row) => row[field])).size * 2 < window) continue;
+      const key = rows.map((row) => row[field]).join("\n");
       const first = firstSeen.get(key);
-      if (!first) { firstSeen.set(key, { path, line: lines[index].line }); continue; }
+      if (!first) { firstSeen.set(key, { path, line: lines[index].line, index }); continue; }
+      // A window matching one it overlaps in the same file is a repetition, not a copy.
+      if (first.path === path && index - first.index < window) continue;
       const starts = duplicateStarts.get(path) || [];
       starts.push({ index, line: lines[index].line, first });
       duplicateStarts.set(path, starts);

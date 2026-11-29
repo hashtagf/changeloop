@@ -154,8 +154,12 @@ state-identity controls.
 ## Findings ratchet
 
 The `lint`, `type-check`, `file-size`, `module-boundaries`,
-`workaround-comments`, `duplication`, and `nesting-depth` capabilities use
-`foundation-findings-v1`: findings keyed by file and rule (`file-size` carries
+`workaround-comments`, `duplication`, and `nesting-depth` capabilities, the
+codebase lanes (`data-domains`, `domain-invariants`, `api-contracts`,
+`import-cycles`, `shared-sdk`, `feature-ownership`, `dead-code`,
+`reference-implementations`, `function-size`, `cognitive-complexity`), and the
+static lanes (`formatting`, `secret-scan`, `dependency-vulnerabilities`,
+`security-scan`, `api-compatibility`) use `foundation-findings-v1`: findings keyed by file and rule (`file-size` carries
 the line count). Existing findings are the baseline under
 `quality/baselines/<repository>/<capability>-v1.json`; a new finding, a grown
 tracked file, or a new file over `policy.findings.fileSizeCeiling` (default
@@ -212,6 +216,70 @@ with `-X pycache_prefix=.foundation/quality/pycache` so bytecode does not change
 the repository status. Tool paths are mapped to repository paths through the
 repository's real path too (macOS reports `/tmp` as `/private/tmp`).
 
+### Codebase lanes
+
+Built-in, tool-free, and approximate (a line or token scan, not a parser);
+a report carries `scanned`, and `scanned: 0` (no file in a language the lane
+reads) makes readiness show the lane unmeasured, never clean. Imports are read
+for JavaScript/TypeScript (with Vue and Svelte), Python, Go, Java/Kotlin, PHP,
+and Ruby, resolving tsconfig/jsconfig `paths` (following relative `extends`),
+SvelteKit `$lib`, Nuxt `~`/`@`, and the lane's `aliases`.
+
+- `function-size` (`function/size/<name>`, `maxLines`, default 80) and
+  `cognitive-complexity` (`function/cognitive/<name>`, `maxComplexity`,
+  default 15, SonarSource's increments: branches, loops, catch, ternaries,
+  runs of like boolean operators, plus nesting). `eslint-complexity-json` reads
+  ESLint's `complexity`, `sonarjs/cognitive-complexity`, and
+  `max-lines-per-function` instead.
+- `import-cycles` (`import-cycle/<n>-<digest of the members>`, one per strongly
+  connected group of files, Go packages, or the lane's `modules`).
+- `dead-code` (`dead/file`: no file imports it and it is no entry point:
+  package.json main/bin/exports/scripts, tests, root and config files,
+  framework folders, domain APIs, `entries`, or a file that starts a program).
+  `knip-json` and `vulture-text` read those tools instead; discovery prefers
+  them when declared (vulture's exit 3 is a report).
+- `duplication` compares Type-2 clones: identifiers and literals become one
+  token, keywords stay, import lines and runs of same-shaped lines are not
+  copies. Its configuration digest changed, so an older baseline asks to be
+  recorded again.
+- From `openspec/feature-map.json`: `feature-ownership` (`feature/unowned`, a
+  source file no feature's `paths` names; tests and `ignore` globs excluded),
+  `data-domains` (`domain/private-import`, an import of a domain's internals
+  outside its `api`; `domain/foreign-data`, code outside a domain naming data
+  it owns in a string or as a property), `domain-invariants` (each invariant
+  names tests that exist; a glob must match), `api-contracts` (a domain with
+  `api` names a `contract` file inside it or under `contracts/`),
+  `shared-sdk` (`sdk/bypass/<id>`, an import an SDK `forbids` outside its
+  `paths`), and `reference-implementations` (each domain has a reference, and
+  each reference exists and carries no codebase finding at the floors,
+  including cycles and the repository's module-boundaries lane).
+
+Floors (`CODEBASE_FLOORS` in `quality-policy.mjs`): file 1000 lines
+(`ceiling`), function 80 (`maxLines`), cognitive complexity 15
+(`maxComplexity`), nesting 5 (`maxDepth`), copy window 8 (`window`), import
+cycles 0 (`maxCycles`). A built-in lane applies the floor unless set; a tool or
+command lane must declare its setting. A setting looser than its floor, or
+undeclared, leaves the readiness row unmet while the ratchet still runs. A
+`module-boundaries` lane whose `allow` lets every module import every other
+has no direction and is unmet.
+
+### Static lanes
+
+`secret-scan` is built in: provider key shapes (AWS, private key, GitHub,
+GitLab, Slack, Stripe, Google, JWT) and high-entropy literals assigned to a
+secret name, in code, config, `.env`, `.pem`, and `.key` files, skipping
+placeholders, environment reads, tests, and fixtures; a finding never prints
+the value, and `secret-scan: allow` on a line exempts it. Tool adapters:
+`gitleaks-json`; `npm-audit-json`, `osv-json`, `govulncheck-json` (called
+symbols only, at the call site), `pip-audit-json` for
+`dependency-vulnerabilities`; `semgrep-json`, `gosec-json`, `bandit-json` for
+`security-scan`; `format-list` (prettier `--list-different`, `gofmt -l`, ruff
+or black `--check`) for `formatting`; `oasdiff-json` (breaking level) for
+`api-compatibility`. An empty or malformed report is an error. Discovery
+always adds `secret-scan` and adds the tools a project declares; a drafted
+formatter command checks `--version` first and prints a completion marker, so
+a declared but uninstalled formatter fails instead of reading clean.
+
 For JavaScript and TypeScript, discovery also returns
 `proposals.module-boundaries`: a draft lane read from real imports, relative
 ones and path aliases (`~/`, `@/`) from tsconfig/jsconfig `paths`, or, when
@@ -250,18 +318,52 @@ takes about 20 seconds.
 
 ## Pyramid readiness
 
-`quality readiness [--pretty]` reports the project against the poteto pyramid,
-strongest layer first: codebase (size, nesting, duplication, module
-boundaries, feature map), static (lint, types, stopgap comments), verification
-(a test lane whose latest run passed, that run within two minutes and gives
-one result for unchanged code, a verify route the agent can run end to end,
-CRAP or coverage, mutation), prose (recurring lessons and
-`quality/rule-enforcement.json` rules have checks, and every imperative
-sentence in `CLAUDE.md`/`AGENTS.md` has a registry row), and review (every
-closed incident in `openspec/incidents/` names a regression file that exists;
-first-proof pass at least 70% and escaped defects at most 10% once three
-changes are archived). Each findings lane is judged twice: it ratchets, and its debt is
-clear. A criterion without a fact is unmeasured and is never scored; a layer's
+`quality readiness [--pretty]` reports the project against the poteto pyramid
+in six layers, strongest first:
+
+1. **codebase**, judged top down in sublayers (each row carries `sublayer`):
+   domain (`data-domains`, `domain-invariants`, `api-contracts`; no declared
+   domain is unmet), architecture (`module-boundaries`, `import-cycles`,
+   `shared-sdk`), code architecture (`feature-map`, `feature-ownership`,
+   `dead-code`, `duplication`, `reference-implementations`, `ui-tokens`), and
+   code (`file-size`, `function-size`, `cognitive-complexity`,
+   `nesting-depth`); the layer's next step comes from the highest sublayer
+   with a gap.
+2. **static**: `lint`, `type-check`, `workaround-comments`, `formatting`,
+   `secret-scan`, `dependency-vulnerabilities`, `security-scan`,
+   `api-compatibility` (not applicable without an OpenAPI or Swagger document
+   or a domain contract), `ui-a11y-lint`. A lane without a tool names the
+   tools it reads.
+3. **verification**: `tests`, `tests-fast`, `tests-stable`, `verify`,
+   `critical-journeys` (every feature with `journey.critical: true` has
+   `outcomes` and an `e2e` test that exists), `test-environment`
+   (docker-compose.test.yml, testcontainers, a dev container, or a test:env
+   script), `invariant-properties` (every domain invariant names a test using
+   a property library such as fast-check, hypothesis, rapid, jqwik, or
+   proptest), `coverage` (a CRAP or coverage lane ratchets), `mutation` (an
+   automated-mutation lane ratchets), and the UI rows.
+4. **prose**: `guide-rules` (every imperative sentence in
+   `CLAUDE.md`/`AGENTS.md` has a `quality/rule-enforcement.json` row with a
+   check), `guide-map` (each guide at most 200 lines, its package scripts
+   defined, its local links present), `domain-language` (every domain has a
+   name and summary), `decision-records` (docs/adr, or an OpenSpec
+   `Rationale`), `security-guide` (SECURITY.md with guidance), `runbooks`
+   (required only for a project that deploys), `ui-design-doc`.
+5. **review**: from a "Risk levels" table in `REVIEW.md` (Level | Paths |
+   Approval): `risk-levels` (a high or critical area whose paths match
+   files), `review-policy` (every level names its approval),
+   `critical-approval` (an @approver or CODEOWNERS and a stated rollback
+   plan); then `first-proof-pass` (at least 70%) and `escaped-defects` (at
+   most 10%) once three changes are archived.
+6. **feedback**: `lessons` (recurring lessons have a check),
+   `incident-regressions` (every closed incident in `openspec/incidents/`
+   names a regression file that exists), `lesson-enforcement` (every row of
+   `openspec/lessons.md` names an existing check or `judgment:`), and
+   `repeat-mistakes` (the share of archived changes needing review repairs is
+   no higher in the later half than the earlier, with three per half).
+
+Each findings lane is judged twice: `<lane>` ratchets, and `<lane>-clear` says
+its debt is gone (for example `file-size` and `file-size-clear`). A criterion without a fact is unmeasured and is never scored; a layer's
 percent counts measured criteria only. `doctor` carries the same summary as
 the `pyramid` setup row with the next step for the weakest layer, and Change
 Loop's own repository is scored with the same criteria
@@ -291,9 +393,10 @@ improvement.
 A project with a user interface (a UI framework dependency, or `.tsx`, `.jsx`,
 `.vue`, `.svelte`, `.astro`, or `.html` files outside tests) also gets five UI
 rows, read from its files and every `package.json` (`runtime/quality/ui-readiness.mjs`):
-design tokens (codebase), an accessibility lint (static), a rendered browser
-check and an accessibility check on rendered pages (verification), and one
-`DESIGN.md` or `uxui.md` (prose). A project without a user interface shows none of them;
+design tokens `ui-tokens` (codebase), an accessibility lint `ui-a11y-lint`
+(static), a rendered browser check `ui-rendered` and an accessibility check on
+rendered pages `ui-accessibility` (verification), and one `DESIGN.md` or
+`uxui.md`, `ui-design-doc` (prose). A project without a user interface shows none of them;
 they are not applicable, never unmet. The tokens row is met only when a token
 source exists (a tokens or theme file, the Tailwind config, or CSS custom
 properties) and no stylesheet (`.css`, `.scss`, `.sass`, `.less` outside

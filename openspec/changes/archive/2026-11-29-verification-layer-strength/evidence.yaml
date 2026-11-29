@@ -1,0 +1,122 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "critical-journeys-readiness",
+      "requirementKey": "critical-journeys",
+      "scenario": "ทุก journey มี e2e",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-journeys-readiness-2",
+      "requirementKey": "critical-journeys",
+      "scenario": "journey ไม่มี e2e",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-journeys-readiness-3",
+      "requirementKey": "critical-journeys",
+      "scenario": "e2e ชี้ไฟล์ที่ไม่มี",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "critical-journeys-readiness-4",
+      "requirementKey": "critical-journeys",
+      "scenario": "ไม่มี journey",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "test-environment-readiness",
+      "requirementKey": "test-environment",
+      "scenario": "มี compose สำหรับเทสต์",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "test-environment-readiness-2",
+      "requirementKey": "test-environment",
+      "scenario": "มี testcontainers",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "test-environment-readiness-3",
+      "requirementKey": "test-environment",
+      "scenario": "ไม่มีอะไรเลย",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "invariant-properties-readiness",
+      "requirementKey": "invariant-properties",
+      "scenario": "ใช้ fast-check",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "invariant-properties-readiness-2",
+      "requirementKey": "invariant-properties",
+      "scenario": "เทสต์ตัวอย่างเดียว",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "invariant-properties-readiness-3",
+      "requirementKey": "invariant-properties",
+      "scenario": "ไม่มี invariant",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "repository-static-scorecard",
+      "requirementKey": "repository-static-scorecard",
+      "scenario": "secret-scan ตั้งไว้",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/verification-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs) && (node --test .claude/harness/tests/verification-properties.test.mjs .claude/harness/tests/repository-onboarding.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs)"
+      ],
+      "segments": [
+        "node --test .claude/harness/tests/verification-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs",
+        "node --test .claude/harness/tests/verification-properties.test.mjs .claude/harness/tests/repository-onboarding.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

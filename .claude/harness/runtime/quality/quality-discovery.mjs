@@ -12,6 +12,7 @@ import {
   installedRunnerCommand, knownTestFileCount, testCommandProposals, testSetupProposal
 } from "./test-gap-discovery.mjs";
 import { gitIgnored, nestedRepository } from "./source-scan.mjs";
+import { FORMAT_DONE } from "./static-adapters.mjs";
 
 const EXCLUDED = new Set([
   ".git", ".claude", ".foundation", "node_modules", "vendor", "target", "dist", "build",
@@ -232,8 +233,67 @@ export function detectedProviders(root, profiles, { projectPacks = [], path = pr
   // Every application profile gets the tool-free ratchets: an ever-growing
   // file, a stopgap marker comment, and a copied block are what an agent copies first.
   if (profiles.some((profile) => profile.startsWith("application-")))
-    for (const adapter of ["file-size", "workaround-comments", "duplication", "nesting-depth"])
-      providers[adapter] = { kind: "builtin", adapter, isolation: "read-only" };
+    Object.assign(providers, codebaseProviders(root, packageJson), staticProviders(root, packageJson));
+  return providers;
+}
+
+const builtin = (adapter) => ({ kind: "builtin", adapter, isolation: "read-only" });
+
+// The codebase layer's lanes. Every one has a tool-free built-in; a project
+// that already installs knip or vulture reads dead code from that tool
+// instead. Feature ownership needs a feature map, and the domain lanes need
+// declared domains, so they join once onboarding has drafted them.
+// Exit codes a tool uses to say "I found something", read as a report.
+const reportExit = (command, codes) =>
+  ["sh", "-c", `${command.join(" ")}; status=$?; case $status in ${codes.join("|")}) exit 0;; esac; exit $status`];
+
+// A formatter listing ends with a done marker. Exit 1 means "files differ"
+// for the formatter but also "not installed" for npx and python -m, so the
+// tool's --version must succeed first; a missing tool fails the lane before
+// any listing, instead of reading clean.
+const listing = (probe, command) => ["sh", "-c",
+  `${probe.join(" ")} >/dev/null 2>&1 || { echo "formatter not installed: ${probe.join(" ")}" >&2; exit 2; }; ` +
+  `${command.join(" ")}; status=$?; case $status in 0|1) echo "${FORMAT_DONE}"; exit 0;; esac; exit $status`];
+
+// The static layer's extra lanes: the built-in secret scan always, and the
+// formatter, vulnerability, and security tools the project already declares.
+export function staticProviders(root, packageJson = jsonAt(join(root, "package.json"))) {
+  const providers = { "secret-scan": builtin("secret-scan") };
+  const declared = { ...packageJson?.dependencies, ...packageJson?.devDependencies };
+  const go = existsSync(join(root, "go.mod"));
+  if (declared.prettier)
+    providers.formatting = findingsProvider("format-list", listing(["npx", "--no-install", "prettier", "--version"], ["npx", "--no-install", "prettier", ".", "--list-different"]));
+  else if (go) providers.formatting = findingsProvider("format-list", ["sh", "-c", `gofmt -l . && echo "${FORMAT_DONE}"`]);
+  else if (pythonDeclares(root, "ruff", { files: ["ruff.toml", ".ruff.toml"], sections: ["[tool.ruff"] }))
+    providers.formatting = findingsProvider("format-list", listing(pythonCommand(["-m", "ruff", "--version"]), pythonCommand(["-m", "ruff", "format", "--check", "."])));
+  if (existsSync(join(root, "package-lock.json")))
+    providers["dependency-vulnerabilities"] = findingsProvider("npm-audit-json", reportExit(["npm", "audit", "--json"], [1]));
+  else if (go) providers["dependency-vulnerabilities"] = findingsProvider("govulncheck-json", reportExit(["govulncheck", "-json", "./..."], [3]));
+  else if (pythonDeclares(root, "pip-audit"))
+    providers["dependency-vulnerabilities"] = findingsProvider("pip-audit-json", reportExit(pythonCommand(["-m", "pip_audit", "-f", "json"]), [1]));
+  if ([".semgrep.yml", ".semgrep.yaml", ".semgrep"].some((name) => existsSync(join(root, name))))
+    providers["security-scan"] = findingsProvider("semgrep-json", reportExit(["semgrep", "scan", "--json", "--quiet"], [1]));
+  else if (pythonDeclares(root, "bandit", { sections: ["[tool.bandit"] }))
+    providers["security-scan"] = findingsProvider("bandit-json", reportExit(pythonCommand(["-m", "bandit", "-r", ".", "-f", "json", "-q"]), [1]));
+  return providers;
+}
+
+export function codebaseProviders(root, packageJson = jsonAt(join(root, "package.json"))) {
+  const providers = {};
+  for (const adapter of ["file-size", "workaround-comments", "duplication", "nesting-depth", "function-size",
+    "cognitive-complexity", "import-cycles"]) providers[adapter] = builtin(adapter);
+  const declared = { ...packageJson?.dependencies, ...packageJson?.devDependencies };
+  providers["dead-code"] = declared.knip
+    ? findingsProvider("knip-json", ["npx", "--no-install", "knip", "--reporter", "json", "--no-exit-code"])
+    // vulture exits 3 when it finds dead code; the lane reads that as a report, not a failure.
+    : pythonDeclares(root, "vulture") ? findingsProvider("vulture-text",
+      ["sh", "-c", `${pythonCommand(["-m", "vulture", "."]).join(" ")}; status=$?; [ $status -eq 3 ] && exit 0; exit $status`])
+      : builtin("dead-code");
+  const map = jsonAt(join(root, "openspec", "feature-map.json"));
+  if (map) providers["feature-ownership"] = builtin("feature-ownership");
+  if (Array.isArray(map?.domains) && map.domains.length)
+    for (const adapter of ["data-domains", "domain-invariants", "api-contracts", "shared-sdk", "reference-implementations"])
+      providers[adapter] = builtin(adapter);
   return providers;
 }
 

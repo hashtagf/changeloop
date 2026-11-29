@@ -62,6 +62,59 @@ test("the markdown summary lists every layer and the prose-only rules", () => {
   assert.match(text, /\| Files nesting over 5 levels \| \d+ \(deepest \d+\) \|/);
 });
 
+test("the repository scorecard shows every codebase criterion with its sublayer", async () => {
+  const { CRITERIA } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
+  const card = scorecard(REPO_ROOT);
+  const codebase = card.readiness.criteria.filter((row) => row.layer === "codebase");
+  const expected = CRITERIA.filter((row) => row.layer === "codebase" && row.id !== "ui-tokens").map((row) => row.id);
+  for (const id of expected) assert.ok(codebase.some((row) => row.id === id), id);
+  for (const id of ["function-size", "cognitive-complexity", "import-cycles", "dead-code", "feature-ownership", "data-domains"])
+    assert.notEqual(codebase.find((row) => row.id === id).detail, `${id}: no-lane`, `${id} is configured`);
+  assert.ok(codebase.every((row) => row.sublayer), "each codebase row names its sublayer");
+  assert.match(markdown(card), /\[codebase\/domain\]|1 codebase\s+\| 100%/);
+});
+
+test("a configured secret-scan lane with a matching baseline makes the row met", async (t) => {
+  const { codebaseFacts } = await import("../scorecard.mjs");
+  const { pyramidReadiness } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
+  const { FINDINGS_ADAPTERS } = await import("../../../.claude/harness/runtime/quality/findings-ratchet.mjs");
+  const provider = { kind: "builtin", adapter: "generic-findings-json", isolation: "read-only",
+    command: ["node", "scripts/quality/repository-findings.mjs", "secret-scan"], inputs: { report: "-" } };
+  const baseline = FINDINGS_ADAPTERS["generic-findings-json"].run({ repository: { id: "root", path: "/r" }, provider,
+    inputs: { report: "{\"findings\":[]}" } });
+  const root = fixture(t, { "scripts/tool.mjs": "export const a = 1;\n",
+    "quality/foundation-quality.json": { version: 1, repositories: [{ id: "root", providers: { "secret-scan": provider } }] },
+    "quality/baselines/root/secret-scan-v1.json": baseline });
+  const facts = codebaseFacts(root);
+  assert.equal(facts.lanes["secret-scan"], "ratcheting");
+  assert.equal(facts.findings["secret-scan"], 0);
+  const row = pyramidReadiness({ configured: true, ...facts }).criteria.find((criterion) => criterion.id === "secret-scan");
+  assert.equal(row.status, "met");
+});
+
+test("the repository scorecard measures the verification facts rather than leaving them unread", () => {
+  const card = scorecard(REPO_ROOT);
+  const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
+  assert.doesNotMatch(row("critical-journeys").detail, /not read/);
+  assert.doesNotMatch(row("test-environment").detail, /not read/);
+  assert.match(row("invariant-properties").detail, /property-based test/, "the repository's declared invariants are checked");
+});
+
+test("the repository scorecard measures every prose document from the repository", () => {
+  const card = scorecard(REPO_ROOT);
+  const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
+  for (const id of ["guide-map", "domain-language", "decision-records", "security-guide", "runbooks"])
+    assert.doesNotMatch(row(id).detail, /not read/, id);
+  assert.equal(row("guide-map").status, "met", "CLAUDE.md and AGENTS.md stay short with working links");
+  assert.equal(row("security-guide").status, "met");
+});
+
+test("the repository's REVIEW.md declares risk levels, approvals, and a critical approver with rollback", () => {
+  const card = scorecard(REPO_ROOT);
+  const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
+  for (const id of ["risk-levels", "review-policy", "critical-approval"]) assert.equal(row(id).status, "met", `${id}: ${row(id).detail}`);
+});
+
 test("the review layer is measured from a local change store and unmeasured without one", async (t) => {
   const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -76,5 +129,15 @@ test("the review layer is measured from a local change store and unmeasured with
   put(".foundation/evidence/a/collect-1/artifacts/test/x.log", "status=0\n");
   put(".foundation/evidence/b/collect-1/artifacts/test/x.log", "status=1\n");
   put(".foundation/evidence/b/collect-2/artifacts/test/x.log", "status=0\n");
-  assert.deepEqual(repositoryOutcomes(root), { archived: 2, measured: 2, firstProofPasses: 1, escapedDefects: 1 });
+  const { changes, ...summary } = repositoryOutcomes(root);
+  assert.deepEqual(summary, { archived: 2, measured: 2, firstProofPasses: 1, escapedDefects: 1 });
+  assert.deepEqual(changes.map((change) => change.id).sort(), ["a", "b"], "the changes feed the repeat-mistakes row");
+});
+
+test("the repository scorecard has a sixth feedback layer with its lesson rows", () => {
+  const card = scorecard(REPO_ROOT);
+  assert.equal(card.readiness.layers.at(-1).layer, "feedback");
+  const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
+  assert.equal(row("lesson-enforcement").status, "met", row("lesson-enforcement").detail);
+  assert.match(markdown(card), /\| 6 feedback \|/);
 });

@@ -147,11 +147,16 @@ export function renderFeatureMap(map) {
 // consumer path: `cloop features`, readiness, and change intake read it.
 export const PROJECT_MAP_PATH = "openspec/feature-map.json";
 
+// `owns` adds globs a feature owns beyond its listed code, and the codebase
+// layer's declarations (domains, SDKs, references, ignore, entries) pass through.
 export function projectFeatureMap(map) {
+  const passed = Object.fromEntries(["domains", "sdks", "references", "ignore", "entries"]
+    .filter((key) => map[key] !== undefined).map((key) => [key, map[key]]));
   return { version: 1, features: map.features.map((feature) => ({
     id: feature.id, name: feature.name.en, summary: feature.summary.en,
-    paths: feature.code, tests: feature.tests, docs: feature.docs
-  })) };
+    paths: [...feature.code, ...(feature.owns || [])], tests: feature.tests, docs: feature.docs,
+    ...(feature.domain ? { domain: feature.domain } : {})
+  })), ...passed };
 }
 
 export function main(argv = process.argv.slice(2), root = REPO_ROOT, out = console) {

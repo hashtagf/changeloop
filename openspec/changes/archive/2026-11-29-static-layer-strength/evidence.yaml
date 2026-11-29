@@ -1,0 +1,150 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "secret-scan-lane-secret-scan",
+      "requirementKey": "secret-scan",
+      "scenario": "AWS key ในโค้ด",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "secret-scan-lane-secret-scan-2",
+      "requirementKey": "secret-scan",
+      "scenario": "placeholder",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "secret-scan-adapter-gitleaks-json",
+      "requirementKey": "secret-scan",
+      "scenario": "ผล gitleaks",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "dependency-vulnerabilities-adapter-npm-audit-json",
+      "requirementKey": "dependency-vulnerabilities",
+      "scenario": "npm audit",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "dependency-vulnerabilities-adapter-govulncheck-json",
+      "requirementKey": "dependency-vulnerabilities",
+      "scenario": "govulncheck",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "dependency-vulnerabilities-adapter",
+      "requirementKey": "dependency-vulnerabilities",
+      "scenario": "ไม่มีช่องโหว่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "security-scan-adapter-semgrep-json",
+      "requirementKey": "security-scan",
+      "scenario": "semgrep",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "security-scan-adapter-bandit-json",
+      "requirementKey": "security-scan",
+      "scenario": "bandit",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "formatting-adapter-format-list",
+      "requirementKey": "formatting",
+      "scenario": "prettier",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "formatting-adapter-format-list-2",
+      "requirementKey": "formatting",
+      "scenario": "ruff format",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "api-compatibility",
+      "requirementKey": "api-compatibility",
+      "scenario": "ลบ endpoint",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "static-readiness-readiness-static",
+      "requirementKey": "static-readiness",
+      "scenario": "ไม่มี lane secret",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "static-readiness-readiness",
+      "requirementKey": "static-readiness",
+      "scenario": "secret ค้างใน baseline",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "static-readiness-readiness-2",
+      "requirementKey": "static-readiness",
+      "scenario": "ไม่มีสัญญา API",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/secret-scan.test.mjs) && (node --test .claude/harness/tests/static-adapters.test.mjs) && (node --test .claude/harness/tests/static-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs) && (node --test scripts/quality/test/repository-findings.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs)"
+      ],
+      "segments": [
+        "node --test .claude/harness/tests/secret-scan.test.mjs",
+        "node --test .claude/harness/tests/static-adapters.test.mjs",
+        "node --test .claude/harness/tests/static-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs",
+        "node --test scripts/quality/test/repository-findings.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

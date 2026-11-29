@@ -10,17 +10,38 @@ import { configDigest } from "./quality-protocol.mjs";
 import { pathMatches } from "./quality-evaluator.mjs";
 import { SOURCE_EXTENSIONS, lineCount, slash, sourceFiles } from "./source-scan.mjs";
 import { CODE_EXTENSIONS, duplicationFindings, nestingDepthFindings, workaroundCommentFindings } from "./code-health-findings.mjs";
+import { importCycleFindings } from "./import-graph.mjs";
+import { cognitiveComplexityFindings, functionSizeFindings, parseEslintFunctionJson } from "./function-metrics.mjs";
+import { dataDomainFindings } from "./data-domains.mjs";
+import { contractFindings, invariantFindings } from "./domain-declarations.mjs";
+import { featureOwnershipFindings } from "./feature-ownership.mjs";
+import { deadCodeFindings, parseKnipJson, parseVultureText } from "./dead-code.mjs";
+import { referenceFindings } from "./reference-implementations.mjs";
+import { sharedSdkFindings } from "./shared-sdk.mjs";
+import { parseGitleaksJson, secretScanFindings } from "./secret-scan.mjs";
+import {
+  parseBanditJson, parseFormatList, parseGosecJson, parseGovulncheckJson, parseNpmAuditJson, parseOasdiffJson,
+  parseOsvJson, parsePipAuditJson, parseSemgrepJson
+} from "./static-adapters.mjs";
 
 export const FINDINGS_PROTOCOL = "foundation-findings-v1";
+// The codebase layer's lanes, from data domains down to functions.
+export const CODEBASE_CAPABILITIES = Object.freeze(["data-domains", "domain-invariants", "api-contracts",
+  "import-cycles", "shared-sdk", "feature-ownership", "dead-code", "reference-implementations",
+  "function-size", "cognitive-complexity"]);
+// The static layer's lanes beyond lint and types.
+export const STATIC_CAPABILITIES = Object.freeze(["formatting", "secret-scan", "dependency-vulnerabilities",
+  "security-scan", "api-compatibility"]);
 export const FINDINGS_CAPABILITIES = new Set(["lint", "type-check", "file-size", "module-boundaries",
-  "workaround-comments", "duplication", "nesting-depth"]);
+  "workaround-comments", "duplication", "nesting-depth", ...CODEBASE_CAPABILITIES, ...STATIC_CAPABILITIES]);
 export const FINDINGS_ADAPTER_VERSION = "1";
 export const DEFAULT_FILE_SIZE_CEILING = 1000;
 
 function tool(provider, adapter) {
   // Settings added after a lane's first release join the digest only when
   // set, so an existing baseline keeps comparing.
-  const later = Object.fromEntries(["extensions", "window", "maxDepth", "aliases"]
+  const later = Object.fromEntries(["extensions", "window", "maxDepth", "aliases", "maxLines", "maxComplexity",
+    "entries", "ignore", "contractRoots"]
     .filter((key) => provider[key] !== undefined).map((key) => [key, provider[key]]));
   return {
     name: provider.tool?.name || adapter,
@@ -32,7 +53,10 @@ function tool(provider, adapter) {
       // file-size once scanned only JavaScript and TypeScript; a baseline from
       // then no longer compares, so the lane asks for a new one instead of
       // failing on files it never measured.
-      ...(adapter === "file-size" && provider.extensions === undefined ? { scope: "code-v2" } : {}) })
+      ...(adapter === "file-size" && provider.extensions === undefined ? { scope: "code-v2" } : {}),
+      // Duplication once matched only identical lines (Type-1); renamed copies
+      // (Type-2) add findings, so an older baseline asks to be recorded again.
+      ...(adapter === "duplication" ? { clones: "type-2" } : {}) })
   };
 }
 
@@ -60,6 +84,9 @@ export function normalizeFindingsReport(report) {
     workspaceDigest: report.workspaceDigest || null,
     language: report.language || "any",
     tool: report.tool || { name: "unknown", version: "unknown", adapterVersion: FINDINGS_ADAPTER_VERSION, configDigest: null },
+    // How many files the lane could read; 0 means its languages are absent
+    // and readiness shows the lane unmeasured, not clean.
+    ...(Number.isInteger(report.scanned) ? { scanned: report.scanned } : {}),
     findings
   };
 }
@@ -241,11 +268,37 @@ export function moduleBoundaryFindings(root, provider) {
   return findings;
 }
 
+// The repository's built-in module-boundaries provider from the quality
+// config at the repository or an enclosing control root, or null.
+function boundaryLane(repository) {
+  for (let directory = repository.path, depth = 0; depth < 4; directory = join(directory, ".."), depth += 1) {
+    let config;
+    try { config = JSON.parse(readFileSync(join(directory, "quality", "foundation-quality.json"), "utf8")); }
+    catch { continue; }
+    const providers = (config.repositories || []).find((row) => row.id === repository.id)?.providers || {};
+    const lane = Object.entries(providers).find(([key, value]) => (key === "module-boundaries" ||
+      key.startsWith("module-boundaries:")) && value?.adapter === "module-boundaries" && Array.isArray(value.modules))?.[1];
+    return lane || null;
+  }
+  return null;
+}
+
 function report(adapter, provider, findings, identity) {
   const { repository, repositoryCommit = null, workspaceDigest = null } = identity;
   return normalizeFindingsReport({ repository: repository.id, repositoryCommit, workspaceDigest,
-    tool: tool(provider, adapter), findings });
+    tool: tool(provider, adapter), findings,
+    ...(Number.isInteger(findings.measured) ? { scanned: findings.measured } : {}) });
 }
+
+// A built-in lane that scans the repository itself: no input, no tool.
+const scan = (capability, find) => ({ capability, inputs: [],
+  run: ({ repository, provider, ...identity }) =>
+    report(capability, provider, find(repository.path, provider), { repository, ...identity }) });
+
+// A lane that reads a tool's report from a file or the command's stdout.
+const parsed = (adapter, capability, parse) => ({ capability, inputs: ["report"],
+  run: ({ repository, provider, inputs, ...identity }) =>
+    report(adapter, provider, parse(inputs.report, repository.path), { repository, ...identity }) });
 
 export const FINDINGS_ADAPTERS = Object.freeze({
   "eslint-json": { capability: "lint", inputs: ["report"],
@@ -284,7 +337,39 @@ export const FINDINGS_ADAPTERS = Object.freeze({
       report("duplication", provider, duplicationFindings(repository.path, provider), { repository, ...identity }) },
   "nesting-depth": { capability: "nesting-depth", inputs: [],
     run: ({ repository, provider, ...identity }) =>
-      report("nesting-depth", provider, nestingDepthFindings(repository.path, provider), { repository, ...identity }) }
+      report("nesting-depth", provider, nestingDepthFindings(repository.path, provider), { repository, ...identity }) },
+  "data-domains": scan("data-domains", dataDomainFindings),
+  "domain-invariants": scan("domain-invariants", invariantFindings),
+  "api-contracts": scan("api-contracts", contractFindings),
+  "import-cycles": scan("import-cycles", importCycleFindings),
+  "shared-sdk": scan("shared-sdk", sharedSdkFindings),
+  "feature-ownership": scan("feature-ownership", featureOwnershipFindings),
+  "dead-code": scan("dead-code", deadCodeFindings),
+  // A reference must also respect the module boundaries: the lane's own
+  // `modules`, else the repository's built-in module-boundaries lane.
+  "reference-implementations": { capability: "reference-implementations", inputs: [],
+    run: ({ repository, provider, ...identity }) => {
+      const boundaries = provider.modules ? provider : boundaryLane(repository);
+      return report("reference-implementations", provider, referenceFindings(repository.path, provider,
+        { boundaries: boundaries ? moduleBoundaryFindings(repository.path, boundaries) : [] }), { repository, ...identity });
+    } },
+  "function-size": scan("function-size", functionSizeFindings),
+  "cognitive-complexity": scan("cognitive-complexity", cognitiveComplexityFindings),
+  "knip-json": parsed("knip-json", "dead-code", (source) => parseKnipJson(source)),
+  "vulture-text": parsed("vulture-text", "dead-code", (source) => parseVultureText(source)),
+  "eslint-complexity-json": parsed("eslint-complexity-json", "cognitive-complexity",
+    (source, path) => parseEslintFunctionJson(source, (file) => repositoryRelative(path, file))),
+  "secret-scan": scan("secret-scan", secretScanFindings),
+  "gitleaks-json": parsed("gitleaks-json", "secret-scan", (source) => parseGitleaksJson(source)),
+  "npm-audit-json": parsed("npm-audit-json", "dependency-vulnerabilities", (source) => parseNpmAuditJson(source)),
+  "osv-json": parsed("osv-json", "dependency-vulnerabilities", (source) => parseOsvJson(source)),
+  "govulncheck-json": parsed("govulncheck-json", "dependency-vulnerabilities", (source) => parseGovulncheckJson(source)),
+  "pip-audit-json": parsed("pip-audit-json", "dependency-vulnerabilities", (source) => parsePipAuditJson(source)),
+  "semgrep-json": parsed("semgrep-json", "security-scan", (source) => parseSemgrepJson(source)),
+  "gosec-json": parsed("gosec-json", "security-scan", (source) => parseGosecJson(source)),
+  "bandit-json": parsed("bandit-json", "security-scan", (source) => parseBanditJson(source)),
+  "format-list": parsed("format-list", "formatting", (source) => parseFormatList(source)),
+  "oasdiff-json": parsed("oasdiff-json", "api-compatibility", (source) => parseOasdiffJson(source))
 });
 
 function counts(findings) {

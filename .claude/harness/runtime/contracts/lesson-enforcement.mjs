@@ -8,6 +8,22 @@ export const LESSON_CODE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const isProsePath = (path) => PROSE_FILE.test(String(path || "").trim());
 
+// How an "Enforced by" cell counts. A check names a project file (a test, a
+// lint rule, a type) or a quality lane as `quality:<capability>`; a judgment
+// call says why no check can catch it as `judgment: <why>`. Anything else is
+// prose, the last layer of the pyramid, and keeps the lesson open; an empty
+// cell is open.
+/** @param {unknown} cell @param {(path: string) => boolean} exists */
+export function enforcementKind(cell, exists) {
+  const value = String(cell || "").trim();
+  if (!value) return "open";
+  if (/^judgment\s*:\s*\S/i.test(value)) return "judgment";
+  if (/(?:^|[\s,;`(])quality:[a-z0-9][a-z0-9-]*/.test(value)) return "check";
+  const paths = value.split(/[\s,;`()]+/).map((token) => token.replace(/[#:].*$/, "").replace(/^\.\//, ""))
+    .filter((token) => token.includes(".") && !token.split("/").includes("..") && !PROSE_FILE.test(token));
+  return paths.some((path) => exists(path)) ? "check" : "prose";
+}
+
 // Repairs for a draft whose `enforces` names recurring lesson codes: each code
 // is well formed, and at least one task changes a file that is not prose.
 export function enforcesIssues(source) {

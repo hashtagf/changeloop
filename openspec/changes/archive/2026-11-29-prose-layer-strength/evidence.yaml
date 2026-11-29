@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "guide-map-readiness",
+      "requirementKey": "guide-map",
+      "scenario": "guide สั้นและลิงก์ถูก",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "guide-map-readiness-2",
+      "requirementKey": "guide-map",
+      "scenario": "ลิงก์เสีย",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "guide-map-readiness-3",
+      "requirementKey": "guide-map",
+      "scenario": "guide ยาวเกิน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "guide-map-readiness-4",
+      "requirementKey": "guide-map",
+      "scenario": "ไม่มี guide",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "domain-language-readiness",
+      "requirementKey": "domain-language",
+      "scenario": "ทุก domain มีคำอธิบาย",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "domain-language-readiness-2",
+      "requirementKey": "domain-language",
+      "scenario": "domain ไม่มี summary",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "domain-language-readiness-3",
+      "requirementKey": "domain-language",
+      "scenario": "ไม่มี domain",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decision-records-readiness",
+      "requirementKey": "decision-records",
+      "scenario": "มี ADR",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decision-records-readiness-2",
+      "requirementKey": "decision-records",
+      "scenario": "มี rationale ใน spec",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decision-records-readiness-3",
+      "requirementKey": "decision-records",
+      "scenario": "ไม่มีเลย",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "security-guide-readiness",
+      "requirementKey": "security-guide",
+      "scenario": "มี SECURITY.md",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "security-guide-readiness-2",
+      "requirementKey": "security-guide",
+      "scenario": "มีแต่หัวข้อ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness",
+      "requirementKey": "runbooks",
+      "scenario": "deploy และมี runbook",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-2",
+      "requirementKey": "runbooks",
+      "scenario": "deploy แต่ไม่มี runbook",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-3",
+      "requirementKey": "runbooks",
+      "scenario": "ไม่ deploy",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/prose-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/prose-readiness.test.mjs .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/repository-onboarding.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs .claude/tests/docs/feature-map.test.mjs"
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { jsonLines, recordedChangeIds } from "./outcomes-runtime.mjs";
-import { LESSON_CODE, PROSE_FILE } from "../contracts/lesson-enforcement.mjs";
+import { LESSON_CODE, enforcementKind } from "../contracts/lesson-enforcement.mjs";
 import { reclassifiedBlockerCode } from "./command-telemetry.mjs";
 
 // Lessons: blocker codes and review finding codes that recur across distinct
@@ -49,21 +49,6 @@ const ENFORCEMENT = Object.freeze({
 
 export function enforcementFor(check) {
   return ENFORCEMENT[check] || ENFORCEMENT.investigate;
-}
-
-// How an "Enforced by" cell counts. A check names a project file (a test, a
-// lint rule, a type) or a quality lane as `quality:<capability>`; a judgment
-// call says why no check can catch it as `judgment: <why>`. Anything else is
-// prose, the last layer of the pyramid, and keeps the lesson open.
-/** @param {unknown} cell @param {(path: string) => boolean} exists */
-export function enforcementKind(cell, exists) {
-  const value = String(cell || "").trim();
-  if (!value) return "open";
-  if (/^judgment\s*:\s*\S/i.test(value)) return "judgment";
-  if (/(?:^|[\s,;`(])quality:[a-z0-9][a-z0-9-]*/.test(value)) return "check";
-  const paths = value.split(/[\s,;`()]+/).map((token) => token.replace(/[#:].*$/, "").replace(/^\.\//, ""))
-    .filter((token) => token.includes(".") && !token.split("/").includes("..") && !PROSE_FILE.test(token));
-  return paths.some((path) => exists(path)) ? "check" : "prose";
 }
 
 const STATUS_BY_KIND = { check: "enforced", judgment: "judgment", prose: "prose-only", open: "open" };

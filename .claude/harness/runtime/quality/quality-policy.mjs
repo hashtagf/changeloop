@@ -37,6 +37,35 @@ export const DEFAULT_CONSUMER_QUALITY_POLICY = Object.freeze({
   }
 });
 
+// The loosest a codebase lane may be set and still count in readiness. A
+// project may set any lane stricter; a looser setting leaves the ratchet
+// working but its readiness row unmet, so a lax ceiling cannot buy a score.
+// The function limits are common practice (SonarSource's cognitive
+// complexity default is 15); no study fixes one number.
+export const CODEBASE_FLOORS = Object.freeze({
+  "file-size": { setting: "ceiling", limit: 1000 },
+  "function-size": { setting: "maxLines", limit: 80 },
+  "cognitive-complexity": { setting: "maxComplexity", limit: 15 },
+  "nesting-depth": { setting: "maxDepth", limit: 5 },
+  duplication: { setting: "window", limit: 8 },
+  "import-cycles": { setting: "maxCycles", limit: 0 }
+});
+
+// The threshold a lane actually applies, for the readiness floor check. A
+// built-in adapter of the capability's own name uses its default (the floor)
+// unless set; a tool or command lane applies whatever its tool was told, so
+// only a value declared on the provider can be compared, else null.
+export function laneThreshold(capability, provider = {}, policy = null) {
+  const floor = CODEBASE_FLOORS[capability];
+  if (!floor) return undefined;
+  const declared = provider[floor.setting];
+  if (declared !== undefined && declared !== null) return Number(declared);
+  const intrinsic = provider.kind === "builtin" && provider.adapter === capability;
+  if (!intrinsic) return null;
+  if (capability === "file-size") return Number(policy?.findings?.fileSizeCeiling || floor.limit);
+  return floor.limit;
+}
+
 const PROVIDER_KINDS = new Set(["command", "builtin"]);
 const PROTOCOLS = new Set([
   "foundation-quality-capabilities-v1", "foundation-crap-v1",

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "runtime-reference-six-layers-capability-findings-capabilities-cr",
+      "requirementKey": "runtime-reference-six-layers",
+      "scenario": "ทุก lane มีในเอกสาร",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "runtime-reference-six-layers-pyramid-readiness",
+      "requirementKey": "runtime-reference-six-layers",
+      "scenario": "ชั้นที่ 6",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "onboard-covers-layers-skill-md-references-guides-md",
+      "requirementKey": "onboard-covers-layers",
+      "scenario": "ขั้นตอนครบ",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "onboard-covers-layers-skill-catalog",
+      "requirementKey": "onboard-covers-layers",
+      "scenario": "งบคำ",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    }
+  ],
+  "providers": {
+    "static-analysis": {
+      "adapter": "command",
+      "capability": "static-analysis",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/consumer-quality-reference.test.mjs) && (node --test .claude/tests/docs/skill-catalog.test.mjs .claude/harness/tests/codebase-discovery.test.mjs)"
+      ],
+      "claims": "declared"
+    }
+  }
+}

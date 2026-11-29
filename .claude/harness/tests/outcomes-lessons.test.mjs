@@ -9,9 +9,10 @@ import test from "node:test";
 
 import { createOutcomesRuntime, onboardingComparison, outcomesText } from "../runtime/observability/outcomes-runtime.mjs";
 import {
-  adoptionDraft, createLessonsRuntime, enforcementFor, enforcementKind, lessonsReadiness, lessonsText,
+  adoptionDraft, createLessonsRuntime, enforcementFor, lessonsReadiness, lessonsText,
   minChangesValue, suggestedCheck
 } from "../runtime/observability/lessons-runtime.mjs";
+import { enforcementKind } from "../runtime/contracts/lesson-enforcement.mjs";
 import { normalizeSemanticDraft } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { expandMinimalSemanticDraft } from "../runtime/workflow/draft/semantic-draft-minimal.mjs";
 

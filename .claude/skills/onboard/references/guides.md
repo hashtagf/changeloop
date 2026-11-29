@@ -25,6 +25,7 @@ draft from facts, not imagination:
 - **From history:** each recurring lesson (`cloop lessons`) and each closed
   incident in `openspec/incidents/` becomes a "check that ..." line.
 - **Exclusions:** generated, vendored, and fixture paths seen in the repository.
+- **Risk levels:** `## Risk levels` table (Level | Paths | Approval); sensitive paths at high or critical, every path matching files; a critical row names its approver (`@name` or CODEOWNERS) and rollback plan.
 
 Show the draft as a diff of the template and write it only after the user
 confirms. Keep it under 32 KiB.
@@ -37,3 +38,5 @@ for the private contact (email or the host's private advisory form), the
 supported versions, and the response time, then write those answers into a
 short policy. Never invent a contact or a promise, and never leave a
 placeholder in a written file.
+
+**Decisions, runbooks, lessons.** Draft ADRs (`docs/adr/NNNN-<title>.md`) only for choices the code or history shows, with the reason; runbooks (`docs/runbooks/`) only where the project deploys, for failures incidents record. Keep `CLAUDE.md`/`AGENTS.md` under 200 lines with working links. Each `openspec/lessons.md` row's Enforced by cell names an existing check file, `quality:<capability>`, or `judgment: <why>`; propose it for the user to confirm.
