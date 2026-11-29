@@ -19,6 +19,7 @@ import { durationPatterns } from "./language-profiles.mjs";
 import { laneDirectory, laneFile, laneLabel, lanesOf, runnableLanes } from "./quality-lanes.mjs";
 import { qualitySourceRoot } from "./quality-source.mjs";
 import { createBaselineWriter } from "./quality-baseline.mjs";
+import { untouchedPathIssues } from "./declared-paths.mjs";
 import {
   FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
 } from "./findings-ratchet.mjs";
@@ -422,10 +423,9 @@ export function createQualityRuntime({
         matchers.set(repositoryId, declaredSurfaceMatcher(change, state, repositoryId));
       return matchers.get(repositoryId);
     };
-    return canonicalChangedSurface(change, state)
-      .filter((row) => !matcher(row.repositoryId)(row.path))
-      .map((row) => ({ repository: row.repositoryId, path: row.path,
-        reason: "changed path is outside the declared change surface" }));
+    const surface = canonicalChangedSurface(change, state);
+    return [...surface.filter((row) => !matcher(row.repositoryId)(row.path)).map((row) => ({ repository: row.repositoryId,
+      path: row.path, reason: "changed path is outside the declared change surface" })), ...untouchedPathIssues({ root, change, state, surface })];
   }
 
   // Compare a lane's fresh result with its baseline: CRAP and mutation on the

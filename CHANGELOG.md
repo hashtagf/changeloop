@@ -9,6 +9,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- A change's quality run fails scope for each literal path a finished task
+  declares but the change never touched, naming the task and the
+  `change amend` route. AI review had reported such stale file lists in six
+  changes (docs-drift, scope-drift).
+
 ### Changed
 
 - `advance-recovery.test.mjs` and `sandbox-create-phases.test.mjs` are split in

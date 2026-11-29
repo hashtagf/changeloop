@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "untouched-declared-path-quality-run-change",
+      "requirementKey": "untouched-declared-path",
+      "scenario": "ไม่ได้แตะ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "untouched-declared-path-quality-run-change-2",
+      "requirementKey": "untouched-declared-path",
+      "scenario": "แตะแล้ว",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "untouched-declared-path-quality-run-change-3",
+      "requirementKey": "untouched-declared-path",
+      "scenario": "glob และยังไม่เสร็จ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/declared-paths.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

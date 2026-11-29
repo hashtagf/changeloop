@@ -445,6 +445,10 @@ approver, tracking issue, risk, and expiry within 90 days.
 - Unsupported or unavailable capability never becomes pass or zero; reduced
   assurance remains visible in the aggregate.
 - Quality does not authorize edits outside the declared Change surface.
+- A finished task's literal `[paths:]` entry the change did not touch fails
+  scope: the agreement must not claim work the diff does not contain. Change
+  the file, or remove it with `cloop change amend` (globs and unfinished tasks
+  are not judged; a declared directory counts when a file inside it changed).
 - `harness-sandbox` mutation requires a selected Change workspace.
 - A provider that does not restore Git status fails.
 - Mutation over SQL/MongoDB must use an isolated per-run data store.
