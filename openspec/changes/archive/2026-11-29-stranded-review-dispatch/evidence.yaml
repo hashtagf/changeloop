@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "superseded-dispatch-not-live-grantextraaiwave-decision",
+      "requirementKey": "superseded-dispatch-not-live",
+      "scenario": "attempt ถูกทับแล้วขอรอบเพิ่ม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "superseded-dispatch-not-live-grantextraaiwave-acknowledgeinfrast",
+      "requirementKey": "superseded-dispatch-not-live",
+      "scenario": "attempt หัวสายยังรันอยู่",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "superseded-dispatch-not-live-acknowledgeinfrastructureattempts",
+      "requirementKey": "superseded-dispatch-not-live",
+      "scenario": "reset-infra ข้าม attempt ที่ถูกทับ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/review-guard-reconciliation.test.mjs .claude/harness/tests/base-move-attempt-reset.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

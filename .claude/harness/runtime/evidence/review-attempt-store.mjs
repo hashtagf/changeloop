@@ -6,7 +6,7 @@ import { bestEffort } from "../core/best-effort.mjs";
 import {
   reviewDispatchType, validateReviewDispatchBudget, reviewDispatchScope,
   reviewDispatchAttemptValue, reviewHistoryAfterDispatch, completeReviewAttemptOperation,
-  reviewHistoryChainValidOperation
+  reviewHistoryChainValidOperation, liveAiDispatch
 } from "./review-attempt-values.mjs";
 
 const DELIVERED_VERDICTS = ["pass", "fail", "inconclusive"];
@@ -152,9 +152,8 @@ export function liveReviewAbortCommand(id, attempt) {
       `cloop authority abort ${id} --request <requestId> --reason <why>`;
 }
 
-export function assertNoLiveBaseMoveReview(attempts, id, fail) {
-  const live = attempts.find((attempt) =>
-    attempt.reviewerType === "ai" && attempt.status === "dispatched");
+export function assertNoLiveBaseMoveReview(attempts, id, fail, history) {
+  const live = liveAiDispatch(attempts, history);
   if (live)
     fail("an AI review attempt is still dispatched; complete or abort it before a base-move reset: " +
       liveReviewAbortCommand(id, live));
@@ -182,7 +181,7 @@ export function acknowledgeBaseMoveAttemptsOperation(context, id, decisionRef) {
     context.fail("authority reset-base-move requires a valid review attempt history");
   const move = state.lastBaseMove;
   assertBaseMoveResetAllowed(history, move, reference, context.fail);
-  assertNoLiveBaseMoveReview(context.reviewAttempts(id, history), id, context.fail);
+  assertNoLiveBaseMoveReview(context.reviewAttempts(id, history), id, context.fail, history);
   const attempt = baseMoveReleasedAttempt(
     context.deliveredAiAttempts(id, history), move, context.fail);
   state.reviewHistory = {
@@ -569,8 +568,7 @@ export function createReviewAttemptStore({
     // No reset while any AI attempt is still dispatched: acknowledging the
     // completed errors beside a live dispatch would reopen capacity for a
     // further dispatch and strand the live attempt off the chain head.
-    const liveDispatch = reviewAttempts(id, history).find((attempt) =>
-      attempt.reviewerType === "ai" && attempt.status === "dispatched");
+    const liveDispatch = liveAiDispatch(reviewAttempts(id, history), history);
     if (liveDispatch)
       fail("an AI review attempt is still dispatched; complete or abort it before resetting infrastructure retries: " +
         liveReviewAbortCommand(id, liveDispatch));
@@ -606,8 +604,7 @@ export function createReviewAttemptStore({
       fail("authority extend-review requires a valid review attempt history");
     if ((history.extraAiWaves || []).some((row) => row.decisionRef === reference))
       fail("--decision-ref was already used for an extra AI review wave on this change");
-    const liveDispatch = reviewAttempts(id, history).find((attempt) =>
-      attempt.reviewerType === "ai" && attempt.status === "dispatched");
+    const liveDispatch = liveAiDispatch(reviewAttempts(id, history), history);
     if (liveDispatch)
       fail("an AI review attempt is still dispatched; complete or abort it before granting another wave: " +
         liveReviewAbortCommand(id, liveDispatch));
@@ -650,8 +647,7 @@ export function createReviewAttemptStore({
       reviewChainLowered: isReviewChainLowered
     }, id, reviewHistoryState(id, state));
     const attempts = reviewAttempts(id, history);
-    if (attempts.some((attempt) =>
-      attempt.reviewerType === "ai" && attempt.status === "dispatched")) return released;
+    if (liveAiDispatch(attempts, history)) return released;
     const move = state.lastBaseMove;
     if (move?.movementKey) {
       const reference = `harness:base-move:${move.movementKey}`;

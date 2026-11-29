@@ -10,7 +10,7 @@
     ".claude/harness/runtime/evidence/proof-execution-runtime.mjs": 789,
     ".claude/harness/runtime/evidence/proof-readiness.mjs": 794,
     ".claude/harness/runtime/evidence/receipt-runtime.mjs": 792,
-    ".claude/harness/runtime/evidence/review-attempt-store.mjs": 795,
+    ".claude/harness/runtime/evidence/review-attempt-store.mjs": 791,
     ".claude/harness/runtime/observability/telemetry-runtime.mjs": 797,
     ".claude/harness/runtime/workflow/advance/advance-runtime.mjs": 718,
     ".claude/harness/runtime/workflow/authority/authority-runtime.mjs": 777,

@@ -45,8 +45,13 @@ test("base-move reset refuses a live AI dispatch", () => {
     { reviewerType: "ai", status: "completed" }
   ], "change", fail));
   assert.throws(() => assertNoLiveBaseMoveReview([
-    { reviewerType: "ai", status: "dispatched" }
-  ], "change", fail), /authority abort change/);
+    { reviewerType: "ai", status: "dispatched", digest: "head" }
+  ], "change", fail, { chainHead: "head" }), /authority abort change/);
+  // A dispatched attempt a later attempt superseded is history, not in flight.
+  assert.doesNotThrow(() => assertNoLiveBaseMoveReview([
+    { reviewerType: "ai", status: "dispatched", digest: "stranded" },
+    { reviewerType: "ai", status: "completed", digest: "head" }
+  ], "change", fail, { chainHead: "head" }));
 });
 
 test("released attempt is the latest passing verdict predating the move", () => {

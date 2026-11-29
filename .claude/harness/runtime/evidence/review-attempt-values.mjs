@@ -228,3 +228,12 @@ export function reviewHistoryChainValidOperation(context, id, history) {
   // base. A real attempt may subsequently sit above that migrated base.
   return expectedAttempt === 0 || Boolean(base?.migrated);
 }
+
+// The AI attempt still in flight: only the chain head can be. A dispatched
+// attempt that a later attempt superseded (its result was refused and never
+// completed) is stranded history, the same rule `authority abort` uses.
+export function liveAiDispatch(attempts, history) {
+  const head = history?.chainHead || null;
+  return attempts.find((attempt) => attempt.digest === head &&
+    attempt.reviewerType === "ai" && attempt.status === "dispatched") || null;
+}

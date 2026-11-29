@@ -328,6 +328,50 @@ function fixture(id) {
   assert.equal(extra.status, "dispatched", "the granted wave dispatches");
 }
 
+// Case 4c — a superseded dispatch: attempt 2's result was refused, so it stays
+// dispatched, and attempt 3 was dispatched over it. Only the chain head is in
+// flight: extend-review and reset-infra pass the stranded attempt, and a head
+// that is still dispatched keeps blocking with its abort command.
+{
+  const id = "case-superseded-dispatch";
+  const world = fixture(id);
+  const first = world.dispatchAi(1, { mode: "full", paths: ["root/a.mjs"], digest: "scope-1" });
+  const done = world.store.completeReviewAttempt(id, first.digest, {
+    reviewerSessionId: "session-1", resultStatus: "fail", findings: [], verifiedFindingIds: [] });
+  world.recordReceipt(done);
+  const stranded = world.store.dispatchReviewAttempt(id, {
+    reviewerType: "ai", reviewerIdentity: "reviewer-2", reviewerProviderFamily: "openai",
+    reviewerModelFamily: "gpt", reviewerModelId: "gpt-x", reviewerSessionId: "session-2",
+    requestId: "request-2", workspaceHash: "workspace-2",
+    scope: { mode: "delta", baseAttemptDigest: done.digest, paths: ["root/a.mjs"], digest: "scope-2" },
+    packetDigest: "packet-2", maxAiAttempts: 3, maxInfrastructureRetries: 1 });
+  const head = world.store.dispatchReviewAttempt(id, {
+    reviewerType: "ai", reviewerIdentity: "reviewer-3", reviewerProviderFamily: "openai",
+    reviewerModelFamily: "gpt", reviewerModelId: "gpt-x", reviewerSessionId: "session-3",
+    requestId: "request-3", workspaceHash: "workspace-3",
+    scope: { mode: "delta", baseAttemptDigest: done.digest, paths: ["root/a.mjs"], digest: "scope-3" },
+    packetDigest: "packet-3", maxAiAttempts: 3, maxInfrastructureRetries: 1 });
+  assert.equal(stranded.status, "dispatched");
+  assert.throws(() => world.store.grantExtraAiWave(id, "while-live", 2), (error) => {
+    assert.match(error.message, /still dispatched/);
+    assert.match(error.message, /--request request-3 /, "the live head, not the stranded attempt, is named");
+    return true;
+  });
+  assert.throws(() => world.store.acknowledgeInfrastructureAttempts(id, "while-live"), /still dispatched/);
+  const closed = world.store.completeReviewAttempt(id, head.digest, {
+    reviewerSessionId: "session-3", resultStatus: "fail", findings: [], verifiedFindingIds: [] });
+  world.recordReceipt(closed);
+  assert.equal(world.store.reviewAttempts(id, world.history())
+    .filter((attempt) => attempt.status === "dispatched").map((attempt) => attempt.digest).includes(stranded.digest), true,
+    "the stranded attempt stays in the chain as history");
+  const grant = world.store.grantExtraAiWave(id, "after-supersede", 2);
+  assert.ok(grant.maxAiAttempts > 2, "a superseded dispatch no longer blocks the extra wave");
+  assert.doesNotThrow(() => {
+    try { world.store.acknowledgeInfrastructureAttempts(id, "infra-after-supersede"); }
+    catch (error) { if (/still dispatched/.test(error.message)) throw error; }
+  }, "reset-infra is not refused for the stranded attempt");
+}
+
 // Case 5 — infrastructure reset: consumed retries block dispatch, an
 // acknowledged reset restores it, a reused decision-ref refuses, and later
 // dispatches keep the acknowledgment.
