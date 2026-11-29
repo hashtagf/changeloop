@@ -220,3 +220,17 @@ test("a covers-only task amendment is not checked for verify shape", (t) => {
   finally { console.log = log; }
   assert.doesNotMatch(output.join("\n"), /runs no test/, "a covers-only row is not checked for verify shape");
 });
+
+// ci-shard-balance had to be abandoned: an amendment dropped a test path from
+// its task, but the stored binding kept it and Prove looked for the file.
+test("an amendment that drops a task's test path drops it from the stored binding", (t) => {
+  const value = fixture(t);
+  const draft = productDraft();
+  draft.tasks[0].paths = ["src/**", "test/intake.test.mjs", "test/old.test.mjs"];
+  value.start(draft);
+  const files = () => [...new Set(value.state().scenarioTestBinding.rows.flatMap((row) => row.files))].sort();
+  assert.deepEqual(files(), ["test/intake.test.mjs", "test/old.test.mjs"]);
+  amendTasks(value, { updateTasks: [{ key: "implement", reopen: true, verify: "npm test",
+    paths: ["src/**", "test/intake.test.mjs"] }] });
+  assert.deepEqual(files(), ["test/intake.test.mjs"]);
+});

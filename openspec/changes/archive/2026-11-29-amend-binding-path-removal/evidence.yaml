@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "binding-drops-removed-paths-amend-paths-a-test-mjs",
+      "requirementKey": "binding-drops-removed-paths",
+      "scenario": "เอาเทสต์ออก",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "binding-drops-removed-paths-amend-paths-task",
+      "requirementKey": "binding-drops-removed-paths",
+      "scenario": "testMap คงอยู่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "binding-drops-removed-paths-amend",
+      "requirementKey": "binding-drops-removed-paths",
+      "scenario": "ไม่มี task เดิม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/scenario-test-binding.test.mjs .claude/harness/tests/change-revise-folder.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

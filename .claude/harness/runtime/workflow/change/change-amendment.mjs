@@ -434,7 +434,7 @@ export function createChangeAmendment(ctx) {
         nextState.scenarioTestBinding = bindingRecord(amendedScenarioTestBinding(
           priorState.scenarioTestBinding.rows, {
             draft: compiled.bindingDraft, testMap: amendment.testMap,
-            ledgerTasks: taskBlocks(compiled.tasksContent).map(taskMetadata),
+            ledgerTasks: taskBlocks(compiled.tasksContent).map(taskMetadata), priorTasks: taskBlocks(tasksContent).map(taskMetadata),
             retiredClaimIds: [...compiled.removedClaimIds, ...compiled.changedClaimIds]
           }));
       // A proven candidate is still amendable until Land begins. Re-enter

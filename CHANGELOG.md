@@ -9,6 +9,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- A Build-time amendment that removes a test path from a task now removes it
+  from the scenario test binding of that task's claims; Prove no longer looks
+  for a test file the agreement dropped (files from a testMap row stay).
+
 ### Changed
 
 - The last three blocks nested deeper than five levels (benchmark runner,

@@ -99,20 +99,23 @@ export function amendmentScenarioBindingIssues(amendment, { behaviorChanging }) 
  * are replaced by rows compiled from the amendment's requirements, the
  * amendment's testMap, and the amended ledger's tasks (their [paths:] and
  * [claims:]); every remaining row also gains test paths a task that carries
- * its claim now declares. `ledgerTasks` rows are { claims, paths }.
+ * its claim now declares, and loses test paths a task carrying its claim
+ * declared before the amendment (`priorTasks`) but no longer does; files from
+ * a testMap row stay. `ledgerTasks` and `priorTasks` rows are { claims, paths }.
  */
-export function amendedScenarioTestBinding(prior, { draft, testMap, ledgerTasks, retiredClaimIds = [] }) {
+export function amendedScenarioTestBinding(prior, { draft, testMap, ledgerTasks, priorTasks = [], retiredClaimIds = [] }) {
+  const claimPaths = (tasks, claimId) => rows(tasks)
+    .filter((task) => claimId && rows(task?.claims).includes(claimId)).flatMap((task) => testPaths(task.paths));
   const retired = new Set(rows(retiredClaimIds));
   const replaced = scenarioTestBinding({ ...draft, testMap: [...rows(draft?.testMap), ...rows(testMap)],
     tasks: rows(ledgerTasks) });
   const replacedIds = new Set(replaced.map((row) => row.claimId).filter(Boolean));
   const kept = rows(prior).filter((row) => !retired.has(row.claimId) && !replacedIds.has(row.claimId));
-  return [...kept, ...replaced].map((row) => ({
-    ...row,
-    files: unique([...row.files, ...rows(ledgerTasks)
-      .filter((task) => row.claimId && rows(task?.claims).includes(row.claimId))
-      .flatMap((task) => testPaths(task.paths))])
-  }));
+  return [...kept, ...replaced].map((row) => {
+    const current = claimPaths(ledgerTasks, row.claimId);
+    const dropped = new Set(claimPaths(priorTasks, row.claimId).filter((path) => !current.includes(path)));
+    return { ...row, files: unique([...row.files.filter((path) => !dropped.has(path)), ...current]) };
+  });
 }
 
 /** The persisted form kept on the change's runtime state. */

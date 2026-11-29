@@ -182,3 +182,19 @@ test("scenario-test-binding-amend-unbound: an amendment scenario without a test 
     addTasks: [{ ...amendment.addTasks[0], paths: ["src/file.mjs"] }],
     testMap: [{ scenario: "File is read", file: "tests/file.test.mjs" }] }, { behaviorChanging: true }), []);
 });
+
+// ci-shard-balance had to be abandoned: an amendment removed a test path from
+// its task, but the binding kept it and Prove looked for the deleted file.
+test("an amendment that removes a task's test path drops it from the claim's binding", () => {
+  const prior = [{ claimId: "c", requirementKey: "r", scenario: "S", regression: false,
+    files: ["m.test.mjs", "a.test.mjs", "b.test.mjs"] }];
+  const before = [{ claims: ["c"], paths: ["src/x.mjs", "a.test.mjs", "b.test.mjs"] }];
+  const after = [{ claims: ["c"], paths: ["src/x.mjs", "a.test.mjs"] }];
+  assert.deepEqual(amendedScenarioTestBinding(prior, { draft: {}, ledgerTasks: after, priorTasks: before })[0].files,
+    ["m.test.mjs", "a.test.mjs"], "the removed path goes; the testMap file and the kept path stay");
+  assert.deepEqual(amendedScenarioTestBinding(prior, { draft: {}, ledgerTasks: after })[0].files,
+    ["m.test.mjs", "a.test.mjs", "b.test.mjs"], "without the prior ledger nothing is dropped");
+  const twoTasks = [...after, { claims: ["c"], paths: ["b.test.mjs"] }];
+  assert.deepEqual(amendedScenarioTestBinding(prior, { draft: {}, ledgerTasks: twoTasks, priorTasks: before })[0].files,
+    ["m.test.mjs", "a.test.mjs", "b.test.mjs"], "a path another task still declares stays");
+});
