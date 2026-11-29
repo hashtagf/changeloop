@@ -66,6 +66,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `run-all.sh --full` (CI) no longer runs the upgrade-compatibility script
+  twice: the `risk-tiered review contract` suite ran it again after the
+  `upgrade compatibility` suite had, which pushed it past its 300-second
+  watchdog on two of three recent pushes.
 - `cloop quality readiness` no longer marks a codebase "no findings
   remain" row met when the lane counts against a limit looser than its floor
   (a file-size ceiling of 1001 lines said nothing about files over 1000). A

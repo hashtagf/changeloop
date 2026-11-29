@@ -22,8 +22,11 @@ function plan(t, tier) {
   return { ...run, report: JSON.parse(readFileSync(join(dir, "report.json"), "utf8")) };
 }
 
-for (const tier of ["fast", "affected"]) {
-  test(`the ${tier} gate defers upgrade compat and still passes`, (t) => {
+// The full and release gates run the same script as their own `upgrade
+// compatibility` suite; running it here too doubled it and timed this suite
+// out in CI.
+for (const tier of ["fast", "affected", "full", "release"]) {
+  test(`the ${tier} gate defers upgrade compat to its own suite and still passes`, (t) => {
     const run = plan(t, tier);
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /^DEFERRED: CASE-UPGRADE-COMPAT/m);
@@ -33,14 +36,23 @@ for (const tier of ["fast", "affected"]) {
   });
 }
 
-for (const tier of ["full", "release", null]) {
-  test(`${tier ? `the ${tier} gate` : "a direct run"} runs upgrade compat`, (t) => {
-    const run = plan(t, tier);
-    assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /^WOULD RUN: CASE-UPGRADE-COMPAT/m);
-    assert.equal(run.report.numDeferredTests, 0);
-  });
-}
+test("a direct run runs upgrade compat", (t) => {
+  const run = plan(t, null);
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /^WOULD RUN: CASE-UPGRADE-COMPAT/m);
+  assert.equal(run.report.numDeferredTests, 0);
+});
+
+test("--full and --release still run upgrade compatibility as its own suite", () => {
+  for (const tier of ["--full", "--release"]) {
+    const listed = spawnSync("sh", [join(ROOT, ".claude/tests/run-all.sh"), tier, "--list"], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(listed.status, 0, listed.stderr);
+    assert.ok(listed.stdout.split("\n").includes("upgrade compatibility"), tier);
+    assert.ok(listed.stdout.split("\n").includes("risk-tiered review contract"), tier);
+  }
+  assert.match(readFileSync(join(ROOT, ".claude/tests/run-all.sh"), "utf8"),
+    /^upgrade compatibility\|sh "\$HERE\/harness\/run-upgrade-compat-tests\.sh"$/m, "the suite runs the same script");
+});
 
 test("run-all exports its tier to the suites it starts", () => {
   const script = readFileSync(join(ROOT, ".claude/tests/run-all.sh"), "utf8");

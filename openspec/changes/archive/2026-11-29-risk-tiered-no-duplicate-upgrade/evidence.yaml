@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "no-duplicate-upgrade-run-all-sh-full",
+      "requirementKey": "no-duplicate-upgrade",
+      "scenario": "tier ค่าเริ่มต้น",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "no-duplicate-upgrade-run-all-sh-full-2",
+      "requirementKey": "no-duplicate-upgrade",
+      "scenario": "tier full",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "no-duplicate-upgrade-run-risk-tiered-review-tests-mjs-run-all",
+      "requirementKey": "no-duplicate-upgrade",
+      "scenario": "รัน wrapper ตรง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/tests/harness/risk-tiered-review-tier.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

@@ -30,9 +30,11 @@ const cases = [
   {
     id: "CASE-UPGRADE-COMPAT",
     command: ["sh", ".claude/tests/harness/run-upgrade-compat-tests.sh"],
-    // About 130s alone and already the SLOW `upgrade compatibility` suite:
-    // the default and affected gates defer it to `--full` (CI on every push).
-    slow: true
+    // About 130s alone, and run-all already runs this script as its SLOW
+    // `upgrade compatibility` suite in --full: inside run-all this case is
+    // that suite's, so running it here too doubled it and pushed this suite
+    // past its 300s watchdog in CI.
+    deferredTo: "upgrade compatibility"
   },
   {
     id: "CASE-EXTERNAL-HANDOFF",
@@ -44,9 +46,10 @@ const cases = [
   }
 ];
 
-// Unset when run directly: every case runs.
+// Under run-all (any tier) a case another suite owns is deferred to it; unset
+// when run directly, so every case runs.
 function deferredInTier(testCase, tier = process.env.FOUNDATION_RUN_ALL_TIER) {
-  return Boolean(testCase.slow) && ["fast", "affected"].includes(tier);
+  return Boolean(testCase.deferredTo) && Boolean(tier);
 }
 
 const executions = new Map();
@@ -54,7 +57,7 @@ const rows = [];
 for (const testCase of cases) {
   if (deferredInTier(testCase)) {
     rows.push({ id: testCase.id, status: "deferred" });
-    process.stdout.write(`DEFERRED: ${testCase.id} (runs in --full)\n`);
+    process.stdout.write(`DEFERRED: ${testCase.id} (run-all runs it as "${testCase.deferredTo}", in --full)\n`);
     continue;
   }
   const key = JSON.stringify(testCase.command);

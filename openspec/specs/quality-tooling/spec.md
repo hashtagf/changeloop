@@ -5,18 +5,17 @@ Gate ค่าเริ่มต้นของ repo ไม่รัน suite �
 ## Requirements
 ### Requirement: default-gate-skips-slow-upgrade
 
-gate ค่าเริ่มต้นของ run-all SHALL ไม่รัน upgrade compat ผ่าน wrapper risk-tiered review contract ส่วน --full และ --release SHALL รันเหมือนเดิม
+wrapper risk-tiered review contract SHALL ไม่รัน upgrade compat เมื่อรันผ่าน run-all ทุก tier เพราะ suite upgrade compatibility รันสคริปต์เดียวกัน และ SHALL รันทุกเคสเมื่อรันตรง
 
 #### Scenario: tier ค่าเริ่มต้น
 
 - **WHEN** รัน run-all.sh โดยไม่มี --full
-- **THEN** wrapper ไม่เรียก run-upgrade-compat-tests.sh
-- **AND** รายงานเคส CASE-UPGRADE-COMPAT เป็น deferred และ suite ผ่าน
+- **THEN** wrapper ไม่เรียก run-upgrade-compat-tests.sh และรายงาน CASE-UPGRADE-COMPAT เป็น deferred
 
 #### Scenario: tier full
 
 - **WHEN** รัน run-all.sh --full
-- **THEN** wrapper เรียก run-upgrade-compat-tests.sh และเคสต้องผ่าน
+- **THEN** wrapper ไม่เรียก run-upgrade-compat-tests.sh และ suite upgrade compatibility อยู่ในรายการ --full
 
 #### Scenario: รัน wrapper ตรง
 
