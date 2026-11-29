@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "split-two-tests-1",
+      "requirementKey": "split-two-tests",
+      "scenario": "เทสต์ครบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "split-two-tests-file-size",
+      "requirementKey": "split-two-tests",
+      "scenario": "ไม่เกินเพดาน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/advance-recovery.test.mjs .claude/harness/tests/advance-recovery-2.test.mjs .claude/harness/tests/sandbox-create-phases.test.mjs .claude/harness/tests/sandbox-create-phases-2.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

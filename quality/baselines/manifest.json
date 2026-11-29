@@ -485,6 +485,44 @@
           "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T18:31:20.637Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "split advance-recovery and sandbox-create-phases tests under 1000 lines",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "9f182d898432ff2e227b588ec5aeae1b6f222cbf"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-29T18:31:22.980Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "shared prepareBuild context helper removes duplicate blocks",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "9f182d898432ff2e227b588ec5aeae1b6f222cbf"
+        }
+      ]
     }
   ]
 }

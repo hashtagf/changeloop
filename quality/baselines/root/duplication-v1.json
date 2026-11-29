@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "df07515cbda4dd1be21f736f619a917c758d2190",
-  "workspaceDigest": "sha256:c2fb04d18c470fa79ff6046f2161ecc509db51728c62a6cd494c03edb25cbeab",
+  "repositoryCommit": "9f182d898432ff2e227b588ec5aeae1b6f222cbf",
+  "workspaceDigest": "sha256:8bfec69932e955cefd067a5bd0fc199f91062c2b573ebe0c6e04c8b77ced74f0",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -416,26 +416,20 @@
     {
       "path": ".claude/harness/tests/change-revise.test.mjs",
       "rule": "duplication/block",
-      "line": 79,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-draft-materialization.test.mjs:276; extract the shared code"
+      "line": 149,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:113; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-revise.test.mjs",
       "rule": "duplication/block",
-      "line": 277,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:241; extract the shared code"
+      "line": 563,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:526; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-revise.test.mjs",
       "rule": "duplication/block",
-      "line": 691,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:654; extract the shared code"
-    },
-    {
-      "path": ".claude/harness/tests/change-revise.test.mjs",
-      "rule": "duplication/block",
-      "line": 734,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:443; extract the shared code"
+      "line": 606,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-revise.test.mjs:315; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/concurrent-repositories-stops.test.mjs",
@@ -724,12 +718,6 @@
       "rule": "duplication/block",
       "line": 55,
       "message": "at least 8 lines repeat .claude/harness/tests/runner-summaries.test.mjs:40; extract the shared code"
-    },
-    {
-      "path": ".claude/harness/tests/sandbox-create-phases.test.mjs",
-      "rule": "duplication/block",
-      "line": 836,
-      "message": "at least 8 lines repeat .claude/harness/tests/sandbox-create-phases.test.mjs:780; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/sandbox-data-loss.test.mjs",
@@ -2500,12 +2488,6 @@
       "rule": "duplication/block",
       "line": 26,
       "message": "at least 8 lines repeat .claude/harness/runtime/quality/ui-readiness.mjs:56; extract the shared code"
-    },
-    {
-      "path": "scripts/quality/run-shipping-semantic-mutation.mjs",
-      "rule": "duplication/block",
-      "line": 68,
-      "message": "at least 8 lines repeat .claude/tests/harness/run-lifecycle-safety-mutation.mjs:240; extract the shared code"
     },
     {
       "path": "scripts/quality/test/calculate-crap.test.mjs",

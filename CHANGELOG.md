@@ -9,6 +9,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- `advance-recovery.test.mjs` and `sandbox-create-phases.test.mjs` are split in
+  two around a shared fixture; files over the 1000-line ceiling fall from 14
+  to 12 and the file-size baseline drops them. A repeated prepareBuild context
+  became one helper; duplicate blocks fall from 418 to 415.
+
 ### Fixed
 
 - run-all keeps `FOUNDATION_COVERAGE_SPLIT` when it clears host variables, so

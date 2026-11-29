@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09",
-  "workspaceDigest": "sha256:a90455de7675eae84bcfce58beb797ca98d724f5c27636c6955ccd0623a1c0ba",
+  "repositoryCommit": "9f182d898432ff2e227b588ec5aeae1b6f222cbf",
+  "workspaceDigest": "sha256:ccd0f6dfb35181ea1206e020dde6661ca49e7285d50563285cdf7f630d6161e7",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -11,12 +11,6 @@
     "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
   },
   "findings": [
-    {
-      "path": ".claude/harness/tests/advance-recovery.test.mjs",
-      "rule": "file-size",
-      "message": "1165 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1165
-    },
     {
       "path": ".claude/harness/tests/advance-runtime.test.mjs",
       "rule": "file-size",
@@ -46,12 +40,6 @@
       "rule": "file-size",
       "message": "1190 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 1190
-    },
-    {
-      "path": ".claude/harness/tests/sandbox-create-phases.test.mjs",
-      "rule": "file-size",
-      "message": "1319 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1319
     },
     {
       "path": ".claude/harness/tests/semantic-draft.test.mjs",
