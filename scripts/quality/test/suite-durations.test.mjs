@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { durationsTable, suiteDurations } from "../suite-durations.mjs";
+import { readFileSync } from "node:fs";
+import { DURATIONS_FILE, durationsTable, suiteDurations } from "../suite-durations.mjs";
 
 test("a CI log yields each suite's longest time, longest first", () => {
   const log = [
@@ -15,4 +16,13 @@ test("a CI log yields each suite's longest time, longest first", () => {
 
 test("a log without suite lines yields nothing", () => {
   assert.deepEqual(suiteDurations("foundation tests: ALL SUITES PASS"), []);
+});
+
+// The shipped table is the refresh of CI run df8edb08 (eight-shard change): the
+// benchmark oracles were the longest suite there, and every row is one suite.
+test("the recorded table is the latest CI refresh", () => {
+  const rows = readFileSync(DURATIONS_FILE, "utf8").trim().split("\n").map((row) => row.split("\t"));
+  assert.deepEqual(rows[0], ["298", "benchmark workload oracles"]);
+  assert.equal(new Set(rows.map((row) => row[1])).size, rows.length);
+  assert.ok(rows.every(([seconds]) => /^\d+$/.test(seconds)));
 });

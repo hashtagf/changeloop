@@ -9,6 +9,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs the deterministic gate as eight `--shard K/8` jobs instead of four,
+  about 580 recorded suite-seconds each, and the suite times are refreshed
+  from the last two CI runs.
+
 ### Fixed
 
 - A Build-time amendment that removes a test path from a task now removes it

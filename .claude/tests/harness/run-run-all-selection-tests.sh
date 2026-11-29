@@ -138,6 +138,13 @@ for k in 1 2 3 4; do
   printf '%s\n' "$top4" | grep -c -Fx -f - "$WORK/shard-$k.list" | grep -qx 1 || {
     echo "FAIL: shard $k/4 does not hold exactly one of the four longest suites"; exit 1; }
 done
+# CI runs eight slices (workflow-tests.yml); they too are disjoint and complete.
+: > "$WORK/shards8.list"
+for k in 1 2 3 4 5 6 7 8; do sh "$RUN_ALL" --list --full --shard "$k/8" >> "$WORK/shards8.list"; done
+sort "$WORK/shards8.list" | cmp -s - "$WORK/full.list" || { echo "FAIL: eight shards are not the --full selection"; exit 1; }
+grep -q '\-\-shard ${{ matrix.shard }}/8' "$HERE/../../../.github/workflows/workflow-tests.yml" &&
+  grep -q 'shard: \[1, 2, 3, 4, 5, 6, 7, 8\]' "$HERE/../../../.github/workflows/workflow-tests.yml" || {
+  echo "FAIL: CI does not run the eight --shard K/8 slices"; exit 1; }
 for bad in 0/4 5/4 x/4 4; do
   if sh "$RUN_ALL" --list --full --shard "$bad" > /dev/null 2>&1; then
     echo "FAIL: run-all accepted --shard $bad"; exit 1

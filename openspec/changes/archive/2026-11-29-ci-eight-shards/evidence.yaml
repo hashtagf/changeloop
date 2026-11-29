@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "eight-shards-list-shard-1-8",
+      "requirementKey": "eight-shards",
+      "scenario": "union 8",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "eight-shards-matrix",
+      "requirementKey": "eight-shards",
+      "scenario": "workflow",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "sh .claude/tests/harness/run-run-all-selection-tests.sh && node --test scripts/quality/test/suite-durations.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
