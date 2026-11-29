@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09",
+  "workspaceDigest": "sha256:d151fc1bc910fd04fbcbf2303bd91a0078c6c238746fc4266039cea80bb40c5f",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -10,27 +10,5 @@
     "adapterVersion": "1",
     "configDigest": "sha256:ac61160c2f687d97483899194d11322ae7f2d403e1f7e2965f969808aa5286d6"
   },
-  "findings": [
-    {
-      "path": ".claude/tests/bench/openspec-native/run.mjs",
-      "rule": "complexity/nesting",
-      "line": 786,
-      "message": "nests 6 levels (limit 5); return early or extract the inner block into a function",
-      "value": 6
-    },
-    {
-      "path": ".claude/tests/docs/skill-helper-tests.py",
-      "rule": "complexity/nesting",
-      "line": 91,
-      "message": "nests 8 levels (limit 5); return early or extract the inner block into a function",
-      "value": 8
-    },
-    {
-      "path": "scripts/quality/run-shipping-semantic-mutation.mjs",
-      "rule": "complexity/nesting",
-      "line": 81,
-      "message": "nests 6 levels (limit 5); return early or extract the inner block into a function",
-      "value": 6
-    }
-  ]
+  "findings": []
 }

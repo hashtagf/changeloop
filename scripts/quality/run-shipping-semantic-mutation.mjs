@@ -48,6 +48,14 @@ function exactReplace(source, before, after) {
   return `${pieces[0]}${after}${pieces[1]}`;
 }
 
+// Writes the mutant, then compiles and runs its detector in the fixture.
+function runMutant(item, fixture, sourcePath, mutated) {
+  writeFileSync(sourcePath, mutated);
+  const compiled = execute(item.compile, fixture).status === 0;
+  const killed = compiled && execute(item.detector, fixture).status !== 0;
+  return { compiled, result: killed ? "killed" : "survived", killedBy: killed ? item.expectedKiller : "" };
+}
+
 async function main() {
   const fixture = mkdtempSync(join(tmpdir(), "foundation-shipping-mutants-"));
   const output = resolve(process.env.FOUNDATION_RESULT_REPORT ||
@@ -71,21 +79,13 @@ async function main() {
       const original = readFileSync(sourcePath, "utf8");
       const mutated = exactReplace(original, item.before, item.after);
       const applied = mutated !== null;
-      let compiled = false;
-      let result = "survived";
-      let killedBy = "";
+      let outcome = { compiled: false, result: "survived", killedBy: "" };
       try {
-        if (applied) {
-          writeFileSync(sourcePath, mutated);
-          compiled = execute(item.compile, fixture).status === 0;
-          if (compiled && execute(item.detector, fixture).status !== 0) {
-            result = "killed";
-            killedBy = item.expectedKiller;
-          }
-        }
+        if (applied) outcome = runMutant(item, fixture, sourcePath, mutated);
       } finally {
         writeFileSync(sourcePath, original);
       }
+      const { compiled, result, killedBy } = outcome;
       const restored = readFileSync(sourcePath, "utf8") === original;
       mutants.push({
         id: item.id, description: `${item.id} deliberate shipping-boundary fault`,

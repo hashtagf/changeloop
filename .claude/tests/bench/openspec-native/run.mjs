@@ -678,6 +678,12 @@ export function budgetClaudeArgs(args) {
     : args["claude-arg"];
 }
 
+function costBudgetExhausted(row, claudeArgs) { // the host stopped at its --max-budget-usd cap
+  if (row?.type !== "result" || row.subtype !== "error_max_budget_usd") return null;
+  const capIndex = claudeArgs.lastIndexOf("--max-budget-usd");
+  return { kind: "cost-usd", used: row.total_cost_usd ?? null, target: capIndex >= 0 ? Number(claudeArgs[capIndex + 1]) : null };
+}
+
 export function runClaude({ project, prompt, claudeBin, claudeArgs, timeoutMs,
   maxModelRequests = null, maxToolCalls = null, selfReviewAuthorized = false,
   stopOnArchived = false, stopOnProven = false, detectExternalAuthority = true,
@@ -781,15 +787,9 @@ export function runClaude({ project, prompt, claudeBin, claudeArgs, timeoutMs,
       for (const line of lines) {
         let row;
         try { row = JSON.parse(line); } catch { continue; }
-        if (row?.type === "result") {
-          sawResult = true;
-          if (row.subtype === 'error_max_budget_usd') {
-            const capIndex = claudeArgs.lastIndexOf('--max-budget-usd');
-            budgetExhausted = {kind:'cost-usd',used:row.total_cost_usd ?? null,
-              target:capIndex >= 0 ? Number(claudeArgs[capIndex + 1]) : null};
-            terminate();
-          }
-        }
+        if (row?.type === "result") sawResult = true;
+        const costCap = costBudgetExhausted(row, claudeArgs);
+        if (costCap) { budgetExhausted = costCap; terminate(); }
         const requestId = row?.type === "assistant"
           ? row.message?.id || row.request_id || null : null;
         if (requestId) requestIds.add(requestId);

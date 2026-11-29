@@ -11,6 +11,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- The last three blocks nested deeper than five levels (benchmark runner,
+  shipping mutation script, skill helper tests) are flattened; the
+  nesting-depth baseline is now empty.
+
 - The benchmark runner tests share helpers for fake hosts, CRAP sandboxes and
   stubbed CLI runs; duplicate blocks fall from 426 to 418 and the baseline
   is lowered to match.

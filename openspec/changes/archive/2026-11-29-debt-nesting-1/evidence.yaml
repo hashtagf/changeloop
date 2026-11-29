@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "no-deep-nesting-nesting-depth",
+      "requirementKey": "no-deep-nesting",
+      "scenario": "ไม่มี finding",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "no-deep-nesting-2",
+      "requirementKey": "no-deep-nesting",
+      "scenario": "พฤติกรรมเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/tests/bench/tests/openspec-native-runner.test.mjs && python3 .claude/tests/docs/skill-helper-tests.py"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

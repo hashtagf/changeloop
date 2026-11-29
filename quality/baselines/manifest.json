@@ -447,6 +447,25 @@
           "repositoryCommit": "df07515cbda4dd1be21f736f619a917c758d2190"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T15:25:15.719Z",
+      "decisionRef": "ask-user-b76c6543",
+      "reason": "flatten the last three deep blocks",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "nesting-depth",
+          "target": "quality/baselines/root/nesting-depth-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:ac61160c2f687d97483899194d11322ae7f2d403e1f7e2965f969808aa5286d6"
+          },
+          "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09"
+        }
+      ]
     }
   ]
 }

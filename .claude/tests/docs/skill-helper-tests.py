@@ -87,8 +87,10 @@ class DescriptionTests(unittest.TestCase):
         def evaluate(**kwargs):
             queries = kwargs["eval_set"]
             calls.append((kwargs["description"], queries))
-            return {"results": [{**q, "pass": index < (1 if kwargs["description"] == "first" else 2),
-                                  "runs": 1, "triggers": 0} for index, q in enumerate(queries)]}
+            passing = 1 if kwargs["description"] == "first" else 2
+            results = [{**q, "pass": index < passing, "runs": 1, "triggers": 0}
+                       for index, q in enumerate(queries)]
+            return {"results": results}
         def improve(**kwargs):
             self.assertEqual(kwargs["eval_results"]["summary"]["total"], len(train))
             self.assertFalse(any(k.startswith("test_") for h in kwargs["history"] for k in h))
@@ -119,19 +121,23 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(result["summary"], {"total": 1, "passed": 0, "failed": 0, "unavailable": 1})
 
     def test_fast_runner_exit_parses_buffer_and_errors_are_not_negative_results(self):
-        for event, expected in (({"type": "result", "is_error": False}, False),
-                                ({"type": "result", "is_error": True}, None)):
-            process = unittest.mock.Mock()
-            process.poll.return_value = 0
-            process.stdout = BytesIO(json.dumps(event).encode())
-            with tempfile.TemporaryDirectory() as directory, \
-                 patch.object(evaluator.subprocess, "Popen", return_value=process):
-                if expected is None:
-                    with self.assertRaises(RuntimeError):
-                        evaluator.run_single_query("query", "example", "description", 1, directory)
-                else:
-                    self.assertIs(evaluator.run_single_query("query", "example", "description", 1, directory), False)
-                self.assertEqual(list((Path(directory) / ".claude/commands").iterdir()), [])
+        cases = (({"type": "result", "is_error": False}, False),
+                 ({"type": "result", "is_error": True}, None))
+        for event, expected in cases:
+            self.check_fast_runner_exit(event, expected)
+
+    def check_fast_runner_exit(self, event, expected):
+        process = unittest.mock.Mock()
+        process.poll.return_value = 0
+        process.stdout = BytesIO(json.dumps(event).encode())
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(evaluator.subprocess, "Popen", return_value=process):
+            query = lambda: evaluator.run_single_query("query", "example", "description", 1, directory)
+            if expected is None:
+                self.assertRaises(RuntimeError, query)
+            else:
+                self.assertIs(query(), False)
+            self.assertEqual(list((Path(directory) / ".claude/commands").iterdir()), [])
 
 
 if __name__ == "__main__":
