@@ -28,6 +28,9 @@ Requirements:
   exercises 22.13.0; Astro and its optional WASM dependency require newer Node
   than the consumer harness).
 - A POSIX shell (`sh`), `git`, and `jq`
+- `semgrep` for this repository's security-scan quality lane, which Prove
+  runs (`pipx install semgrep` or `uv tool install semgrep`); without it the
+  lane reports `unavailable`, never a pass. The dev container installs it.
 
 ```sh
 git clone https://github.com/hashtagf/changeloop

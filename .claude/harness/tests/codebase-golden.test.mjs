@@ -116,6 +116,8 @@ for (const [name, [expected, inject]] of Object.entries(DEFECTS))
     assert.deepEqual(unmet(rows), expected, rows.filter((row) => row.status !== "met").map((row) => `${row.id}: ${row.detail}`).join("\n"));
   });
 
-test("a lax ceiling turns unmet only the file-size row", (t) => {
-  assert.deepEqual(unmet(codebaseRows(copy(t), { "file-size": 5000 })), ["file-size"]);
+// Both file-size rows: zero findings counted at a lax ceiling says nothing
+// about files between the floor and that ceiling.
+test("a lax ceiling turns unmet only the file-size rows", (t) => {
+  assert.deepEqual(unmet(codebaseRows(copy(t), { "file-size": 5000 })), ["file-size", "file-size-clear"]);
 });

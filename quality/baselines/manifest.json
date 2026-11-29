@@ -352,6 +352,63 @@
           "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T06:16:41.902Z",
+      "decisionRef": "ask-user-bde77085",
+      "reason": "start the api-compatibility ratchet; existing findings are baseline debt",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "api-compatibility",
+          "target": "quality/baselines/root/api-compatibility-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-29T06:16:42.158Z",
+      "decisionRef": "ask-user-bde77085",
+      "reason": "start the security-scan ratchet; existing findings are baseline debt",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "security-scan",
+          "target": "quality/baselines/root/security-scan-v1.json",
+          "tool": {
+            "name": "semgrep-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:044c5e4357a7a93b0f9847e49fad1714be2395370fa048f6940570b2d33101b0"
+          },
+          "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-29T06:16:42.409Z",
+      "decisionRef": "ask-user-bde77085",
+      "reason": "start the dependency-vulnerabilities ratchet; existing findings are baseline debt",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "dependency-vulnerabilities",
+          "target": "quality/baselines/root/dependency-vulnerabilities-v1.json",
+          "tool": {
+            "name": "npm-audit-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:81660ae20f436eed7472b05c61751f931d579b58d5c5da031b4b8634049f9ae6"
+          },
+          "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a"
+        }
+      ]
     }
   ]
 }

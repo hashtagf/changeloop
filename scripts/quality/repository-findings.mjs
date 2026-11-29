@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { collect } from "../lint/ratchet.mjs";
 import { CODEBASE, allCode, repositoryCodebaseFindings } from "./repository-codebase.mjs";
 import { secretScanFindings } from "../../.claude/harness/runtime/quality/secret-scan.mjs";
+import { repositoryCliFindings } from "./cli-compatibility.mjs";
 import {
   dependencyFindings, reexportFindings, undeclaredDomains, workflowLayerFindings
 } from "../../.claude/tests/harness/architecture-check.mjs";
@@ -61,6 +62,8 @@ export async function repositoryFindings(capability) {
   if (CODEBASE[capability]) return repositoryCodebaseFindings(capability, ROOT);
   // The shipped secret scan over every code file, scripts and tests included.
   if (capability === "secret-scan") return [...secretScanFindings(ROOT, {}, { files: allCode(ROOT) })];
+  // The CLI's commands and flags against HEAD (the change's base in a sandbox).
+  if (capability === "api-compatibility") return repositoryCliFindings(ROOT);
   if (!RULES[capability]) throw new Error(`unknown capability '${capability}'`);
   return ratchetFindings(await collect(ROOT), capability);
 }

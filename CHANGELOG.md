@@ -11,6 +11,18 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- Change Loop's own repository checks more of what it asks of users:
+  vulnerable dependencies (`npm audit`, run when the manifests change),
+  security patterns (semgrep with rules kept in `quality/semgrep-rules.yml`;
+  contributors install semgrep), and CLI compatibility (a command or flag
+  removed since the change's base is a finding). Its four domain invariants
+  have fast-check property tests, the install, change-to-archive, and Land
+  journeys are declared critical with their end-to-end tests, a dev container
+  starts a working environment, and `docs/adr` records six core decisions.
+  The module syntax check parses every harness module in one process
+  instead of 634, the longest suites start first, and run-all's process
+  control and suite-selection checks run as two parallel suites.
+
 - A quality `test` lane may declare `affected`, the command that runs only
   the tests the changed files reach. Before Prove, once the findings lanes
   pass, `advance` runs it and returns a repair naming the failing suites, so a
@@ -54,6 +66,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `cloop quality readiness` no longer marks a codebase "no findings
+  remain" row met when the lane counts against a limit looser than its floor
+  (a file-size ceiling of 1001 lines said nothing about files over 1000). A
+  new property-based test found it.
 - An AI review whose verdict judged a workspace the change has since moved
   past no longer blocks every later review. `authority record` already
   refuses such a verdict and re-requests review, but dispatch still counted it

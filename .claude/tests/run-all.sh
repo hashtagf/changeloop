@@ -30,8 +30,7 @@ fi
 # must never see them; only the runner's own controls survive.
 for _host_var in $(env | sed -n 's/^\(FOUNDATION_[A-Z0-9_]*\)=.*/\1/p'); do
   case "$_host_var" in
-    # FOUNDATION_RUN_ALL_TIER is set below and must survive each --suite child.
-    # FOUNDATION_QUALITY_CHANGED_FILES is read once after the flags (--affected), then unset.
+    # RUN_ALL_TIER survives each --suite child; QUALITY_CHANGED_FILES feeds --affected below.
     FOUNDATION_TEST_JOBS|FOUNDATION_SUITE_TIMEOUT_SECONDS|FOUNDATION_CHANGED_FILES|FOUNDATION_TEST_BASE|FOUNDATION_RUN_ALL_TIER|FOUNDATION_QUALITY_CHANGED_FILES) ;;
     *) unset "$_host_var" ;;
   esac
@@ -72,14 +71,10 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-# A quality lane run by the harness passes the change's paths; --affected
-# selects from them, since git sees nothing to compare inside a fresh change
-# workspace. Only --affected reads them; the full gate's promotion keeps git.
-if [ "$selection_mode" = "affected" ] && [ -z "${FOUNDATION_CHANGED_FILES+set}" ] &&
-   [ -n "${FOUNDATION_QUALITY_CHANGED_FILES:-}" ]; then
-  FOUNDATION_CHANGED_FILES="$FOUNDATION_QUALITY_CHANGED_FILES"
-  export FOUNDATION_CHANGED_FILES
-fi
+# --affected selects from a harness lane's change paths (git sees nothing in a
+# fresh change workspace); the full gate's promotion keeps reading git.
+[ "$selection_mode" = "affected" ] && [ -z "${FOUNDATION_CHANGED_FILES+set}" ] && [ -n "${FOUNDATION_QUALITY_CHANGED_FILES:-}" ] &&
+  export FOUNDATION_CHANGED_FILES="$FOUNDATION_QUALITY_CHANGED_FILES"
 unset FOUNDATION_QUALITY_CHANGED_FILES
 
 # The slow tier: real-Git end-to-end, mutation, installer, and topology suites,
@@ -134,6 +129,7 @@ context budgets
 advance lifecycle outcomes
 harness time seam
 run-all process control
+run-all suite selection
 land surface mutation
 Pi host adapter
 harness contracts (evidence recovery)
@@ -145,7 +141,16 @@ large change packets
 openspec benchmark matrix
 harness contracts (evidence telemetry)
 harness contracts (evidence review)
-root sandbox repository projection'
+root sandbox repository projection
+change phase target edits
+quality tooling
+consumer quality runtime
+workspace surface
+stale recovery hints
+harness contracts (topology setup)
+branch warning
+lint ratchet
+lint rules'
 
 # Release-only suites: the default and `--full` gates leave them out and `--release`
 # adds them. The sentinel reruns the whole frozen workload suite alone after the
@@ -303,7 +308,7 @@ consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtim
 consumer quality adapters|node --test "$ROOT/.claude/harness/tests/quality-adapters.test.mjs"
 consumer findings ratchet|node --test "$ROOT/.claude/harness/tests/findings-ratchet.test.mjs"
 pyramid readiness|node --test "$ROOT/.claude/harness/tests/pyramid-readiness.test.mjs"
-codebase layer|node --test "$ROOT/.claude/harness/tests/codebase-floors.test.mjs" "$ROOT/.claude/harness/tests/codebase-golden.test.mjs" "$ROOT/.claude/harness/tests/codebase-discovery.test.mjs" "$ROOT/.claude/harness/tests/data-domains.test.mjs" "$ROOT/.claude/harness/tests/domain-declarations.test.mjs" "$ROOT/.claude/harness/tests/import-graph.test.mjs" "$ROOT/.claude/harness/tests/shared-sdk.test.mjs" "$ROOT/.claude/harness/tests/feature-ownership.test.mjs" "$ROOT/.claude/harness/tests/dead-code.test.mjs" "$ROOT/.claude/harness/tests/reference-implementations.test.mjs" "$ROOT/.claude/harness/tests/function-metrics.test.mjs" "$ROOT/.claude/harness/tests/type2-duplication.test.mjs" "$ROOT/.claude/harness/tests/code-health-findings.test.mjs"
+codebase layer|node --test "$ROOT/.claude/harness/tests/codebase-floors.test.mjs" "$ROOT/.claude/harness/tests/codebase-golden.test.mjs" "$ROOT/.claude/harness/tests/invariant-properties.test.mjs" "$ROOT/.claude/harness/tests/codebase-discovery.test.mjs" "$ROOT/.claude/harness/tests/data-domains.test.mjs" "$ROOT/.claude/harness/tests/domain-declarations.test.mjs" "$ROOT/.claude/harness/tests/import-graph.test.mjs" "$ROOT/.claude/harness/tests/shared-sdk.test.mjs" "$ROOT/.claude/harness/tests/feature-ownership.test.mjs" "$ROOT/.claude/harness/tests/dead-code.test.mjs" "$ROOT/.claude/harness/tests/reference-implementations.test.mjs" "$ROOT/.claude/harness/tests/function-metrics.test.mjs" "$ROOT/.claude/harness/tests/type2-duplication.test.mjs" "$ROOT/.claude/harness/tests/code-health-findings.test.mjs"
 prose layer|node --test "$ROOT/.claude/harness/tests/prose-readiness.test.mjs"
 review layer|node --test "$ROOT/.claude/harness/tests/review-readiness.test.mjs"
 feedback layer|node --test "$ROOT/.claude/harness/tests/feedback-readiness.test.mjs"
@@ -449,6 +454,7 @@ waive gate|node --test "$ROOT/.claude/harness/tests/waive-gate.test.mjs"
 land check phases|node --test "$ROOT/.claude/harness/tests/land-check-phases.test.mjs"
 land repository plan|node --test "$ROOT/.claude/harness/tests/land-repository-plan.test.mjs"
 run-all process control|sh "$HERE/harness/run-run-all-control-tests.sh"
+run-all suite selection|sh "$HERE/harness/run-run-all-selection-tests.sh"
 run-all watchdog|node --test "$ROOT/.claude/harness/tests/run-all-timeout.test.mjs"
 affected test selection|node --test "$HERE/harness/affected-suite-selector.test.mjs"
 composition-root wiring|sh "$HERE/harness/run-wiring-tests.sh"

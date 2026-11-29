@@ -316,6 +316,68 @@
             "report": "-"
           }
         },
+        "dependency-vulnerabilities": {
+          "kind": "builtin",
+          "adapter": "npm-audit-json",
+          "isolation": "read-only",
+          "command": [
+            "npm",
+            "audit",
+            "--json"
+          ],
+          "inputs": {
+            "report": "-"
+          },
+          "paths": [
+            "package.json",
+            "package-lock.json"
+          ]
+        },
+        "security-scan": {
+          "kind": "builtin",
+          "adapter": "semgrep-json",
+          "isolation": "read-only",
+          "command": [
+            "semgrep",
+            "scan",
+            "--config",
+            "quality/semgrep-rules.yml",
+            "--json",
+            "--quiet",
+            "--metrics=off",
+            "--include",
+            "*.mjs",
+            "--include",
+            "*.js",
+            "--exclude",
+            "node_modules",
+            "--exclude",
+            ".foundation",
+            "--exclude",
+            "website/docs/dist",
+            "--exclude",
+            "pi-extensions/team-webui/web",
+            "--exclude",
+            ".claude/harness/tests/fixtures",
+            "."
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
+        "api-compatibility": {
+          "kind": "builtin",
+          "adapter": "generic-findings-json",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/repository-findings.mjs",
+            "api-compatibility"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
         "test": {
           "kind": "command",
           "isolation": "read-only",

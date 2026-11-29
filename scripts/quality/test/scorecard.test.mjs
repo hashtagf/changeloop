@@ -100,6 +100,17 @@ test("the repository scorecard measures the verification facts rather than leavi
   assert.match(row("invariant-properties").detail, /property-based test/, "the repository's declared invariants are checked");
 });
 
+// What this repository set up is pinned as met, so deleting the dev
+// container, an ADR, a journey's end-to-end file, or a static lane's baseline
+// fails here instead of quietly lowering the score.
+test("the repository scorecard keeps its static lanes, journeys, environment, invariants, and ADRs met", () => {
+  const card = scorecard(REPO_ROOT);
+  const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
+  for (const id of ["dependency-vulnerabilities", "security-scan", "api-compatibility", "security-scan-clear",
+    "api-compatibility-clear", "critical-journeys", "test-environment", "invariant-properties", "decision-records"])
+    assert.equal(row(id).status, "met", `${id}: ${row(id).detail}`);
+});
+
 test("the repository scorecard measures every prose document from the repository", () => {
   const card = scorecard(REPO_ROOT);
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);

@@ -101,11 +101,35 @@ try {
   rmSync(fixture, { recursive: true, force: true });
 }
 
-for (const path of walk(join(ROOT, ".claude", "harness"))
-  .filter((candidate) => candidate.endsWith(".mjs"))) {
-  const checked = spawnSync(process.execPath, ["--check", path], { encoding: "utf8" });
-  assert.equal(checked.status, 0, `${path}: ${checked.stderr || checked.stdout}`);
+// One child parses every module with V8's module parser (what `node --check`
+// runs), instead of starting a Node process per file: ~630 process starts
+// were most of this suite's CPU in the parallel gate.
+function unparsableModules(files) {
+  const parsed = spawnSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", "--input-type=module", "-e", `
+    import { readFileSync } from "node:fs";
+    import { SourceTextModule } from "node:vm";
+    const failures = [];
+    for (const path of JSON.parse(process.env.FOUNDATION_PARSE_FILES)) {
+      try { new SourceTextModule(readFileSync(path, "utf8"), { identifier: path }); }
+      catch (error) { failures.push(path + ": " + error.message); }
+    }
+    process.stdout.write(JSON.stringify(failures));
+  `], { encoding: "utf8", env: { ...process.env, FOUNDATION_PARSE_FILES: JSON.stringify(files) } });
+  assert.equal(parsed.status, 0, parsed.stderr);
+  return JSON.parse(parsed.stdout);
 }
+const broken = mkdtempSync(join(tmpdir(), "foundation-parse-"));
+try {
+  writeFileSync(join(broken, "bad.mjs"), "export const value = ;\n");
+  writeFileSync(join(broken, "good.mjs"), "export const value = 1;\n");
+  assert.deepEqual(unparsableModules([join(broken, "bad.mjs"), join(broken, "good.mjs")]).length, 1,
+    "the parse check reports a module with a syntax error");
+} finally {
+  rmSync(broken, { recursive: true, force: true });
+}
+const modules = walk(join(ROOT, ".claude", "harness")).filter((candidate) => candidate.endsWith(".mjs"));
+assert.ok(modules.length > 100, `parsed ${modules.length} modules`);
+assert.deepEqual(unparsableModules(modules), []);
 pass("every shipped harness module parses as JavaScript");
 
 const workflow = readFileSync(join(ROOT, ".github", "workflows", "workflow-tests.yml"), "utf8");

@@ -1,0 +1,69 @@
+# Security patterns for Change Loop's own JavaScript, kept in the repository
+# so the security-scan ratchet changes only when this file or the code does
+# (registry rule packs change on their own). Each rule names a risk a
+# Node CLI that runs commands and writes files actually has.
+rules:
+  - id: shell-command-from-template
+    languages: [javascript]
+    severity: ERROR
+    message: "A shell command built from a template string can be injected; pass an argv array to execFile/spawn instead."
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: '$CP.exec(`...`, ...)'
+              - pattern: '$CP.execSync(`...`, ...)'
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(child_process|childProcess|cp)$
+      - pattern: 'execSync(`...`, ...)'
+  - id: spawn-with-shell
+    languages: [javascript]
+    severity: WARNING
+    message: "shell true turns arguments into shell syntax; pass an argv array without a shell."
+    pattern-either:
+      - pattern: '$CP.spawn($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: '$CP.spawnSync($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: 'spawn($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: 'spawnSync($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: '$CP.execFileSync($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: 'execFileSync($CMD, $ARGS, {..., shell: true, ...})'
+  - id: dynamic-code-evaluation
+    languages: [javascript]
+    severity: ERROR
+    message: "Evaluating a string as code runs whatever it holds; parse data instead."
+    pattern-either:
+      - pattern: 'eval($X)'
+      - pattern: 'new Function(...)'
+      - pattern: '$VM.runInNewContext(...)'
+      - pattern: '$VM.runInThisContext(...)'
+  - id: weak-hash-for-identity
+    languages: [javascript]
+    severity: WARNING
+    message: "MD5 and SHA-1 collide; content identity and evidence digests use sha256."
+    pattern-either:
+      - pattern: 'createHash("md5")'
+      - pattern: 'createHash("sha1")'
+      - pattern: '$C.createHash("md5")'
+      - pattern: '$C.createHash("sha1")'
+  - id: insecure-random-token
+    languages: [javascript]
+    severity: WARNING
+    message: "Math.random is predictable; use crypto.randomUUID or randomBytes for identifiers others must not guess."
+    patterns:
+      - pattern: 'Math.random()'
+      - pattern-inside: |
+          $NAME = ...;
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(token|secret|nonce|session|key).*
+  - id: world-writable-mode
+    languages: [javascript]
+    severity: WARNING
+    message: "A world-writable file or directory lets any local user change harness state; use 0o600/0o700 or the default mode."
+    pattern-either:
+      - pattern: '$FS.chmodSync($P, 0o777)'
+      - pattern: '$FS.chmodSync($P, 0o666)'
+      - pattern: 'chmodSync($P, 0o777)'
+      - pattern: 'chmodSync($P, 0o666)'
+      - pattern: '$FS.mkdirSync($P, {..., mode: 0o777, ...})'
+      - pattern: 'mkdirSync($P, {..., mode: 0o777, ...})'

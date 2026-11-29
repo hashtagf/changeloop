@@ -1,0 +1,215 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "static-lanes-quality-readiness",
+      "requirementKey": "static-lanes",
+      "scenario": "readiness ชั้น static",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "static-lanes-security-scan",
+      "requirementKey": "static-lanes",
+      "scenario": "semgrep ไม่มี",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "cli-compatibility-api-compatibility",
+      "requirementKey": "cli-compatibility",
+      "scenario": "ลบคำสั่ง",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "cli-compatibility-api-compatibility-2",
+      "requirementKey": "cli-compatibility",
+      "scenario": "flag หาย",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "cli-compatibility-api-compatibility-3",
+      "requirementKey": "cli-compatibility",
+      "scenario": "เพิ่มคำสั่ง",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "cli-compatibility-api-compatibility-4",
+      "requirementKey": "cli-compatibility",
+      "scenario": "ไม่มี HEAD",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "invariant-properties-pyramidreadiness",
+      "requirementKey": "invariant-properties",
+      "scenario": "unmeasured ไม่ใช่ pass",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "invariant-properties-pyramidreadiness-2",
+      "requirementKey": "invariant-properties",
+      "scenario": "floor ตั้งหลวม",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "invariant-properties-receiptvalidity",
+      "requirementKey": "invariant-properties",
+      "scenario": "receipt เนื้อหาอื่น",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "invariant-properties-applyentry",
+      "requirementKey": "invariant-properties",
+      "scenario": "Land drift",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "critical-journeys",
+      "requirementKey": "critical-journeys",
+      "scenario": "journey ครบ",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "test-environment",
+      "requirementKey": "test-environment",
+      "scenario": "มี devcontainer",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "decision-records",
+      "requirementKey": "decision-records",
+      "scenario": "มี ADR",
+      "impact": "medium",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "clear-rows-honor-floor-quality-readiness-file-size",
+      "requirementKey": "clear-rows-honor-floor",
+      "scenario": "เพดานหลวมกว่า floor",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "clear-rows-honor-floor-quality-readiness-file-size-2",
+      "requirementKey": "clear-rows-honor-floor",
+      "scenario": "เพดานเท่า floor",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "clear-rows-honor-floor-quality-readiness-nesting-depth",
+      "requirementKey": "clear-rows-honor-floor",
+      "scenario": "เพดานเข้มกว่า floor",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "clear-rows-honor-floor-quality-readiness-duplication",
+      "requirementKey": "clear-rows-honor-floor",
+      "scenario": "duplication window กว้างกว่า floor",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "clear-rows-honor-floor-quality-readiness-file-size-clear",
+      "requirementKey": "clear-rows-honor-floor",
+      "scenario": "แถว clear กับเพดานหลวม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "fast-test-lane-the-parse-check-runs",
+      "requirementKey": "fast-test-lane",
+      "scenario": "syntax error still caught",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "fast-test-lane-run-all-sh-skip-mutation-runs",
+      "requirementKey": "fast-test-lane",
+      "scenario": "same suites",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "static-analysis": {
+      "adapter": "command",
+      "capability": "static-analysis",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test scripts/quality/test/cli-compatibility.test.mjs scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs) && (node --test .claude/harness/tests/invariant-properties.test.mjs .claude/tests/docs/feature-map.test.mjs) && (node --test .claude/tests/docs/documentation-governance.test.mjs) && (node --test .claude/harness/tests/invariant-properties.test.mjs .claude/harness/tests/codebase-golden.test.mjs .claude/harness/tests/codebase-floors.test.mjs) && (node .claude/tests/harness/run-architecture-tests.mjs && sh .claude/tests/harness/run-run-all-selection-tests.sh)"
+      ],
+      "claims": "declared"
+    },
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test scripts/quality/test/cli-compatibility.test.mjs scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs) && (node --test .claude/harness/tests/invariant-properties.test.mjs .claude/tests/docs/feature-map.test.mjs) && (node --test .claude/tests/docs/documentation-governance.test.mjs) && (node --test .claude/harness/tests/invariant-properties.test.mjs .claude/harness/tests/codebase-golden.test.mjs .claude/harness/tests/codebase-floors.test.mjs) && (node .claude/tests/harness/run-architecture-tests.mjs && sh .claude/tests/harness/run-run-all-selection-tests.sh)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test scripts/quality/test/cli-compatibility.test.mjs scripts/quality/test/repository-findings.test.mjs scripts/quality/test/scorecard.test.mjs",
+        "node --test .claude/harness/tests/invariant-properties.test.mjs .claude/tests/docs/feature-map.test.mjs",
+        "node --test .claude/tests/docs/documentation-governance.test.mjs",
+        "node --test .claude/harness/tests/invariant-properties.test.mjs .claude/harness/tests/codebase-golden.test.mjs .claude/harness/tests/codebase-floors.test.mjs",
+        "node .claude/tests/harness/run-architecture-tests.mjs && sh .claude/tests/harness/run-run-all-selection-tests.sh"
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "protocol": "foundation-findings-v1",
+  "repository": "root",
+  "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a",
+  "workspaceDigest": "sha256:b2ea769546a3a87913c97f8b7f01f58f1dc21cae5d54f3a350d2039bb4e4dfe6",
+  "language": "any",
+  "tool": {
+    "name": "semgrep-json",
+    "version": "unknown",
+    "adapterVersion": "1",
+    "configDigest": "sha256:044c5e4357a7a93b0f9847e49fad1714be2395370fa048f6940570b2d33101b0"
+  },
+  "findings": []
+}

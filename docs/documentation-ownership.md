@@ -39,6 +39,7 @@ the explicit contracts they test, not every claim's truth.
 | `REVIEW.md` | Advisory review passes, severity, nit cap, exclusions for reviewers of this repository | Review expectations change | Pass/fail semantics (owned by `EVIDENCE.md`) |
 | `openspec/incidents/**` | One record per defect that reached a user, `main`, or a release candidate, with its owner decision | An incident is detected, decided, fixed, or corrected | Rewriting closed records; secrets or consumer source |
 | `openspec/lessons.md` | Durable one-line lessons read before investigating, each linked to its incident | An incident's fix lands | Incident narrative or a second rule set that contradicts shipped rules |
+| `docs/adr/**` | One accepted decision per record (context, decision, consequences, alternatives) and its index | A durable design decision is made or superseded (a new record links back; accepted records are not rewritten) | The contract itself (keep it in WORKFLOW.md, the lifecycle phases, EVIDENCE.md, or CONSUMER-QUALITY.md) |
 
 For other documentation, identify its reader, purpose, canonical source, and
 update trigger before adding it. Extend the nearest family above or add a row

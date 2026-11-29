@@ -93,17 +93,19 @@ function lane(id, layer, label, capability, alternatives = [], sublayer = null) 
 }
 
 // A ratchet stops growth; this asks whether the existing debt is gone. Unmet
-// while the lane's latest result still carries findings, unmeasured before it runs.
+// while the lane's latest result still carries findings, unmeasured before it
+// runs, and unmet when the lane counts against a limit looser than its floor:
+// zero findings at a lax limit says nothing about the floor.
 function clear(id, layer, label, capability, sublayer = null) {
   return {
     id, layer, label, sublayer,
-    evaluate: ({ findings = {}, notApplicable = {}, unscanned = {} }) => {
+    evaluate: ({ findings = {}, notApplicable = {}, unscanned = {}, settings }) => {
       if (notApplicable[capability]) return { status: "not-applicable", detail: notApplicable[capability] };
       if (unscanned[capability]) return { status: "unmeasured", detail: `${capability} found no file in a language it reads` };
       const count = findings[capability];
       if (count === undefined || count === null) return { status: "unmeasured", detail: `${capability} has no result` };
-      return count === 0 ? { status: "met", detail: `no ${capability} findings` }
-        : { status: "unmet", detail: `${count} ${capability} finding(s) remain`,
+      if (count === 0) return floorVerdict(capability, settings) || { status: "met", detail: `no ${capability} findings` };
+      return { status: "unmet", detail: `${count} ${capability} finding(s) remain`,
           next: "shrink them through ordinary changes (cloop quality debt lists each), then lower the baseline" };
     }
   };

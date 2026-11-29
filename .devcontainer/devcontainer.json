@@ -1,0 +1,11 @@
+{
+  "name": "changeloop",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/python:1": {
+      "installTools": true
+    }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y jq && pipx install semgrep && npm ci"
+}

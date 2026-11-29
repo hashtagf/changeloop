@@ -147,11 +147,15 @@ export function repositoryOutcomes(root) {
   };
 }
 
+// An empty report each adapter accepts, to read the digest its configuration gives.
+const EMPTY_REPORT = { "npm-audit-json": "{\"vulnerabilities\":{}}", "semgrep-json": "{\"results\":[]}" };
+
 // A recorded baseline counts only while the lane's configuration still matches it.
 function laneState(root, provider, baselinePath) {
   if (!existsSync(join(root, baselinePath))) return "no-baseline";
-  const current = FINDINGS_ADAPTERS["generic-findings-json"].run({ repository: { id: "root", path: root }, provider,
-    inputs: { report: "{\"findings\":[]}" } }).tool.configDigest;
+  const adapter = FINDINGS_ADAPTERS[provider.adapter] ? provider.adapter : "generic-findings-json";
+  const current = FINDINGS_ADAPTERS[adapter].run({ repository: { id: "root", path: root }, provider,
+    inputs: { report: EMPTY_REPORT[adapter] || "{\"findings\":[]}" } }).tool.configDigest;
   return readJson(root, baselinePath).tool?.configDigest === current ? "ratcheting" : "incompatible";
 }
 
@@ -172,6 +176,13 @@ export function codebaseFacts(root) {
     findings[capability] = capability === "secret-scan" ? repositorySecrets(root) : CODEBASE[capability](root).length;
     const threshold = laneThreshold(capability, providers[capability], config.policy);
     if (threshold !== undefined) settings[capability] = threshold;
+  }
+  // The tool lanes (npm audit needs the network, semgrep a local install, and
+  // CI has neither): their latest count is the one their baseline recorded.
+  for (const capability of ["dependency-vulnerabilities", "security-scan", "api-compatibility"].filter((name) => providers[name])) {
+    const baseline = `quality/baselines/root/${capability}-v1.json`;
+    lanes[capability] = laneState(root, providers[capability], baseline);
+    if (existsSync(join(root, baseline))) findings[capability] = (readJson(root, baseline).findings || []).length;
   }
   return { lanes, findings, settings };
 }

@@ -251,7 +251,22 @@
       "owns": [
         ".claude/harness/runtime/workflow/advance/**"
       ],
-      "domain": "workflow"
+      "domain": "workflow",
+      "journey": {
+        "critical": true,
+        "preconditions": [
+          "an installed consumer with a test command"
+        ],
+        "outcomes": [
+          "a change is carried from change start to archived",
+          "proof binds to the workspace that lands",
+          "a report written inside the workspace never voids its own proof"
+        ],
+        "e2e": [
+          ".claude/harness/tests/polyglot-lifecycle-seam.test.mjs",
+          ".claude/tests/harness/run-proof-loop-tests.sh"
+        ]
+      }
     },
     {
       "id": "build-sandbox",
@@ -487,7 +502,21 @@
         ".claude/harness/runtime/workflow/land/**",
         ".claude/harness/runtime/workflow/transaction/**"
       ],
-      "domain": "workflow"
+      "domain": "workflow",
+      "journey": {
+        "critical": true,
+        "preconditions": [
+          "a proven change with Land authority"
+        ],
+        "outcomes": [
+          "proven paths are applied as uncommitted changes",
+          "every Git HEAD and index stays unchanged",
+          "an interrupted Land resumes the same transaction"
+        ],
+        "e2e": [
+          ".claude/tests/harness/run-installed-recovery-tests.sh"
+        ]
+      }
     },
     {
       "id": "deliver",
@@ -904,7 +933,21 @@
         ".claude/harness/*.mjs",
         ".claude/harness/runtime/core/host-*.mjs",
         ".claude/harness/runtime/version.mjs"
-      ]
+      ],
+      "journey": {
+        "critical": true,
+        "preconditions": [
+          "a Git repository without Change Loop"
+        ],
+        "outcomes": [
+          "the managed product files are installed",
+          "project-owned files survive an upgrade",
+          "an installed CLI routes to the installed runtime"
+        ],
+        "e2e": [
+          ".claude/tests/harness/run-installer-tests.sh"
+        ]
+      }
     },
     {
       "id": "team-dashboard",
@@ -983,7 +1026,8 @@
           "id": "receipt-valid-for-proven-content",
           "statement": "A receipt counts only while it is valid for the content it proved",
           "tests": [
-            ".claude/harness/tests/receipt-validity.test.mjs"
+            ".claude/harness/tests/receipt-validity.test.mjs",
+            ".claude/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],
@@ -1026,7 +1070,8 @@
           "id": "unmeasured-is-not-pass",
           "statement": "Readiness never scores an unmeasured criterion as met or as zero",
           "tests": [
-            ".claude/harness/tests/pyramid-readiness.test.mjs"
+            ".claude/harness/tests/pyramid-readiness.test.mjs",
+            ".claude/harness/tests/invariant-properties.test.mjs"
           ]
         },
         {
@@ -1034,7 +1079,8 @@
           "statement": "A codebase lane set looser than its floor is never met",
           "tests": [
             ".claude/harness/tests/codebase-floors.test.mjs",
-            ".claude/harness/tests/codebase-golden.test.mjs"
+            ".claude/harness/tests/codebase-golden.test.mjs",
+            ".claude/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],
@@ -1063,7 +1109,8 @@
           "id": "land-never-overwrites-drift",
           "statement": "Land never overwrites a target that changed after Prove",
           "tests": [
-            ".claude/harness/tests/land-journal-apply-entry.test.mjs"
+            ".claude/harness/tests/land-journal-apply-entry.test.mjs",
+            ".claude/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],

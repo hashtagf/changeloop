@@ -10,14 +10,13 @@ readiness SHALL นับเกณฑ์ชั้น Codebase เป็น met �
 - floor: ไฟล์ 1000 บรรทัด, ฟังก์ชัน 80 บรรทัด, cognitive complexity 15, nesting 5 ชั้น, duplication window 8 บรรทัด, วงจร import 0
 - โปรเจกต์ตั้งเข้มกว่า floor ได้
 - ค่าที่ตั้งไม่ใช่ตัวเลขที่ถูกต้องยังเป็น error เดิมของ lane
+- แถว clear ที่ไม่มี finding แต่วัดด้วยค่าที่หลวมกว่า floor เป็น unmet เพราะไม่บอกอะไรเกี่ยวกับช่วงระหว่าง floor กับค่านั้น
 
 #### Scenario: เพดานหลวมกว่า floor
 
 - **GIVEN** lane file-size ratchet และตั้ง ceiling 5000
 - **WHEN** quality readiness ประเมิน file-size
-- **THEN** ข้อ file-size เป็น unmet
-- **AND** detail บอกค่าที่ตั้งและ floor 1000
-- **AND** next บอกให้ลดเพดานลงไม่เกิน floor
+- **THEN** ข้อ file-size เป็น unmet, detail บอกค่าที่ตั้งและ floor 1000, next บอกให้ลดเพดานลงไม่เกิน floor
 
 #### Scenario: เพดานเท่า floor
 
@@ -36,6 +35,12 @@ readiness SHALL นับเกณฑ์ชั้น Codebase เป็น met �
 - **GIVEN** lane duplication ratchet และตั้ง window 20
 - **WHEN** quality readiness ประเมิน duplication
 - **THEN** ข้อ duplication เป็น unmet
+
+#### Scenario: แถว clear กับเพดานหลวม
+
+- **GIVEN** lane file-size ตั้ง ceiling 1001 และไม่มี finding
+- **WHEN** quality readiness ประเมิน file-size-clear
+- **THEN** ข้อ file-size-clear เป็น unmet
 
 ### Requirement: ordered-codebase-layer
 

@@ -1,0 +1,14 @@
+{
+  "protocol": "foundation-findings-v1",
+  "repository": "root",
+  "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a",
+  "workspaceDigest": "sha256:b2ea769546a3a87913c97f8b7f01f58f1dc21cae5d54f3a350d2039bb4e4dfe6",
+  "language": "any",
+  "tool": {
+    "name": "generic-findings-json",
+    "version": "unknown",
+    "adapterVersion": "1",
+    "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+  },
+  "findings": []
+}

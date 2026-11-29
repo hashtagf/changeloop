@@ -17,10 +17,28 @@ const config = JSON.parse(readFileSync(join(REPO_ROOT, "quality/foundation-quali
 const providers = config.repositories.find((row) => row.id === "root").providers;
 
 test("every findings lane runs the repository's own guard", () => {
-  // The test and automated-mutation lanes are checked in repository-quality-config.test.mjs.
+  // The test and automated-mutation lanes are checked in repository-quality-config.test.mjs;
+  // the tool lanes below run their tool.
   for (const [capability, provider] of Object.entries(providers)
-    .filter(([name]) => !["test", "automated-mutation"].includes(name)))
+    .filter(([name]) => !["test", "automated-mutation", ...Object.keys(TOOL_LANES)].includes(name)))
     assert.deepEqual(provider.command, ["node", "scripts/quality/repository-findings.mjs", capability], capability);
+});
+
+// npm audit reaches the network and its advisories change on their own, so it
+// runs only when the manifests change; semgrep reads the repository's own
+// rules so its findings change only with the rules or the code.
+const TOOL_LANES = {
+  "dependency-vulnerabilities": { adapter: "npm-audit-json", command: ["npm", "audit", "--json"] },
+  "security-scan": { adapter: "semgrep-json", command: ["semgrep", "scan", "--config", "quality/semgrep-rules.yml"] }
+};
+
+test("the tool lanes run their tool deterministically", () => {
+  for (const [capability, expected] of Object.entries(TOOL_LANES)) {
+    assert.equal(providers[capability].adapter, expected.adapter, capability);
+    assert.deepEqual(providers[capability].command.slice(0, expected.command.length), expected.command, capability);
+  }
+  assert.deepEqual(providers["dependency-vulnerabilities"].paths, ["package.json", "package-lock.json"]);
+  assert.ok(!providers["security-scan"].command.some((part) => /^(?:p\/|auto$|r\/)/.test(part)), "no registry rule pack");
 });
 
 test("the repository runs every codebase lane and declares each threshold at its floor", () => {
