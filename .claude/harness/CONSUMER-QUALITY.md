@@ -180,12 +180,16 @@ and returns a repair on a regression; the full gate still runs in Prove. Each
 lane receives the paths the change touched in its repository, one per line,
 in `FOUNDATION_QUALITY_CHANGED_FILES` (empty without a change), so a project
 test script can choose the tests those paths affect. A `test` lane may
-declare `affected`, the command (argv) that runs only those tests: once the
-findings lanes pass, `advance` runs it and returns a repair naming the
-failing suites, so a test elsewhere that the change broke is fixed before
-Prove instead of after the full gate. Its result is filed under its own lane
-key (`test:affected`), never as the full test lane's status or history, and
-`.foundation/logs/<change>/quality-preflight.json` records each lane's time.
+declare `affected`, the command (argv) that runs only those tests. Inside a
+change (every Prove round, and `quality run --change` without `--full`) that
+lane runs its `affected` command, so a repair round does not wait for the
+whole suite. Before Land applies, `advance` runs the whole test lane once per
+content and returns a repair naming the failing suites without applying
+anything (`.foundation/logs/<change>/land-full-gate.json` records it); CI
+still runs the full suite on every push. The affected result is filed under
+its own lane key (`test:affected`), never as the full test lane's status or
+history. A project that declares no `affected` keeps the full suite in every
+Prove and has no extra gate.
 
 Built-in adapters: `eslint-json`, `tsc-text`, `ruff-json` (`ruff check
 --output-format json`), `mypy-text`, `golangci-json` (golangci-lint v1 or v2

@@ -20,9 +20,9 @@ With a quality configuration, `advance` first runs the change's findings lanes
 (lint, type-check, file-size, nesting-depth, duplication, workaround-comments,
 module-boundaries) once per workspace content: a regression returns a `REPAIR`
 naming the findings before any provider runs, and a pass is remembered for that
-content. A test lane that declares `affected` then runs only the tests the
-changed files reach, and a failure is the same kind of `REPAIR`, naming the
-failing suites. Prove still runs the complete quality gate.
+content. Inside Prove, a test lane that declares `affected` runs only the
+tests the changed files reach; the whole suite runs once before Land
+([Land](land.md)). Every other lane runs in full in every Prove.
 Failed, missing, stale, erroneous, or inconclusive evidence remains visible as
 assurance status. It blocks a `PROVEN` result, and Land refuses it: an explicit
 `/land` proves the current workspace first and lands only once that proof

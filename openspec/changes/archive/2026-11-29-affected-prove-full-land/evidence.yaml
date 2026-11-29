@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "affected-in-prove-quality-run-change-full",
+      "requirementKey": "affected-in-prove",
+      "scenario": "lane ประกาศ affected",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-in-prove-quality-run-change",
+      "requirementKey": "affected-in-prove",
+      "scenario": "ไม่ประกาศ affected",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-in-prove-quality-run-change-full-2",
+      "requirementKey": "affected-in-prove",
+      "scenario": "--full",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-in-prove-advance-through-proven",
+      "requirementKey": "affected-in-prove",
+      "scenario": "preflight",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "full-gate-before-land-advance-through-archived",
+      "requirementKey": "full-gate-before-land",
+      "scenario": "ชุดเต็มล้ม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "full-gate-before-land-advance-through-archived-2",
+      "requirementKey": "full-gate-before-land",
+      "scenario": "ชุดเต็มผ่าน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "full-gate-before-land-advance-through-archived-3",
+      "requirementKey": "full-gate-before-land",
+      "scenario": "เนื้อหาเดิม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "full-gate-before-land-advance-through-archived-4",
+      "requirementKey": "full-gate-before-land",
+      "scenario": "ไม่ประกาศ affected",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/quality-preflight.test.mjs .claude/harness/tests/affected-prove-full-land.test.mjs) && (node --test .claude/harness/tests/affected-prove-full-land.test.mjs)"
+      ],
+      "segments": [
+        "node --test .claude/harness/tests/quality-preflight.test.mjs .claude/harness/tests/affected-prove-full-land.test.mjs",
+        "node --test .claude/harness/tests/affected-prove-full-land.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

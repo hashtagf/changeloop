@@ -9,6 +9,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- A quality `test` lane that declares `affected` now runs its affected command
+  in every Prove round, and the whole test lane runs once per content before
+  Land applies (a failure is a repair naming the failing suites, nothing is
+  applied). Repair rounds no longer wait for the full suite, and the pre-Prove
+  preflight runs only the findings lanes instead of the affected tests again.
+  CI still runs the full suite on every push.
+
 ### Fixed
 
 - `cloop quality readiness` measures an `api-compatibility` lane the project

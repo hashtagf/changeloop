@@ -27,13 +27,15 @@ export function lanesOf(repositoryConfig) {
 }
 
 // The lanes one quality run executes. With `affected`, only test lanes that
-// declare an `affected` command run it, under their own key, so the result
-// never becomes the full test lane's status or history.
-export function runnableLanes(repositoryConfig, { capability = null, affected = false } = {}) {
+// declare an `affected` command run it; with `preferAffected` (a run inside a
+// change, not --full) every lane runs and those test lanes run their affected
+// command instead of the full one. Either way the affected run is filed under
+// its own key, so it never becomes the full test lane's status or history.
+export function runnableLanes(repositoryConfig, { capability = null, affected = false, preferAffected = false } = {}) {
+  const narrows = (lane) => lane.capability === "test" && Array.isArray(lane.provider.affected);
   return lanesOf(repositoryConfig)
-    .filter((lane) => (!capability || lane.capability === capability) &&
-      (!affected || (lane.capability === "test" && Array.isArray(lane.provider.affected))))
-    .map((lane) => affected
+    .filter((lane) => (!capability || lane.capability === capability) && (!affected || narrows(lane)))
+    .map((lane) => (affected || preferAffected) && narrows(lane)
       ? { ...lane, key: `${lane.key}:affected`, provider: { ...lane.provider, command: lane.provider.affected } }
       : lane);
 }

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import test from "node:test";
 import {
-  createQualityPreflight, findingsCapabilities, preflightFailures, preflightRepairMessage
+  createQualityGates, findingsCapabilities, preflightFailures, preflightRepairMessage
 } from "../runtime/quality/quality-preflight.mjs";
 import { createQualityRuntime } from "../runtime/quality/quality-runtime.mjs";
 import { validateLane } from "../runtime/quality/quality-lanes.mjs";
@@ -26,9 +26,9 @@ function preflightWorld(t, providers) {
   if (providers) write(join(root, "quality/foundation-quality.json"), config(providers));
   const runs = [];
   const state = { hash: "content-1", lanes: { "file-size": "pass", lint: "pass" }, affectedOutput: RUN_ALL_FAILURE };
-  const preflight = createQualityPreflight({
+  const { qualityPreflight: preflight } = createQualityGates({
     root, loadRuntime: () => ({ workspace: null }), contentHash: () => state.hash,
-    markerPath: (id) => join(root, ".foundation/logs", id, "quality-preflight.json"),
+    logs: join(root, ".foundation/logs"),
     run: ({ capability, affected }) => {
       runs.push(affected ? "test:affected" : capability);
       const status = state.lanes[affected ? "test:affected" : capability] || "pass";
@@ -95,38 +95,19 @@ test("no quality configuration, or no findings lane, skips the preflight", (t) =
   assert.deepEqual(preflightFailures([{ lanes: [{ status: "pass" }] }, null]), []);
 });
 
-// A test lane that declares an affected command runs it after the findings
-// lanes pass: a test elsewhere the change broke is a repair before Prove.
+// A test lane that declares an affected command runs it inside Prove, not in
+// the preflight (which would run the same tests twice), and the whole suite
+// runs once before Land (affected-prove-full-land.test.mjs).
 const AFFECTED = { ...FINDINGS, test: { kind: "command", command: ["npm", "test"], affected: ["npm", "run", "test:affected"] } };
 const marker = (world) => JSON.parse(readFileSync(join(world.root, ".foundation/logs/a/quality-preflight.json"), "utf8"));
 
-test("a failing affected test run is a repair naming the suite before Prove", (t) => {
-  const world = preflightWorld(t, AFFECTED);
-  world.state.lanes["test:affected"] = "fail";
-  const result = world.preflight("a");
-  assert.equal(result.status, "fail");
-  assert.deepEqual(world.runs, ["file-size", "lint", "test:affected"]);
-  assert.equal(result.failures[0], "root/test: provider exited 1 — ✗ review repair attempt store",
-    "the suite from run-all's closing list, not node's case lines");
-});
-
-test("a passing affected run is remembered with its time and not run again", (t) => {
+test("the preflight runs only findings lanes, even when the test lane declares affected", (t) => {
   const world = preflightWorld(t, AFFECTED);
   assert.equal(world.preflight("a").status, "pass");
-  assert.equal(marker(world).durationsMs["root/test:affected"], 1234);
-  assert.equal(marker(world).affectedTests, true);
+  assert.deepEqual(world.runs, ["file-size", "lint"]);
+  assert.equal(marker(world).kind, "findings");
   assert.equal(world.preflight("a").status, "reused");
-  assert.deepEqual(world.runs, ["file-size", "lint", "test:affected"]);
-});
-
-test("an affected run that selected no suite is not remembered as a pass", (t) => {
-  const world = preflightWorld(t, AFFECTED);
-  world.state.affectedPassOutput = "foundation tests: ALL SUITES PASS (0 suites, 4-way, affected)";
-  const result = world.preflight("a");
-  assert.deepEqual(result, { status: "pass", affectedTests: "none-selected" }, "Prove still runs; nothing is claimed");
-  assert.equal(marker(world).status, "not-run");
-  world.preflight("a");
-  assert.equal(world.runs.filter((run) => run === "test:affected").length, 2, "the next resume runs it again");
+  assert.deepEqual(world.runs, ["file-size", "lint"]);
 });
 
 test("run-all --affected selects suites from the quality lane's paths", () => {
@@ -139,20 +120,6 @@ test("run-all --affected selects suites from the quality lane's paths", () => {
   const none = spawnSync("sh", [runAll, "--affected", "--list"], { encoding: "utf8",
     env: { ...env, FOUNDATION_QUALITY_CHANGED_FILES: "" , FOUNDATION_CHANGED_FILES: "" } });
   assert.doesNotMatch(none.stdout, /configured reviewer adapters/);
-});
-
-test("a findings regression stops before the affected tests run", (t) => {
-  const world = preflightWorld(t, AFFECTED);
-  world.state.lanes.lint = "fail";
-  assert.equal(world.preflight("a").status, "fail");
-  assert.deepEqual(world.runs, ["file-size", "lint"]);
-});
-
-test("a pass recorded before affected was declared runs the affected tests", (t) => {
-  const world = preflightWorld(t, AFFECTED);
-  write(join(world.root, ".foundation/logs/a/quality-preflight.json"), { hash: "content-1", status: "pass", capabilities: ["file-size", "lint"] });
-  assert.equal(world.preflight("a").status, "pass");
-  assert.ok(world.runs.includes("test:affected"));
 });
 
 test("run-all's closing suite list names the failure even after a long tail", () => {
@@ -191,16 +158,9 @@ test("a corrupt or older marker is not a pass", (t) => {
   const world = preflightWorld(t, AFFECTED);
   write(join(world.root, ".foundation/logs/a/quality-preflight.json"), "{not json");
   assert.equal(world.preflight("a").status, "pass");
-  assert.equal(world.runs.length, 3);
-});
-
-test("a test lane without affected runs no tests before Prove; tests-only with affected still runs", (t) => {
-  const world = preflightWorld(t, FINDINGS);
-  world.preflight("a");
-  assert.equal(world.runs.includes("test:affected"), false);
-  const onlyAffected = preflightWorld(t, { test: AFFECTED.test });
-  assert.equal(onlyAffected.preflight("a").status, "pass");
-  assert.deepEqual(onlyAffected.runs, ["test:affected"]);
+  write(join(world.root, ".foundation/logs/a/quality-preflight.json"), { hash: "content-1", status: "pass", affectedTests: true });
+  assert.equal(world.preflight("a").status, "pass", "a marker of the older shape runs again");
+  assert.equal(world.runs.length, 4);
 });
 
 test("affected must be a non-empty array of non-empty strings", () => {

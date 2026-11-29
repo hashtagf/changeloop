@@ -41,6 +41,9 @@ directly; a legacy `landing` status reads as `proven` with every gate in force.
 When Prove recorded protected-path edits or deletions, the Land output lists
 `protected paths changed` and `paths deleted` (paths only), and the grant
 carries the same `surface`.
+When a quality test lane declares `affected`, Prove ran only those tests, so
+Land first runs the whole test lane in the workspace, once per content; a
+failure is a `REPAIR` naming the failing suites and nothing is applied.
 Tests and checks run only inside the returned workspace, never in the main
 checkout. If Land's apply conflicts with target files that are regenerable
 artifacts (for example `__pycache__/*.pyc`) and were clean at isolation,

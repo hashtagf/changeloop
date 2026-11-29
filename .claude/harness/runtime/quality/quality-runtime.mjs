@@ -502,7 +502,7 @@ export function createQualityRuntime({
       const configuredChanged = new Set([...(changed.get(repository.id) || [])].filter((path) =>
         (!repositoryConfig.include?.length || pathMatches(path, repositoryConfig.include)) &&
         !pathMatches(path, repositoryConfig.exclude || [])));
-      for (const { key, capability, provider } of runnableLanes(repositoryConfig, options)) {
+      for (const { key, capability, provider } of runnableLanes(repositoryConfig, { ...options, preferAffected: Boolean(activeChange) && !options.full })) {
         // The test lane runs inside a change too: a passing full test lane is the
         // compensating evidence for unsupported reduced capabilities below.
         if (!selectedLane(repository.id, key)) continue;

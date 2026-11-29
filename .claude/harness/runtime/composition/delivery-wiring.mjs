@@ -17,7 +17,7 @@ import { escapingImportIssue, escapingImports } from "../workflow/change/reposit
 import { createProjectFeaturesCommand } from "../workflow/validation/project-feature-map.mjs";
 import { createProductProgressCommand } from "../workflow/validation/product-progress.mjs";
 import { createPyramidReadinessCommand } from "./pyramid-readiness-command.mjs";
-import { createQualityPreflight, preflightRepairMessage } from "../quality/quality-preflight.mjs";
+import { createQualityGates, landAfterFullGate, preflightRepairMessage } from "../quality/quality-preflight.mjs";
 import { createSessionLeaseRuntime, runTaskCheck } from "../workflow/authority/session-lease.mjs";
 import { currentDeliveryProof } from "../workflow/advance/advance-recovery.mjs";
 import { existsSync } from "node:fs";
@@ -46,9 +46,8 @@ export function composeDeliveryRuntimes({
   stableHash, syncSandbox, transactionJournalPath, trapFailures, trapFailuresAsync, writeJson
 }) {
   const { showAdvance: showDeliveryAdvance } = pullRequestRuntime;
-  const qualityPreflight = createQualityPreflight({ root: ROOT, loadRuntime, contentHash: (id) => relevantHash(id),
-    run: (options) => trapFailures(() => runQuality(options)),
-    markerPath: (id) => join(LOGS, id, "quality-preflight.json") });
+  const { qualityPreflight, landFullGate } = createQualityGates({ root: ROOT, loadRuntime, logs: LOGS,
+    contentHash: (id) => relevantHash(id), run: (options) => trapFailures(() => runQuality(options)) });
   const advanceLand = advanceLandOperation.bind(null, {
     loadRuntime, landCheck, archive, landPlanValue,
     selectedRepositories,
@@ -250,7 +249,7 @@ export function composeDeliveryRuntimes({
       }
     }),
     recoverReviewBindings,
-    runLand: (id) => runAdvanceQuietly(() => advanceLand(id)),
+    runLand: (id) => runAdvanceQuietly(() => landAfterFullGate(id, landFullGate, () => advanceLand(id))),
     recordPhase: (id, phase) => {
       commandPhaseRecorder.transition(phase);
       recordPhaseContext(id, phase);

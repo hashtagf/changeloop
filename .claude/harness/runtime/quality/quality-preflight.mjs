@@ -1,11 +1,10 @@
 // Before Prove runs every provider, the change's findings lanes (lint, types,
 // file sizes, nesting, copies, stopgap comments, module boundaries) run on
 // their own: they take seconds, while the full quality gate takes minutes.
-// Then a test lane that declares an `affected` command runs only the tests
-// the changed files reach, so a test elsewhere that the change broke is a
-// repair before Prove instead of a second Prove and review. A pass is
-// remembered for the change's content, so a resumed Prove never repeats it.
-// Prove still runs the complete gate; nothing is skipped there.
+// A pass is remembered for the change's content, so a resumed Prove never
+// repeats it. A test lane that declares an `affected` command runs it inside
+// Prove (quality-runtime), and the whole suite runs once before Land
+// (createLandFullGate) instead of in every Prove round.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { FINDINGS_CAPABILITIES } from "./findings-ratchet.mjs";
@@ -77,41 +76,70 @@ function laneDurations(summaries) {
 /**
  * @param {{ root: string, loadRuntime: (id: string) => any, contentHash: (id: string) => string,
  *   run: (options: any) => any, markerPath: (id: string) => string }} deps
- * @returns {(id: string) => { status: "skipped" | "reused" | "pass" | "fail", failures?: string[], affectedTests?: string }}
+ * @returns {(id: string) => { status: "skipped" | "reused" | "pass" | "fail", failures?: string[] }}
  */
-export function createQualityPreflight({ root, loadRuntime, contentHash, run, markerPath }) {
+function createQualityPreflight({ root, loadRuntime, contentHash, run, markerPath }) {
   return function preflight(id) {
-    const source = qualitySourceRoot({ root, change: id, loadRuntime });
-    const config = readJson(join(source, QUALITY_CONFIG_FILE));
+    const config = readJson(join(qualitySourceRoot({ root, change: id, loadRuntime }), QUALITY_CONFIG_FILE));
     const capabilities = config ? findingsCapabilities(config) : [];
-    const affected = declaresAffectedTests(config);
-    if (!capabilities.length && !affected) return { status: "skipped" };
-    const hash = contentHash(id);
-    // A corrupt or older marker is not a pass: the preflight runs again.
-    const marker = readJson(markerPath(id));
-    // A pass recorded before the affected tests were declared did not run them.
-    if (marker?.hash === hash && marker.status === "pass" && Boolean(marker.affectedTests) === affected)
-      return { status: "reused" };
-    const { summaries, failures, status } = runPreflightLanes(id, capabilities, affected, run);
-    mkdirSync(dirname(markerPath(id)), { recursive: true });
-    writeFileSync(markerPath(id), `${JSON.stringify({ hash, status, capabilities, affectedTests: affected, failures,
-      durationsMs: laneDurations(summaries), at: new Date().toISOString() }, null, 2)}\n`);
-    if (failures.length) return { status: "fail", failures };
-    // Selecting nothing is not a pass: the marker is not reusable, Prove's full gate decides.
-    return status === "not-run" ? { status: "pass", affectedTests: "none-selected" } : { status: "pass" };
+    if (!capabilities.length) return { status: "skipped" };
+    return rememberedRun(id, { contentHash, markerPath, kind: "findings" }, () => {
+      // Report-only: an enforce-mode policy must not turn the summary into a bare stop.
+      const summaries = capabilities.map((capability) => run({ change: id, capability, reportOnly: true }));
+      return { summaries, extra: { capabilities } };
+    });
   };
 }
 
-// The findings lanes, then (only when they pass) the affected tests.
-function runPreflightLanes(id, capabilities, affected, run) {
-  // Report-only: an enforce-mode policy must not turn the summary into a bare stop.
-  const summaries = capabilities.map((capability) => run({ change: id, capability, reportOnly: true }));
-  // Tests run only once the findings pass: a regression there is cheaper to fix first.
-  if (affected && !preflightFailures(summaries).length)
-    summaries.push(run({ change: id, capability: "test", affected: true, reportOnly: true }));
-  const failures = preflightFailures(summaries);
-  const status = failures.length ? "fail" : affected && summaries.some(affectedRanNothing) ? "not-run" : "pass";
-  return { summaries, failures, status };
+// The whole test suite, once per content, before Land applies a change whose
+// Prove ran only the affected tests (a test lane that declares `affected`).
+// A failure is a repair before any target changes; CI still runs it on push.
+/** @param {{ root: string, loadRuntime: (id: string) => any, contentHash: (id: string) => string,
+ *   run: (options: any) => any, markerPath: (id: string) => string }} deps */
+function createLandFullGate({ root, loadRuntime, contentHash, run, markerPath }) {
+  return function landFullGate(id) {
+    const config = readJson(join(qualitySourceRoot({ root, change: id, loadRuntime }), QUALITY_CONFIG_FILE));
+    if (!declaresAffectedTests(config)) return { status: "skipped" };
+    return rememberedRun(id, { contentHash, markerPath, kind: "full-test-gate", unrun: fullSuiteUnrun }, () =>
+      ({ summaries: [run({ change: id, capability: "test", full: true, reportOnly: true })] }));
+  };
+}
+
+// A suite that never ran passed nothing: every test lane must have passed,
+// and there must be one (unavailable, skipped, or an empty summary is a stop).
+function fullSuiteUnrun(summaries) {
+  const lanes = summaries.flatMap((summary) => summary?.lanes || []).filter((lane) => lane.capability === "test");
+  if (!lanes.length) return ["test: the full test lane produced no result"];
+  return lanes.filter((lane) => lane.status !== "pass" && lane.status !== "fail")
+    .map((lane) => `${lane.repository}/test: full suite did not run (${lane.status}${lane.reason ? `: ${lane.reason}` : ""})`);
+}
+
+// Both gates advance runs, each with its own per-change marker under logs.
+/** @param {{ root: string, loadRuntime: (id: string) => any, contentHash: (id: string) => string,
+ *   run: (options: any) => any, logs: string }} deps */
+export function createQualityGates({ root, loadRuntime, contentHash, run, logs }) {
+  return {
+    qualityPreflight: createQualityPreflight({ root, loadRuntime, contentHash, run,
+      markerPath: (id) => join(logs, id, "quality-preflight.json") }),
+    landFullGate: createLandFullGate({ root, loadRuntime, contentHash, run,
+      markerPath: (id) => join(logs, id, "land-full-gate.json") })
+  };
+}
+
+// Runs a check once per content hash and remembers a pass; a failed, corrupt,
+// or older marker (another kind) runs it again.
+/** @returns {{ status: "reused" | "pass" | "fail", failures?: string[] }} */
+function rememberedRun(id, { contentHash, markerPath, kind, unrun = (/** @type {any[]} */ _summaries) => [] }, execute) {
+  const hash = contentHash(id);
+  const marker = readJson(markerPath(id));
+  if (marker?.hash === hash && marker.status === "pass" && marker.kind === kind) return { status: "reused" };
+  const { summaries, extra = {} } = execute();
+  const failures = [...preflightFailures(summaries), ...unrun(summaries)];
+  const status = failures.length ? "fail" : "pass";
+  mkdirSync(dirname(markerPath(id)), { recursive: true });
+  writeFileSync(markerPath(id), `${JSON.stringify({ hash, kind, status, ...extra, failures,
+    durationsMs: laneDurations(summaries), at: new Date().toISOString() }, null, 2)}\n`);
+  return failures.length ? { status, failures } : { status };
 }
 
 // The repair message advance returns when the preflight fails.
@@ -120,3 +148,11 @@ export function preflightRepairMessage(failures) {
     "fix these regressions or failing tests (or record a reviewed baseline), then resume advance --through proven";
 }
 
+// Runs the full gate, then Land; a failing gate is a repair before anything is applied.
+export function landAfterFullGate(id, landFullGate, land) {
+  const checked = landFullGate(id);
+  if (checked.status === "fail")
+    throw new Error(`full test gate failed before Land: ${checked.failures.join(" | ")}; ` +
+      "fix these failing tests, then resume advance --through archived");
+  return land();
+}
