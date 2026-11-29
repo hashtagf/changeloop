@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "review-finding-codes-review-schema",
+      "requirementKey": "review-finding-codes",
+      "scenario": "schema ขอรหัส",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "review-finding-codes-lessons",
+      "requirementKey": "review-finding-codes",
+      "scenario": "finding มีรหัสถูกนับ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "review-finding-codes-review",
+      "requirementKey": "review-finding-codes",
+      "scenario": "reviewer เก่าไม่ส่งรหัส",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "review-finding-codes-attempt",
+      "requirementKey": "review-finding-codes",
+      "scenario": "รหัสนอกรายการ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "added-preexisting-at-intake-draft-requirement-docs-added",
+      "requirementKey": "added-preexisting-at-intake",
+      "scenario": "ชื่อซ้ำกับ spec เดิม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "added-preexisting-at-intake-draft-requirement",
+      "requirementKey": "added-preexisting-at-intake",
+      "scenario": "ชื่อใหม่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lessons-recorded-cloop-lessons",
+      "requirementKey": "lessons-recorded",
+      "scenario": "contract-invalid ถูกบังคับ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lessons-recorded-scorecard",
+      "requirementKey": "lessons-recorded",
+      "scenario": "ทุกบทเรียนมีตัวบังคับ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decisions-prose-at-intake-draft-folder",
+      "requirementKey": "decisions-prose-at-intake",
+      "scenario": "Decisions เป็นข้อความคู่กับ decisions[]",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decisions-prose-at-intake-draft-folder-2",
+      "requirementKey": "decisions-prose-at-intake",
+      "scenario": "หัวข้อภาษาไทยคู่กับ decisions[]",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "decisions-prose-at-intake-draft-folder-3",
+      "requirementKey": "decisions-prose-at-intake",
+      "scenario": "ข้อความโดยไม่มี decisions[]",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/review-finding-codes.test.mjs .claude/harness/tests/configured-reviewer.test.mjs .claude/harness/tests/claude-review-operation.test.mjs .claude/harness/tests/review-repair-attempt.test.mjs) && (node --test .claude/harness/tests/draft-intake-contract.test.mjs .claude/harness/tests/draft-folder.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs) && (node --test .claude/harness/tests/draft-intake-contract.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/review-finding-codes.test.mjs .claude/harness/tests/configured-reviewer.test.mjs .claude/harness/tests/claude-review-operation.test.mjs .claude/harness/tests/review-repair-attempt.test.mjs",
+        "node --test .claude/harness/tests/draft-intake-contract.test.mjs .claude/harness/tests/draft-folder.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs .claude/tests/harness/test-registration.test.mjs .claude/tests/harness/test-readme-coverage.test.mjs",
+        "node --test .claude/harness/tests/draft-intake-contract.test.mjs"
+      ]
+    }
+  }
+}

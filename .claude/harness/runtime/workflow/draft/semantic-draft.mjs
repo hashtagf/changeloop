@@ -11,12 +11,11 @@ import { riskDerivationSummary } from "../validation/draft-risk.mjs";
 import { scenarioPlacement } from "../validation/scenario-placement.mjs";
 import { isSemanticVersion } from "../validation/draft-version.mjs";
 import { unique } from "../../core/values.mjs";
-import {
-  comparableLabel, placeholderIssue, rawScenarioEntries, stringList, text, textList
-} from "./semantic-draft-text.mjs";
+import { comparableLabel, placeholderIssue, rawScenarioEntries, stringList, text, textList } from "./semantic-draft-text.mjs";
 import {
   deriveRepositoryTaskDependencies, derivedExecution, normalizeTasks, unknownTaskFieldWarnings
 } from "./semantic-draft-tasks.mjs";
+import { acceptanceRequirementClaims, addedPreexistingIssues } from "./added-preexisting.mjs";
 import { rejectedAlternatives, decisionMetadataIssues, applyDecisionRationale, SETTLED_REASON } from "./semantic-draft-decisions.mjs";
 
 const OPERATIONS = new Set(["added", "modified", "removed"]);
@@ -602,6 +601,7 @@ export function normalizeSemanticDraft(input, slugify, options = {}) {
     ...investigationCoverageIssues(source)];
   const { requirements, requirementKeys } = normalizeRequirements(
     source, slugify, issues, { ...options, defaultTestEvidence, defaultedEvidence });
+  issues.push(...addedPreexistingIssues(source.requirements, requirements, options.loadCanonicalSpec));
   applyIntegrationRequirements(source, requirements, requirementKeys, issues);
   applyCapabilityOverviews(source, requirements, slugify, issues);
   applyCapabilityPurposes(source, requirements, slugify);
@@ -619,12 +619,7 @@ export function normalizeSemanticDraft(input, slugify, options = {}) {
   issues.push(...readerGuideIssues(source, requirementKeys));
   const claims = requirements.flatMap((row) => row.claims);
   const acceptance = source.acceptance || { required: false, reason: null, claimIds: [] };
-  const acceptanceRequirements = stringList(acceptance.requirements);
-  const acceptanceClaimIds = acceptanceRequirements.flatMap((key) => {
-    const row = requirements.find((requirement) => requirement.key === key);
-    if (!row) issues.push(`semantic draft acceptance references unknown requirement '${key}'`);
-    return row?.claimIds || [];
-  });
+  const acceptanceClaimIds = acceptanceRequirementClaims(acceptance, requirements, issues);
   const securityTriggers = unique([
     ...stringList(source.securityTriggers),
     ...(source.integrations || []).flatMap((integration) =>

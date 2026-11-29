@@ -3,6 +3,7 @@
 // record), plus the chain checks history recovery relies on. Pure; the store
 // that persists them lives in review-attempt-store.mjs.
 import { join } from "node:path";
+import { REVIEW_FINDING_CODES } from "../contracts/review-finding-codes.mjs";
 
 export function reviewDispatchType(details, fail) {
   const reviewerType = String(details.reviewerType || "").toLowerCase();
@@ -100,9 +101,11 @@ const FINDING_CODE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // A malformed code is dropped, never rejected; an absent code adds no key so
 // uncoded findings keep their prior digest.
+// Only a code from the fixed list is recorded, whatever the reviewer's
+// schema enforced, so `cloop lessons` never counts an invented category.
 function findingCode(value) {
   return typeof value === "string" && value.length <= 64 &&
-    FINDING_CODE_PATTERN.test(value) ? { code: value } : {};
+    FINDING_CODE_PATTERN.test(value) && REVIEW_FINDING_CODES.includes(value) ? { code: value } : {};
 }
 
 export function normalizeReviewCompletionFindings(details) {

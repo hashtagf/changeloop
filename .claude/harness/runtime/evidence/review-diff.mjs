@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { bestEffort } from "../core/best-effort.mjs";
+import { REVIEW_FINDING_CODE_GUIDE } from "../contracts/review-finding-codes.mjs";
 
 // Diff-scoped review input. The configured reviewer receives the changed
 // hunks and the agreement's requirements instead of being told to open whole
@@ -390,6 +391,11 @@ function coverageCandidates(text) {
 // never a reason to block. Malformed rows are dropped; the list is bounded.
 // Adversarial rigor (Elephant-Goldfish Model): every review depth treats the
 // implementer's statements as claims to verify, never as evidence of their own.
+// Each finding names its category so recurring kinds of mistake become checks.
+export const REVIEW_FINDING_CODE_INSTRUCTIONS = "give each finding the code of its category (" +
+  Object.entries(REVIEW_FINDING_CODE_GUIDE).map(([code, meaning]) => `${code}: ${meaning}`).join("; ") +
+  ") so recurring kinds of mistake become checks, and ";
+
 export const REVIEW_SKEPTICISM_INSTRUCTIONS =
   "Treat the agreement, task summaries, comments, and passing results as claims to verify " +
   "against the code, not as evidence; never lower a defect's severity because something " +

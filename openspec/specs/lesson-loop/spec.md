@@ -1,0 +1,89 @@
+# lesson-loop Specification
+
+## Purpose
+review finding มีรหัสให้ cloop lessons นับว่าเรื่องใดเกิดซ้ำ, ข้อผิดพลาดของข้อตกลงที่เกิดซ้ำถูกจับตั้งแต่ตอนร่าง และบทเรียนที่ได้ถูกบันทึกพร้อมตัวตรวจ
+## Requirements
+### Requirement: review-finding-codes
+
+AI review SHALL ระบุรหัสหมวดของทุก finding จากรายการคงที่ และ cloop lessons SHALL นับรหัสนั้นข้ามงาน
+
+- รหัส: missing-failure-path, silent-pass, test-cannot-fail, scope-drift, contract-drift, docs-drift, boundary-violation, security, data-integrity, concurrency, performance, other
+- schema: code เป็นค่าใน enum หรือ null และอยู่ใน required ตามข้อกำหนด structured output
+
+#### Scenario: schema ขอรหัส
+
+- **WHEN** อ่าน REVIEW_SCHEMA
+- **THEN** finding มี code ที่เป็น enum ของ 12 รหัสหรือ null
+
+#### Scenario: finding มีรหัสถูกนับ
+
+- **GIVEN** 3 งานมี review finding code silent-pass
+- **WHEN** รัน lessons
+- **THEN** มีบทเรียน review silent-pass ใน 3 งาน
+
+#### Scenario: reviewer เก่าไม่ส่งรหัส
+
+- **GIVEN** finding ไม่มี field code
+- **WHEN** ตรวจผล review
+- **THEN** ผ่านการตรวจและนับเป็น uncoded
+
+#### Scenario: รหัสนอกรายการ
+
+- **GIVEN** finding code เป็น Made Up
+- **WHEN** บันทึก attempt
+- **THEN** code ถูกตัดทิ้งและนับเป็น uncoded
+
+### Requirement: decisions-prose-at-intake
+
+การโหลด draft folder SHALL รายงาน design.md ที่มีหัวข้อ Decisions เป็นข้อความที่ไม่ใช่ Decision ID block ขณะที่ change.json มี decisions[] เป็น draft issue ก่อน compile
+
+- ถ้า change.json ไม่มี decisions[] ข้อความใต้ Decisions ถูก compile เป็นหัวข้อนั้นตามเดิมและผ่าน validation
+
+#### Scenario: Decisions เป็นข้อความคู่กับ decisions[]
+
+- **GIVEN** change.json มี decisions[] และ design.md มี ## Decisions เป็น bullet ธรรมดา
+- **WHEN** โหลด draft folder
+- **THEN** มี issue บอกให้ย้ายไป decisions[] ใน change.json
+
+#### Scenario: หัวข้อภาษาไทยคู่กับ decisions[]
+
+- **GIVEN** change.json มี decisions[] และ design.md มี ## การตัดสินใจ เป็นข้อความ
+- **WHEN** โหลด draft folder
+- **THEN** มี issue เดียวกัน
+
+#### Scenario: ข้อความโดยไม่มี decisions[]
+
+- **GIVEN** change.json ไม่มี decisions[] และ design.md มี ## Decisions เป็นข้อความ
+- **WHEN** โหลด draft folder
+- **THEN** ไม่มี issue นี้
+
+### Requirement: added-preexisting-at-intake
+
+semantic draft SHALL รายงาน requirement ที่ operation added แต่ canonical spec ของ capability นั้นมีชื่อเดียวกันอยู่แล้ว เป็น draft issue ที่บอกให้ใช้ modified
+
+#### Scenario: ชื่อซ้ำกับ spec เดิม
+
+- **GIVEN** canonical spec ของ docs มี requirement docs
+- **WHEN** draft เพิ่ม requirement docs เป็น added
+- **THEN** มี issue บอกให้ตั้ง operation modified
+
+#### Scenario: ชื่อใหม่
+
+- **GIVEN** canonical spec ไม่มีชื่อนั้น
+- **WHEN** draft เพิ่ม requirement ใหม่
+- **THEN** ไม่มี issue นี้
+
+### Requirement: lessons-recorded
+
+openspec/lessons.md SHALL มีบทเรียนของ contract-invalid, ตัวตรวจที่ไม่ได้รันต้องไม่นับว่าผ่าน, glob กับ path ตรงต้องให้ผลเดียวกัน และเทสต์ต้อง fail ได้ แต่ละข้อมี Enforced by ที่มีอยู่จริงหรือ judgment
+
+#### Scenario: contract-invalid ถูกบังคับ
+
+- **GIVEN** lessons.md มีแถวที่ระบุ contract-invalid และเทสต์ draft
+- **WHEN** รัน cloop lessons
+- **THEN** contract-invalid สถานะ enforced
+
+#### Scenario: ทุกบทเรียนมีตัวบังคับ
+
+- **WHEN** รัน scorecard
+- **THEN** lesson-enforcement met

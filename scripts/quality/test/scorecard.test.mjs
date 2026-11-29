@@ -139,5 +139,6 @@ test("the repository scorecard has a sixth feedback layer with its lesson rows",
   assert.equal(card.readiness.layers.at(-1).layer, "feedback");
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   assert.equal(row("lesson-enforcement").status, "met", row("lesson-enforcement").detail);
+  assert.ok(Number(row("lesson-enforcement").detail.split(" ")[0]) >= 8, "the lessons of the quality-layer changes are recorded");
   assert.match(markdown(card), /\| 6 feedback \|/);
 });

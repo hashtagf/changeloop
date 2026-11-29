@@ -5,6 +5,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { SCENARIO_COVERAGE_STATUSES } from "./review-diff.mjs";
 import { relativeInside } from "../core/paths.mjs";
+import { REVIEW_FINDING_CODES } from "../contracts/review-finding-codes.mjs";
 
 // No `uniqueItems` anywhere in this schema: OpenAI structured output rejects
 // the keyword, failing every dispatch as an infrastructure error. `validReview`
@@ -25,11 +26,13 @@ export const REVIEW_SCHEMA = {
         type: "object",
         additionalProperties: false,
         required: [
-          "id", "severity", "path", "line", "message",
+          "id", "severity", "code", "path", "line", "message",
           "claimIds", "verificationCaseIds"
         ],
         properties: {
           id: { type: "string", minLength: 1 },
+          // The category `cloop lessons` counts across changes; null when unsure.
+          code: { anyOf: [{ type: "string", enum: [...REVIEW_FINDING_CODES] }, { type: "null" }] },
           severity: { type: "string", enum: ["blocker", "major", "minor"] },
           path: { type: "string" },
           line: { anyOf: [{ type: "integer", minimum: 1 }, { type: "null" }] },

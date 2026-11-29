@@ -172,17 +172,17 @@ const codedFinding = (code) => ({
   id: "F-1", severity: "minor", message: "note", ...(code === undefined ? {} : { code })
 });
 
-test("completion operation keeps a kebab-case finding code", () => {
+test("completion operation keeps a listed finding code and drops an unlisted kebab-case one", () => {
   const fixture = completionOperationFixture({ stableHash: hash });
   const completed = completeReviewAttemptOperation(fixture.context,
     "change", "dispatch", {
       resultStatus: "pass", reviewerSessionId: "session",
-      findings: [codedFinding("missing-authz"), {
-        ...codedFinding("a".repeat(64)), id: "F-2"
+      findings: [codedFinding("security"), {
+        ...codedFinding("missing-authz"), id: "F-2"
       }]
     });
   assert.deepEqual(completed.findings.map((finding) => finding.code),
-    ["missing-authz", "a".repeat(64)]);
+    ["security", undefined]);
   assert.equal(fixture.state.reviewHistory.chainHead, completed.digest);
 });
 
@@ -193,11 +193,11 @@ test("completion operation drops a malformed finding code without rejecting", ()
     const completed = completeReviewAttemptOperation(fixture.context,
       "change", "dispatch", {
         resultStatus: "pass", reviewerSessionId: "session",
-        findings: [codedFinding(code), { ...codedFinding("valid-code"), id: "F-2" }]
+        findings: [codedFinding(code), { ...codedFinding("silent-pass"), id: "F-2" }]
       });
     assert.equal(fixture.writes.length, 1);
     assert.equal(Object.hasOwn(completed.findings[0], "code"), false, String(code));
-    assert.equal(completed.findings[1].code, "valid-code");
+    assert.equal(completed.findings[1].code, "silent-pass");
   }
 });
 
@@ -207,14 +207,14 @@ test("uncoded findings keep the prior normalized shape, digest, and chain", () =
     "change", "dispatch", {
       resultStatus: "pass", reviewerSessionId: "session",
       findings: [codedFinding(), { ...codedFinding("bad code"), id: "F-2" },
-        { ...codedFinding("kept-code"), id: "F-3" }]
+        { ...codedFinding("scope-drift"), id: "F-3" }]
     });
   const prior = (id) => ({
     id, severity: "minor", path: "", line: null, message: "note",
     claimIds: [], verificationCaseIds: []
   });
   assert.deepEqual(completed.findings,
-    [prior("F-1"), prior("F-2"), { ...prior("F-3"), code: "kept-code" }]);
+    [prior("F-1"), prior("F-2"), { ...prior("F-3"), code: "scope-drift" }]);
   const { digest, ...withoutDigest } = completed;
   assert.equal(digest, hash(withoutDigest));
   assert.equal(fixture.state.reviewHistory.chainHead, digest);

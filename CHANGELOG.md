@@ -11,6 +11,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- AI review gives every finding a category code from a fixed list
+  (`silent-pass`, `test-cannot-fail`, `missing-failure-path`, ...), so `cloop
+  lessons` counts recurring kinds of review finding across changes. Draft
+  intake now reports free prose under design.md Decisions beside typed
+  decisions, and an added requirement the canonical spec already declares,
+  before compile instead of failing change validation afterwards.
 - `cloop quality readiness` has a sixth layer, **feedback**: the recurring
   lessons and closed-incident rows move there, every lesson in
   `openspec/lessons.md` must name an existing check or a judgment, and review

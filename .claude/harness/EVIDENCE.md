@@ -653,6 +653,15 @@ Closing one is a semantic amendment the user decides.
 the reviewer to treat the agreement, task summaries, comments, and passing
 results as claims to verify against the code, never to lower a defect's
 severity because something asserts it is handled, and not to praise the change.
+
+Every finding also carries `code`, a category from a fixed list or null:
+`missing-failure-path`, `silent-pass`, `test-cannot-fail`, `scope-drift`,
+`contract-drift`, `docs-drift`, `boundary-violation`, `security`,
+`data-integrity`, `concurrency`, `performance`, `other`. `cloop lessons`
+counts a code that recurs across changes and drafts a check for it. A
+reviewer that sends no code, or one outside the list, still validates; the
+attempt record keeps only a listed code, so that finding counts as uncoded. The field is additive, so `reviewProtocol` and
+existing receipts are unchanged.
 Verdict rules are unchanged.
 
 <a id="review-scope-discipline"></a>Every configured review prompt, at any depth, also checks scope discipline in

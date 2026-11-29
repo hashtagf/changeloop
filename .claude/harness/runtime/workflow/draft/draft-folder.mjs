@@ -28,6 +28,23 @@ function headingIndex(document) {
   return index;
 }
 
+// Beside typed change.json decisions, a design Decisions section compiles only
+// as `none` or as Decision ID blocks; free prose there passed draft intake and
+// failed change validation after compile (the recurring contract-invalid lesson).
+function decisionProseIssues(draft, prose) {
+  const authored = prose.design?.decisions;
+  const typed = Array.isArray(draft?.decisions) && draft.decisions.length > 0;
+  return authored && typed && !durableDecisionProse(authored)
+    ? ["design.md Decisions is free prose beside change.json decisions[], which change validation rejects after " +
+      "compile; move each choice into decisions[] (choice, reason, consequences) and remove the section"]
+    : [];
+}
+
+function durableDecisionProse(body) {
+  const section = body.replace(/<!--[\s\S]*?-->/g, "").trim();
+  return /^`?none`?[.!]?$/i.test(section) || /^- \*\*Decision ID:\*\*/.test(section);
+}
+
 // Splits one markdown file into { key: body } by level-2 headings. A body is
 // the exact text between its heading line and the next heading line.
 export function splitProse(document, text, /** @type {{ language?: string, file?: any }} */ { language, file = `${document}.md` } = {}) {
@@ -173,5 +190,6 @@ export function loadDraftFolder(dir, { name = dir } = {}) {
     prose[document] = split.prose;
     issues.push(...split.issues);
   }
+  issues.push(...decisionProseIssues(draft, prose));
   return { draft: draft ? withQualityGrounding(canonicalDecisionAliases({ ...draft, prose })) : null, issues };
 }

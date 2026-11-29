@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { REVIEW_SKEPTICISM_INSTRUCTIONS, parseScenarioCoverage, parseSpecGaps, reviewChecklistInstruction } from "./review-diff.mjs";
+import { REVIEW_FINDING_CODE_INSTRUCTIONS, REVIEW_SKEPTICISM_INSTRUCTIONS, parseScenarioCoverage, parseSpecGaps, reviewChecklistInstruction } from "./review-diff.mjs";
 import { executableIdentity } from "../core/tool-identity.mjs";
 import { deadline, terminateWithGrace } from "../core/timing.mjs";
 import {
@@ -172,7 +172,7 @@ export function configuredReviewPrompt(packet) {
     "surface. Bind every blocker/major finding to non-empty claimIds and " +
     "verificationCaseIds from the supplied packet so a final bounded repair can be " +
     "closed by current deterministic evidence without a third AI. Report findings " +
-    "precisely, keep minor findings non-blocking, and return only the required JSON object " +
+    "precisely, keep minor findings non-blocking, " + REVIEW_FINDING_CODE_INSTRUCTIONS + "return only the required JSON object " +
     "(scenarioCoverage is an empty array when no checklist is supplied). " +
     "In specGaps, list input partitions or scenarios the change plausibly needs but " +
     "the agreement does not name (an empty array when none); they are advisory, so " +
