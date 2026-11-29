@@ -31,7 +31,8 @@ fi
 for _host_var in $(env | sed -n 's/^\(FOUNDATION_[A-Z0-9_]*\)=.*/\1/p'); do
   case "$_host_var" in
     # FOUNDATION_RUN_ALL_TIER is set below and must survive each --suite child.
-    FOUNDATION_TEST_JOBS|FOUNDATION_SUITE_TIMEOUT_SECONDS|FOUNDATION_CHANGED_FILES|FOUNDATION_TEST_BASE|FOUNDATION_RUN_ALL_TIER) ;;
+    # FOUNDATION_QUALITY_CHANGED_FILES is read once after the flags (--affected), then unset.
+    FOUNDATION_TEST_JOBS|FOUNDATION_SUITE_TIMEOUT_SECONDS|FOUNDATION_CHANGED_FILES|FOUNDATION_TEST_BASE|FOUNDATION_RUN_ALL_TIER|FOUNDATION_QUALITY_CHANGED_FILES) ;;
     *) unset "$_host_var" ;;
   esac
 done
@@ -70,6 +71,16 @@ while [ "$#" -gt 0 ]; do
     *) break ;;
   esac
 done
+
+# A quality lane run by the harness passes the change's paths; --affected
+# selects from them, since git sees nothing to compare inside a fresh change
+# workspace. Only --affected reads them; the full gate's promotion keeps git.
+if [ "$selection_mode" = "affected" ] && [ -z "${FOUNDATION_CHANGED_FILES+set}" ] &&
+   [ -n "${FOUNDATION_QUALITY_CHANGED_FILES:-}" ]; then
+  FOUNDATION_CHANGED_FILES="$FOUNDATION_QUALITY_CHANGED_FILES"
+  export FOUNDATION_CHANGED_FILES
+fi
+unset FOUNDATION_QUALITY_CHANGED_FILES
 
 # The slow tier: real-Git end-to-end, mutation, installer, and topology suites,
 # each over a minute (several over five) on a loaded machine, roughly slowest
@@ -244,7 +255,7 @@ provider claim scope|node --test "$ROOT/.claude/harness/tests/provider-claim-sco
 task check evidence|node --test "$ROOT/.claude/harness/tests/task-check-evidence.test.mjs"
 test discrimination|node --test "$ROOT/.claude/harness/tests/test-discrimination.test.mjs" "$ROOT/.claude/harness/tests/test-discrimination-verdict.test.mjs"
 benchmark evidence|node --test "$ROOT/.claude/harness/tests/benchmark-evidence.test.mjs"
-outcomes and lessons|node --test "$ROOT/.claude/harness/tests/outcomes-lessons.test.mjs"
+outcomes and lessons|node --test "$ROOT/.claude/harness/tests/outcomes-lessons.test.mjs" "$ROOT/.claude/harness/tests/outcomes-comparison.test.mjs"
 scratch router|node --test "$ROOT/.claude/harness/tests/scratch-router.test.mjs"
 approval package|node --test "$ROOT/.claude/harness/tests/approval-package.test.mjs"
 spec review|node --test "$ROOT/.claude/harness/tests/spec-review.test.mjs"

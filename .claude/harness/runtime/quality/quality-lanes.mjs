@@ -20,9 +20,24 @@ export function lanesOf(repositoryConfig) {
     ({ key, capability: laneCapability(key, provider), provider }));
 }
 
+// The lanes one quality run executes. With `affected`, only test lanes that
+// declare an `affected` command run it, under their own key, so the result
+// never becomes the full test lane's status or history.
+export function runnableLanes(repositoryConfig, { capability = null, affected = false } = {}) {
+  return lanesOf(repositoryConfig)
+    .filter((lane) => (!capability || lane.capability === capability) &&
+      (!affected || (lane.capability === "test" && Array.isArray(lane.provider.affected))))
+    .map((lane) => affected
+      ? { ...lane, key: `${lane.key}:affected`, provider: { ...lane.provider, command: lane.provider.affected } }
+      : lane);
+}
+
 /** Validates a lane's key and cwd; `failAt` throws with the message. */
 export function validateLane(key, provider, label, failAt) {
   if (!laneCapability(key, provider)) failAt(`${label} needs a capability before ':' or a capability field`);
+  if (provider.affected !== undefined && provider.affected !== null && !(Array.isArray(provider.affected) &&
+      provider.affected.length && provider.affected.every((part) => typeof part === "string" && part.trim())))
+    failAt(`${label}.affected must be a non-empty array of non-empty strings (the command that runs the affected tests)`);
   if (provider.capability !== undefined && (typeof provider.capability !== "string" || !provider.capability))
     failAt(`${label}.capability must be a non-empty string`);
   if (provider.cwd === undefined) return;

@@ -1,0 +1,301 @@
+{
+  "version": 2,
+  "id": "proof-speed-regression",
+  "language": "th",
+  "purpose": "research",
+  "mode": "analyze",
+  "problem": "หลังติดตั้งระบบคุณภาพ (2026-11-24) อัตราผ่าน proof รอบแรกลดจาก 84% เหลือ 59% และเวลาต่องานเฉลี่ยเพิ่มจาก 1.12 เป็น 1.27 ชม. ต้องรู้ว่ามาจากอะไร ส่วนไหนเป็นของเสียที่ตัดได้ และตัวเลขนี้เทียบกันได้จริงหรือไม่",
+  "intent": {
+    "goal": "รู้สาเหตุที่ proof ผ่านรอบแรกน้อยลงและงานช้าลง จาก log จริง แยกส่วนที่เป็นการจับข้อบกพร่องจริงออกจากของเสีย",
+    "outcome": "สาเหตุที่วัดได้ พร้อมข้อเสนอแก้ที่ตัดของเสียโดยไม่ลดการตรวจ",
+    "actors": [
+      "maintainer",
+      "coding agent"
+    ],
+    "scope": [
+      "cloop outcomes",
+      "Prove providers",
+      "findings preflight",
+      "review repair",
+      "Build task verify"
+    ]
+  },
+  "requirements": [
+    {
+      "key": "r1",
+      "revision": 1,
+      "kind": "behavior",
+      "statement": "ตัวเลขก่อน/หลัง onboarding ต้องเทียบกันได้ หรือบอกชัดว่าเทียบไม่ได้เพราะชุดการตรวจเปลี่ยน",
+      "origin": "agent",
+      "status": "confirmed",
+      "material": true,
+      "conversationKeys": [
+        "u-goal",
+        "u-ab"
+      ],
+      "reason": "ผู้ใช้เลือกทำ A และ B ซึ่งเป็นการแก้ตามข้อนี้"
+    },
+    {
+      "key": "r2",
+      "revision": 1,
+      "kind": "behavior",
+      "statement": "ข้อบกพร่องที่ตรวจเจอได้ถูกกว่าก่อน Prove ต้องถูกเจอก่อน Prove ไม่ใช่หลัง gate เต็ม",
+      "origin": "agent",
+      "status": "confirmed",
+      "material": true,
+      "conversationKeys": [
+        "u-goal",
+        "u-ab"
+      ],
+      "reason": "ผู้ใช้เลือกทำ A และ B ซึ่งเป็นการแก้ตามข้อนี้"
+    }
+  ],
+  "conversation": [
+    {
+      "key": "u-goal",
+      "speaker": "user",
+      "statement": "เลือก: หาสาเหตุที่ proof ช้าลง, แก้จุดเล็กที่ค้างอยู่, เพิ่มคะแนนชั้นของ repo นี้, ลดหนี้คุณภาพโค้ด",
+      "source": "answer to question cc1b9552"
+    },
+    {
+      "key": "u-ab",
+      "speaker": "user",
+      "statement": "ทำ A และ B; Land และ push main ทุกงาน",
+      "source": "answer to question fad33f39"
+    }
+  ],
+  "questions": [],
+  "experiments": [
+    {
+      "key": "x-cause-split",
+      "question": "proof รอบแรกที่ไม่ผ่านมาจาก review repair หรือ provider ล้ม แยกตามก่อน/หลัง onboarding",
+      "criteria": [
+        "นับทุกงาน archived ที่มี evidence"
+      ],
+      "requirementRefs": [
+        {
+          "key": "r1",
+          "revision": 1
+        }
+      ],
+      "material": true,
+      "status": "complete",
+      "findings": [
+        "วิธี: cloop outcomes (JSON) + อ่าน status ของ provider log ใน proof รอบแรกของทุกงานที่ archived",
+        "ก่อน: 7/44 ไม่ผ่านรอบแรก ทั้ง 7 มาจาก review repair, provider ไม่เคยล้ม. หลัง: 21/51 ไม่ผ่าน = review repair อย่างเดียว 9, provider ล้ม 12 (ทั้ง 12 คือ static-analysis), ทั้งสองอย่าง 5"
+      ],
+      "limitations": [
+        "ใช้ firstProofPass ตามนิยามของ outcomes-runtime ไม่ได้ดูว่า review finding แต่ละข้อถูกต้องหรือไม่"
+      ]
+    },
+    {
+      "key": "x-provider-coverage",
+      "question": "ชุด provider ที่ Prove รันเปลี่ยนหลัง onboarding หรือไม่",
+      "criteria": [
+        "นับ provider ต่องานในสองช่วง"
+      ],
+      "requirementRefs": [
+        {
+          "key": "r1",
+          "revision": 1
+        }
+      ],
+      "material": true,
+      "status": "complete",
+      "findings": [
+        "วิธี: นับ provider ที่รันในแต่ละงาน",
+        "static-analysis (gate เต็ม run-all.sh) รันใน 7/44 งานก่อน onboarding และ 50/51 งานหลัง"
+      ],
+      "limitations": [
+        "งานเก่าบางงานไม่มีโฟลเดอร์ artifacts (5 งานก่อน onboarding)"
+      ]
+    },
+    {
+      "key": "x-static-failures",
+      "question": "static-analysis ล้มเพราะชุดเทสต์อะไร",
+      "criteria": [
+        "อ่านชุดที่ล้มของทุกงานที่ล้ม"
+      ],
+      "requirementRefs": [
+        {
+          "key": "r2",
+          "revision": 1
+        }
+      ],
+      "material": true,
+      "status": "complete",
+      "findings": [
+        "วิธี: อ่านชุดเทสต์ที่ล้มใน static-analysis ของ proof รอบแรก 13 งาน",
+        "lint ratchet (ไฟล์โตเกิน baseline) 5 งาน; เทสต์ข้ามชุดที่งานไม่ได้รันตอน Build (quality tooling, repository onboarding, permission allowlist, review repair attempt store, context budgets, workflow documentation contracts ฯลฯ) 10 งาน"
+      ],
+      "limitations": [
+        "ดึงชื่อชุดจากบรรทัด ✗ ใน log อาจตกบางชุดเมื่อ log ถูกตัด"
+      ]
+    },
+    {
+      "key": "x-time",
+      "question": "เวลาหายไปกับอะไร และเวลาต่องานเพิ่มจริงหรือไม่",
+      "criteria": [
+        "durationMs ของ provider และ lead time มัธยฐานเทียบค่าเฉลี่ย"
+      ],
+      "requirementRefs": [
+        {
+          "key": "r1",
+          "revision": 1
+        },
+        {
+          "key": "r2",
+          "revision": 1
+        }
+      ],
+      "material": true,
+      "status": "complete",
+      "findings": [
+        "วิธี: อ่าน durationMs ใน provider log ของทุก collect หลัง onboarding",
+        "static-analysis มัธยฐาน 149 วินาทีต่อรอบ (lane test = run-all.sh 129 วินาที, lane findings อื่นรวม ~15 วินาที), 104 รอบรวม 268 นาที; discovery/test ~8 วินาที. lead time มัธยฐาน 0.23 → 0.27 ชม.; ค่าเฉลี่ยถูกดึงด้วย 2 งานที่ค้างข้ามคืน (10.9 และ 12.2 ชม.)"
+      ],
+      "limitations": [
+        "lead time นับเวลารอผู้ใช้และเวลาว่างรวมด้วย; ใช้ข้อมูลรอบเดียว ไม่มีการทำซ้ำ"
+      ]
+    },
+    {
+      "key": "x-preflight",
+      "question": "preflight ของ 2026-11-28 ตัดความล้มแบบไหนไปแล้ว",
+      "criteria": [
+        "เทียบวัน archive ของงานที่ล้มกับวันที่ preflight ขึ้น"
+      ],
+      "requirementRefs": [
+        {
+          "key": "r2",
+          "revision": 1
+        }
+      ],
+      "material": true,
+      "status": "complete",
+      "findings": [
+        "วิธี: เทียบวัน archive กับ prove-quality-preflight (2026-11-28 16:01)",
+        "lint ratchet ล้มใน Prove ทั้ง 5 งานเกิดก่อนหรือระหว่างที่ preflight ยังไม่ขึ้น; หลัง preflight ไม่มีงานไหนล้มเพราะ ratchet ใน Prove อีก แต่ยังล้มเพราะเทสต์ข้ามชุด (codebase-layer-strength, lesson-loop-closure) และ review repair (6 จาก 7 งาน)"
+      ],
+      "limitations": [
+        "มีงานหลัง preflight แค่ 7 งาน"
+      ]
+    }
+  ],
+  "work": [],
+  "historyGaps": [
+    "งานก่อน onboarding 37 จาก 44 ไม่ได้รัน gate เต็มใน Prove จึงไม่รู้ว่าถ้ารันจะผ่านรอบแรกเท่าไร"
+  ],
+  "activeChange": null,
+  "sources": [
+    ".claude/harness/runtime/observability/outcomes-runtime.mjs",
+    "openspec/changes/archive/2026-11-28-prove-quality-preflight/specs/quality-tooling/spec.md",
+    "quality/foundation-quality.json",
+    ".claude/tests/run-all.sh"
+  ],
+  "facts": [
+    {
+      "key": "first-pass-definition",
+      "statement": "firstProofPass เป็น false เมื่อมี review repair อย่างน้อยหนึ่งรอบ หรือ provider ใดใน proof รอบแรก exit ไม่เป็น 0",
+      "sources": [
+        ".claude/harness/runtime/observability/outcomes-runtime.mjs"
+      ]
+    },
+    {
+      "key": "gate-now-in-proof",
+      "statement": "หลัง onboarding quality config ทำให้ Prove รัน gate เต็ม (run-all.sh) ในแทบทุกงาน ก่อนหน้านั้นรันแค่บางงาน การเทียบก่อน/หลังจึงเทียบชุดการตรวจที่ต่างกัน",
+      "sources": [
+        "quality/foundation-quality.json",
+        ".claude/harness/runtime/observability/outcomes-runtime.mjs"
+      ]
+    },
+    {
+      "key": "preflight-covers-findings-only",
+      "statement": "preflight ก่อน Prove รันเฉพาะ findings lane (lint, type-check, file-size, nesting-depth, duplication, workaround-comments, module-boundaries) ไม่รันเทสต์ที่ได้รับผลกระทบจากไฟล์ที่แก้",
+      "sources": [
+        "openspec/changes/archive/2026-11-28-prove-quality-preflight/specs/quality-tooling/spec.md"
+      ]
+    },
+    {
+      "key": "affected-exists",
+      "statement": "run-all.sh มีโหมด --affected ที่เลือกชุดเทสต์จากไฟล์ที่เปลี่ยน",
+      "sources": [
+        ".claude/tests/run-all.sh"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "key": "h-measurement",
+      "statement": "ส่วนใหญ่ของการลดลงเป็นผลจากการวัดที่เปลี่ยน (gate เข้ามาอยู่ใน Prove) ไม่ใช่ agent ทำงานแย่ลง: ถ้าไม่นับงานที่ล้มเพราะ static-analysis อย่างเดียว อัตราหลัง onboarding คือ 37/51 = 73%",
+      "status": "supported",
+      "factKeys": [
+        "first-pass-definition",
+        "gate-now-in-proof"
+      ]
+    },
+    {
+      "key": "h-late-discovery",
+      "statement": "เทสต์ข้ามชุดที่พังเจอช้า: เจอหลัง gate เต็ม ~2.5 นาทีและ proof รอบใหม่ ทั้งที่ --affected หาได้ตั้งแต่ Build",
+      "status": "supported",
+      "factKeys": [
+        "preflight-covers-findings-only",
+        "affected-exists"
+      ]
+    },
+    {
+      "key": "h-time-regression",
+      "statement": "เวลาต่องานเพิ่มขึ้นจริงอย่างมีนัย",
+      "status": "falsified",
+      "factKeys": [
+        "first-pass-definition"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "key": "A-affected-preflight",
+      "summary": "preflight ก่อน Prove รันเทสต์ที่ได้รับผลกระทบจากไฟล์ที่ change แก้ (โปรเจกต์ประกาศคำสั่ง affected ใน quality config; repo นี้ใช้ run-all.sh --affected) จำผลด้วย hash เนื้อหาเหมือน findings lane และคืน REPAIR พร้อมชุดที่ล้มก่อน Prove",
+      "tradeoffs": "ตัดรอบ Prove ที่เสีย (~2.5 นาที + review ใหม่) ต่อเทสต์ข้ามชุดที่พัง แลกกับเวลารัน affected ก่อน Prove ซึ่งส่วนใหญ่น้อยกว่า gate เต็ม; Prove ยังรัน gate เต็มเหมือนเดิม",
+      "recommended": true
+    },
+    {
+      "key": "B-comparable-outcomes",
+      "summary": "cloop outcomes รายงานการเปลี่ยนชุด provider ระหว่างก่อน/หลัง onboarding และแสดงอัตราผ่านรอบแรกเฉพาะ provider ที่รันทั้งสองช่วง พร้อมแยกสาเหตุ (review repair / provider ไหน)",
+      "tradeoffs": "ตัวเลขไม่หลอกว่าแย่ลงหรือดีขึ้น ใช้วัดผลของ A ได้; ไม่ทำให้เร็วขึ้นเอง",
+      "recommended": true
+    },
+    {
+      "key": "C-reopen-verify",
+      "summary": "advance หลัง amendment ที่ reopen task รัน verify ของ task นั้นทันทีแทนการคืน EDIT ก่อน",
+      "tradeoffs": "ประหยัด agent หนึ่งรอบต่อ amendment ที่โค้ดเสร็จแล้ว แต่เสี่ยงข้ามการแก้ที่ amendment ตั้งใจให้ทำ; ผลน้อย",
+      "recommended": false
+    }
+  ],
+  "selection": {
+    "option": "A-affected-preflight",
+    "also": [
+      "B-comparable-outcomes"
+    ],
+    "by": "user",
+    "conversationKeys": [
+      "u-ab"
+    ]
+  },
+  "decisions": [
+    {
+      "key": "fix-scope",
+      "question": "แก้ proof ช้าด้วยทางเลือกไหน",
+      "status": "resolved",
+      "choice": "A และ B เป็นงานเดียว",
+      "reason": "ผู้ใช้เลือก",
+      "by": "user",
+      "conversationKeys": [
+        "u-ab"
+      ]
+    }
+  ],
+  "conclusion": {
+    "summary": "การลดของอัตราผ่าน proof รอบแรก (84% → 59%) ส่วนใหญ่มาจากการวัดที่เปลี่ยน: หลัง onboarding Prove รัน gate เต็มในแทบทุกงาน (ก่อนหน้า 7/44) และทั้ง 12 งานที่ provider ล้มคือ gate นั้น ไม่นับงานที่ล้มเพราะ gate อย่างเดียว อัตราคือ 73%. เวลาไม่ได้แย่ลงจริง: lead time มัธยฐาน 0.23 → 0.27 ชม. ค่าเฉลี่ยถูกดึงด้วย 2 งานที่ค้างข้ามคืน. ของเสียที่ตัดได้มีสองแบบ: (1) ไฟล์โตเกิน ratchet เจอหลัง gate 2.5 นาที ซึ่ง preflight ของ 2026-11-28 แก้แล้ว (หลังจากนั้นไม่มีอีก) (2) เทสต์ข้ามชุดพังเจอหลัง gate เต็ม ยังเกิดอยู่ แก้ได้ด้วย preflight ที่รันเทสต์ affected (ทางเลือก A). review repair ยังเป็นสาเหตุหลักที่เหลือ (6/7 งานหลัง preflight) และตอนนี้มีรหัสหมวดแล้ว ต้องสะสม 3+ งานก่อนรู้ว่าหมวดไหนซ้ำ. แนะนำทำ A + B เป็นงานเดียว"
+  },
+  "changeIntent": "ก่อน Prove, advance รันเทสต์ที่ได้รับผลกระทบจากไฟล์ที่ change แก้ (คำสั่ง affected ที่โปรเจกต์ประกาศใน quality config) จำผลด้วย hash เนื้อหาและคืน REPAIR พร้อมชุดที่ล้มก่อนเริ่ม Prove; cloop outcomes แสดงว่าชุด provider เปลี่ยนระหว่างก่อน/หลัง onboarding, ให้อัตราผ่านรอบแรกที่เทียบได้ และแยกสาเหตุที่ไม่ผ่าน"
+}

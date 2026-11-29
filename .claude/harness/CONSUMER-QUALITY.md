@@ -179,7 +179,13 @@ Before Prove, `advance` runs only the findings lanes of the change (seconds)
 and returns a repair on a regression; the full gate still runs in Prove. Each
 lane receives the paths the change touched in its repository, one per line,
 in `FOUNDATION_QUALITY_CHANGED_FILES` (empty without a change), so a project
-test script can choose the tests those paths affect.
+test script can choose the tests those paths affect. A `test` lane may
+declare `affected`, the command (argv) that runs only those tests: once the
+findings lanes pass, `advance` runs it and returns a repair naming the
+failing suites, so a test elsewhere that the change broke is fixed before
+Prove instead of after the full gate. Its result is filed under its own lane
+key (`test:affected`), never as the full test lane's status or history, and
+`.foundation/logs/<change>/quality-preflight.json` records each lane's time.
 
 Built-in adapters: `eslint-json`, `tsc-text`, `ruff-json` (`ruff check
 --output-format json`), `mypy-text`, `golangci-json` (golangci-lint v1 or v2
@@ -388,7 +394,11 @@ review repairs, user decisions, lead time, known cost, and declared escaped
 defects, each with its denominator. A side with fewer than three changes is
 `insufficient`, the matched view keeps only work-type cohorts present on both
 sides, and a difference is reported as after minus before, never as an
-improvement.
+improvement. Each change also names why its first proof did not pass
+(`review`, `provider:<name>`), and the comparison lists providers that only
+one side ran (onboarding usually adds a full static-analysis gate) with a
+comparable first-proof pass that counts only review repairs and providers
+both sides ran.
 
 A project with a user interface (a UI framework dependency, or `.tsx`, `.jsx`,
 `.vue`, `.svelte`, `.astro`, or `.html` files outside tests) also gets five UI

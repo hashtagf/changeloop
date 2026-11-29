@@ -16,7 +16,7 @@ import { runBuiltinQualityAdapter } from "./adapter-registry.mjs";
 import { forceExitCommand, lingeringTestRun } from "../core/node-test-exit.mjs";
 import { providerCommandHints, slowLaneHint } from "./quality-doctor-hints.mjs";
 import { durationPatterns } from "./language-profiles.mjs";
-import { laneDirectory, laneFile, laneLabel, lanesOf } from "./quality-lanes.mjs";
+import { laneDirectory, laneFile, laneLabel, lanesOf, runnableLanes } from "./quality-lanes.mjs";
 import { qualitySourceRoot } from "./quality-source.mjs";
 import {
   FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
@@ -74,13 +74,9 @@ function normalizeProviderResult(protocol, value, repository) {
   throw new Error(`unsupported quality provider protocol '${protocol}'`);
 }
 
-export function runQualityProvider({
-  repository, capability, provider, git, pathInside, environment = {}, policy = null, durations = [],
-  clock = () => performance.now()
-}) {
-  const command = provider.command || [];
-  // A module lane runs in its own directory of the repository.
-  const cwd = provider.cwd ? laneDirectory(repository.path, provider.cwd) : repository.path;
+// Why a lane cannot start (bad directory, missing tool, unsafe mutation
+// isolation), or null when it can.
+function laneStartFailure(repository, capability, provider, command, cwd) {
   if (!cwd) return {
     repository: repository.id, capability, status: "fail", assurance: "missing",
     reason: existsSync(join(repository.path, provider.cwd))
@@ -104,6 +100,18 @@ export function runQualityProvider({
     reason: "harness-sandbox mutation requires --change and a selected isolated workspace",
     required: provider.required !== false
   };
+  return null;
+}
+
+export function runQualityProvider({
+  repository, capability, provider, git, pathInside, environment = {}, policy = null, durations = [],
+  clock = () => performance.now()
+}) {
+  const command = provider.command || [];
+  // A module lane runs in its own directory of the repository.
+  const cwd = provider.cwd ? laneDirectory(repository.path, provider.cwd) : repository.path;
+  const cannotStart = laneStartFailure(repository, capability, provider, command, cwd);
+  if (cannotStart) return cannotStart;
   const before = cleanStatus(git, repository.path);
   const started = clock();
   const elapsed = () => clock() - started;
@@ -134,6 +142,8 @@ export function runQualityProvider({
   if (result.status !== 0 && !findingsExit) return {
     repository: repository.id, capability, status: "fail", assurance: "missing",
     reason: `provider exited ${result.status ?? "without status"}`,
+    // Runners print failing suites to stdout (TAP, go test, pytest) or stderr.
+    stdout: String(result.stdout || "").slice(-4000),
     stderr: String(result.stderr || "").slice(-4000), durationMs: elapsed(), lingering,
     required: provider.required !== false
   };
@@ -492,8 +502,7 @@ export function createQualityRuntime({
       const configuredChanged = new Set([...(changed.get(repository.id) || [])].filter((path) =>
         (!repositoryConfig.include?.length || pathMatches(path, repositoryConfig.include)) &&
         !pathMatches(path, repositoryConfig.exclude || [])));
-      for (const { key, capability, provider } of lanesOf(repositoryConfig)) {
-        if (options.capability && capability !== options.capability) continue;
+      for (const { key, capability, provider } of runnableLanes(repositoryConfig, options)) {
         // The test lane runs inside a change too: a passing full test lane is the
         // compensating evidence for unsupported reduced capabilities below.
         if (!selectedLane(repository.id, key)) continue;
@@ -506,6 +515,7 @@ export function createQualityRuntime({
           ? notAffectedLane(repository.id, capability, provider, changed.get(repository.id), statusPath) : null;
         if (skipped) { lanes.push({ ...skipped, ...laneLabel(key, capability) }); continue; }
         const laneStarted = performance.now();
+        /** @type {Record<string, any>} */
         const lane = { ...runQualityProvider({ repository, capability, provider, git, pathInside,
           environment: { FOUNDATION_QUALITY_CHANGE: activeChange || "",
             FOUNDATION_QUALITY_CHANGED_FILES: [...(changed.get(repository.id) || [])].sort().join("\n") }, policy: config.policy,

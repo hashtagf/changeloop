@@ -1,0 +1,113 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "affected-lane-config-quality-config",
+      "requirementKey": "affected-lane-config",
+      "scenario": "affected ผิดรูป",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-lane-config-quality-config-2",
+      "requirementKey": "affected-lane-config",
+      "scenario": "affected ถูกต้อง",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-preflight-advance-through-proven",
+      "requirementKey": "affected-preflight",
+      "scenario": "เทสต์พัง",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-preflight-advance-through-proven-2",
+      "requirementKey": "affected-preflight",
+      "scenario": "ผ่าน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-preflight-advance",
+      "requirementKey": "affected-preflight",
+      "scenario": "เนื้อหาเดิม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-preflight-advance-through-proven-3",
+      "requirementKey": "affected-preflight",
+      "scenario": "ไม่ประกาศ affected",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "affected-preflight-preflight-affected",
+      "requirementKey": "affected-preflight",
+      "scenario": "ประวัติ lane เต็มไม่เปลี่ยน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "comparable-outcomes-outcomes",
+      "requirementKey": "comparable-outcomes",
+      "scenario": "provider ใหม่หลัง onboarding",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "comparable-outcomes-outcomes-2",
+      "requirementKey": "comparable-outcomes",
+      "scenario": "สาเหตุต่องาน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "comparable-outcomes-outcomes-3",
+      "requirementKey": "comparable-outcomes",
+      "scenario": "ไม่มีข้อมูลรอบแรก",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/quality-preflight.test.mjs .claude/tests/harness/affected-suite-selector.test.mjs) && (node --test .claude/harness/tests/outcomes-comparison.test.mjs .claude/harness/tests/outcomes-lessons.test.mjs) && (node --test .claude/harness/tests/consumer-quality-reference.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/quality-preflight.test.mjs .claude/tests/harness/affected-suite-selector.test.mjs",
+        "node --test .claude/harness/tests/outcomes-comparison.test.mjs .claude/harness/tests/outcomes-lessons.test.mjs",
+        "node --test .claude/harness/tests/consumer-quality-reference.test.mjs"
+      ]
+    }
+  }
+}

@@ -323,6 +323,12 @@
             "sh",
             ".claude/tests/run-all.sh",
             "--skip-mutation"
+          ],
+          "affected": [
+            "sh",
+            ".claude/tests/run-all.sh",
+            "--affected",
+            "--skip-mutation"
           ]
         },
         "automated-mutation": {

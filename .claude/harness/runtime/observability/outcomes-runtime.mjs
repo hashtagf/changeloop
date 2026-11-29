@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { executionProviders, firstProofFields, providerComparison, providerComparisonText } from "./outcomes-comparison.mjs";
 import { join } from "node:path";
 import { measuredNumber } from "../core/measured-number.mjs";
 
@@ -78,28 +79,14 @@ function proofExecutions(evidenceDir, id) {
   return (executed.length ? executed : roots).map((name) => join(dir, name));
 }
 
-// Whether every provider command of one execution exited 0, from the
-// `status=<code>` line each artifact log starts with; null when it ran none.
-function executionPassed(root) {
-  const statuses = directoryEntries(join(root, "artifacts")).filter((entry) => entry.isDirectory())
-    .flatMap((provider) => directoryEntries(join(root, "artifacts", provider.name))
-      .filter((entry) => entry.isFile() && entry.name.endsWith(".log"))
-      .map((entry) => {
-        try { return readFileSync(join(root, "artifacts", provider.name, entry.name), "utf8").match(/^status=(-?\d+)/)?.[1]; }
-        catch { return undefined; }
-      }))
-    .filter((value) => value !== undefined);
-  return statuses.length ? statuses.every((value) => value === "0") : null;
-}
-
 // Proof passed on its first execution with no review repair. Later executions
 // that re-prove after an amendment or a moved base do not make it a repeat;
 // without a readable first execution, a single execution is the evidence.
 function firstProofPassValue(executions, reviewRepairRounds) {
   if (executions === null) return null;
   if (reviewRepairRounds > 0) return false;
-  const first = executions.length ? executionPassed(executions[0]) : null;
-  return first === null ? executions.length === 1 : first;
+  const first = executions.length ? executionProviders(executions[0]) : null;
+  return first === null ? executions.length === 1 : !first.failed.length;
 }
 
 function knownCost(logsDir, id) {
@@ -206,6 +193,7 @@ export function onboardingComparison(changes, onboarded) {
     onboardedAt: onboarded.at, source: onboarded.source || null,
     minimumChanges: ONBOARDING_MINIMUM_CHANGES, undated: changes.length - dated.length,
     before: side(before), after: side(after),
+    providers: providerComparison(before, after),
     matched: { cohorts: [...shared].sort(),
       before: side(before.filter((row) => shared.has(row.cohort))),
       after: side(after.filter((row) => shared.has(row.cohort))) }
@@ -220,7 +208,9 @@ export function onboardingComparison(changes, onboarded) {
     meanLeadTimeHours: difference(value.before.leadTimeHours.mean, value.after.leadTimeHours.mean),
     meanCost: difference(value.before.cost.mean, value.after.cost.mean),
     meanEscapedDefects: difference(value.before.escapedDefects.mean, value.after.escapedDefects.mean),
-    matchedFirstProofPassRate: difference(value.matched.before.firstProofPass.rate, value.matched.after.firstProofPass.rate)
+    matchedFirstProofPassRate: difference(value.matched.before.firstProofPass.rate, value.matched.after.firstProofPass.rate),
+    comparableFirstProofPassRate: difference(value.providers.comparableFirstProofPass.before.rate,
+      value.providers.comparableFirstProofPass.after.rate)
   } };
 }
 
@@ -235,7 +225,7 @@ function onboardingText(value) {
     value.reason ? `, ${value.reason}` : ""}`,
   table(["metric", `before (${value.before.changes})`, `after (${value.after.changes})`], rows),
   `Matched cohorts (${value.matched.cohorts.length}): first-proof pass ${known(value.matched.before.firstProofPass)} -> ${
-    known(value.matched.after.firstProofPass)}`].join("\n");
+    known(value.matched.after.firstProofPass)}`, ...providerComparisonText(value, known)].join("\n");
 }
 
 const cell = (value) => (value === null || value === undefined ? "unknown" : String(value));
@@ -309,6 +299,7 @@ export function createOutcomesRuntime({
           proofRuns,
           reviewRepairRounds,
           firstProofPass: firstProofPassValue(executions, reviewRepairRounds),
+          ...firstProofFields(executions, reviewRepairRounds),
           amendments: count(state.amendments),
           userDecisions: count(state.advanceRecovery?.answers) + count(state.waivers) +
             count(state.groundingReopens),

@@ -11,6 +11,16 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- A quality `test` lane may declare `affected`, the command that runs only
+  the tests the changed files reach. Before Prove, once the findings lanes
+  pass, `advance` runs it and returns a repair naming the failing suites, so a
+  test elsewhere that the change broke no longer costs a second Prove and
+  review. Prove still runs the full gate. This repository uses
+  `run-all.sh --affected`, which now selects from the harness's
+  `FOUNDATION_QUALITY_CHANGED_FILES`; a run that selects no test is recorded
+  as not run, never as a pass. `cloop outcomes` names why each first
+  proof did not pass, lists providers only one side of onboarding ran, and
+  reports a comparable first-proof pass (here: 0.84 -> 0.73, not 0.84 -> 0.59).
 - AI review gives every finding a category code from a fixed list
   (`silent-pass`, `test-cannot-fail`, `missing-failure-path`, ...), so `cloop
   lessons` counts recurring kinds of review finding across changes. Draft
