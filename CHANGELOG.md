@@ -11,6 +11,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- CI measures harness coverage as four parallel `coverage-ratchet.mjs --part
+  K/4` jobs and one `--merge` job that compares the merged result with the
+  same baseline; a missing, duplicate, or mixed part fails. The run-all shards
+  no longer repeat the 280-second coverage suite.
+
 - CI runs the deterministic gate as eight `--shard K/8` jobs instead of four,
   about 580 recorded suite-seconds each, and the suite times are refreshed
   from the last two CI runs.

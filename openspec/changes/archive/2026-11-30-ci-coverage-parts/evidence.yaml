@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "coverage-parts-1-4-4-4",
+      "requirementKey": "coverage-parts",
+      "scenario": "แบ่งไฟล์",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "coverage-parts-merge",
+      "requirementKey": "coverage-parts",
+      "scenario": "รวมผล",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "coverage-parts-merge-2",
+      "requirementKey": "coverage-parts",
+      "scenario": "ส่วนหาย",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "coverage-parts-4",
+      "requirementKey": "coverage-parts",
+      "scenario": "workflow",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test scripts/quality/test/coverage-ratchet.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

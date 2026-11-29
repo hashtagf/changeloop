@@ -147,6 +147,9 @@ jobs:
       - name: Ensure jq (harness dependency)
         run: command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
       - name: Run workflow test harness
+        # The coverage suite is measured by the coverage-part jobs below.
+        env:
+          FOUNDATION_COVERAGE_SPLIT: "1"
         run: sh .claude/tests/run-all.sh --full --shard ${{ matrix.shard }}/8
       - name: Report paid agent evals owed (informational, never runs them)
         if: matrix.shard == 1
@@ -181,3 +184,54 @@ jobs:
           bash cli.sh help --all | grep -F "proof run"
           bash cli.sh help --all | grep -F "land check"
           ruby -c Formula/cloop.rb
+
+  # Harness coverage is the longest single suite, so CI measures it as four
+  # parallel slices of the test files and merges them before the ratchet
+  # compares; a missing or duplicate slice fails the merge.
+  coverage-part:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    name: coverage part (${{ matrix.part }}/4)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install pinned workflow dependencies
+        run: npm ci
+      - name: Measure one slice of harness coverage
+        run: node scripts/quality/coverage-ratchet.mjs --part ${{ matrix.part }}/4 --out coverage-part.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-part-${{ matrix.part }}
+          path: coverage-part.json.gz
+          compression-level: 0
+          retention-days: 1
+
+  coverage-ratchet:
+    needs: coverage-part
+    runs-on: ubuntu-latest
+    name: coverage ratchet (merged)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install pinned workflow dependencies
+        run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-part-*
+          path: coverage-parts
+      - name: Compare merged coverage with the baseline
+        run: node scripts/quality/coverage-ratchet.mjs --merge coverage-parts
