@@ -26,7 +26,8 @@ export function brokenLinks(root, file, markdown) {
     const target = match[1].split("#")[0];
     if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target) || /[<>{}*]/.test(target)) continue;
     const path = posix.normalize(target.startsWith("/") ? target.slice(1) : posix.join(base === "." ? "" : base, target));
-    if (path.startsWith("..") || !existsSync(join(root, path))) broken.add(target);
+    // Only a ../ segment leaves the repository; a name like ..notes.md does not.
+    if (path === ".." || path.startsWith("../") || !existsSync(join(root, path))) broken.add(target);
   }
   return [...broken];
 }
@@ -83,11 +84,20 @@ export function securityGuide(root) {
 
 const DEPLOY_FILES = ["Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yaml", "fly.toml", "render.yaml",
   "Procfile", "app.yaml", "serverless.yml", "vercel.json", "netlify.toml", "Chart.yaml"];
-const DEPLOY_DIRECTORIES = ["k8s", "kubernetes", "helm", "charts", "terraform", "infra", "deploy", "deployment"];
+const DEPLOY_DIRECTORIES = ["k8s", "kubernetes", "helm", "terraform", "infra", "deploy", "deployment"];
+
+// charts/ deploys only as Helm charts (charts/<name>/Chart.yaml); a UI's
+// charts folder does not.
+function helmCharts(root) {
+  try {
+    return readdirSync(join(root, "charts"), { withFileTypes: true })
+      .some((entry) => entry.isDirectory() && existsSync(join(root, "charts", entry.name, "Chart.yaml")));
+  } catch { return false; }
+}
 
 function deploys(root) {
   if (DEPLOY_FILES.some((name) => existsSync(join(root, name)))) return true;
-  if (DEPLOY_DIRECTORIES.some((name) => existsSync(join(root, name)))) return true;
+  if (DEPLOY_DIRECTORIES.some((name) => existsSync(join(root, name))) || helmCharts(root)) return true;
   try { return readdirSync(join(root, ".github", "workflows")).some((name) => /deploy|release|cd\b/i.test(name)); }
   catch { return false; }
 }

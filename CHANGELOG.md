@@ -49,6 +49,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   findings digests differed and Prove stopped with "review evidence does not
   match its dispatched reviewer, workspace, request, or scope". Both now keep
   a listed code through one rule.
+- `cloop quality readiness` no longer misreports four edge cases. A glob path
+  check that passes the 20,000-entry scan limit is unmeasured with the
+  reason, not unmet on a partial list (globs now start at their fixed folder
+  and existence checks stop at the first match). An import that closes a new
+  cycle inside an existing module group is a regression; import-cycles
+  baselines recorded before this ask to be recorded again. A link to a file
+  named like `..notes.md` is not broken. A `charts/` folder counts as a
+  deploy only when it holds Helm charts, and the runbooks spec lists what is
+  checked.
 - An AI review attempt whose result was refused and that a later attempt
   superseded no longer blocks `authority extend-review`, `authority
   reset-infra`, or a base-move reset: only the chain head counts as in flight,

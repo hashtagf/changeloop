@@ -545,9 +545,17 @@ export const CRITERIA = Object.freeze([
   }
 ]);
 
+// A criterion whose file scan passed its limit is unmeasured with the reason.
+/** @param {{ id: string, layer: string, label: string, sublayer?: string, evaluate: (facts: any) => any }} criterion @param {any} facts */
+function criterionRow({ id, layer, label, sublayer, evaluate }, facts) {
+  const verdict = facts.scanLimited?.[id] ? { status: "unmeasured", detail: facts.scanLimited[id] } : evaluate(facts);
+  return { id, layer, label, ...(sublayer ? { sublayer } : {}), why: WHY[id], ...verdict };
+}
+
 /**
  * @param {{ lanes?: Record<string, string>, statuses?: Record<string, string>, configured?: boolean, findings?: Record<string, number>, featureMap?: { features: number, issues?: number, domains?: number } | null,
  *   settings?: Record<string, number | string | null>, unscanned?: Record<string, boolean>, domains?: number,
+ *   scanLimited?: Record<string, string>,
  *   lessons?: { recurring: number, pending: number } | null,
  *   rules?: { registered: number, prose: number, issues?: number, unregistered?: number } | null,
  *   incidents?: { total: number, closed: number, missing: string[] } | null,
@@ -555,8 +563,7 @@ export const CRITERIA = Object.freeze([
  *   ui?: { present: boolean, framework?: string | null, uiFiles?: number } & Record<string, any> | null }} facts
  */
 export function pyramidReadiness(facts = {}) {
-  const criteria = CRITERIA.map(({ id, layer, label, sublayer, evaluate }) => ({ id, layer, label,
-    ...(sublayer ? { sublayer } : {}), why: WHY[id], ...evaluate(facts) }));
+  const criteria = CRITERIA.map((criterion) => criterionRow(criterion, facts));
   const layers = LAYERS.map((layer) => {
     const rows = criteria.filter((row) => row.layer === layer && row.status !== "not-applicable");
     const met = rows.filter((row) => row.status === "met").length;

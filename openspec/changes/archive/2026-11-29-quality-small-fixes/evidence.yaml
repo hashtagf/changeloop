@@ -1,0 +1,140 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "glob-scan-limit-glob-tests-e2e",
+      "requirementKey": "glob-scan-limit",
+      "scenario": "ไฟล์อยู่ลึกหลังขีด",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "glob-scan-limit-readiness-critical-journeys",
+      "requirementKey": "glob-scan-limit",
+      "scenario": "เกินขีดและยังไม่เจอ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "glob-scan-limit-readiness",
+      "requirementKey": "glob-scan-limit",
+      "scenario": "repo ปกติ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "cycle-internal-edges-import-b-a",
+      "requirementKey": "cycle-internal-edges",
+      "scenario": "import ใหม่ในกลุ่มเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "cycle-internal-edges-ratchet",
+      "requirementKey": "cycle-internal-edges",
+      "scenario": "ไม่เปลี่ยน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "cycle-internal-edges-lane",
+      "requirementKey": "cycle-internal-edges",
+      "scenario": "baseline รูปแบบเก่า",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "dotted-link-names-1",
+      "requirementKey": "dotted-link-names",
+      "scenario": "ชื่อขึ้นต้นด้วยจุด",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "dotted-link-names-2",
+      "requirementKey": "dotted-link-names",
+      "scenario": "ออกนอก repo",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness",
+      "requirementKey": "runbooks",
+      "scenario": "deploy และมี runbook",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-2",
+      "requirementKey": "runbooks",
+      "scenario": "deploy แต่ไม่มี runbook",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-3",
+      "requirementKey": "runbooks",
+      "scenario": "ไม่ deploy",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-4",
+      "requirementKey": "runbooks",
+      "scenario": "charts ที่ไม่ใช่ helm",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runbooks-readiness-5",
+      "requirementKey": "runbooks",
+      "scenario": "release ด้วย RELEASING.md",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/verification-readiness.test.mjs .claude/harness/tests/review-readiness.test.mjs) && (node --test .claude/harness/tests/import-graph.test.mjs .claude/harness/tests/findings-ratchet.test.mjs) && (node --test .claude/harness/tests/prose-readiness.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/verification-readiness.test.mjs .claude/harness/tests/review-readiness.test.mjs",
+        "node --test .claude/harness/tests/import-graph.test.mjs .claude/harness/tests/findings-ratchet.test.mjs",
+        "node --test .claude/harness/tests/prose-readiness.test.mjs"
+      ]
+    }
+  }
+}

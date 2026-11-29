@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { importCycleFindings, importGraph, stronglyConnected } from "../runtime/quality/import-graph.mjs";
-import { FINDINGS_ADAPTERS } from "../runtime/quality/findings-ratchet.mjs";
+import { FINDINGS_ADAPTERS, evaluateFindingsRatchet, normalizeFindingsReport } from "../runtime/quality/findings-ratchet.mjs";
+import { configDigest } from "../runtime/quality/quality-protocol.mjs";
 import { pyramidReadiness } from "../runtime/quality/pyramid-readiness.mjs";
 
 function project(t, files) {
@@ -72,6 +73,45 @@ test("a new cycle that joins an existing group changes the rule the ratchet keys
   assert.equal(before.length, 1);
   assert.equal(after.length, 1);
   assert.notEqual(after[0].rule, before[0].rule);
+});
+
+// Between modules the members stay the same when another file closes a new
+// cycle inside the group, so the imports between members key the finding too.
+const modules = [{ name: "billing", paths: ["src/billing/**"] }, { name: "orders", paths: ["src/orders/**"] }];
+const cycleFiles = { "src/billing/a.js": "import '../orders/x.js';\n", "src/orders/x.js": "import '../billing/a.js';\n",
+  "src/orders/y.js": "export {};\n" };
+const ratchet = (findings, baseline) => evaluateFindingsRatchet({
+  current: normalizeFindingsReport({ repository: "root", tool: TOOL, findings }),
+  baseline: normalizeFindingsReport({ repository: "root", tool: TOOL, findings: baseline }) });
+const TOOL = { name: "import-cycles", version: "1", adapterVersion: "1", configDigest: "d" };
+
+test("a new import closing a cycle inside an existing module group is a ratchet regression", (t) => {
+  const before = importCycleFindings(project(t, cycleFiles), { modules });
+  const after = importCycleFindings(project(t, { ...cycleFiles, "src/orders/y.js": "import '../billing/a.js';\n" }), { modules });
+  assert.deepEqual(after[0].members, before[0].members);
+  assert.notEqual(after[0].rule, before[0].rule);
+  assert.equal(ratchet(after, before).status, "fail");
+});
+
+test("an unchanged cycle keeps its rule and passes the ratchet", (t) => {
+  const first = importCycleFindings(project(t, cycleFiles), { modules });
+  const again = importCycleFindings(project(t, cycleFiles), { modules });
+  assert.equal(again[0].rule, first[0].rule);
+  assert.equal(ratchet(again, first).status, "pass");
+});
+
+test("an import-cycles baseline recorded before internal imports keyed the rule asks to be recorded again", (t) => {
+  const root = project(t, cycleFiles);
+  const run = FINDINGS_ADAPTERS["import-cycles"].run({ repository: { id: "root", path: root }, provider: { modules } });
+  const fields = { adapter: "import-cycles", inputs: null, include: null, exclude: null,
+    ceiling: null, modules, allow: null, tool: null };
+  const legacy = configDigest(fields);
+  assert.equal(run.tool.configDigest, configDigest({ ...fields, cycles: "internal-imports" }));
+  assert.notEqual(run.tool.configDigest, legacy);
+  const value = evaluateFindingsRatchet({ current: run, baseline: { ...run, tool: { ...run.tool, configDigest: legacy } } });
+  assert.equal(value.status, "pass");
+  assert.equal(value.assurance, "reduced");
+  assert.match(value.reason, /baseline --write/);
 });
 
 test("tsconfig paths resolve aliased imports, so used files are not dead and aliased cycles are found", (t) => {

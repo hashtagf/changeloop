@@ -17,7 +17,7 @@ import { knownTestFileCount } from "../quality/test-gap-discovery.mjs";
 import { discoverRepositoryQuality } from "../quality/quality-discovery.mjs";
 import { laneThreshold } from "../quality/quality-policy.mjs";
 import { laneFile, lanesOf } from "../quality/quality-lanes.mjs";
-import { journeyFacts, propertyFacts, testEnvironment } from "../quality/verification-readiness.mjs";
+import { GLOB_SCAN_LIMIT, journeyFacts, propertyFacts, testEnvironment } from "../quality/verification-readiness.mjs";
 import { decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../quality/prose-readiness.mjs";
 import { reviewPolicyFacts } from "../quality/review-readiness.mjs";
 import { lessonEnforcementFacts, repeatMistakeFacts } from "../quality/feedback-readiness.mjs";
@@ -105,27 +105,33 @@ function testFilesOf(path) {
   return knownTestFileCount(path, profiles);
 }
 
-function attempt(read) {
-  try { return read(); } catch { return undefined; }
+// A read that throws leaves its fact unread. A glob scan that passed its
+// entry limit also records the reason against the criteria it feeds, so they
+// are unmeasured, never unmet or met on a partial file list.
+function attempt(read, scanLimited = null, ids = []) {
+  try { return read(); } catch (error) {
+    if (scanLimited && error?.code === GLOB_SCAN_LIMIT) for (const id of ids) scanLimited[id] = error.message;
+    return undefined;
+  }
 }
 
 // The prose facts read from the project's documents.
-function proseFacts(root, map) {
+function proseFacts(root, map, scanLimited) {
   return { guideMap: attempt(() => guideMapFacts(root)),
     domainLanguage: map === undefined ? undefined : attempt(() => domainLanguageFacts(map)) ?? null,
     decisions: attempt(() => decisionRecords(root)) ?? null,
     security: attempt(() => securityGuide(root)) ?? false,
     runbooks: attempt(() => runbookFacts(root)),
-    reviewPolicy: attempt(() => reviewPolicyFacts(root)) ?? null };
+    reviewPolicy: attempt(() => reviewPolicyFacts(root), scanLimited, ["risk-levels", "review-policy", "critical-approval"]) ?? null };
 }
 
 // The verification facts read from project files and the feature map.
-function verificationFacts(root, map) {
+function verificationFacts(root, map, scanLimited) {
   const known = map !== undefined;
   return { verify: attempt(() => verifyFacts(root)),
-    journeys: known ? attempt(() => journeyFacts(root, map)) ?? null : undefined,
+    journeys: known ? attempt(() => journeyFacts(root, map), scanLimited, ["critical-journeys"]) ?? null : undefined,
     environment: attempt(() => testEnvironment(root)) ?? null,
-    properties: known ? attempt(() => propertyFacts(root, map)) ?? null : undefined };
+    properties: known ? attempt(() => propertyFacts(root, map), scanLimited, ["invariant-properties"]) ?? null : undefined };
 }
 
 function featureMapFacts(root, map) {
@@ -175,7 +181,9 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
     const registry = attempt(() => ruleRegistrySummary(root));
     const changes = attempt(() => outcomesValue())?.changes;
     const applied = laneSettings(root);
+    const scanLimited = {};
     return {
+      scanLimited,
       settings: applied.settings,
       unscanned: applied.unscanned,
       repositorySettings: applied.repositories,
@@ -188,8 +196,8 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
       histories: quality?.histories || {},
       // Counted only where there is no test lane: the readiness row names "no tests".
       testFiles: quality?.lanes?.test ? null : attempt(() => testFilesOf(root)) ?? null,
-      ...verificationFacts(root, map),
-      ...proseFacts(root, map),
+      ...verificationFacts(root, map, scanLimited),
+      ...proseFacts(root, map, scanLimited),
       featureMap: featureMapFacts(root, map),
       lessons: lessonFacts(lessons),
       rules: ruleFacts(registry),

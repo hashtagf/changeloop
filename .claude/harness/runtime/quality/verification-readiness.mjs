@@ -9,21 +9,41 @@ import { pathMatches } from "./quality-evaluator.mjs";
 
 const SKIP = new Set([".git", "node_modules", ".foundation"]);
 
+export const GLOB_SCAN_LIMIT = "glob-scan-limit";
+
+function fixedFolder(pattern) {
+  const segments = String(pattern).split("/");
+  return segments.slice(0, Math.max(0, segments.findIndex((part) => /[*?[{]/.test(part)))).join("/");
+}
+
+function scanLimitError(limit, pattern) {
+  return Object.assign(new Error(`scan stopped after ${limit} entries before '${pattern}' was answered`), { code: GLOB_SCAN_LIMIT });
+}
+
+function entriesOf(directory) {
+  try { return readdirSync(directory, { withFileTypes: true }); } catch { return []; }
+}
+
 // Every file a glob matches, any extension and any folder but dependencies
-// and VCS state, so a glob and the same path written literally agree.
-export function globFiles(root, pattern, limit = 20000) {
-  const found = [];
-  let seen = 0;
-  const walk = (directory, relative) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      if (++seen > limit) return;
-      const path = relative ? `${relative}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) { if (!SKIP.has(entry.name)) walk(join(directory, entry.name), path); }
-      else if (entry.isFile() && pathMatches(path, [pattern])) found.push(path);
-    }
-  };
-  try { walk(root, ""); } catch { return found; }
-  return found;
+// and VCS state, so a glob and the same path written literally agree. The
+// walk starts at the pattern's fixed folder; `first` stops at one match.
+// Passing the entry limit throws (code glob-scan-limit) instead of returning
+// a partial list a caller would read as "no such file".
+export function globFiles(root, pattern, { limit = 20000, first = false } = {}) {
+  const fixed = fixedFolder(pattern);
+  const scan = { pattern, limit, first, seen: 0, found: [] };
+  walkGlob(scan, fixed ? join(root, fixed) : root, fixed);
+  return scan.found;
+}
+
+function walkGlob(scan, directory, relative) {
+  for (const entry of entriesOf(directory)) {
+    if (scan.first && scan.found.length) return;
+    if (++scan.seen > scan.limit) throw scanLimitError(scan.limit, scan.pattern);
+    const path = relative ? `${relative}/${entry.name}` : entry.name;
+    if (entry.isDirectory() && !SKIP.has(entry.name)) walkGlob(scan, join(directory, entry.name), path);
+    else if (entry.isFile() && pathMatches(path, [scan.pattern])) scan.found.push(path);
+  }
 }
 
 const list = (value) => Array.isArray(value) ? value : [];
@@ -32,7 +52,7 @@ const text = (value) => typeof value === "string" ? value.trim() : "";
 function pathsExist(root, paths) {
   const named = list(paths).map(text).filter(Boolean);
   if (!named.length) return false;
-  return named.every((path) => /[*?]/.test(path) ? globFiles(root, path).length > 0 : existsSync(join(root, path)));
+  return named.every((path) => /[*?]/.test(path) ? globFiles(root, path, { first: true }).length > 0 : existsSync(join(root, path)));
 }
 
 // { critical, gaps: [{ id, missing: ["e2e"|"outcomes"] }] } or null without a map.

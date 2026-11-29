@@ -14,7 +14,7 @@ function project(t, files) {
   }
   return root;
 }
-import { journeyFacts } from "../runtime/quality/verification-readiness.mjs";
+import { GLOB_SCAN_LIMIT, globFiles, journeyFacts } from "../runtime/quality/verification-readiness.mjs";
 import { pyramidReadiness } from "../runtime/quality/pyramid-readiness.mjs";
 import { createPyramidReadinessCommand } from "../runtime/composition/pyramid-readiness-command.mjs";
 import { validateProjectFeatureMap } from "../runtime/workflow/validation/project-feature-map.mjs";
@@ -65,4 +65,29 @@ test("a malformed journey is a feature map issue", () => {
   const issues = validateProjectFeatureMap(withdraw({ critical: "yes", outcomes: "x" }));
   assert.ok(issues.some((issue) => /journey\.critical must be true or false/.test(issue)));
   assert.ok(issues.some((issue) => /journey\.outcomes must be a list/.test(issue)));
+});
+
+// A glob scan never stops silently: it starts at the pattern's fixed folder,
+// stops at the first match when only existence matters, and a scan past its
+// entry limit leaves the criterion unmeasured with the reason.
+test("a glob starts at its fixed folder, so a deep match is found past the entry limit", (t) => {
+  const files = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`noise/${index}.txt`, ""]));
+  const root = project(t, { ...files, "tests/e2e/withdraw.spec.ts": "" });
+  assert.deepEqual(globFiles(root, "tests/e2e/**", { limit: 5 }), ["tests/e2e/withdraw.spec.ts"]);
+  assert.deepEqual(globFiles(root, "**/*.spec.ts", { limit: 100, first: true }), ["tests/e2e/withdraw.spec.ts"]);
+});
+
+test("a scan past its limit throws glob-scan-limit instead of returning a partial list", (t) => {
+  const files = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`noise/${index}.txt`, ""]));
+  const root = project(t, files);
+  assert.throws(() => globFiles(root, "**/*.spec.ts", { limit: 5 }), (error) => error.code === GLOB_SCAN_LIMIT);
+});
+
+test("a critical journey whose e2e glob passes the scan limit is unmeasured with the reason", (t) => {
+  const files = Object.fromEntries(Array.from({ length: 20001 }, (_, index) => [`noise/${index}.txt`, ""]));
+  const root = project(t, { ...files,
+    "openspec/feature-map.json": withdraw({ critical: true, outcomes: ["x"], e2e: ["**/*.spec.ts"] }) });
+  const value = row(read(root));
+  assert.equal(value.status, "unmeasured");
+  assert.match(value.detail, /scan stopped after 20000 entries/);
 });

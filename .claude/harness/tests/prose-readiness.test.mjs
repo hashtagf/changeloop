@@ -70,3 +70,19 @@ test("runbooks are required only where the project deploys", (t) => {
   assert.equal(runbookFacts(project(t, { Dockerfile: "FROM node\n", "docs/runbooks/db.md": "# DB down\n" })).source, "docs/runbooks");
   assert.equal(runbookFacts(project(t, { ".github/workflows/deploy.yml": "on: push\n" })).applicable, true);
 });
+
+test("a UI charts folder is not a deploy; Helm charts are", (t) => {
+  assert.equal(runbookFacts(project(t, { "src/charts/bar.tsx": "", "charts/README.md": "# Charts\n" })).applicable, false);
+  assert.equal(runbookFacts(project(t, { "charts/api/Chart.yaml": "name: api\n" })).applicable, true);
+});
+
+test("a project that ships by release has its release procedure as the runbook", (t) => {
+  const facts = runbookFacts(project(t, { ".github/workflows/release.yml": "on: push\n", "RELEASING.md": "# Release\n" }));
+  assert.deepEqual(facts, { applicable: true, source: "RELEASING.md" });
+  assert.equal(row({ runbooks: facts }, "runbooks").status, "met");
+});
+
+test("only a ../ segment leaves the repository; a name starting with dots is a file", (t) => {
+  const root = project(t, { "..notes.md": "# Notes\n" });
+  assert.deepEqual(brokenLinks(root, "CLAUDE.md", "[n](..notes.md) [out](../other/README.md)"), ["../other/README.md"]);
+});

@@ -336,6 +336,21 @@ export function stronglyConnected(nodes, edges) {
   return groups.sort((left, right) => left[0].localeCompare(right[0]));
 }
 
+// The finding for one strongly connected group, on the first import that closes it.
+function cycleFinding(group, edges) {
+  const members = new Set(group);
+  const inside = edges.filter((row) => members.has(row.from) && members.has(row.to));
+  const edge = [...inside].sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line)[0];
+  const shown = group.length > 6 ? `${group.slice(0, 6).join(" -> ")} ... (${group.length})` : group.join(" <-> ");
+  // The members and the imports between them name the cycle, so a new
+  // cycle joining an old group, or one closed inside it, changes the rule
+  // the ratchet keys on.
+  const internal = [...new Set(inside.map((row) => `${row.file}:${row.from}->${row.to}`))].sort();
+  const digest = createHash("sha256").update([...group, "", ...internal].join("\n")).digest("hex").slice(0, 12);
+  return { path: edge.file, rule: `import-cycle/${group.length}-${digest}`, line: edge.line, members: group,
+    message: `import cycle: ${shown}; move what both sides need into a lower module or invert one dependency` };
+}
+
 // One `import-cycle` finding per cycle: between declared modules when the
 // provider lists `modules` ({ name, paths }), otherwise between files (Go:
 // packages). The finding sits on the first import that closes the cycle.
@@ -353,16 +368,6 @@ export function importCycleFindings(root, provider = {}, options = {}) {
     if (from && to && from !== to) edges.push({ from, to, file: row.file, line: row.line });
   }
   const nodes = [...new Set(edges.flatMap((edge) => [edge.from, edge.to]))];
-  const findings = stronglyConnected(nodes, edges).map((group) => {
-    const members = new Set(group);
-    const edge = edges.filter((row) => members.has(row.from) && members.has(row.to))
-      .sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line)[0];
-    const shown = group.length > 6 ? `${group.slice(0, 6).join(" -> ")} ... (${group.length})` : group.join(" <-> ");
-    // The members name the cycle, so a new cycle joining an old group still
-    // changes the rule the ratchet keys on.
-    const digest = createHash("sha256").update(group.join("\n")).digest("hex").slice(0, 12);
-    return { path: edge.file, rule: `import-cycle/${group.length}-${digest}`, line: edge.line, members: group,
-      message: `import cycle: ${shown}; move what both sides need into a lower module or invert one dependency` };
-  });
+  const findings = stronglyConnected(nodes, edges).map((group) => cycleFinding(group, edges));
   return Object.assign(findings, { measured: graph.measured });
 }

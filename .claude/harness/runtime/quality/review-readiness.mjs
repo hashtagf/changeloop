@@ -66,7 +66,7 @@ export function reviewPolicyFacts(root) {
     // A high or critical level with no path names no area at all.
     ...rows.filter((row) => ["high", "critical"].includes(row.level) && !row.paths.length).map((row) => `(${row.level}: no paths)`),
     ...rows.flatMap((row) => row.paths.filter((path) =>
-      /[*?]/.test(path) ? !globFiles(root, path).length : !existsSync(join(root, path))))];
+      /[*?]/.test(path) ? !globFiles(root, path, { first: true }).length : !existsSync(join(root, path))))];
   const unapproved = rows.filter((row) => !row.approval || /^[-–—]?$|^none$|^tbd$/i.test(row.approval)).map((row) => row.level);
   const criticalRows = rows.filter((row) => row.level === "critical");
   const critical = criticalRows.length ? {

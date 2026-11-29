@@ -56,7 +56,10 @@ function tool(provider, adapter) {
       ...(adapter === "file-size" && provider.extensions === undefined ? { scope: "code-v2" } : {}),
       // Duplication once matched only identical lines (Type-1); renamed copies
       // (Type-2) add findings, so an older baseline asks to be recorded again.
-      ...(adapter === "duplication" ? { clones: "type-2" } : {}) })
+      ...(adapter === "duplication" ? { clones: "type-2" } : {}),
+      // A cycle once keyed on its members only; it now keys on its internal
+      // imports too, so an older baseline asks to be recorded again.
+      ...(adapter === "import-cycles" ? { cycles: "internal-imports" } : {}) })
   };
 }
 
