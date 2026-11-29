@@ -204,8 +204,14 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      # The same setup as the deterministic jobs: harness tests resolve tools
+      # (openspec, jq) from PATH, and some put a stub in front of them.
       - name: Install pinned workflow dependencies
-        run: npm ci
+        run: |
+          npm ci
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Ensure jq (harness dependency)
+        run: command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
       - name: Measure one slice of harness coverage
         run: node scripts/quality/coverage-ratchet.mjs --part ${{ matrix.part }}/4 --out coverage-part.json.gz
       - uses: actions/upload-artifact@v4

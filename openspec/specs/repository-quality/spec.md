@@ -423,3 +423,13 @@ coverage-ratchet.mjs SHALL วัดส่วน K/N ของไฟล์เท
 - **GIVEN** workflow-tests.yml
 - **WHEN** อ่าน
 - **THEN** shard ตั้ง FOUNDATION_COVERAGE_SPLIT และมี job รวมผลที่ need ทั้ง 4 ส่วน
+
+### Requirement: coverage-env-parity
+
+ทุก job ใน workflow-tests.yml ที่รันเทสต์ harness (deterministic, coverage-part) SHALL เพิ่ม node_modules/.bin ลง GITHUB_PATH และติดตั้ง jq ก่อนรันเทสต์
+
+#### Scenario: parity
+
+- **GIVEN** workflow-tests.yml
+- **WHEN** อ่าน job deterministic และ coverage-part
+- **THEN** ทั้งสองมี node_modules/.bin ลง GITHUB_PATH และขั้น jq

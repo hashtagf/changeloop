@@ -9,6 +9,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- The CI coverage part jobs set up PATH (`node_modules/.bin`) and jq like the
+  deterministic jobs, so harness tests that stub a tool on PATH behave the same
+  there.
+
 ### Changed
 
 - CI measures harness coverage as four parallel `coverage-ratchet.mjs --part

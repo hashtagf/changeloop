@@ -103,3 +103,17 @@ test("CI defers the shard suite to coverage parts and a merge job that needs all
   assert.match(workflow, /coverage-ratchet\.mjs --part \$\{\{ matrix\.part \}\}\/4 --out/);
   assert.match(workflow, /needs: coverage-part[\s\S]*coverage-ratchet\.mjs --merge/);
 });
+
+// CI run 46289028451: a coverage part lacked node_modules/.bin on PATH, so a
+// test's stub openspec in front of PATH was not the one the harness ran.
+test("every CI job that runs harness tests sets up PATH and jq the same way", () => {
+  const workflow = readFileSync(join(REPO_ROOT, ".github/workflows/workflow-tests.yml"), "utf8");
+  for (const job of ["deterministic", "coverage-part"]) {
+    const start = workflow.indexOf(`\n  ${job}:\n`);
+    assert.ok(start >= 0, `job ${job} exists`);
+    const next = workflow.slice(start + 1).search(/\n  [a-z-]+:\n/);
+    const body = next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
+    assert.match(body, /echo "\$PWD\/node_modules\/\.bin" >> "\$GITHUB_PATH"/, `${job} puts node_modules/.bin on PATH`);
+    assert.match(body, /Ensure jq/, `${job} installs jq`);
+  }
+});

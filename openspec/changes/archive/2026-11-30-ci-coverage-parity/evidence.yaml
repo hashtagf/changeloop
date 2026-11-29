@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "coverage-env-parity",
+      "requirementKey": "coverage-env-parity",
+      "scenario": "parity",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test scripts/quality/test/coverage-ratchet.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
