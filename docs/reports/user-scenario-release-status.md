@@ -18,6 +18,14 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.11 candidate — 2026-11-29 (ten-lane paid smoke)
+
+Clean `aedda2df` (CI `--full` green) ran the ten lanes recorded for v3.7.10 once
+each on Claude Code with Sonnet 5.5: 10/10 archived with a passing pre-Land
+oracle; 15.8 minutes and US$3.75 against 17.0 minutes and US$3.77 for 3.7.10
+(n=1, within noise). See the [2026-11-29 smoke](scenario-smoke-candidate-aedda2df-2026-11-29.md)
+and [`benchmarks/3.7.11.json`](benchmarks/3.7.11.json). Repeated assurance is not claimed.
+
 ### v3.7.10 candidate — 2026-11-28 (ten-lane paid smoke)
 
 Clean `ee09e1c0` (CI `--full` green) ran the ten lanes recorded for v3.7.9 once
