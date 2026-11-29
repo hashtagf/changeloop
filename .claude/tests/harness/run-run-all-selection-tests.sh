@@ -131,12 +131,12 @@ done
   echo "FAIL: a suite runs in more than one shard"; sort "$WORK/shards.list" | uniq -d; exit 1; }
 sort "$WORK/shards.list" | cmp -s - "$WORK/full.list" || {
   echo "FAIL: the shards together are not the --full selection"; exit 1; }
-# Each SLOW suite is dealt before any other, so no slice holds two of the
-# first four.
+# Longest recorded suites are dealt first, each to the least-loaded slice, so
+# the four longest land in four different slices.
+top4="$(head -n 4 "$HERE/../suite-durations.tsv" | cut -f2)"
 for k in 1 2 3 4; do
-  grep -c -Fx -e 'harness contracts (topology planning)' -e 'harness contracts (topology siblings)' \
-    -e 'concurrent repositories seam' -e 'installer smoke' "$WORK/shard-$k.list" | grep -qx 1 || {
-    echo "FAIL: shard $k/4 does not hold exactly one of the four slowest suites"; exit 1; }
+  printf '%s\n' "$top4" | grep -c -Fx -f - "$WORK/shard-$k.list" | grep -qx 1 || {
+    echo "FAIL: shard $k/4 does not hold exactly one of the four longest suites"; exit 1; }
 done
 for bad in 0/4 5/4 x/4 4; do
   if sh "$RUN_ALL" --list --full --shard "$bad" > /dev/null 2>&1; then

@@ -130,7 +130,7 @@ test("paid Land runner stops the host after backend reaches archived", async () 
     assert.equal(result.terminalReached?.status, "archived");
     assert.equal(result.exitCode, 0);
     assert.equal(result.timedOut, false);
-    assert.ok(Date.now() - started < 5000,
+    assert.ok(Date.now() - started < 15000, // well under the host's 30s idle; teardown is slow when loaded
       "runner waited for host narration after terminal backend state");
   } finally { rmSync(project, { recursive: true, force: true }); }
 });

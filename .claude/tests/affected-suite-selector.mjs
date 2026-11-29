@@ -166,12 +166,13 @@ export function suiteRunnerLabels(registry = "") {
   return result;
 }
 
-// `releaseOnly` names suites the full gate leaves out (run-all.sh RELEASE_ONLY).
-// A cross-cutting edit selects the full gate, so it does not add them; a rule or
-// runner that names one still does.
-export function selectAffectedSuites(files, suiteLabels, registry = "", { releaseOnly = [] } = {}) {
+// `releaseOnly` names suites the full gate leaves out (run-all.sh RELEASE_ONLY)
+// and `slow` the slow tier the default gate leaves out (run-all.sh SLOW). A
+// cross-cutting edit selects the default gate, so it adds neither (CI runs the
+// slow tier on every push); a rule or runner that names one still does.
+export function selectAffectedSuites(files, suiteLabels, registry = "", { releaseOnly = [], slow = [] } = {}) {
   const known = new Set(suiteLabels);
-  const releaseOnlyLabels = new Set(releaseOnly);
+  const releaseOnlyLabels = new Set([...releaseOnly, ...slow]);
   const selected = new Set();
   const reasons = new Map();
   const runnerLabels = suiteRunnerLabels(registry);
@@ -260,7 +261,8 @@ if (invokedDirectly) {
   const result = selectAffectedSuites(files, labels,
     process.env.FOUNDATION_SUITE_REGISTRY || "", {
       releaseOnly: String(process.env.FOUNDATION_RELEASE_ONLY_SUITES || "")
-        .split("\n").filter(Boolean)
+        .split("\n").filter(Boolean),
+      slow: String(process.env.FOUNDATION_SLOW_SUITES || "").split("\n").filter(Boolean)
     });
   if (!files.length) console.error("affected tests: no changed files");
   else console.error(`affected tests: ${files.length} changed file(s) selected ${result.selected.length}/${labels.length} suite(s)`);

@@ -17,6 +17,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - The change revise tests are split into a shared fixture, the in-place
   revision tests, and the v5 folder and task-amendment tests; no test file
   of the suite exceeds 1000 lines, and the file-size baseline drops it.
+- run-all orders its pool and splits `--shard K/N` by suite times recorded from
+  CI (`.claude/tests/suite-durations.tsv`, refreshed with
+  `gh run view <id> --log | node scripts/quality/suite-durations.mjs --write`),
+  longest first into the least-loaded slice. The last CI run's slices held
+  1173s/704s/823s/751s of suites; the same suites now split about 860s each.
+- `run-all --affected` no longer adds the slow tier for a cross-cutting edit
+  (for example `.claude/tests/lib/`): such an edit selects the default gate,
+  and a slow suite still runs when a rule or its runner names a changed file.
+  An affected Prove run had grown to all 332 suites and timed out at 600s.
 
 - The benchmark runner tests share helpers for fake hosts, CRAP sandboxes and
   stubbed CLI runs; duplicate blocks fall from 426 to 418 and the baseline

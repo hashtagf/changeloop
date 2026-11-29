@@ -204,3 +204,15 @@ test("a cross-cutting edit selects the full gate, not the release-only sentinel"
     known, "", { releaseOnly }).selected;
   assert.ok(benchmark.includes("openspec native sentinel"));
 });
+
+// A Prove round runs the affected selection instead of the default gate, so a
+// cross-cutting edit must not add the slow tier (CI runs it on every push).
+test("a cross-cutting edit leaves the slow tier out unless a rule names it", () => {
+  const known = [...labels, "installer smoke", "harness coverage ratchet"];
+  const slow = ["installer smoke", "harness coverage ratchet"];
+  const crossCutting = selectAffectedSuites([".claude/tests/lib/harness-fixture.sh"], known, "", { slow }).selected;
+  assert.deepEqual(crossCutting.sort(), [...labels].sort());
+  const owned = selectAffectedSuites([".claude/tests/lib/harness-fixture.sh", ".claude/harness/adapters/install-pi.mjs"], known, "", { slow }).selected;
+  assert.ok(owned.includes("installer smoke"), "a rule that names a slow suite still selects it");
+  assert.equal(owned.includes("harness coverage ratchet"), false);
+});

@@ -546,28 +546,34 @@ in_mode() {
   esac
 }
 
-# `--shard K/N` keeps one of N disjoint slices of an already selected set, so
-# CI can run the gate as N parallel jobs. Suites are ranked like the pool
-# (SLOW, then EARLY, then table order) and dealt in a snake (1..N, N..1, …),
-# which spreads the long suites evenly; the union of every slice is the
-# unsliced selection. Reads selected table indexes, prints the kept ones.
+# Orders the selected suites longest first from suite-durations.tsv
+# (seconds<TAB>label, refreshed from CI by scripts/quality/suite-durations.mjs).
+# A suite without a recorded time falls back to SLOW (60s), EARLY (30s), or 1s;
+# every suite counts at least 1s. Prints "seconds<TAB>index". Order only.
+SUITE_ORDER_AWK='
+BEGIN {
+  n = split(ENVIRON["WANTED"], ids, /[ \n]+/); for (i = 1; i <= n; i++) if (ids[i] != "") want[ids[i]] = 1
+  m = split(ENVIRON["EARLY"], names, "\n"); for (i = 1; i <= m; i++) fallback[names[i]] = 30
+  m = split(ENVIRON["SLOW"], names, "\n"); for (i = 1; i <= m; i++) fallback[names[i]] = 60
+  file = ENVIRON["DURATIONS"]
+  while (file != "" && (getline row < file) > 0) { split(row, field, "\t"); if (field[2] != "") seconds[field[2]] = field[1] < 1 ? 1 : field[1] + 0 }
+}
+{
+  label = $0; sub(/\|.*/, "", label); sub(/^!/, "", label)
+  if (NR in want) printf "%d\t%d\n", (label in seconds) ? seconds[label] : (label in fallback) ? fallback[label] : 1, NR
+}'
+# Suites longest first by recorded CI time. `--shard K/N`
+# deals that order to the slice with the least recorded work so far
+# (longest-processing-time-first); the union of the slices is the selection.
+suite_order() {
+  suites | WANTED="$1" SLOW="$SLOW" EARLY="$EARLY" DURATIONS="$HERE/suite-durations.tsv" \
+    awk "$SUITE_ORDER_AWK" | sort -t "$(printf '\t')" -k1,1nr -k2,2n
+}
 shard_indexes() {
   [ -n "$shard" ] || { cat; return; }
-  _shard_ids="$(cat)"
-  suites | SELECTED_IDS="$_shard_ids" SLOW="$SLOW" EARLY="$EARLY" awk '
-    BEGIN {
-      n = split(ENVIRON["SELECTED_IDS"], ids, /[ \n]+/); for (i = 1; i <= n; i++) if (ids[i] != "") want[ids[i]] = 1
-      m = split(ENVIRON["SLOW"], names, "\n"); for (i = 1; i <= m; i++) rank[names[i]] = i
-      m = split(ENVIRON["EARLY"], names, "\n"); for (i = 1; i <= m; i++) rank[names[i]] = 100 + i
-    }
-    {
-      label = $0; sub(/\|.*/, "", label); sub(/^!/, "", label)
-      if (NR in want) printf "%d %d\n", (label in rank) ? rank[label] : 1000, NR
-    }' | sort -n -k1,1 -k2,2 | cut -d' ' -f2 |
-    awk -v k="${shard%/*}" -v n="${shard#*/}" '{
-      p = NR - 1; c = int(p / n); r = p % n; slot = (c % 2 == 0) ? r : n - 1 - r
-      if (slot == k - 1) print
-    }' | sort -n
+  suite_order "$(cat)" | awk -v k="${shard%/*}" -v n="${shard#*/}" '{
+    best = 1; for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
+    load[best] += $1; if (best == k) print $2 }' | sort -n
 }
 
 if [ "$mutation_commands" -eq 1 ]; then
@@ -596,7 +602,7 @@ EOF_SUITES
     suite_labels="$(printf '%s\n' "$suite_registry" | while IFS='|' read -r label _command; do label_of "$label"; printf '\n'; done)"
     FOUNDATION_SUITE_LABELS="$suite_labels" \
       FOUNDATION_SUITE_REGISTRY="$suite_registry" \
-      FOUNDATION_RELEASE_ONLY_SUITES="$RELEASE_ONLY" \
+      FOUNDATION_RELEASE_ONLY_SUITES="$RELEASE_ONLY" FOUNDATION_SLOW_SUITES="$SLOW" \
       node "$HERE/affected-suite-selector.mjs" "$ROOT" | while IFS= read -r _label; do
         skipped_mutation "$_label" || printf '%s\n' "$_label"
       done
@@ -863,7 +869,7 @@ if [ "$selection_mode" = "affected" ]; then
   suite_labels="$(printf '%s\n' "$suite_registry" | while IFS='|' read -r label _command; do label_of "$label"; printf '\n'; done)"
   selected_labels="$(FOUNDATION_SUITE_LABELS="$suite_labels" \
     FOUNDATION_SUITE_REGISTRY="$suite_registry" \
-    FOUNDATION_RELEASE_ONLY_SUITES="$RELEASE_ONLY" \
+    FOUNDATION_RELEASE_ONLY_SUITES="$RELEASE_ONLY" FOUNDATION_SLOW_SUITES="$SLOW" \
     node "$HERE/affected-suite-selector.mjs" "$ROOT")"
 fi
 
@@ -917,16 +923,7 @@ fi
 # Longest suites start first so none of them begins late and stretches the
 # tail of the run (longest-processing-time-first). Order of the replayed output
 # is unaffected: it follows the table.
-ordered="$(suites | SHARED_SUITES="$shared" SLOW="$SLOW" EARLY="$EARLY" awk '
-  BEGIN {
-    n = split(ENVIRON["SHARED_SUITES"], ids, " "); for (i = 1; i <= n; i++) want[ids[i]] = 1
-    m = split(ENVIRON["SLOW"], names, "\n"); for (i = 1; i <= m; i++) rank[names[i]] = i
-    m = split(ENVIRON["EARLY"], names, "\n"); for (i = 1; i <= m; i++) rank[names[i]] = 100 + i
-  }
-  {
-    label = $0; sub(/\|.*/, "", label); sub(/^!/, "", label)
-    if (NR in want) printf "%d %d\n", (label in rank) ? rank[label] : 1000, NR
-  }' | sort -n -k1,1 -k2,2 | cut -d' ' -f2)"
+ordered="$(suite_order "$shared" | cut -f2)"
 printf '%s\n' $ordered | xargs -P "$JOBS" -I@ sh "$0" --suite @ "$WORK" &
 pool_pid=$!
 (

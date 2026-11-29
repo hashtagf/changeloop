@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "measured-shards-list-shard-1-4",
+      "requirementKey": "measured-shards",
+      "scenario": "union เท่าเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "measured-shards-4-shard",
+      "requirementKey": "measured-shards",
+      "scenario": "สมดุล",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "measured-shards-shard",
+      "requirementKey": "measured-shards",
+      "scenario": "ไม่มีเวลา",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "measured-shards-4",
+      "requirementKey": "measured-shards",
+      "scenario": "ดึงจาก log",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "cross-cutting-default-gate-run-all-affected-list",
+      "requirementKey": "cross-cutting-default-gate",
+      "scenario": "cross-cutting",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "cross-cutting-default-gate-run-all-affected-list-2",
+      "requirementKey": "cross-cutting-default-gate",
+      "scenario": "owned slow suite",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test scripts/quality/test/suite-durations.test.mjs && sh .claude/tests/harness/run-run-all-selection-tests.sh) && (node --test .claude/tests/harness/affected-suite-selector.test.mjs)"
+      ],
+      "segments": [
+        "node --test scripts/quality/test/suite-durations.test.mjs && sh .claude/tests/harness/run-run-all-selection-tests.sh",
+        "node --test .claude/tests/harness/affected-suite-selector.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
