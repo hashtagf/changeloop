@@ -4,16 +4,16 @@
 class Cloop < Formula
   desc "OpenSpec-native change harness for AI coding agents"
   homepage "https://changeloop.ai/"
-  url "https://github.com/hashtagf/changeloop/archive/refs/tags/v3.7.10.tar.gz"
-  sha256 "d13148a98ce8be385f11ab9f5d7eefb837d76900f836f12d0228587018b84fa4"
+  url "https://github.com/hashtagf/changeloop/archive/refs/tags/v3.7.11.tar.gz"
+  sha256 "77ef4bf8f82d822ebe3d68ed74790eb8652950855250b11b5bf5c1c80a1dec40"
   license "MIT"
   # Give the renamed formula a new keg even when the source version is unchanged.
   revision 1
   head "https://github.com/hashtagf/changeloop.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/hashtagf/changeloop/releases/download/v3.7.10"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "40a1015d6e1c4fc4bf2aba8273f243d5c32afa1519937561be4ea5836fc288dd"
+    root_url "https://github.com/hashtagf/changeloop/releases/download/v3.7.11"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "312ef62252c5c8dff1585e5963900fa43bdb23d4e6f0370aa88983c8a6b072d3"
   end
 
   # Add bottle metadata only after a bottle under the cloop name is published.
