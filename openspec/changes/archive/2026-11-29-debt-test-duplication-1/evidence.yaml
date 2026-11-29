@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "shared-fixture-helpers-evidence-proof",
+      "requirementKey": "shared-fixture-helpers",
+      "scenario": "assertion เท่าเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "shared-fixture-helpers-provider",
+      "requirementKey": "shared-fixture-helpers",
+      "scenario": "provider นับรอบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "shared-fixture-helpers-test-fixture-helpers-duplication-lane-bas",
+      "requirementKey": "shared-fixture-helpers",
+      "scenario": "ratchet ลดลง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(sh .claude/tests/harness/run-harness-tests.sh evidence-proof) && (node scripts/quality/repository-findings.mjs duplication) && (node --test scripts/quality/test/test-fixture-helpers.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "sh .claude/tests/harness/run-harness-tests.sh evidence-proof",
+        "node scripts/quality/repository-findings.mjs duplication",
+        "node --test scripts/quality/test/test-fixture-helpers.test.mjs"
+      ]
+    },
+    "static-analysis": {
+      "adapter": "command",
+      "capability": "static-analysis",
+      "command": [
+        "sh",
+        "-c",
+        "(sh .claude/tests/harness/run-harness-tests.sh evidence-proof) && (node scripts/quality/repository-findings.mjs duplication) && (node --test scripts/quality/test/test-fixture-helpers.test.mjs)"
+      ],
+      "claims": "declared"
+    }
+  }
+}

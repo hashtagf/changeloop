@@ -1,0 +1,7 @@
+# Tasks
+
+> This is the sole implementation ledger.
+
+- [x] **T001** helper กลางและ evidence-proof.sh ใช้มัน [key:helpers] [kind:implementation] [paths:.claude/tests/lib/harness-fixture.sh,.claude/tests/harness/contracts/evidence-proof.sh,quality/baselines/root/duplication-v1.json,quality/baselines/manifest.json,quality/baselines/lint-ratchet-v1.json] [claims:shared-fixture-helpers-evidence-proof,shared-fixture-helpers-provider,shared-fixture-helpers-test-fixture-helpers-duplication-lane-bas] — verify: `sh .claude/tests/harness/run-harness-tests.sh evidence-proof`
+- [x] **T002** duplication ratchet ผูกกับ static-analysis [key:ratchet-proof] [paths:quality/baselines/root/duplication-v1.json,quality/baselines/manifest.json] [claims:shared-fixture-helpers-evidence-proof,shared-fixture-helpers-provider,shared-fixture-helpers-test-fixture-helpers-duplication-lane-bas] — verify: `node scripts/quality/repository-findings.mjs duplication`
+- [x] **T003** เทสต์ counting_provider และ duplication ratchet [key:helper-tests] [paths:scripts/quality/test/test-fixture-helpers.test.mjs,.claude/tests/README.md,quality/baselines/root/duplication-v1.json,quality/baselines/manifest.json] [claims:shared-fixture-helpers-evidence-proof,shared-fixture-helpers-provider,shared-fixture-helpers-test-fixture-helpers-duplication-lane-bas] — verify: `node --test scripts/quality/test/test-fixture-helpers.test.mjs`

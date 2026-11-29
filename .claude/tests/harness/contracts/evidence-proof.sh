@@ -29,9 +29,7 @@ shard_selected() {
 }
 
 if shard_selected all a a1 a1-ci; then
-node .claude/harness/foundation.mjs new 'Verify signed CI evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve verify-signed-ci-evidence \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Verify signed CI evidence' verify-signed-ci-evidence
 jq '.claims[0].capabilities = ["deployment"]' \
   openspec/changes/verify-signed-ci-evidence/evidence.yaml > "$TMP/ci-evidence.json"
 cp "$TMP/ci-evidence.json" openspec/changes/verify-signed-ci-evidence/evidence.yaml
@@ -114,9 +112,7 @@ git checkout -- app.txt 2>/dev/null || true
 
 # Existing evidence v1 remains readable and has an explicit, non-destructive
 # upgrade into the executable-ready v2 envelope.
-node .claude/harness/foundation.mjs new 'Legacy evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve legacy-evidence \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Legacy evidence' legacy-evidence
 jq 'del(.providers) | .version = 1' \
   openspec/changes/legacy-evidence/evidence.yaml > "$TMP/legacy-evidence.json"
 cp "$TMP/legacy-evidence.json" openspec/changes/legacy-evidence/evidence.yaml
@@ -172,8 +168,7 @@ else
 fi
 assert_file_absent "missing claim scope prevents command execution" "missing-claims.txt"
 
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/profile-owner-update/tasks.md
-rm openspec/changes/profile-owner-update/tasks.md.bak
+complete_tasks profile-owner-update
 if node .claude/harness/foundation.mjs receipt profile-owner-update test pass \
   >/dev/null 2>&1; then
   fail "empty external receipt cannot pass"
@@ -239,9 +234,7 @@ else
   pass "relevant edit invalidates proof"
 fi
 
-node .claude/harness/foundation.mjs new 'Production provider coverage' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve production-provider-coverage \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Production provider coverage' production-provider-coverage
 sed -i.bak \
   's/"capabilities": \["test"\]/"capabilities": ["static-analysis", "data-migration", "accessibility", "resilience", "observability", "deployment", "dependency-supply-chain"]/' \
   openspec/changes/production-provider-coverage/evidence.yaml
@@ -256,8 +249,7 @@ assert_cmd_zero "production provider capabilities validate" \
 plan="$(node .claude/harness/foundation.mjs proof-plan production-provider-coverage)"
 assert_contains "proof plan selects deployment evidence" "$plan" "deployment: missing"
 assert_contains "proof plan selects migration evidence" "$plan" "data-migration: missing"
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/production-provider-coverage/tasks.md
-rm openspec/changes/production-provider-coverage/tasks.md.bak
+complete_tasks production-provider-coverage
 for provider in static-analysis data-migration accessibility resilience observability deployment dependency-supply-chain; do
   node .claude/harness/foundation.mjs receipt production-provider-coverage "$provider" pass \
     --observed "fixture evidence for $provider" --source harness-test --artifact app.txt >/dev/null
@@ -296,29 +288,12 @@ assert_cmd_zero "the change still proves after the leftover run is cleared" \
 
 # Evidence v2 executes a DAG, emits test+discovery from one process, and
 # deduplicates an identical command used by another read-only provider.
-node .claude/harness/foundation.mjs new 'Executable evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve executable-evidence \
-  --impact low --coupling isolated >/dev/null
-printf '%s\n' '#!/usr/bin/env sh' \
-  'count=0' \
-  '[ ! -f .foundation/provider-count.txt ] || count="$(cat .foundation/provider-count.txt)"' \
-  'count=$((count + 1))' \
-  'printf "%s\\n" "$count" > .foundation/provider-count.txt' \
-  'printf "%s\\n" "{\"numTotalTests\":4,\"criticalCases\":[{\"id\":\"BOUNDARY\",\"status\":\"pass\"}]}"' > provider-fixture.sh
-chmod +x provider-fixture.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "test": {"adapter":"test-discovery","command":["sh","provider-fixture.sh"],"minimum":4,"reportFormat":"json","criticalCases":["BOUNDARY"],"inputs":["provider-fixture.sh"]},' \
-  '    "static-analysis": {"adapter":"command","command":["sh","provider-fixture.sh"],"inputs":["provider-fixture.sh"]}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"executable-outcome","scenario":"Configured evidence passes","impact":"low","capabilities":["test","static-analysis"]}' \
-  '  ]' \
-  '}' > openspec/changes/executable-evidence/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/executable-evidence/tasks.md
-rm openspec/changes/executable-evidence/tasks.md.bak
+rapid_change 'Executable evidence' executable-evidence
+counting_provider provider-fixture.sh provider-count.txt '{"numTotalTests":4,"criticalCases":[{"id":"BOUNDARY","status":"pass"}]}'
+evidence_v2 executable-evidence '{"id":"executable-outcome","scenario":"Configured evidence passes","impact":"low","capabilities":["test","static-analysis"]}' \
+  '"test": {"adapter":"test-discovery","command":["sh","provider-fixture.sh"],"minimum":4,"reportFormat":"json","criticalCases":["BOUNDARY"],"inputs":["provider-fixture.sh"]}' \
+  '"static-analysis": {"adapter":"command","command":["sh","provider-fixture.sh"],"inputs":["provider-fixture.sh"]}'
+complete_tasks executable-evidence
 assert_cmd_zero "proof execute runs configured evidence DAG" \
   node .claude/harness/foundation.mjs proof-execute executable-evidence
 assert_eq "identical provider command executes once" "1" "$(tr -d '\n' < .foundation/provider-count.txt)"
@@ -341,29 +316,12 @@ fi
 # change. A standalone a2 shard creates only the prerequisite state; the full
 # unsplit contract already created it immediately above.
 if shard_selected a2 a2-cache; then
-  node .claude/harness/foundation.mjs new 'Executable evidence' --rapid >/dev/null
-  node .claude/harness/foundation.mjs resolve executable-evidence \
-    --impact low --coupling isolated >/dev/null
-  printf '%s\n' '#!/usr/bin/env sh' \
-    'count=0' \
-    '[ ! -f .foundation/provider-count.txt ] || count="$(cat .foundation/provider-count.txt)"' \
-    'count=$((count + 1))' \
-    'printf "%s\\n" "$count" > .foundation/provider-count.txt' \
-    'printf "%s\\n" "{\"numTotalTests\":4}"' > provider-fixture.sh
-  chmod +x provider-fixture.sh
-  printf '%s\n' \
-    '{' \
-    '  "version": 2,' \
-    '  "providers": {' \
-    '    "test": {"adapter":"test-discovery","command":["sh","provider-fixture.sh"],"minimum":4,"inputs":["provider-fixture.sh"]},' \
-    '    "static-analysis": {"adapter":"command","command":["sh","provider-fixture.sh"],"inputs":["provider-fixture.sh"]}' \
-    '  },' \
-    '  "claims": [' \
-    '    {"id":"executable-outcome","scenario":"Configured evidence passes","impact":"low","capabilities":["test","static-analysis"]}' \
-    '  ]' \
-    '}' > openspec/changes/executable-evidence/evidence.yaml
-  sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/executable-evidence/tasks.md
-  rm openspec/changes/executable-evidence/tasks.md.bak
+  rapid_change 'Executable evidence' executable-evidence
+  counting_provider provider-fixture.sh provider-count.txt '{"numTotalTests":4}'
+  evidence_v2 executable-evidence '{"id":"executable-outcome","scenario":"Configured evidence passes","impact":"low","capabilities":["test","static-analysis"]}' \
+    '"test": {"adapter":"test-discovery","command":["sh","provider-fixture.sh"],"minimum":4,"inputs":["provider-fixture.sh"]}' \
+    '"static-analysis": {"adapter":"command","command":["sh","provider-fixture.sh"],"inputs":["provider-fixture.sh"]}'
+  complete_tasks executable-evidence
   node .claude/harness/foundation.mjs proof-execute executable-evidence >/dev/null
 fi
 
@@ -380,26 +338,11 @@ sed -i.bak \
   -e '/T002/s/\[paths:<glob>\]/[paths:collect-fixture.sh]/' \
   openspec/changes/collect-before-review/tasks.md
 rm openspec/changes/collect-before-review/tasks.md.bak
-printf '%s\n' '#!/usr/bin/env sh' \
-  'count=0' \
-  '[ ! -f .foundation/collect-count.txt ] || count="$(cat .foundation/collect-count.txt)"' \
-  'count=$((count + 1))' \
-  'printf "%s\\n" "$count" > .foundation/collect-count.txt' \
-  'printf "%s\\n" "{\"numTotalTests\":2}"' > collect-fixture.sh
-chmod +x collect-fixture.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "test": {"adapter":"test-discovery","command":["sh","collect-fixture.sh"],"minimum":2,"inputs":["collect-fixture.sh"]},' \
-  '    "review": {"adapter":"external"}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"collect-outcome","scenario":"Collected tests pass before review","impact":"low","capabilities":["test"]}' \
-  '  ]' \
-  '}' > openspec/changes/collect-before-review/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/collect-before-review/tasks.md
-rm openspec/changes/collect-before-review/tasks.md.bak
+counting_provider collect-fixture.sh collect-count.txt '{"numTotalTests":2}'
+evidence_v2 collect-before-review '{"id":"collect-outcome","scenario":"Collected tests pass before review","impact":"low","capabilities":["test"]}' \
+  '"test": {"adapter":"test-discovery","command":["sh","collect-fixture.sh"],"minimum":2,"inputs":["collect-fixture.sh"]}' \
+  '"review": {"adapter":"external"}'
+complete_tasks collect-before-review
 review_decision="$(node .claude/harness/foundation.mjs proof-readiness \
   collect-before-review 2>/dev/null || true)"
 assert_contains "external review returns a user decision" \
@@ -483,21 +426,10 @@ fi
 # An executable provider that is configured but unavailable must expose safe,
 # structured recovery choices instead of leaving the operator at a dead end.
 if shard_selected all a a2 a2-recovery; then
-node .claude/harness/foundation.mjs new 'Unavailable provider recovery' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve unavailable-provider-recovery \
-  --impact low --coupling isolated >/dev/null
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "static-analysis": {"adapter":"command","command":["foundation-provider-that-does-not-exist"],"inputs":["app.txt"]}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"static-outcome","scenario":"Static checks pass","impact":"low","capabilities":["static-analysis"]}' \
-  '  ]' \
-  '}' > openspec/changes/unavailable-provider-recovery/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/unavailable-provider-recovery/tasks.md
-rm openspec/changes/unavailable-provider-recovery/tasks.md.bak
+rapid_change 'Unavailable provider recovery' unavailable-provider-recovery
+evidence_v2 unavailable-provider-recovery '{"id":"static-outcome","scenario":"Static checks pass","impact":"low","capabilities":["static-analysis"]}' \
+  '"static-analysis": {"adapter":"command","command":["foundation-provider-that-does-not-exist"],"inputs":["app.txt"]}'
+complete_tasks unavailable-provider-recovery
 unavailable_readiness="$(node .claude/harness/foundation.mjs proof-readiness \
   unavailable-provider-recovery 2>/dev/null || true)"
 assert_contains "unavailable provider returns infrastructure status" \
@@ -750,29 +682,12 @@ fi
 # change packet. Editing the packet after proving used to expire every receipt
 # in the change and charge a full provider re-run for a note in design.md.
 if shard_selected all b b-binding; then
-node .claude/harness/foundation.mjs new 'Packet edit reuse' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve packet-edit-reuse \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Packet edit reuse' packet-edit-reuse
 printf 'code under test\n' > packet-edit-code.txt
-printf '%s\n' '#!/usr/bin/env sh' \
-  'count=0' \
-  '[ ! -f .foundation/packet-edit-count.txt ] || count="$(cat .foundation/packet-edit-count.txt)"' \
-  'count=$((count + 1))' \
-  'printf "%s\\n" "$count" > .foundation/packet-edit-count.txt' \
-  'printf "%s\\n" "{\"numTotalTests\":2}"' > packet-edit-fixture.sh
-chmod +x packet-edit-fixture.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "test": {"adapter":"test-discovery","command":["sh","packet-edit-fixture.sh"],"minimum":2}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"packet-edit-outcome","scenario":"Evidence survives packet edits","impact":"low","capabilities":["test"]}' \
-  '  ]' \
-  '}' > openspec/changes/packet-edit-reuse/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/packet-edit-reuse/tasks.md
-rm openspec/changes/packet-edit-reuse/tasks.md.bak
+counting_provider packet-edit-fixture.sh packet-edit-count.txt '{"numTotalTests":2}'
+evidence_v2 packet-edit-reuse '{"id":"packet-edit-outcome","scenario":"Evidence survives packet edits","impact":"low","capabilities":["test"]}' \
+  '"test": {"adapter":"test-discovery","command":["sh","packet-edit-fixture.sh"],"minimum":2}'
+complete_tasks packet-edit-reuse
 assert_cmd_zero "an undeclared-inputs provider proves once" \
   node .claude/harness/foundation.mjs proof-run packet-edit-reuse
 assert_eq "the provider ran once" "1" "$(tr -d '\n' < .foundation/packet-edit-count.txt)"
@@ -815,21 +730,11 @@ fi
 # Discovery accepts only an actual non-negative integer. JavaScript-coercible
 # values are unknown evidence, while a numeric zero is a real empty suite.
 if shard_selected all b b-execution; then
-node .claude/harness/foundation.mjs new 'Numeric report semantics' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve numeric-report-semantics \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Numeric report semantics' numeric-report-semantics
 printf '%s\n' '#!/usr/bin/env sh' 'cat numeric-report.json' > numeric-report.sh
 chmod +x numeric-report.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "test": {"adapter":"test-discovery","command":["sh","numeric-report.sh"],"minimum":1}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"numeric-report-outcome","scenario":"Test discovery is measurable","impact":"low","capabilities":["test"]}' \
-  '  ]' \
-  '}' > openspec/changes/numeric-report-semantics/evidence.yaml
+evidence_v2 numeric-report-semantics '{"id":"numeric-report-outcome","scenario":"Test discovery is measurable","impact":"low","capabilities":["test"]}' \
+  '"test": {"adapter":"test-discovery","command":["sh","numeric-report.sh"],"minimum":1}'
 sed -i.bak 's/- \[ \]/- [x]/g' \
   openspec/changes/numeric-report-semantics/tasks.md
 rm openspec/changes/numeric-report-semantics/tasks.md.bak
@@ -870,9 +775,7 @@ assert_cmd_zero "known Mocha stats discovery can prove" \
 assert_eq "Mocha stats exposes the discovered count" "7" \
   "$(jq -r '.discovery.discovered' .foundation/receipts/numeric-report-semantics/discovery.json)"
 
-node .claude/harness/foundation.mjs new 'Parallel evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve parallel-evidence \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Parallel evidence' parallel-evidence
 printf '%s\n' '#!/usr/bin/env sh' \
   'touch ".foundation/parallel-$1"' \
   'tries=0' \
@@ -882,19 +785,10 @@ printf '%s\n' '#!/usr/bin/env sh' \
   'done' \
   '[ -f ".foundation/parallel-$2" ]' > parallel-provider.sh
 chmod +x parallel-provider.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "static-analysis": {"adapter":"command","command":["sh","parallel-provider.sh","static","security"]},' \
-  '    "security-static": {"adapter":"command","command":["sh","parallel-provider.sh","security","static"]}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"parallel-outcome","scenario":"Independent checks converge","impact":"low","capabilities":["static-analysis","security-static"]}' \
-  '  ]' \
-  '}' > openspec/changes/parallel-evidence/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/parallel-evidence/tasks.md
-rm openspec/changes/parallel-evidence/tasks.md.bak
+evidence_v2 parallel-evidence '{"id":"parallel-outcome","scenario":"Independent checks converge","impact":"low","capabilities":["static-analysis","security-static"]}' \
+  '"static-analysis": {"adapter":"command","command":["sh","parallel-provider.sh","static","security"]}' \
+  '"security-static": {"adapter":"command","command":["sh","parallel-provider.sh","security","static"]}'
+complete_tasks parallel-evidence
 # security-static routes this change to review; record it through a dispatched
 # attempt so preflight reaches the providers under test.
 node "$ROOT/.claude/tests/lib/dispatched-review.mjs" parallel-evidence pass \
@@ -904,9 +798,7 @@ node "$ROOT/.claude/tests/lib/dispatched-review.mjs" parallel-evidence pass \
 assert_cmd_zero "independent providers execute concurrently" \
   node .claude/harness/foundation.mjs proof-execute parallel-evidence
 
-node .claude/harness/foundation.mjs new 'Locked evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve locked-evidence \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Locked evidence' locked-evidence
 printf '%s\n' '#!/usr/bin/env sh' \
   'if [ "$1" = "mutation" ]; then' \
   '  touch .foundation/mutation-active' \
@@ -918,19 +810,10 @@ printf '%s\n' '#!/usr/bin/env sh' \
   '[ ! -f .foundation/mutation-active ] && [ -f .foundation/mutation-done ]' \
   > lock-provider.sh
 chmod +x lock-provider.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "mutation": {"adapter":"command","command":["sh","lock-provider.sh","mutation"],"classification":"behavioral-kill"},' \
-  '    "static-analysis": {"adapter":"command","command":["sh","lock-provider.sh","static"]}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"locked-outcome","scenario":"Mutation never overlaps workspace readers","impact":"low","capabilities":["mutation","static-analysis"]}' \
-  '  ]' \
-  '}' > openspec/changes/locked-evidence/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/locked-evidence/tasks.md
-rm openspec/changes/locked-evidence/tasks.md.bak
+evidence_v2 locked-evidence '{"id":"locked-outcome","scenario":"Mutation never overlaps workspace readers","impact":"low","capabilities":["mutation","static-analysis"]}' \
+  '"mutation": {"adapter":"command","command":["sh","lock-provider.sh","mutation"],"classification":"behavioral-kill"}' \
+  '"static-analysis": {"adapter":"command","command":["sh","lock-provider.sh","static"]}'
+complete_tasks locked-evidence
 assert_cmd_zero "workspace-write resource serializes mutation" \
   node .claude/harness/foundation.mjs proof-execute locked-evidence
 mutation_command_id="$(jq -r '.commandExecutionId' \
@@ -948,9 +831,7 @@ fi
 # A harness-owned service requires application identity and is shared with the
 # provider without leaving a process behind.
 if shard_selected all b b-service; then
-node .claude/harness/foundation.mjs new 'Service evidence' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve service-evidence \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Service evidence' service-evidence
 printf '%s\n' \
   '{' \
   '  "version": 1,' \
@@ -974,8 +855,7 @@ printf '%s\n' \
   '    {"id":"service-outcome","scenario":"The intended service is ready","impact":"low","capabilities":["static-analysis"]}' \
   '  ]' \
   '}' > openspec/changes/service-evidence/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/service-evidence/tasks.md
-rm openspec/changes/service-evidence/tasks.md.bak
+complete_tasks service-evidence
 if node .claude/harness/foundation.mjs proof-execute service-evidence \
   > "$TMP/service-output.txt" 2>&1; then
   pass "harness-owned identity service supports provider proof"
@@ -990,25 +870,14 @@ fi
 # The Playwright adapter requires structured claim annotations. A deterministic
 # fake reporter pins parsing without downloading browser binaries in unit CI.
 if shard_selected all c c-browser; then
-node .claude/harness/foundation.mjs new 'Browser adapter' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve browser-adapter \
-  --impact low --coupling isolated >/dev/null
+rapid_change 'Browser adapter' browser-adapter
 printf '%s\n' '#!/usr/bin/env sh' \
   'printf "%s\\n" "{\"suites\":[{\"specs\":[{\"tests\":[{\"annotations\":[{\"type\":\"claim\",\"description\":\"browser-outcome\"}],\"results\":[{\"status\":\"passed\"}]}]}]}]}"' \
   > fake-playwright.sh
 chmod +x fake-playwright.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "browser": {"adapter":"playwright","command":["sh","fake-playwright.sh"],"project":"chromium","inputMode":"browser-automation"}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"browser-outcome","scenario":"Rendered behavior passes","impact":"low","capabilities":["browser"]}' \
-  '  ]' \
-  '}' > openspec/changes/browser-adapter/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/browser-adapter/tasks.md
-rm openspec/changes/browser-adapter/tasks.md.bak
+evidence_v2 browser-adapter '{"id":"browser-outcome","scenario":"Rendered behavior passes","impact":"low","capabilities":["browser"]}' \
+  '"browser": {"adapter":"playwright","command":["sh","fake-playwright.sh"],"project":"chromium","inputMode":"browser-automation"}'
+complete_tasks browser-adapter
 node .claude/harness/foundation.mjs doctor --stage change \
   --change browser-adapter > "$TMP/change-doctor.txt" 2>&1 || true
 assert_file_contains "change-stage doctor treats future project dependencies as planned" \
@@ -1263,30 +1132,14 @@ fi
 # never a force-land — proof still has to end "pass", just over the reduced
 # required set — and review/acceptance keep their own documented routes.
 if shard_selected all c c-waive; then
-node .claude/harness/foundation.mjs new 'Waivable gate' --rapid >/dev/null
-node .claude/harness/foundation.mjs resolve waivable-gate \
-  --impact low --coupling isolated >/dev/null
-printf '%s\n' '#!/usr/bin/env sh' \
-  'count=0' \
-  '[ ! -f .foundation/waive-pass-count.txt ] || count="$(cat .foundation/waive-pass-count.txt)"' \
-  'count=$((count + 1))' \
-  'printf "%s\\n" "$count" > .foundation/waive-pass-count.txt' \
-  'printf "%s\\n" "{\"numTotalTests\":1}"' > waive-pass.sh
+rapid_change 'Waivable gate' waivable-gate
+counting_provider waive-pass.sh waive-pass-count.txt '{"numTotalTests":1}'
 printf '%s\n' '#!/usr/bin/env sh' 'exit 1' > waive-fail.sh
 chmod +x waive-pass.sh waive-fail.sh
-printf '%s\n' \
-  '{' \
-  '  "version": 2,' \
-  '  "providers": {' \
-  '    "test": {"adapter":"test-discovery","command":["sh","waive-pass.sh"],"minimum":1,"inputs":["waive-pass.sh"]},' \
-  '    "static-analysis": {"adapter":"command","command":["sh","waive-fail.sh"],"inputs":["waive-fail.sh"]}' \
-  '  },' \
-  '  "claims": [' \
-  '    {"id":"waive-outcome","scenario":"A failing gate can be withdrawn on record","impact":"low","capabilities":["test","static-analysis"]}' \
-  '  ]' \
-  '}' > openspec/changes/waivable-gate/evidence.yaml
-sed -i.bak 's/- \[ \]/- [x]/g' openspec/changes/waivable-gate/tasks.md
-rm openspec/changes/waivable-gate/tasks.md.bak
+evidence_v2 waivable-gate '{"id":"waive-outcome","scenario":"A failing gate can be withdrawn on record","impact":"low","capabilities":["test","static-analysis"]}' \
+  '"test": {"adapter":"test-discovery","command":["sh","waive-pass.sh"],"minimum":1,"inputs":["waive-pass.sh"]}' \
+  '"static-analysis": {"adapter":"command","command":["sh","waive-fail.sh"],"inputs":["waive-fail.sh"]}'
+complete_tasks waivable-gate
 # The aggregate c/all lane ran the browser block above, which deliberately
 # leaves activeProofRun behind. A standalone c-waive shard has no such state.
 if [ -f .foundation/runtime/browser-adapter.json ]; then

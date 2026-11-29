@@ -47,3 +47,44 @@ install_harness_fixture() {
   mv "$fixture_stage/.claude/harness" "$fixture_target/.claude/harness"
   rm -rf "$fixture_stage"
 }
+
+# Change fixtures the evidence contracts repeat, kept byte-identical to the
+# files they wrote inline. Run from the fixture project root.
+
+# A rapid, resolved low-impact change: rapid_change '<title>' <id>
+rapid_change() {
+  node .claude/harness/foundation.mjs new "$1" --rapid >/dev/null
+  node .claude/harness/foundation.mjs resolve "$2" \
+    --impact low --coupling isolated >/dev/null
+}
+
+# Tick every task of a change: complete_tasks <id>
+complete_tasks() {
+  sed -i.bak 's/- \[ \]/- [x]/g' "openspec/changes/$1/tasks.md"
+  rm "openspec/changes/$1/tasks.md.bak"
+}
+
+# An executable provider that counts its runs in .foundation/<counter> and
+# prints <report>: counting_provider <script> <counter> '<report json>'
+counting_provider() {
+  _report="$(printf '%s' "$3" | sed 's/["\\]/\\&/g')"
+  printf '%s\n' '#!/usr/bin/env sh' \
+    'count=0' \
+    "[ ! -f .foundation/$2 ] || count=\"\$(cat .foundation/$2)\"" \
+    'count=$((count + 1))' \
+    "printf \"%s\\\\n\" \"\$count\" > .foundation/$2" \
+    "printf \"%s\\\\n\" \"$_report\"" > "$1"
+  chmod +x "$1"
+}
+
+# A version-2 evidence file with one claim:
+# evidence_v2 <id> '<claim json>' '<provider entry>'...
+evidence_v2() {
+  _change="$1"; _claim="$2"; shift 2
+  {
+    printf '%s\n' '{' '  "version": 2,' '  "providers": {'
+    while [ "$#" -gt 1 ]; do printf '    %s,\n' "$1"; shift; done
+    printf '    %s\n' "$1"
+    printf '%s\n' '  },' '  "claims": [' "    $_claim" '  ]' '}'
+  } > "openspec/changes/$_change/evidence.yaml"
+}

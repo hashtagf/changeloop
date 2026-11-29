@@ -409,6 +409,25 @@
           "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T08:43:26.354Z",
+      "decisionRef": "ask-user-b76c6543",
+      "reason": "evidence-proof.sh fixtures moved into shared helpers (18 -> 3 duplicates)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "9328b30b5d5db2b89235e1a6618e2f4b1885b1fe"
+        }
+      ]
     }
   ]
 }

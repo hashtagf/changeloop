@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "9328b30b5d5db2b89235e1a6618e2f4b1885b1fe",
+  "workspaceDigest": "sha256:126cc305575a7712e7361c009e4da36b78836c14f6b4b16719ddd7864d2b1d52",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -1796,110 +1796,20 @@
     {
       "path": ".claude/tests/harness/contracts/evidence-proof.sh",
       "rule": "duplication/block",
-      "line": 344,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:299; extract the shared code"
+      "line": 346,
+      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:143; extract the shared code"
     },
     {
       "path": ".claude/tests/harness/contracts/evidence-proof.sh",
       "rule": "duplication/block",
-      "line": 359,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
+      "line": 431,
+      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:344; extract the shared code"
     },
     {
       "path": ".claude/tests/harness/contracts/evidence-proof.sh",
       "rule": "duplication/block",
-      "line": 383,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:302; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 403,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:147; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 486,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/change-policy.sh:132; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 493,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:395; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 686,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:147; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 768,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:395; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 873,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:299; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 879,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:303; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 890,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 907,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:299; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 926,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 971,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 997,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:918; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 1004,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 1266,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:299; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "duplication/block",
-      "line": 1282,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:314; extract the shared code"
+      "line": 618,
+      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:143; extract the shared code"
     },
     {
       "path": ".claude/tests/harness/contracts/multi-repository.sh",
@@ -2294,7 +2204,7 @@
     {
       "path": ".claude/tests/harness/run-risk-tiered-review-tests.mjs",
       "rule": "duplication/block",
-      "line": 74,
+      "line": 77,
       "message": "at least 8 lines repeat .claude/tests/harness/run-review-guard-fix-tests.mjs:43; extract the shared code"
     },
     {
@@ -2565,7 +2475,7 @@
       "path": ".claude/tests/harness/run-user-guidance-tests.sh",
       "rule": "duplication/block",
       "line": 80,
-      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:434; extract the shared code"
+      "message": "at least 8 lines repeat .claude/tests/harness/contracts/evidence-proof.sh:377; extract the shared code"
     },
     {
       "path": ".claude/tests/harness/run-user-guidance-tests.sh",
@@ -2654,8 +2564,8 @@
     {
       "path": "scripts/quality/test/repository-findings.test.mjs",
       "rule": "duplication/block",
-      "line": 54,
-      "message": "at least 8 lines repeat .claude/harness/tests/import-graph.test.mjs:12; extract the shared code"
+      "line": 74,
+      "message": "at least 8 lines repeat .claude/harness/tests/import-graph.test.mjs:13; extract the shared code"
     }
   ]
 }
