@@ -17,9 +17,9 @@ import { pyramidReadiness } from "../../.claude/harness/runtime/quality/pyramid-
 import { incidentSummary } from "../../.claude/harness/runtime/quality/incident-records.mjs";
 import { createOutcomesRuntime } from "../../.claude/harness/runtime/observability/outcomes-runtime.mjs";
 import { uiReadinessFacts } from "../../.claude/harness/runtime/quality/ui-readiness.mjs";
-import { enforcedLessons } from "../../.claude/harness/runtime/observability/lessons-runtime.mjs";
-import { enforcementKind } from "../../.claude/harness/runtime/contracts/lesson-enforcement.mjs";
-import { COVERAGE_BASELINE } from "./coverage-ratchet.mjs";
+import { createLessonsRuntime } from "../../.claude/harness/runtime/observability/lessons-runtime.mjs";
+import { laneStatusRecord } from "../../.claude/harness/runtime/quality/quality-lanes.mjs";
+import { lessonFacts } from "../../.claude/harness/runtime/composition/pyramid-readiness-command.mjs";
 import { CODEBASE, allCode } from "./repository-codebase.mjs";
 import { secretScanFindings } from "../../.claude/harness/runtime/quality/secret-scan.mjs";
 import { journeyFacts, propertyFacts, testEnvironment } from "../../.claude/harness/runtime/quality/verification-readiness.mjs";
@@ -114,13 +114,32 @@ export function pyramid(root) {
 // own ratchets instead of consumer quality lanes.
 // The repository's lessons are the rows of openspec/lessons.md; one counts as
 // enforced when its "Enforced by" cell names a file in the repository.
+// A change's review attempts from the local store, read only.
+const reviewAttemptReader = (evidenceDir) => (id) => {
+  const dir = join(evidenceDir, id, "review-attempts");
+  return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")).sort()
+    .flatMap((name) => { try { return [JSON.parse(readFileSync(join(dir, name), "utf8"))]; } catch { return []; } }) : [];
+};
+
+// The recurring lessons `cloop quality readiness` counts: codes that recur
+// across archived changes in the local store, enforced or not. Null without a
+// store (CI), so the row is unmeasured rather than met.
 export function repositoryLessons(root) {
-  const path = join(root, "openspec/lessons.md");
-  if (!existsSync(path)) return null;
-  const rows = enforcedLessons(readFileSync(path, "utf8"));
-  const pending = rows.filter((row) => !["check", "judgment"].includes(
-    enforcementKind(row.enforcedBy, (file) => existsSync(join(root, file)))));
-  return { recurring: rows.length, pending: pending.length };
+  const store = join(root, ".foundation");
+  if (!existsSync(join(store, "runtime"))) return null;
+  const lessons = createLessonsRuntime({ runtimeDir: join(store, "runtime"), evidenceDir: join(store, "evidence"),
+    logsDir: join(store, "logs"), reviewAttemptRecords: reviewAttemptReader(join(store, "evidence")),
+    lessonsDocument: join(root, "openspec", "lessons.md"), projectFileExists: (path) => existsSync(join(root, path)),
+    fail: (message) => { throw new Error(message); } }).lessonsValue().lessons;
+  return lessonFacts(lessons);
+}
+
+// The test lane's latest verdict and history as readiness reads them (time and
+// stability rows); without a recorded run, a green build's pass and no history.
+export function testLaneFacts(root) {
+  const record = laneStatusRecord(root, "root", "test");
+  return { statuses: { test: record?.status || "pass" },
+    histories: record ? { test: Array.isArray(record.history) ? record.history : [record] } : {} };
 }
 
 // The local change store's archived outcomes, summarized as readiness reads
@@ -132,11 +151,7 @@ export function repositoryOutcomes(root) {
   const changes = createOutcomesRuntime({
     runtimeDir: join(store, "runtime"), evidenceDir, logsDir: join(store, "logs"),
     changeWorkTypes: () => [],
-    reviewAttemptRecords: (id) => {
-      const dir = join(evidenceDir, id, "review-attempts");
-      return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")).sort()
-        .flatMap((name) => { try { return [JSON.parse(readFileSync(join(dir, name), "utf8"))]; } catch { return []; } }) : [];
-    }
+    reviewAttemptRecords: reviewAttemptReader(evidenceDir)
   }).outcomesValue().changes;
   return {
     changes,
@@ -197,6 +212,7 @@ export function repositoryReadiness(root, card) {
     : null;
   const codebase = codebaseFacts(root);
   const outcomes = repositoryOutcomes(root);
+  const testLane = testLaneFacts(root);
   const mutationBaselines = existsSync(join(root, "quality/baselines"))
     ? readdirSync(join(root, "quality/baselines")).filter((name) => /mutation/.test(name)).length : 0;
   return pyramidReadiness({
@@ -206,13 +222,15 @@ export function repositoryReadiness(root, card) {
       "file-size": ratcheting, "nesting-depth": ratcheting,
       duplication: ratcheting, "module-boundaries": ratcheting, lint: ratcheting, "type-check": ratcheting,
       "workaround-comments": ratcheting, test: "configured",
-      ...(existsSync(join(root, COVERAGE_BASELINE)) ? { coverage: ratcheting } : {}),
+      // The coverage ratchet runs as a gate suite, not a quality lane, so the
+      // coverage row reads it the way readiness does: no lane.
       ...(mutationBaselines ? { "automated-mutation": ratcheting } : {}),
       ...codebase.lanes
     },
     settings: codebase.settings,
-    // run-all.sh is the test lane; on a green build it passed.
-    statuses: { test: "pass" },
+    // run-all.sh is the test lane; on a green build it passed. Its recorded
+    // runs (a maintainer checkout) time it as readiness does.
+    ...testLane,
     // Change Loop verifies itself end to end in disposable consumer projects.
     verify: existsSync(join(root, ".claude/tests/e2e")) ? { source: ".claude/tests/e2e", kind: "directory" } : null,
     journeys: journeyFacts(root, projectMap),

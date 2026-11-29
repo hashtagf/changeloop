@@ -277,6 +277,13 @@ const REVIEW_CRITERIA = Object.freeze([
 
 // The feedback loop: every mistake becomes a guardrail and repeats less.
 const percent = (value) => `${Math.round(value * 100)}%`;
+// One decimal, always rounded down from the exact value: a rate under its
+// target never shows as the target, and a met one is never overstated. The
+// small epsilon only absorbs float noise (0.7 * 1000 is 699.999...).
+const exactPercent = (value) => {
+  const tenths = Math.floor(value * 1000 + 1e-9);
+  return `${(tenths / 10).toFixed(1).replace(/\.0$/, "")}%`;
+};
 const FEEDBACK_CRITERIA = Object.freeze([
   { id: "lesson-enforcement", layer: "feedback", label: "Every written lesson names what enforces it",
     evaluate: ({ lessonEnforcement: facts }) => facts === undefined ? unread("lessons")
@@ -528,8 +535,8 @@ export const CRITERIA = Object.freeze([
         return { status: "unmeasured", detail: `${outcomes?.measured || 0} measured archived change(s); need ${REVIEW_TARGETS.minimumChanges}` };
       const value = rate(outcomes.firstProofPasses, outcomes.measured);
       return value >= REVIEW_TARGETS.firstProofPassRate
-        ? { status: "met", detail: `${Math.round(value * 100)}% first-proof pass` }
-        : { status: "unmet", detail: `${Math.round(value * 100)}% first-proof pass (target ${REVIEW_TARGETS.firstProofPassRate * 100}%)`,
+        ? { status: "met", detail: `${exactPercent(value)} first-proof pass` }
+        : { status: "unmet", detail: `${exactPercent(value)} first-proof pass (target ${REVIEW_TARGETS.firstProofPassRate * 100}%)`,
           next: "cloop lessons --pretty: move the recurring review and blocker codes into checks" };
     }
   },

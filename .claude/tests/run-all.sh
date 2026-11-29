@@ -307,7 +307,7 @@ consumer quality discovery|node --test "$HERE/harness/run-quality-discovery-test
 consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtime.test.mjs" "$ROOT/.claude/harness/tests/quality-source-sandbox.test.mjs" "$ROOT/.claude/harness/tests/quality-preflight.test.mjs"
 consumer quality adapters|node --test "$ROOT/.claude/harness/tests/quality-adapters.test.mjs"
 consumer findings ratchet|node --test "$ROOT/.claude/harness/tests/findings-ratchet.test.mjs"
-pyramid readiness|node --test "$ROOT/.claude/harness/tests/pyramid-readiness.test.mjs"
+pyramid readiness|node --test "$ROOT/.claude/harness/tests/pyramid-readiness.test.mjs" "$ROOT/.claude/harness/tests/readiness-truth.test.mjs"
 codebase layer|node --test "$ROOT/.claude/harness/tests/codebase-floors.test.mjs" "$ROOT/.claude/harness/tests/codebase-golden.test.mjs" "$ROOT/.claude/harness/tests/invariant-properties.test.mjs" "$ROOT/.claude/harness/tests/codebase-discovery.test.mjs" "$ROOT/.claude/harness/tests/data-domains.test.mjs" "$ROOT/.claude/harness/tests/domain-declarations.test.mjs" "$ROOT/.claude/harness/tests/import-graph.test.mjs" "$ROOT/.claude/harness/tests/shared-sdk.test.mjs" "$ROOT/.claude/harness/tests/feature-ownership.test.mjs" "$ROOT/.claude/harness/tests/dead-code.test.mjs" "$ROOT/.claude/harness/tests/reference-implementations.test.mjs" "$ROOT/.claude/harness/tests/function-metrics.test.mjs" "$ROOT/.claude/harness/tests/type2-duplication.test.mjs" "$ROOT/.claude/harness/tests/code-health-findings.test.mjs"
 prose layer|node --test "$ROOT/.claude/harness/tests/prose-readiness.test.mjs"
 review layer|node --test "$ROOT/.claude/harness/tests/review-readiness.test.mjs"

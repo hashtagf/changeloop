@@ -68,9 +68,17 @@ function laneSettings(root) {
 }
 
 // Criteria that do not apply to a repository, by capability.
-function exemptions(path, root = path) {
+// Capabilities the quality config declares a lane for (for one repository id,
+// or any): a declared lane is measured, never exempted as not applicable.
+function declaredCapabilities(root, repositoryId = null) {
+  const config = attempt(() => JSON.parse(readFileSync(join(root, "quality", "foundation-quality.json"), "utf8")));
+  return new Set((config?.repositories || []).filter((row) => !repositoryId || row.id === repositoryId)
+    .flatMap((row) => lanesOf(row).map((lane) => lane.capability)));
+}
+
+function exemptions(path, root = path, repositoryId = null) {
   const typeCheck = attempt(() => typeCheckExemption(path));
-  const contracts = attempt(() => apiContractPresent(path, root));
+  const contracts = declaredCapabilities(root, repositoryId).has("api-compatibility") || attempt(() => apiContractPresent(path, root));
   return { ...(typeCheck ? { "type-check": typeCheck } : {}),
     ...(contracts === false ? { "api-compatibility": "no OpenAPI file and no domain contract" } : {}) };
 }
@@ -141,7 +149,7 @@ function featureMapFacts(root, map) {
     issues: validateProjectFeatureMap(map, { exists: (path) => existsSync(join(root, path)) }).length };
 }
 
-function lessonFacts(lessons) {
+export function lessonFacts(lessons) {
   return Array.isArray(lessons) ? { recurring: lessons.length,
     pending: lessons.filter((lesson) => PENDING_LESSONS.has(lesson.status)).length } : null;
 }
@@ -166,7 +174,7 @@ function repositoryOwnFacts(repository, facts, root) {
   if (!repository) return { ui: undefined, notApplicable: facts.notApplicable, verify: facts.verify, environment: facts.environment };
   if (repository.type === "root")
     return { ui: { perRepository: true }, notApplicable: facts.notApplicable, verify: facts.verify, environment: facts.environment };
-  return { ui: attempt(() => uiReadinessFacts(repository.path)), notApplicable: exemptions(repository.path, root),
+  return { ui: attempt(() => uiReadinessFacts(repository.path)), notApplicable: exemptions(repository.path, root, repository.id),
     verify: attempt(() => verifyFacts(repository.path)), environment: attempt(() => testEnvironment(repository.path)) ?? null };
 }
 

@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "declared-lane-applies-readiness",
+      "requirementKey": "declared-lane-applies",
+      "scenario": "ไม่มี OpenAPI แต่ประกาศ lane",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "declared-lane-applies-readiness-2",
+      "requirementKey": "declared-lane-applies",
+      "scenario": "ไม่มี OpenAPI และไม่มี lane",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "exact-rate-readiness",
+      "requirementKey": "exact-rate",
+      "scenario": "69.9%",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "exact-rate-readiness-2",
+      "requirementKey": "exact-rate",
+      "scenario": "ค่าลงตัว",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "scorecard-matches-readiness-scorecard-readiness",
+      "requirementKey": "scorecard-matches-readiness",
+      "scenario": "ทุกแถวตรงกัน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "scorecard-matches-readiness-scorecard-lessons",
+      "requirementKey": "scorecard-matches-readiness",
+      "scenario": "ไม่มี store",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/readiness-truth.test.mjs) && (node --test scripts/quality/test/scorecard.test.mjs)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared",
+      "segments": [
+        "node --test .claude/harness/tests/pyramid-readiness.test.mjs .claude/harness/tests/readiness-truth.test.mjs",
+        "node --test scripts/quality/test/scorecard.test.mjs"
+      ]
+    }
+  }
+}

@@ -858,6 +858,7 @@ listings elsewhere name this file as their source rather than restating it.
 | `.foundation/receipts/` | Live content-bound provider receipts and `proof.json` |
 | `.foundation/evidence/` | Immutable proof bundles: manifests, receipt copies, durable artifacts, and the hash-chained review-attempt ledger |
 | `.foundation/snapshots/` | One content snapshot descriptor per proof |
+| `.foundation/quality/` | Consumer quality lane results, per-lane latest verdict and run history (`results/<repository>/<lane>.status.json`) that readiness times, and the summary of the last `quality run` |
 | `.foundation/cache/` | Digest-keyed reuse of successful OpenSpec version probes and strict-lint passes across commands; safe to delete |
 | `.foundation/logs/` | Provider logs, telemetry events, receipt-reuse and budget audits |
 | `.foundation/locks/` | Recoverable per-change proof and authority mutation leases |

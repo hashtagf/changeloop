@@ -9,6 +9,17 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- `cloop quality readiness` measures an `api-compatibility` lane the project
+  declares even when it has no OpenAPI file (it was reported not applicable),
+  and a first-proof pass rate shows one decimal rounded down
+  (`69.9% first-proof pass (target 70%)`), so a rate under its target never
+  shows as the target. The repository scorecard now reads recurring lessons,
+  the test lane's recorded runs, and the coverage row the same way readiness
+  does; on a checkout with recorded lane results, a test holds every row of
+  the two to the same status.
+
 ## [3.7.11] - 2026-11-29
 
 ### Added

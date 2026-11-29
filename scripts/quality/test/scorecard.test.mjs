@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { REPO_ROOT, checkIssues, markdown, pyramid, registryIssues, scorecard } from "../scorecard.mjs";
@@ -27,6 +28,85 @@ function deepFreeze(value) {
   return value;
 }
 const repositoryScorecard = () => (repositoryCard ||= deepFreeze(scorecard(REPO_ROOT)));
+
+// The scorecard reads what `cloop quality readiness` reads: recurring lessons
+// from the change store and the test lane's recorded runs, unmeasured without them.
+test("recurring lessons come from the change store, and none without one", async (t) => {
+  const { repositoryLessons } = await import("../scorecard.mjs");
+  const empty = fixture(t, { "openspec/lessons.md": "# Lessons\n" });
+  assert.equal(repositoryLessons(empty), null, "no store is unmeasured, not met");
+  const files = { ".foundation/runtime/.keep": "" };
+  for (const id of ["a", "b", "c"])
+    files[`.foundation/logs/${id}/operations.jsonl`] = `${JSON.stringify({ status: "blocked", blocker: { code: "authority-required" } })}\n`;
+  assert.deepEqual(repositoryLessons(fixture(t, files)), { recurring: 1, pending: 1 }, "a recurring code without a check is pending");
+});
+
+test("the test lane's recorded runs time it; without them a green build's pass has no history", async (t) => {
+  const { testLaneFacts } = await import("../scorecard.mjs");
+  assert.deepEqual(testLaneFacts(fixture(t, {})), { statuses: { test: "pass" }, histories: {} });
+  const history = [{ status: "pass", durationMs: 128000, workspaceDigest: "a" }];
+  const root = fixture(t, { ".foundation/quality/results/root/test.status.json": { status: "pass", durationMs: 128000, history } });
+  const facts = testLaneFacts(root);
+  assert.deepEqual(facts.histories.test, history);
+  const { pyramidReadiness } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
+  const row = pyramidReadiness({ configured: true, lanes: { test: "configured" }, ...facts })
+    .criteria.find((criterion) => criterion.id === "tests-fast");
+  assert.equal(row.status, "unmet", "a 128-second run is over the 120-second target, as readiness reports");
+});
+
+// One source of facts: on a checkout whose quality lanes have run (a
+// maintainer's), every scorecard row has the status `cloop quality readiness`
+// gives it, so the two cannot drift apart again. A checkout without lane
+// results (CI, a fresh sandbox) has readiness report every lane as not run,
+// which is not a comparison of the same facts, so the test is skipped there.
+const laneResults = existsSync(join(REPO_ROOT, ".foundation/quality/results/root/lint.status.json"));
+test("every scorecard row matches cloop quality readiness on this repository", { skip: !laneResults && "no recorded quality lane results" }, () => {
+  const run = spawnSync(process.execPath, [join(REPO_ROOT, ".claude/harness/foundation.mjs"), "quality-readiness"],
+    { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: REPO_ROOT } });
+  assert.equal(run.status, 0, run.stderr);
+  const readiness = JSON.parse(run.stdout.slice(run.stdout.indexOf("{")));
+  const byId = new Map(readiness.criteria.map((row) => [row.id, row.status]));
+  const differing = repositoryScorecard().readiness.criteria
+    .filter((row) => byId.get(row.id) !== row.status).map((row) => `${row.id}: ${row.status} vs ${byId.get(row.id)}`);
+  assert.deepEqual(differing, [], "the scorecard and readiness disagree");
+});
+
+// The same facts on both sides: one fixture project with a change store
+// (three changes hitting one blocker, so one recurring lesson without a check),
+// a test lane whose recorded run took 128s, the gate's coverage baseline but
+// no coverage lane. The scorecard's rows and `cloop quality readiness`'s
+// rows for lessons, tests-fast, and coverage must agree.
+const CARD = { code: { lintFindings: 0, typeFindings: 0, workaroundComments: 0 },
+  pyramid: { rules: 0, proseOnly: [], registryIssues: [], unregistered: [] } };
+test("the scorecard and readiness give lessons, tests-fast, and coverage the same status from one fixture", async (t) => {
+  const { repositoryReadiness } = await import("../scorecard.mjs");
+  const { createPyramidReadinessCommand } = await import("../../../.claude/harness/runtime/composition/pyramid-readiness-command.mjs");
+  const { createLessonsRuntime } = await import("../../../.claude/harness/runtime/observability/lessons-runtime.mjs");
+  const history = [{ status: "pass", durationMs: 128000, workspaceDigest: "a", at: "2026-11-29T00:00:00.000Z" }];
+  const files = {
+    "quality/foundation-quality.json": { version: 1, repositories: [{ id: "root", providers: {
+      test: { kind: "command", command: ["node", "--test"] } } }] },
+    "quality/baselines/harness-coverage-v1.json": { version: 1, lines: 90, branches: 80, functions: 85 },
+    ".foundation/runtime/.keep": "",
+    ".foundation/quality/results/root/test.status.json": { ...history[0], history }
+  };
+  for (const id of ["a", "b", "c"])
+    files[`.foundation/logs/${id}/operations.jsonl`] = `${JSON.stringify({ status: "blocked", blocker: { code: "authority-required" } })}\n`;
+  const root = fixture(t, files);
+  const { lessonsValue } = createLessonsRuntime({ runtimeDir: join(root, ".foundation/runtime"), evidenceDir: join(root, ".foundation/evidence"),
+    logsDir: join(root, ".foundation/logs"), reviewAttemptRecords: () => [], lessonsDocument: join(root, "openspec/lessons.md"),
+    projectFileExists: () => false, fail: (message) => { throw new Error(message); } });
+  const readiness = createPyramidReadinessCommand({ root, log: () => {}, lessonsValue, outcomesValue: () => ({ changes: [] }),
+    laneStates: () => ({ lanes: { test: "configured" }, statuses: { test: "pass" }, histories: { test: history }, findings: {} })
+  }).readinessValue();
+  const card = repositoryReadiness(root, CARD);
+  const status = (value, id) => value.criteria.find((row) => row.id === id).status;
+  for (const id of ["lessons", "tests-fast", "coverage"])
+    assert.equal(status(card, id), status(readiness, id), id);
+  assert.equal(status(card, "lessons"), "unmet", "a recurring lesson without a check");
+  assert.equal(status(card, "tests-fast"), "unmet", "a 128-second run");
+  assert.equal(status(card, "coverage"), "unmet", "the gate's coverage baseline is not a coverage lane");
+});
 
 test("the shared repository scorecard is computed once and cannot be changed", () => {
   assert.strictEqual(repositoryScorecard(), repositoryScorecard());

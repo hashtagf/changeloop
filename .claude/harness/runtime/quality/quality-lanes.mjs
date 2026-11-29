@@ -3,11 +3,17 @@
 // per module; `capability` on the provider overrides the prefix. `cwd` runs
 // the lane in a directory of the repository. Results, history, and baselines
 // are filed per lane key.
-import { realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 
 export function laneCapability(key, provider) {
   return provider?.capability || String(key).split(":")[0];
+}
+
+/** A lane's latest recorded verdict and history (`<root>/.foundation/quality/results/<repository>/<lane>.status.json`), or null before its first run. */
+export function laneStatusRecord(root, repository, key) {
+  try { return JSON.parse(readFileSync(join(root, ".foundation", "quality", "results", repository, `${laneFile(key)}.status.json`), "utf8")); }
+  catch { return null; }
 }
 
 /** The file stem of a lane's result, status, and baseline; a plain capability key is unchanged. */
