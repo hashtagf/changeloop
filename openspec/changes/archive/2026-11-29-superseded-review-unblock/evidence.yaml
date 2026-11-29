@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "superseded-response-unblocks-unrecorded-response",
+      "requirementKey": "superseded-response-unblocks",
+      "scenario": "workspace ถูกแก้หลัง review",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "superseded-response-unblocks-unrecorded-response-2",
+      "requirementKey": "superseded-response-unblocks",
+      "scenario": "workspace เดิม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/review-guard-reconciliation.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

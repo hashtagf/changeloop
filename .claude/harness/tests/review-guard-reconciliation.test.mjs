@@ -89,6 +89,8 @@ function fixture(id) {
   const receiptPath = (changeId, provider) =>
     join(receiptsRoot, changeId, `${provider}.json`);
   let state = { id, changeId: id, status: "proving", reviewHistory: null };
+  // The workspace the provider sees now: the last dispatched one unless a test moves it.
+  let current = null;
   const protocol = createReviewProtocol({ stableHash, fail });
   const store = createReviewAttemptStore({
     receiptsRoot, evidenceVault, readJson, writeJson,
@@ -101,20 +103,21 @@ function fixture(id) {
     root,
     readJson,
     receiptPath,
+    providerWorkspaceHash: () => current,
     reviewAttempts: store.reviewAttempts,
     deliveredAiAttempts: store.deliveredAiAttempts,
     stableHash,
     now,
     fail
   });
-  const dispatchAi = (n, scope) => store.dispatchReviewAttempt(id, {
+  const dispatchAi = (n, scope) => (current = `workspace-${n}`, store.dispatchReviewAttempt(id, {
     reviewerType: "ai", reviewerIdentity: `reviewer-${n}`,
     reviewerProviderFamily: "openai", reviewerModelFamily: "gpt",
     reviewerModelId: "gpt-x", reviewerSessionId: `session-${n}`,
     requestId: `request-${n}`, workspaceHash: `workspace-${n}`,
     scope, packetDigest: `packet-${n}`, maxAiAttempts: 2,
     maxInfrastructureRetries: 1
-  });
+  }));
   const recordReceipt = (attempt) => writeJson(receiptPath(id, "review"), {
     version: 7, changeId: id, provider: "review", status: "pass",
     workspaceHash: attempt.workspaceHash,
@@ -125,6 +128,7 @@ function fixture(id) {
     unrecorded: () => authority.unrecordedDeliveredAiResponse(
       id, state.reviewHistory, "review"),
     history: () => state.reviewHistory,
+    moveWorkspace: (hash) => { current = hash; },
     update: (change) => { state = { ...state, ...change }; }
   };
 }
@@ -475,6 +479,23 @@ function fixture(id) {
   const reset = world.store.acknowledgeInfrastructureAttempts(id, "decision-1");
   assert.equal(reset.digests.length, 2,
     "both completed errors acknowledge once nothing is in flight");
+}
+
+// Case 8 — superseded verdict: the newest AI response judged a workspace the
+// change has since moved past. authority record refuses it and re-requests, so
+// it must not also block the fresh review as an unrecorded response.
+{
+  const id = "case-superseded-verdict";
+  const world = fixture(id);
+  const attempt = world.dispatchAi(1, { mode: "full", paths: ["root/a.mjs"], digest: "scope-1" });
+  world.store.completeReviewAttempt(id, attempt.digest, {
+    reviewerSessionId: "session-1", resultStatus: "fail",
+    findings: [{ id: "F1", severity: "major", path: "a.mjs", line: 1, message: "defect" }],
+    verifiedFindingIds: []
+  });
+  assert.ok(world.unrecorded(), "on the same workspace the response waits for its receipt");
+  world.moveWorkspace("workspace-repaired");
+  assert.equal(world.unrecorded(), null, "a verdict on a superseded workspace no longer waits for a receipt");
 }
 
 console.log("review-guard-reconciliation: all cases passed");

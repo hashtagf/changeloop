@@ -44,6 +44,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- An AI review whose verdict judged a workspace the change has since moved
+  past no longer blocks every later review. `authority record` already
+  refuses such a verdict and re-requests review, but dispatch still counted it
+  as an unrecorded response, so Prove stopped with "a completed AI response
+  has no matching recorded receipt" and could not continue.
 - An AI review that gives a finding a category code is recorded again.
   The review attempt kept the code but the receipt dropped it, so their
   findings digests differed and Prove stopped with "review evidence does not

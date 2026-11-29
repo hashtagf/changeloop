@@ -58,8 +58,13 @@ export function reviewSubjectResponseEvidence() {
 // placeholder the harness wrote while rebuilding a corrupt chain carries no
 // response at all, so neither can be "recorded"; treating them as unrecorded
 // locked every later dispatch, including a human review, out of the change.
-export function attemptAwaitsRecordedReceipt(attempt) {
+// A verdict on a superseded workspace can never be recorded (authority record
+// re-requests instead), so it does not wait for a receipt; counting it blocked
+// every later review of the current workspace.
+export function attemptAwaitsRecordedReceipt(attempt, currentWorkspaceHash = undefined) {
   if (!attempt) return false;
+  if (currentWorkspaceHash !== undefined && attempt.workspaceHash && attempt.workspaceHash !== currentWorkspaceHash)
+    return false;
   return !attempt.migrated && !attempt.recovered;
 }
 

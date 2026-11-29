@@ -132,7 +132,7 @@ export function createAuthorityRuntime({
   // still waiting for its receipt, with nothing recorded after it?
   function unrecordedDeliveredAiResponse(id, history, provider) {
     const latest = deliveredAiAttempts(id, history).at(-1);
-    if (!attemptAwaitsRecordedReceipt(latest)) return null;
+    if (!attemptAwaitsRecordedReceipt(latest, authorityWorkspaceHash(id, provider))) return null;
     const path = receiptPath(id, provider);
     const receipt = existsSync(path) ? readJson(path, {}) : {};
     const recordedDigest = receipt.review?.attemptDigest || null;
