@@ -428,6 +428,25 @@
           "repositoryCommit": "9328b30b5d5db2b89235e1a6618e2f4b1885b1fe"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T15:13:55.842Z",
+      "decisionRef": "ask-user-b76c6543",
+      "reason": "runner test helpers remove 8 duplicate blocks",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "df07515cbda4dd1be21f736f619a917c758d2190"
+        }
+      ]
     }
   ]
 }

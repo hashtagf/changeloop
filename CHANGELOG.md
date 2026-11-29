@@ -11,6 +11,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- The benchmark runner tests share helpers for fake hosts, CRAP sandboxes and
+  stubbed CLI runs; duplicate blocks fall from 426 to 418 and the baseline
+  is lowered to match.
+
 - A quality `test` lane that declares `affected` now runs its affected command
   in every Prove round, and the whole test lane runs once per content before
   Land applies (a failure is a repair naming the failing suites, nothing is

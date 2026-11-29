@@ -65,6 +65,45 @@ if (process.argv[2] === "metrics") process.stdout.write(JSON.stringify({
   return project;
 }
 
+// The benchmark runner CLI, run synchronously with the given arguments.
+const RUNNER = new URL("../openspec-native/run.mjs", import.meta.url).pathname;
+function runRunner(args) {
+  return spawnSync(process.execPath, [RUNNER, ...args], { encoding: "utf8" });
+}
+
+// An executable host stub.
+function stubHost(path, script) {
+  write(path, script);
+  chmodSync(path, 0o755);
+}
+
+// A scratch directory holding the scorecard rows file.
+function outputScratch(prefix) {
+  const outputDir = mkdtempSync(join(tmpdir(), prefix));
+  return { outputDir, output: join(outputDir, "rows.jsonl") };
+}
+
+function removeAll(...paths) {
+  for (const path of paths) rmSync(path, { recursive: true, force: true });
+}
+
+// A proven fixture whose sandbox starts with no measured quality report.
+function crapSandbox() {
+  const project = projectFixture();
+  write(join(project, ".foundation/runtime/todo.json"), { id: "todo", status: "proven" });
+  rmSync(join(project, ".foundation/test-results/quality"), { recursive: true, force: true });
+  return { project, sandbox: join(project, ".foundation/sandboxes/todo") };
+}
+
+// A fake host that writes each runtime status in turn, a second apart, then idles.
+function statusHost(project, name, statuses) {
+  const runtime = join(project, ".foundation/runtime/todo.json");
+  const path = join(project, name);
+  stubHost(path, ["#!/bin/sh", ...statuses.flatMap((status) => ["sleep 1",
+    `printf '%s\\n' '{"id":"todo","status":"${status}"}' > ${JSON.stringify(runtime)}`]), "sleep 30"].join("\n"));
+  return path;
+}
+
 test("disposable marker and unambiguous runtime identity protect live runs", () => {
   const project = projectFixture();
   try {
@@ -80,16 +119,8 @@ test("disposable marker and unambiguous runtime identity protect live runs", () 
 
 test("paid Land runner stops the host after backend reaches archived", async () => {
   const project = projectFixture();
-  const runtime = join(project, ".foundation/runtime/todo.json");
-  write(runtime, { id: "todo", status: "proven" });
-  const fakeClaude = join(project, "fake-claude.sh");
-  write(fakeClaude, [
-    "#!/bin/sh",
-    "sleep 1",
-    `printf '%s\\n' '{"id":"todo","status":"archived"}' > ${JSON.stringify(runtime)}`,
-    "sleep 30"
-  ].join("\n"));
-  chmodSync(fakeClaude, 0o755);
+  write(join(project, ".foundation/runtime/todo.json"), { id: "todo", status: "proven" });
+  const fakeClaude = statusHost(project, "fake-claude.sh", ["archived"]);
   const started = Date.now();
   try {
     const result = await runClaude({
@@ -106,16 +137,8 @@ test("paid Land runner stops the host after backend reaches archived", async () 
 
 test("oracle-backed runner stops at proven before allowing Land", async () => {
   const project = projectFixture();
-  const runtime = join(project, ".foundation/runtime/todo.json");
-  write(runtime, { id: "todo", status: "building" });
-  const fakeClaude = join(project, "fake-prover.sh");
-  write(fakeClaude, [
-    "#!/bin/sh",
-    "sleep 1",
-    `printf '%s\\n' '{"id":"todo","status":"proven"}' > ${JSON.stringify(runtime)}`,
-    "sleep 30"
-  ].join("\n"));
-  chmodSync(fakeClaude, 0o755);
+  write(join(project, ".foundation/runtime/todo.json"), { id: "todo", status: "building" });
+  const fakeClaude = statusHost(project, "fake-prover.sh", ["proven"]);
   try {
     const result = await runClaude({
       project, prompt: "prove", claudeBin: fakeClaude, claudeArgs: [],
@@ -220,18 +243,8 @@ test("an oracle-backed benchmark keeps Land with the backend", () => {
 
 test("repair continuation must leave the initial proven state before it can finish", async () => {
   const project = projectFixture();
-  const runtime = join(project, ".foundation/runtime/todo.json");
-  write(runtime, { id: "todo", status: "proven" });
-  const fakeClaude = join(project, "fake-repair.sh");
-  write(fakeClaude, [
-    "#!/bin/sh",
-    "sleep 1",
-    `printf '%s\\n' '{"id":"todo","status":"building"}' > ${JSON.stringify(runtime)}`,
-    "sleep 1",
-    `printf '%s\\n' '{"id":"todo","status":"proven"}' > ${JSON.stringify(runtime)}`,
-    "sleep 30"
-  ].join("\n"));
-  chmodSync(fakeClaude, 0o755);
+  write(join(project, ".foundation/runtime/todo.json"), { id: "todo", status: "proven" });
+  const fakeClaude = statusHost(project, "fake-repair.sh", ["building", "proven"]);
   try {
     const result = await runClaude({
       project, prompt: "repair", claudeBin: fakeClaude, claudeArgs: [],
@@ -568,12 +581,8 @@ test("resume scorecards isolate operations and prefer per-run host usage", () =>
 });
 
 test("completed greenfield Node projects produce measured CRAP quality", async () => {
-  const project = projectFixture();
-  write(join(project, '.foundation/runtime/todo.json'), {id:'todo',status:'proven'});
+  const { project, sandbox } = crapSandbox();
   try {
-    rmSync(join(project, ".foundation/test-results/quality"),
-      { recursive: true, force: true });
-    const sandbox = join(project, ".foundation/sandboxes/todo");
     write(join(sandbox, "package.json"), {
       type: "module", scripts: { test: "node --test" }
     });
@@ -598,12 +607,8 @@ test("completed greenfield Node projects produce measured CRAP quality", async (
 });
 
 test("bare CommonJS sandboxes produce measured CRAP without package.json", async () => {
-  const project = projectFixture();
-  write(join(project, '.foundation/runtime/todo.json'), {id:'todo',status:'proven'});
+  const { project, sandbox } = crapSandbox();
   try {
-    rmSync(join(project, ".foundation/test-results/quality"),
-      { recursive: true, force: true });
-    const sandbox = join(project, ".foundation/sandboxes/todo");
     write(join(sandbox, "window.js"), [
       "function lastN(items, n) { return n <= 0 ? [] : items.slice(-n); }",
       "module.exports = { lastN };", ""
@@ -626,12 +631,8 @@ test("bare CommonJS sandboxes produce measured CRAP without package.json", async
 });
 
 test("dependency-free Python sandboxes produce measured CRAP quality", async () => {
-  const project = projectFixture();
-  write(join(project, '.foundation/runtime/todo.json'), {id:'todo',status:'proven'});
+  const { project, sandbox } = crapSandbox();
   try {
-    rmSync(join(project, ".foundation/test-results/quality"),
-      { recursive: true, force: true });
-    const sandbox = join(project, ".foundation/sandboxes/todo");
     write(join(sandbox, "calculator.py"), [
       "def absolute(value):",
       "    if value < 0:",
@@ -690,12 +691,9 @@ test("Python API oracle requires the boundary fix and a regression test", () => 
 
 test("collect-only CLI emits a schema-valid scorecard without a paid host run", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-scorecard-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-scorecard-");
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--collect-only",
       "--scenario", "todolist-r2",
       "--project", project,
@@ -705,7 +703,7 @@ test("collect-only CLI emits a schema-valid scorecard without a paid host run", 
       "--started-at", "2026-08-28T01:00:00Z",
       "--finished-at", "2026-08-28T01:00:04Z",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, result.stderr);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.status, "completed");
@@ -714,10 +712,7 @@ test("collect-only CLI emits a schema-valid scorecard without a paid host run", 
     assert.equal(scorecard.operations.hostToolCalls.measurement, "unavailable",
       "no host stream means unknown tool calls, not zero");
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("collect-only CLI scores the change-loop packet and validates it", () => {
@@ -727,16 +722,13 @@ test("collect-only CLI scores the change-loop packet and validates it", () => {
     "## Why", "", "Repeated section.", ""
   ].join("\n"));
   write(join(project, "openspec/changes/todo/design.md"), "# Design\n\n## Context\n\nOne store.\n");
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-scorecard-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-scorecard-");
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname, "--collect-only", "--scenario", "todolist-r2",
+    const result = runRunner([ "--collect-only", "--scenario", "todolist-r2",
       "--project", project, "--change-id", "todo", "--run-id", "packet-run",
       "--wall-ms", "4000", "--started-at", "2026-08-28T01:00:00Z",
       "--finished-at", "2026-08-28T01:00:04Z", "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, result.stderr);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.ok(scorecard.packet, "a change-loop run carries packet metrics");
@@ -747,10 +739,7 @@ test("collect-only CLI scores the change-loop packet and validates it", () => {
     assert.ok(scorecard.packet.words.tasks > 0);
     assert.equal(scorecard.packet.duplicateSections.count, 1);
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("a run without a packet reports it unavailable; a baseline has none", () => {
@@ -774,8 +763,7 @@ test("a run without a packet reports it unavailable; a baseline has none", () =>
 
 test("collect-only CLI persists categorized host tool calls from a saved stream", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-tool-calls-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-tool-calls-");
   const stream = join(outputDir, "host.stream.jsonl");
   const call = (id, name, input) => ({ type: "assistant", message: { id: `m-${id}`,
     content: [{ type: "tool_use", id, name, input }] } });
@@ -790,12 +778,10 @@ test("collect-only CLI persists categorized host tool calls from a saved stream"
     { type: "result", total_cost_usd: 1.25, num_turns: 7 }
   ].map(JSON.stringify).join("\n")}\n`);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname, "--collect-only", "--scenario", "tiny-feature",
+    const result = runRunner([ "--collect-only", "--scenario", "tiny-feature",
       "--project", project, "--change-id", "todo", "--run-id", "tool-calls",
       "--envelope", stream, "--wall-ms", "4000", "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, result.stderr);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.deepEqual(scorecard.operations.hostToolCalls, {
@@ -807,22 +793,16 @@ test("collect-only CLI persists categorized host tool calls from a saved stream"
       }
     });
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("collect-only CLI refuses completed status when its oracle fails", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-oracle-cli-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-oracle-cli-");
   const oracle = join(outputDir, "oracle.sh");
   write(oracle, "printf '%s\\n' '{\"verdict\":\"fail\",\"score\":1,\"max\":2,\"results\":{\"AC1\":\"pass\",\"AC2\":\"fail\"}}'\n");
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--collect-only",
       "--scenario", "brownfield",
       "--project", project,
@@ -831,32 +811,25 @@ test("collect-only CLI refuses completed status when its oracle fails", () => {
       "--wall-ms", "4000",
       "--oracle", oracle,
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 1, "a task-correctness failure fails the benchmark command");
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.failureClass, "task-oracle-failed");
     assert.equal(scorecard.outcome.requiredEvidencePassed, true);
     assert.equal(scorecard.oracle.verdict, "fail");
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("live CLI path launches the configured host and measures whole-run walltime", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-live-stub-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-live-stub-");
   const host = join(outputDir, "claude-stub");
-  write(host, `#!/bin/sh
+  stubHost(host, `#!/bin/sh
 printf '%s' '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2.75,"duration_ms":5,"model":"stub-model"}'
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--scenario", "todolist-r2",
       "--project", project,
       "--prompt", "/dev create app todolist",
@@ -865,7 +838,7 @@ printf '%s' '{"type":"result","subtype":"success","is_error":false,"total_cost_u
       "--claude-bin", host,
       "--timeout-ms", "5000",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout.slice(0,3500)}`);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.complete, true);
@@ -874,21 +847,17 @@ printf '%s' '{"type":"result","subtype":"success","is_error":false,"total_cost_u
     assert.ok(scorecard.timing.wallMs >= 0);
     assert.equal(scorecard.timing.wallSource, "runner-monotonic-stopwatch");
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 // A paid smoke recorded null models although the stream named the model, and
 // the host's global `rtk` hook rewrote Bash commands into permission prompts.
 test("live host runs with user settings isolated and records the streamed models", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-isolation-stub-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-isolation-stub-");
   const argvLog = join(outputDir, "argv.json");
   const host = join(outputDir, "claude-stub");
-  write(host, `#!/usr/bin/env node
+  stubHost(host, `#!/usr/bin/env node
 require("node:fs").writeFileSync(${JSON.stringify(argvLog)}, JSON.stringify(process.argv.slice(2)));
 const rows = [
   { type: "system", subtype: "init", model: "claude-opus-5-5" },
@@ -900,15 +869,12 @@ const rows = [
 ];
 process.stdout.write(rows.map((row) => JSON.stringify(row)).join("\\n") + "\\n");
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname, "--scenario", "todolist-r2", "--project", project,
+    const result = runRunner([ "--scenario", "todolist-r2", "--project", project,
       "--prompt", "/dev create app todolist", "--change-id", "todo",
       "--run-id", "isolation-stub", "--claude-bin", host, "--timeout-ms", "5000",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout.slice(0, 3500)}`);
     const argv = JSON.parse(readFileSync(argvLog, "utf8"));
     assert.equal(argv[argv.indexOf("--setting-sources") + 1], "project,local",
@@ -922,10 +888,7 @@ process.stdout.write(rows.map((row) => JSON.stringify(row)).join("\\n") + "\\n")
     assert.equal(argv[argv.lastIndexOf("--model") + 1], "claude-sonnet-5-5");
     assert.equal(scorecard.provenance.actualModel, "claude-opus-5-5");
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("host models come from the stream, an explicit --model, or stay unknown", () => {
@@ -941,19 +904,15 @@ test("host models come from the stream, an explicit --model, or stay unknown", (
 
 test("live request ceilings stop the host at a resumable user-decision boundary", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-budget-stub-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-budget-stub-");
   const host = join(outputDir, "claude-stub");
-  write(host, `#!/bin/sh
+  stubHost(host, `#!/bin/sh
 printf '%s\n' '{"type":"assistant","message":{"id":"request-1","content":[]}}'
 printf '%s\n' '{"type":"assistant","message":{"id":"request-2","content":[]}}'
 sleep 30
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--scenario", "budget-boundary",
       "--project", project,
       "--prompt", "/dev bounded work",
@@ -963,7 +922,7 @@ sleep 30
       "--max-model-requests", "2",
       "--timeout-ms", "5000",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 1, "a user-decision boundary is not completion");
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.status, "needs-user-decision", JSON.stringify(scorecard));
@@ -982,27 +941,20 @@ sleep 30
     assert.equal(scorecard.usage.costUsd, null,
       "a forced stop without a trustworthy final envelope has unknown cost");
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("live tool-call ceilings stop the host at a resumable user-decision boundary", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-tool-stub-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-tool-stub-");
   const host = join(outputDir, "claude-stub");
-  write(host, `#!/bin/sh
+  stubHost(host, `#!/bin/sh
 printf '%s\n' '{"type":"assistant","message":{"id":"request-1","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"node .claude/harness/foundation.mjs advance todo"}}]}}'
 printf '%s\n' '{"type":"assistant","message":{"id":"request-2","content":[{"type":"tool_use","id":"t2","name":"Read","input":{"file_path":".claude/skills/build/SKILL.md"}}]}}'
 sleep 30
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--scenario", "tool-budget-boundary",
       "--project", project,
       "--prompt", "/dev bounded work",
@@ -1012,7 +964,7 @@ sleep 30
       "--max-tool-calls", "2",
       "--timeout-ms", "5000",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 1, "a user-decision boundary is not completion");
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.status, "needs-user-decision");
@@ -1022,10 +974,7 @@ sleep 30
     assert.equal(scorecard.operations.hostToolCalls.byCategory.harnessCli, 1);
     assert.equal(scorecard.operations.hostToolCalls.byCategory.harnessDocReads, 1);
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("stream parser preserves partial tool telemetry before a final result", () => {
@@ -1158,8 +1107,7 @@ test("a visual-drift ASK_USER in a tool result stops the host as a user decision
 
 test("external-authority readiness stops before host dispatch and repeats deterministically", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-authority-stub-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-authority-stub-");
   const host = join(outputDir, "claude-stub");
   const marker = join(outputDir, "host-invoked");
   write(join(project, ".claude/harness/foundation.mjs"), `#!/usr/bin/env node
@@ -1176,10 +1124,9 @@ else if (process.argv[2] === "metrics") process.stdout.write(JSON.stringify({
   requests: 99, cost: 9, usageAvailability: { classification: "measured" }
 }));
 `);
-  write(host, `#!/usr/bin/env node
+  stubHost(host, `#!/usr/bin/env node
 require("node:fs").writeFileSync(${JSON.stringify(marker)}, "invoked");
 `);
-  chmodSync(host, 0o755);
   try {
     const runner = new URL("../openspec-native/run.mjs", import.meta.url);
     for (const runId of ["authority-first", "authority-repeat"]) {
@@ -1213,18 +1160,14 @@ require("node:fs").writeFileSync(${JSON.stringify(marker)}, "invoked");
     assert.equal(scorecards[0].usage.cacheReadTokens, 0);
     assert.equal(scorecards[0].operations.byCommand["stopped-before-model-dispatch"], 1);
     assert.equal(validate(scorecards[0]), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test("streamed external-authority output stops the active host before it can loop", () => {
   const project = projectFixture();
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-stream-authority-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-stream-authority-");
   const host = join(outputDir, "claude-stub");
-  write(host, `#!/usr/bin/env node
+  stubHost(host, `#!/usr/bin/env node
 console.log(JSON.stringify({ type: "assistant", message: { id: "request-1", content: [] } }));
 console.log(JSON.stringify({ type: "user", message: { content: [{
   type: "tool_result", content: "EXIT=2\\n" + JSON.stringify({
@@ -1246,11 +1189,8 @@ console.log(JSON.stringify({ type: "user", message: { content: [{
 }] } }));
 setTimeout(() => {}, 30000);
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname,
+    const result = runRunner([
       "--scenario", "stream-authority-boundary",
       "--project", project,
       "--prompt", "/dev continue",
@@ -1260,7 +1200,7 @@ setTimeout(() => {}, 30000);
       "--max-model-requests", "10",
       "--timeout-ms", "5000",
       "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 1);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.outcome.status, "needs-user-decision");
@@ -1278,10 +1218,7 @@ setTimeout(() => {}, 30000);
     assert.equal(scorecard.operations.byCommand["stopped-at-external-authority"], 1);
     assert.ok(scorecard.timing.wallMs < 5000);
     assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 // The baseline paid run lost a turn in every lane to a hook refusal and waited
@@ -1465,8 +1402,7 @@ test("dry-run plans give both arms the same model, budget, and ceilings without 
   const scratch = mkdtempSync(join(tmpdir(), "foundation-dry-run-host-"));
   const sentinel = join(scratch, "host-ran");
   const host = join(scratch, "claude-stub");
-  write(host, `#!/bin/sh\ntouch "${sentinel}"\n`);
-  chmodSync(host, 0o755);
+  stubHost(host, `#!/bin/sh\ntouch "${sentinel}"\n`);
   try {
     const cl = dryRun(changeLoop, ["--claude-bin", host, "--oracle", "/oracle.sh",
       "--test-land", "true", "--test-self-review", "true"]);
@@ -1503,12 +1439,11 @@ test("dry-run plans give both arms the same model, budget, and ceilings without 
 
 test("baseline live run scores the host's working tree with the oracle and project command", () => {
   const project = baselineFixture("test -f src/feature.js");
-  const outputDir = mkdtempSync(join(tmpdir(), "foundation-native-baseline-live-"));
-  const output = join(outputDir, "rows.jsonl");
+  const { outputDir, output } = outputScratch("foundation-native-baseline-live-");
   const host = join(outputDir, "claude-stub");
   const argvLog = join(outputDir, "argv.txt");
   const oracle = join(outputDir, "oracle.sh");
-  write(host, `#!/bin/sh
+  stubHost(host, `#!/bin/sh
 printf '%s\\n' "$@" > "${argvLog}"
 printf 'module.exports = 2;\\n' > src/feature.js
 printf '%s\\n' '{"type":"assistant","message":{"id":"r1","content":[{"type":"tool_use","id":"t1","name":"Write","input":{"file_path":"src/feature.js"}}]}}'
@@ -1523,15 +1458,12 @@ else
   printf '%s\\n' '{"verdict":"fail","score":0,"max":1,"results":{"CASE-1":"fail"}}'
 fi
 `);
-  chmodSync(host, 0o755);
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname, "--scenario", "baseline-live", "--arm", "baseline",
+    const result = runRunner([ "--scenario", "baseline-live", "--arm", "baseline",
       "--project", project, "--prompt", "/dev add the feature",
       "--run-id", "baseline-live", "--claude-bin", host, "--oracle", oracle,
       "--max-cost-usd", "3", "--timeout-ms", "10000", "--output", output
-    ], { encoding: "utf8" });
+    ]);
     assert.equal(result.status, 0, result.stderr);
     const scorecard = JSON.parse(readFileSync(output, "utf8").trim());
     assert.equal(scorecard.arm, "baseline");
@@ -1550,10 +1482,7 @@ fi
     assert.match(argv, /--max-budget-usd\n3\n/);
     assert.doesNotMatch(argv, /\/dev|authorizes Land/);
     assert.ok(existsSync(join(outputDir, "openspec-native-runs/baseline-live/project-command.json")));
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-    rmSync(outputDir, { recursive: true, force: true });
-  }
+  } finally { removeAll(project, outputDir); }
 });
 
 test('oracle repair receives a cumulative cost allowance and retains session envelopes', () => {
@@ -1568,7 +1497,7 @@ test('oracle repair receives a cumulative cost allowance and retains session env
 import {writeFileSync} from 'node:fs';
 if (process.argv[2] === 'advance') writeFileSync(${JSON.stringify(runtime)},JSON.stringify({id:'todo',status:'archived'}));
 `);
-  write(host, `#!/usr/bin/env node
+  stubHost(host, `#!/usr/bin/env node
 const fs=require('node:fs');
 const args=process.argv.slice(2);
 const log=${JSON.stringify(join(scratch, 'budgets.jsonl'))};
@@ -1579,7 +1508,6 @@ setTimeout(()=>fs.writeFileSync(${JSON.stringify(runtime)},JSON.stringify({id:'t
 setTimeout(()=>console.log(JSON.stringify({type:'result',subtype:'success',total_cost_usd:1.5,is_error:false})),500);
 setTimeout(()=>{},1500);
 `);
-  chmodSync(host, 0o755);
   write(oracle, `#!/usr/bin/env node
 const fs=require('node:fs');
 const log=${JSON.stringify(join(scratch, 'budgets.jsonl'))};
@@ -1633,11 +1561,9 @@ console.log(JSON.stringify({verdict:pass?'pass':'fail',score:pass?1:0,max:1,resu
 test("baseline runner refuses a project that has the harness installed", () => {
   const project = projectFixture();
   try {
-    const runner = new URL("../openspec-native/run.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [
-      runner.pathname, "--scenario", "x", "--arm", "baseline", "--project", project,
+    const result = runRunner([ "--scenario", "x", "--arm", "baseline", "--project", project,
       "--prompt", "x", "--project-command", "true", "--dry-run"
-    ], { encoding: "utf8" });
+    ]);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /must not contain Change Loop files/);
   } finally { rmSync(project, { recursive: true, force: true }); }

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "runner-test-helpers-1",
+      "requirementKey": "runner-test-helpers",
+      "scenario": "เทสต์ผ่านเท่าเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runner-test-helpers-duplication",
+      "requirementKey": "runner-test-helpers",
+      "scenario": "ซ้ำลดลง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/tests/bench/tests/openspec-native-runner.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
