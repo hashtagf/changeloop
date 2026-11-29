@@ -7,6 +7,13 @@ export const REVIEW_FINDING_CODES = Object.freeze([
   "boundary-violation", "security", "data-integrity", "concurrency", "performance", "other"
 ]);
 
+// The `code` field a recorded finding keeps: a listed code, else no key, so
+// an uncoded finding keeps its prior digest. The review attempt and the
+// receipt both record findings through this, so their digests always agree.
+export function findingCodeField(value) {
+  return typeof value === "string" && REVIEW_FINDING_CODES.includes(value) ? { code: value } : {};
+}
+
 // One line per category for the reviewer instructions.
 export const REVIEW_FINDING_CODE_GUIDE = Object.freeze({
   "missing-failure-path": "an error, empty, boundary, or recovery path is not handled or not tested",

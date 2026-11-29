@@ -44,6 +44,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- An AI review that gives a finding a category code is recorded again.
+  The review attempt kept the code but the receipt dropped it, so their
+  findings digests differed and Prove stopped with "review evidence does not
+  match its dispatched reviewer, workspace, request, or scope". Both now keep
+  a listed code through one rule.
 - An AI review attempt whose result was refused and that a later attempt
   superseded no longer blocks `authority extend-review`, `authority
   reset-infra`, or a base-move reset: only the chain head counts as in flight,

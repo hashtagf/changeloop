@@ -2,6 +2,7 @@
 // deterministic closure to the evidence that repaired them, and the revision
 // a grounding or decision approval must match. Executed-receipt flake marks
 // live here too.
+import { findingCodeField } from "../contracts/review-finding-codes.mjs";
 
 export function groundedRepairBinding(grounding, finding) {
   if (!grounding || grounding.version !== 2) return null;
@@ -38,7 +39,9 @@ export function normalizedReviewFinding(finding) {
     claimIds: [...new Set((finding?.claimIds || []).map((value) =>
       String(value).trim()).filter(Boolean))].sort(),
     verificationCaseIds: [...new Set((finding?.verificationCaseIds || [])
-      .map((value) => String(value).trim()).filter(Boolean))].sort()
+      .map((value) => String(value).trim()).filter(Boolean))].sort(),
+    // The attempt keeps the same code, so the receipt's findings digest matches it.
+    ...findingCodeField(finding?.code)
   };
 }
 

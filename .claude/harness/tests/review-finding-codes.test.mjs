@@ -9,6 +9,11 @@ import test from "node:test";
 import { REVIEW_FINDING_CODES, REVIEW_FINDING_CODE_GUIDE } from "../runtime/contracts/review-finding-codes.mjs";
 import { REVIEW_SCHEMA, validReview } from "../runtime/evidence/review-result-validation.mjs";
 import { normalizeReviewCompletionFindings } from "../runtime/evidence/review-attempt-values.mjs";
+import { normalizedReviewFinding } from "../runtime/evidence/review-closure-receipts.mjs";
+import { createHash } from "node:crypto";
+
+// The harness's stableHash: plain JSON, so key order matters as well as values.
+const stableHash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 import { createLessonsRuntime } from "../runtime/observability/lessons-runtime.mjs";
 
 const finding = (extra = {}) => ({ id: "F1", severity: "major", path: "src/a.js", line: 1, message: "m",
@@ -70,4 +75,19 @@ test("lessons count a coded review finding that recurs across three changes", (t
   assert.equal(lesson.changeCount, 3);
   assert.equal(value.uncoded.review, 6, "the uncoded and unlisted findings are still counted, not lost");
   assert.equal(value.lessons.some((row) => row.code === "made-up"), false);
+});
+
+// The receipt records findings through normalizedReviewFinding and the attempt
+// through normalizeReviewCompletionFindings; the receipt is valid only when
+// both digests match, so a coded finding must look the same on both sides.
+test("a receipt's finding row equals the attempt's for coded, uncoded, and unlisted codes", () => {
+  for (const code of ["missing-failure-path", undefined, "made-up", null]) {
+    const raw = finding(code === undefined ? {} : { code });
+    const [attempt] = normalizeReviewCompletionFindings({ findings: [raw] });
+    const receipt = normalizedReviewFinding(raw);
+    assert.deepEqual(receipt, attempt, String(code));
+    assert.equal(stableHash([receipt]), stableHash([attempt]), String(code));
+  }
+  assert.equal(normalizedReviewFinding(finding({ code: "missing-failure-path" })).code, "missing-failure-path");
+  assert.equal("code" in normalizedReviewFinding(finding()), false, "an uncoded row keeps its prior shape");
 });

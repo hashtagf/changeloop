@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "receipt-finding-code-normalize-attempt-receipt",
+      "requirementKey": "receipt-finding-code",
+      "scenario": "finding มีรหัสในรายการ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "receipt-finding-code-normalize-receipt",
+      "requirementKey": "receipt-finding-code",
+      "scenario": "finding ไม่มีรหัส",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "receipt-finding-code-normalize",
+      "requirementKey": "receipt-finding-code",
+      "scenario": "รหัสนอกรายการ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/review-finding-codes.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
