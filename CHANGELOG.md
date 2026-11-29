@@ -11,6 +11,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- run-all keeps `FOUNDATION_COVERAGE_SPLIT` when it clears host variables, so
+  the CI shards hand the coverage suite to the coverage part jobs instead of
+  measuring it again (it still ran for 258s in one shard).
+
 - The CI coverage part jobs set up PATH (`node_modules/.bin`) and jq like the
   deterministic jobs, so harness tests that stub a tool on PATH behave the same
   there.

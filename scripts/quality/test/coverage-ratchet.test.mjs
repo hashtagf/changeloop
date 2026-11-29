@@ -117,3 +117,21 @@ test("every CI job that runs harness tests sets up PATH and jq the same way", ()
     assert.match(body, /Ensure jq/, `${job} installs jq`);
   }
 });
+
+// CI run 46289028451: run-all unset FOUNDATION_COVERAGE_SPLIT before its
+// suites, so a shard still measured coverage for 258s. Run the suite the way
+// a shard does, through run-all's own --suite entry and its env filter.
+test("run-all hands the coverage suite to the CI jobs when FOUNDATION_COVERAGE_SPLIT is set", (t) => {
+  const runAll = join(REPO_ROOT, ".claude/tests/run-all.sh");
+  const table = readFileSync(runAll, "utf8").split("\n");
+  const start = table.indexOf("suites() {") + 2;
+  const index = table.slice(start).findIndex((line) => line.startsWith("harness coverage ratchet|")) + 1;
+  assert.ok(index > 0, "the coverage suite is in run-all's table");
+  const work = mkdtempSync(join(tmpdir(), "coverage-split-suite-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const run = spawnSync("sh", [runAll, "--suite", String(index), work], { encoding: "utf8",
+    env: { ...process.env, FOUNDATION_COVERAGE_SPLIT: "1" } });
+  const output = readFileSync(join(work, `${index}.out`), "utf8");
+  assert.equal(run.status, 0, output);
+  assert.match(output, /measured by the CI coverage part jobs/, "the shard did not measure coverage itself");
+});

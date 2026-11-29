@@ -30,8 +30,9 @@ fi
 # must never see them; only the runner's own controls survive.
 for _host_var in $(env | sed -n 's/^\(FOUNDATION_[A-Z0-9_]*\)=.*/\1/p'); do
   case "$_host_var" in
-    # RUN_ALL_TIER survives each --suite child; QUALITY_CHANGED_FILES feeds --affected below.
-    FOUNDATION_TEST_JOBS|FOUNDATION_SUITE_TIMEOUT_SECONDS|FOUNDATION_CHANGED_FILES|FOUNDATION_TEST_BASE|FOUNDATION_RUN_ALL_TIER|FOUNDATION_QUALITY_CHANGED_FILES) ;;
+    # RUN_ALL_TIER survives each --suite child; QUALITY_CHANGED_FILES feeds --affected below;
+    # COVERAGE_SPLIT (CI) hands the coverage suite to the parallel coverage jobs.
+    FOUNDATION_TEST_JOBS|FOUNDATION_SUITE_TIMEOUT_SECONDS|FOUNDATION_CHANGED_FILES|FOUNDATION_TEST_BASE|FOUNDATION_RUN_ALL_TIER|FOUNDATION_QUALITY_CHANGED_FILES|FOUNDATION_COVERAGE_SPLIT) ;;
     *) unset "$_host_var" ;;
   esac
 done
