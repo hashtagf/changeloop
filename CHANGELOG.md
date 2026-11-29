@@ -66,6 +66,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- The default gate is faster (113 and 112 seconds on a loaded 14-core
+  machine, from 119-136): `run-all.sh` checks tier membership in the shell
+  instead of starting a `grep` per check (listing 1.4 s to 0.2 s), and the
+  scorecard test computes the repository scorecard once instead of eight
+  times. Every tier, shard, and promotion lists the same suites as before.
 - `run-all.sh --full` (CI) no longer runs the upgrade-compatibility script
   twice: the `risk-tiered review contract` suite ran it again after the
   `upgrade compatibility` suite had, which pushed it past its 300-second

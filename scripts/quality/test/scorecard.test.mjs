@@ -15,10 +15,28 @@ function fixture(t, files) {
   return root;
 }
 
+// The repository's own scorecard takes about two seconds of CPU to compute
+// and every test here only reads it, so it is computed once per file and
+// frozen: a test that tried to change it would fail instead of leaking.
+let repositoryCard = null;
+function deepFreeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}
+const repositoryScorecard = () => (repositoryCard ||= deepFreeze(scorecard(REPO_ROOT)));
+
+test("the shared repository scorecard is computed once and cannot be changed", () => {
+  assert.strictEqual(repositoryScorecard(), repositoryScorecard());
+  assert.throws(() => { repositoryScorecard().readiness.layers.push({}); }, TypeError);
+});
+
 const GUIDE = "# Guide\n\nAlways keep the root small.\nNever ship\nsecrets.\nAsk before you push.\nWrite tidy prose.\n";
 
 test("the repository's rule registry matches its guides and holds its prose-only ceiling", () => {
-  assert.deepEqual(checkIssues(scorecard(REPO_ROOT)), []);
+  assert.deepEqual(checkIssues(repositoryScorecard()), []);
 });
 
 test("registry issues name a stale quote, a missing check file, and a judgment without a reason", (t) => {
@@ -55,7 +73,7 @@ test("the pyramid share counts checks over checks plus prose, and the ceiling ra
 });
 
 test("the markdown summary lists every layer and the prose-only rules", () => {
-  const text = markdown(scorecard(REPO_ROOT));
+  const text = markdown(repositoryScorecard());
   for (const layer of ["architecture", "type", "lint", "test", "mutation", "judgment", "prose"])
     assert.match(text, new RegExp(`\\| ${layer} \\| \\d+ \\|`));
   assert.match(text, /\| Enforced share of checkable rules \| \d+% \|/);
@@ -64,7 +82,7 @@ test("the markdown summary lists every layer and the prose-only rules", () => {
 
 test("the repository scorecard shows every codebase criterion with its sublayer", async () => {
   const { CRITERIA } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   const codebase = card.readiness.criteria.filter((row) => row.layer === "codebase");
   const expected = CRITERIA.filter((row) => row.layer === "codebase" && row.id !== "ui-tokens").map((row) => row.id);
   for (const id of expected) assert.ok(codebase.some((row) => row.id === id), id);
@@ -93,7 +111,7 @@ test("a configured secret-scan lane with a matching baseline makes the row met",
 });
 
 test("the repository scorecard measures the verification facts rather than leaving them unread", () => {
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   assert.doesNotMatch(row("critical-journeys").detail, /not read/);
   assert.doesNotMatch(row("test-environment").detail, /not read/);
@@ -104,7 +122,7 @@ test("the repository scorecard measures the verification facts rather than leavi
 // container, an ADR, a journey's end-to-end file, or a static lane's baseline
 // fails here instead of quietly lowering the score.
 test("the repository scorecard keeps its static lanes, journeys, environment, invariants, and ADRs met", () => {
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   for (const id of ["dependency-vulnerabilities", "security-scan", "api-compatibility", "security-scan-clear",
     "api-compatibility-clear", "critical-journeys", "test-environment", "invariant-properties", "decision-records"])
@@ -112,7 +130,7 @@ test("the repository scorecard keeps its static lanes, journeys, environment, in
 });
 
 test("the repository scorecard measures every prose document from the repository", () => {
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   for (const id of ["guide-map", "domain-language", "decision-records", "security-guide", "runbooks"])
     assert.doesNotMatch(row(id).detail, /not read/, id);
@@ -121,7 +139,7 @@ test("the repository scorecard measures every prose document from the repository
 });
 
 test("the repository's REVIEW.md declares risk levels, approvals, and a critical approver with rollback", () => {
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   for (const id of ["risk-levels", "review-policy", "critical-approval"]) assert.equal(row(id).status, "met", `${id}: ${row(id).detail}`);
 });
@@ -146,7 +164,7 @@ test("the review layer is measured from a local change store and unmeasured with
 });
 
 test("the repository scorecard has a sixth feedback layer with its lesson rows", () => {
-  const card = scorecard(REPO_ROOT);
+  const card = repositoryScorecard();
   assert.equal(card.readiness.layers.at(-1).layer, "feedback");
   const row = (id) => card.readiness.criteria.find((criterion) => criterion.id === id);
   assert.equal(row("lesson-enforcement").status, "met", row("lesson-enforcement").detail);

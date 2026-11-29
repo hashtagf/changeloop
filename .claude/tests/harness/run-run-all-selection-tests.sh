@@ -144,4 +144,11 @@ for bad in 0/4 5/4 x/4 4; do
   fi
 done
 
+# Tier membership is an exact-line match done in the shell (no grep per check):
+# a label that only prefixes another is not a member.
+eval "$(sed -n '/^NL=/{N;p;}' "$RUN_ALL")"
+named_in "lint ratchet${NL}lint rules" "lint rules" || { echo "FAIL: named_in missed an exact label"; exit 1; }
+if named_in "lint ratchet${NL}lint rules" "lint"; then echo "FAIL: named_in matched a label prefix"; exit 1; fi
+if named_in "lint ratchet" "ratchet"; then echo "FAIL: named_in matched a label suffix"; exit 1; fi
+
 echo "run-all suite selection: PASS"

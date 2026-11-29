@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "scorecard-once-1",
+      "requirementKey": "scorecard-once",
+      "scenario": "คำนวณครั้งเดียว",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "scorecard-once-2",
+      "requirementKey": "scorecard-once",
+      "scenario": "แก้ค่าที่ใช้ร่วม",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    },
+    {
+      "id": "in-shell-membership-run-all-sh-list-runs",
+      "requirementKey": "in-shell-membership",
+      "scenario": "same listings",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "in-shell-membership-named-in-checks-lint",
+      "requirementKey": "in-shell-membership",
+      "scenario": "label that only prefixes another",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "static-analysis": {
+      "adapter": "command",
+      "capability": "static-analysis",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test scripts/quality/test/scorecard.test.mjs scripts/quality/test/repository-findings.test.mjs) && (sh .claude/tests/harness/run-run-all-selection-tests.sh)"
+      ],
+      "claims": "declared"
+    },
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test scripts/quality/test/scorecard.test.mjs scripts/quality/test/repository-findings.test.mjs) && (sh .claude/tests/harness/run-run-all-selection-tests.sh)"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

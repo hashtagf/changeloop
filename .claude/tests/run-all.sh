@@ -515,11 +515,12 @@ TABLE
 nth() { suites | sed -n "${1}p"; }
 label_of() { _l="${1%%|*}"; printf '%s' "${_l#!}"; }
 exclusive() { case "$1" in !*) return 0 ;; *) return 1 ;; esac; }
-named_in() { printf '%s\n' "$1" | grep -qFx -- "$2"; }
+# Exact-line membership without a grep per call (listing forked ~1000 times).
+NL='
+'; named_in() { case "$NL$1$NL" in *"$NL$2$NL"*) return 0 ;; *) return 1 ;; esac; }
 skipped_mutation() { [ "$skip_mutation" -eq 1 ] && named_in "$MUTATION" "$1"; }
 
-# Slow suites the default gate still runs because a changed file is something
-# only they check locally (affected-suite-selector.mjs PROMOTED).
+# Slow suites a changed file promotes into the default gate (selector PROMOTED).
 PROMOTED_LABELS=""
 # Internal re-entries (one suite, its status, the repository check) never
 # select suites, so only the top-level run asks the selector.
