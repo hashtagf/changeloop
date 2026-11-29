@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "lessons-recorded",
+      "requirementKey": "lessons-recorded",
+      "scenario": "lessons",
+      "impact": "low",
+      "capabilities": [
+        "static-analysis"
+      ]
+    }
+  ],
+  "providers": {
+    "static-analysis": {
+      "adapter": "command",
+      "capability": "static-analysis",
+      "command": [
+        "sh",
+        "-c",
+        "node --test scripts/quality/test/lessons-recorded.test.mjs"
+      ],
+      "claims": "declared"
+    }
+  }
+}
