@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09",
+  "workspaceDigest": "sha256:a90455de7675eae84bcfce58beb797ca98d724f5c27636c6955ccd0623a1c0ba",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -28,12 +28,6 @@
       "rule": "file-size",
       "message": "1825 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 1825
-    },
-    {
-      "path": ".claude/harness/tests/change-revise.test.mjs",
-      "rule": "file-size",
-      "message": "1001 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1001
     },
     {
       "path": ".claude/harness/tests/configured-reviewer.test.mjs",
@@ -80,8 +74,8 @@
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "file-size",
-      "message": "1661 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1661
+      "message": "1587 lines exceeds the 1000-line ceiling; split it into focused modules",
+      "value": 1587
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-workloads.test.mjs",
@@ -92,8 +86,8 @@
     {
       "path": ".claude/tests/harness/contracts/evidence-proof.sh",
       "rule": "file-size",
-      "message": "1344 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1344
+      "message": "1197 lines exceeds the 1000-line ceiling; split it into focused modules",
+      "value": 1197
     },
     {
       "path": ".claude/tests/harness/run-installer-tests.sh",

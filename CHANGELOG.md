@@ -14,6 +14,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - The last three blocks nested deeper than five levels (benchmark runner,
   shipping mutation script, skill helper tests) are flattened; the
   nesting-depth baseline is now empty.
+- The change revise tests are split into a shared fixture, the in-place
+  revision tests, and the v5 folder and task-amendment tests; no test file
+  of the suite exceeds 1000 lines, and the file-size baseline drops it.
 
 - The benchmark runner tests share helpers for fake hosts, CRAP sandboxes and
   stubbed CLI runs; duplicate blocks fall from 426 to 418 and the baseline

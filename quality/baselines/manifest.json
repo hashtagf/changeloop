@@ -466,6 +466,25 @@
           "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-29T15:27:00.888Z",
+      "decisionRef": "ask-user-b76c6543",
+      "reason": "split change-revise tests under 1000 lines",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "c1ed322f251bd1e132d73bf4a5f82ccf003e3e09"
+        }
+      ]
     }
   ]
 }
