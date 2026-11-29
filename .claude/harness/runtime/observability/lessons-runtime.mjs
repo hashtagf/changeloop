@@ -57,7 +57,10 @@ const STATUS_BY_KIND = { check: "enforced", judgment: "judgment", prose: "prose-
 // so the lesson is already enforced. How often agents reach Prove with a
 // defect is measured apart, as the first-proof pass rate.
 const SELF_ENFORCED_BLOCKERS = Object.freeze({
-  "quality-gate": "the consumer quality gate that raised it"
+  "quality-gate": "the consumer quality gate that raised it",
+  // Refusals before any side effect that name their own fix.
+  "usage-invalid": "the CLI refusal that lists the supported flags",
+  "unknown-change": "the lifecycle refusal that names change start for the draft"
 });
 
 // The change a lesson's check is adopted through: a starting draft the agent

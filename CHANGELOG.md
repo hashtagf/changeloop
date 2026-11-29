@@ -18,6 +18,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- A command given a flag it does not take is recorded as blocker
+  `usage-invalid` (input), not `authority-required` because its list of
+  supported flags names `--decision-ref`; `cloop lessons` regroups older rows
+  the same way. `usage-invalid` and `unknown-change` count as enforced by the
+  refusal itself, which names the fix. In this repository authority-required
+  fell from six changes to four, all real authority stops.
+
+### Fixed
+
 - run-all keeps `FOUNDATION_COVERAGE_SPLIT` when it clears host variables, so
   the CI shards hand the coverage suite to the coverage part jobs instead of
   measuring it again (it still ran for 258s in one shard).

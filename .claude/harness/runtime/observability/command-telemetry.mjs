@@ -8,9 +8,19 @@ export function commandTelemetryStatus(code, blocked) {
   return code === 0 ? "completed" : blocked ? "blocked" : "failed";
 }
 
+const USAGE_ERROR = /\bdoes not support --|\brequires a value for --/i;
+
 // Ordered by precedence: a message naming several kinds takes the first, so a
 // stop is never demoted to the generic policy guard just for saying more.
 const BLOCKER_KINDS = Object.freeze([
+  {
+    // A command given a flag it does not take. The refusal lists the supported
+    // flags, which may name decision-ref or review: it is still a usage error.
+    code: "usage-invalid", classification: "input",
+    pattern: USAGE_ERROR,
+    summary: "The command was given a flag or value it does not support",
+    recovery: (id, phase) => `cloop packet ${id} --phase ${phase}`
+  },
   {
     code: "budget-exhausted", classification: "budget",
     pattern: /\bbudget\b|request limit|allowance/i,
@@ -114,8 +124,12 @@ function blockerKind(code, source) {
 // other recorded code is kept as is.
 /** @param {unknown} code @param {unknown} reason */
 export function reclassifiedBlockerCode(code, reason) {
+  const text = String(reason || "");
+  // Rows recorded before usage-invalid existed took the kind their message
+  // happened to match (a flag list naming decision-ref read as authority).
+  if (USAGE_ERROR.test(text) && BLOCKER_KINDS.some((kind) => kind.code === code)) return "usage-invalid";
   if (code !== POLICY_GUARD_KIND.code) return code;
-  return blockerKind(null, String(reason || "")).code;
+  return blockerKind(null, text).code;
 }
 
 function safeChangeId(value) {

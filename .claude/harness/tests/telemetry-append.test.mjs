@@ -215,6 +215,21 @@ test("a recorded policy guard is regrouped by its reason; other codes are kept",
   assert.equal(reclassifiedBlockerCode("contract-invalid", "consumer quality gate fail"), "contract-invalid");
 });
 
+// cloop lessons counted authority-required in six changes; five of eleven
+// were a flag the command does not take, whose list of flags names decision-ref.
+test("a flag the command does not take is usage-invalid, recorded or regrouped", () => {
+  const reason = "quality baseline does not support --change supported: --capability <value>, --decision-ref <value>";
+  const blocker = blockerTelemetryValue(reason, { changeId: "a", operationName: "quality-baseline", phase: "prove" });
+  assert.equal(blocker.code, "usage-invalid");
+  assert.equal(blocker.classification, "input");
+  assert.equal(reclassifiedBlockerCode("authority-required", reason), "usage-invalid");
+  assert.equal(reclassifiedBlockerCode("authority-required", "authority record does not support --template"), "usage-invalid");
+  assert.equal(reclassifiedBlockerCode("authority-required",
+    "an AI review attempt is still dispatched; complete or abort it"), "authority-required", "a real authority stop stays");
+  assert.equal(reclassifiedBlockerCode("decision-required", reason), "decision-required", "a declared code is kept");
+  assert.equal(reclassifiedBlockerCode("policy-guard", reason), "usage-invalid");
+});
+
 test("unmatched blocker text keeps the policy guard but records its reason", () => {
   const blocker = blockerTelemetryValue("unclassified stop", {
     changeId: "change-a", operationName: "proof-advance", phase: "prove"

@@ -366,6 +366,21 @@ test("generic policy-guard history regroups as a quality-gate lesson enforced by
   assert.equal(value.lessons.some((row) => row.code === "policy-guard"), false);
 });
 
+test("usage-invalid and unknown-change refusals are their own enforcement", (t) => {
+  const fixture = project(t);
+  for (const id of ["a", "b", "c"])
+    fixture.change(id, {}, { operations: [
+      { status: "blocked", blocker: { code: "authority-required",
+        reason: "quality baseline does not support --change supported: --decision-ref <value>" } },
+      { status: "blocked", blocker: { code: "unknown-change", reason: `unknown change '${id}'` } }
+    ] });
+  const value = lessons(fixture, 3);
+  assert.deepEqual(value.lessons.map((row) => [row.code, row.status]).sort(),
+    [["unknown-change", "enforced"], ["usage-invalid", "enforced"]]);
+  assert.match(value.lessons.find((row) => row.code === "usage-invalid").enforcedBy, /lists the supported flags/);
+  assert.equal(value.lessons.some((row) => row.code === "authority-required"), false);
+});
+
 test("regrouped unknown-change and unmatched history stay below the lesson floor", (t) => {
   const fixture = project(t);
   for (const id of ["a", "b"])
@@ -378,10 +393,11 @@ test("regrouped unknown-change and unmatched history stay below the lesson floor
   assert.deepEqual(lessons(fixture, 3).lessons, []);
   const [lesson] = lessons(fixture, 2).lessons;
   assert.equal(lesson.code, "unknown-change");
-  assert.equal(lesson.status, "open");
+  // The refusal names change start for the draft: it is its own enforcement.
+  assert.equal(lesson.status, "enforced");
 });
 
-test("a recorded code other than the policy guard is never regrouped", (t) => {
+test("a recorded code other than the policy guard is regrouped only from a usage error", (t) => {
   const fixture = project(t);
   for (const id of ["a", "b", "c"])
     fixture.change(id, {}, { operations: [
