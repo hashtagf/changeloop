@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.12] - 2026-11-30
+
 ### Fixed
 
 - `harness reliability gaps` gets the 600-second limit of `apply conflict`, whose
@@ -2621,7 +2623,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.11...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.12...HEAD
+[3.7.12]: https://github.com/hashtagf/changeloop/compare/v3.7.11...v3.7.12
 [3.7.11]: https://github.com/hashtagf/changeloop/compare/v3.7.10...v3.7.11
 [3.7.10]: https://github.com/hashtagf/changeloop/compare/v3.7.9...v3.7.10
 [3.7.9]: https://github.com/hashtagf/changeloop/compare/v3.7.8...v3.7.9
