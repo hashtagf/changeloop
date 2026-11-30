@@ -11,6 +11,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- `openspec-native-workloads.test.mjs` is split at real statement boundaries
+  (the project-tracker workload alone is 669 lines of embedded app) into two
+  files around shared helpers, with the same 24 tests.
+
+### Changed
+
 - The fake Claude and Codex reviewer hosts of `configured-reviewer.test.mjs`
   move byte-identical into `fixtures/configured-reviewer-hosts.mjs`; the test
   drops under the 1000-line ceiling.

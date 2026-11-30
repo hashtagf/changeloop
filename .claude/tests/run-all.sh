@@ -357,7 +357,7 @@ scenario placement|node --test "$ROOT/.claude/harness/tests/scenario-placement.t
 plain-language proposals|node --test "$ROOT/.claude/harness/tests/plain-language.test.mjs"
 completeness checklist|node --test "$ROOT/.claude/harness/tests/completeness-checklist.test.mjs"
 ten-repository platform lanes|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-platform-workloads.test.mjs"
-benchmark workload oracles|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-workloads.test.mjs"
+benchmark workload oracles|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-workloads.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-workloads-2.test.mjs"
 agent eval tooling|node --test "$HERE/evals/evals.test.mjs"
 agent evals|node "$HERE/evals/run-evals.mjs"
 !openspec native benchmark|node --test --test-concurrency=1 "$ROOT/.claude/tests/bench/tests/openspec-native-scorecard.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-runner.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-runner-2.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-lab.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-lifecycle.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-aggregate.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-release-report.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-cost.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-time-gate.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-pi-host.test.mjs"

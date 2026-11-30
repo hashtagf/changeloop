@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "763a5a599fb83c1ae4fcf7adc39beadb4c24ab88",
-  "workspaceDigest": "sha256:c3a153bf24ab3a94a53ce9e342e78a9978ac37d377ba320fe1bfc22f30566c19",
+  "repositoryCommit": "074f8ed05b58164fcce34138366ed9c6898980d9",
+  "workspaceDigest": "sha256:86c9a1b3e8c56f53e7feaf1e19bf25cd42debcbe7eda40dd92a6109f1d884c7b",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -16,12 +16,6 @@
       "rule": "file-size",
       "message": "2281 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 2281
-    },
-    {
-      "path": ".claude/tests/bench/tests/openspec-native-workloads.test.mjs",
-      "rule": "file-size",
-      "message": "1368 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1368
     }
   ]
 }

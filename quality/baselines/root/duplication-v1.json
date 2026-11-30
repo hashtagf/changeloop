@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "763a5a599fb83c1ae4fcf7adc39beadb4c24ab88",
-  "workspaceDigest": "sha256:163d7a9249ae8ded28bbf92a4ac81ac4d63d22dc8085ca0dc88b91b04057cf00",
+  "repositoryCommit": "074f8ed05b58164fcce34138366ed9c6898980d9",
+  "workspaceDigest": "sha256:c6812f37b64e16f02e1d6f5963620aed997401ea5d0e5a136ffedda6b8f1ae5d",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -1668,10 +1668,10 @@
       "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:82; extract the shared code"
     },
     {
-      "path": ".claude/tests/bench/tests/openspec-native-workloads.test.mjs",
+      "path": ".claude/tests/bench/tests/openspec-native-workloads-2.test.mjs",
       "rule": "duplication/block",
-      "line": 1150,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-workloads.test.mjs:1139; extract the shared code"
+      "line": 553,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-workloads-2.test.mjs:542; extract the shared code"
     },
     {
       "path": ".claude/tests/docs/run-doc-consistency.sh",
