@@ -2,6 +2,13 @@ import { existsSync } from "node:fs";
 import { delimiter, isAbsolute, join, resolve } from "node:path";
 import { APPROVAL_ROLES } from "../contracts/scratch-router.mjs";
 
+// The first boolean execution option that is not a boolean, as a message.
+function executionFlagIssue(execution) {
+  const field = ["budgetWatchdog", "parallelSharedWorkspace"]
+    .find((name) => typeof (execution[name] ?? false) !== "boolean");
+  return field ? `foundation.json execution.${field} must be boolean` : null;
+}
+
 const DEFAULT_POLICY = {
   version: 1,
   execution: {
@@ -14,6 +21,8 @@ const DEFAULT_POLICY = {
     maxContinuationWindows: 3,
     planSummaryBytes: 4096,
     leaseMinutes: 45,
+    // Opt-in: path-scoped tasks of one repository may hold leases at once.
+    parallelSharedWorkspace: false,
     // Opt-in: when false, usage is still recorded for metrics but packets
     // carry no spend-mode directives or limits.
     budgetWatchdog: false
@@ -256,8 +265,8 @@ export function createRuntimeEnvironment({
     validatePacketPolicy(policy);
     validateBudgetPolicy(policy);
     validateExecutionLimits(policy);
-    if (typeof policy.execution.budgetWatchdog !== "boolean")
-      fail("foundation.json execution.budgetWatchdog must be boolean");
+    const flagIssue = executionFlagIssue(policy.execution);
+    if (flagIssue) fail(flagIssue);
   }
 
   function validateWorkflowPolicy(policy) {

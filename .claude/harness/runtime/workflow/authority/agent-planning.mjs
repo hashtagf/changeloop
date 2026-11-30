@@ -281,6 +281,16 @@ export function repositoryConflictRows(other, wanted, held, overlap) {
   return conflicts;
 }
 
+// A path-scoped task shares its repository's workspace with other path-scoped
+// tasks only when the project opted in (`sharesWorkspace`); otherwise the
+// workspace is one resource and its tasks run one at a time.
+export function applyWorkspaceScope(task, selectedPolicy) {
+  task.sharesWorkspace = selectedPolicy?.execution?.parallelSharedWorkspace === true &&
+    !task.leaseKeys.some((key) => key.startsWith("repo:"));
+  if (!task.sharesWorkspace)
+    task.resources = [...new Set([`workspace:${task.repository}`, ...task.resources])].sort();
+}
+
 export function enrichAgentTasks(context, id, allTasks, repositories, selectedPolicy) {
   const repositoryMap = new Map(repositories.map((repository) => [repository.id, repository]));
   const tasks = allTasks.filter((task) => !task.done);
@@ -302,8 +312,8 @@ export function enrichAgentTasks(context, id, allTasks, repositories, selectedPo
           candidate.repository === dependencyRepository))
           if (!task.dependsOn.includes(dependencyTask.id))
             task.dependsOn.push(dependencyTask.id);
-    task.resources = [...new Set([`workspace:${task.repository}`, ...task.resources])].sort();
     task.leaseKeys = conflictKeysForTask(task);
+    applyWorkspaceScope(task, selectedPolicy);
     task.model = context.modelForTask(id, task, selectedPolicy);
     task.packetCommand = `cloop packet ${id} --task ${task.id}`;
   }

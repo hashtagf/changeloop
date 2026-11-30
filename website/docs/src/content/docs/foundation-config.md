@@ -125,6 +125,7 @@ Re-run readiness and Prove rather than editing receipts.
 | `maxContinuationWindows` | Integer `1..20` | Bound separately approved continuation windows without forcing unfinished in-scope work into another Change |
 | `planSummaryBytes` | Integer `1024..16384` | Bound the compact plan handed between phases |
 | `leaseMinutes` | Number `1..1440` | Allow longer workspaces for slow builds or shorten stale-worker recovery |
+| `parallelSharedWorkspace` | Boolean (default `false`) | Opt-in: tasks of one repository whose `[paths:]` are specific and do not overlap are planned into one wave and hold leases at once; a release leaves files inside a concurrent task's scope to that task. Repository-wide tasks and overlapping paths still run one at a time, and Prove still checks the whole workspace |
 
 At 85% of a budget, Change Loop enters completion-only mode. The first time a
 change reaches 100%, the harness opens one more same-size window by itself and

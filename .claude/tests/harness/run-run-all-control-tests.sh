@@ -114,12 +114,12 @@ grep -q 'openspec native benchmark' "$WORK/missing-dependencies-list.out" || {
 # A suite run alone from an agent shell must not inherit the host session's
 # project, identity, or guardrail mode; the shared assertion library drops
 # them and keeps runner controls.
-host_env="$(CLAUDE_PROJECT_DIR=/host CLAUDE_FOUNDATION_PROJECT=/host \
+host_env="$(CLAUDE_PROJECT_DIR=/host CLAUDE_FOUNDATION_PROJECT=/host PI_SESSION_FILE=/host/session.jsonl \
   FOUNDATION_HOST=pi FOUNDATION_SESSION_ID=host FOUNDATION_GUARDRAIL_MODE=block \
   FOUNDATION_MAIN_IDENTITY=pi-main-session FOUNDATION_HOST_COMMAND=build \
   FOUNDATION_MULTI_REPOSITORY_SHARD=profile \
   sh -c '. "$1"; env' sh "$HERE/../lib/assert.sh")"
-if printf '%s\n' "$host_env" | grep -E '^(CLAUDE_PROJECT_DIR|CLAUDE_FOUNDATION_PROJECT|FOUNDATION_(HOST|SESSION_ID|GUARDRAIL_MODE|MAIN_IDENTITY|HOST_COMMAND))='; then
+if printf '%s\n' "$host_env" | grep -E '^(CLAUDE_PROJECT_DIR|CLAUDE_FOUNDATION_PROJECT|PI_SESSION_FILE|FOUNDATION_(HOST|SESSION_ID|GUARDRAIL_MODE|MAIN_IDENTITY|HOST_COMMAND))='; then
   echo "FAIL: the shared test library kept host session variables"; exit 1
 fi
 printf '%s\n' "$host_env" | grep -qx 'FOUNDATION_MULTI_REPOSITORY_SHARD=profile' || {
@@ -161,6 +161,19 @@ for label in 'probes readiness' 'own fake cli'; do
   grep -qFx "✓ $label" "$WORK/model-guard.out" || {
     echo "FAIL: the guard failed legitimate suite: $label"; cat "$WORK/model-guard.out"; exit 1; }
 done
+
+# A suite run by run-all never sees the live Pi session (telemetry sync would
+# import its newest entries into fixtures while the user keeps typing).
+isolated="$WORK/pi-isolation"
+mkdir -p "$isolated/.claude/tests"
+awk '
+  /^  cat <<.TABLE.$/ { print; print "no pi session|test -z \"${PI_SESSION_FILE:-}\""; skip = 1; next }
+  skip && /^TABLE$/ { skip = 0 }
+  !skip { print }
+' "$RUN_ALL" > "$isolated/.claude/tests/run-all.sh"
+git -C "$isolated" init -q
+PI_SESSION_FILE=/host/session.jsonl sh "$isolated/.claude/tests/run-all.sh" > "$WORK/pi-isolation.out" 2>&1 || {
+  echo "FAIL: a suite run by run-all saw PI_SESSION_FILE"; cat "$WORK/pi-isolation.out"; exit 1; }
 
 # The watchdog's limits and its timeout reporting are checked as structured
 # node:test cases, which is also the report Prove reads from this script.

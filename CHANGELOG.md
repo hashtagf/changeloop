@@ -9,6 +9,24 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- `run-all.sh` and the shared test library clear `PI_SESSION_FILE`. Since Pi
+  sessions became a telemetry source, a default gate run from a Pi session that
+  kept writing imported the live session into fixtures (telemetry suites saw
+  2383 tokens where they expected 162).
+- The `shop-ops-modules` oracle judges delivered tests by behavior (they pass on
+  the delivered code and fail on the seed's `src/`) instead of counting files,
+  and its nested `node --test` runs no longer inherit the runner's marker.
+
+### Added
+
+- Opt-in `execution.parallelSharedWorkspace`: tasks of one repository with
+  specific, non-overlapping `[paths:]` are planned into one wave and may hold
+  leases at once, and a release leaves files inside a concurrent task's scope
+  to that task. Off by default; repository-wide or overlapping tasks still run
+  one at a time and Prove still checks the whole workspace.
+
 ### Changed
 
 - When work lands in the root workspace but every task targets a child

@@ -358,6 +358,89 @@
       "baseline": null
     },
     {
+      "id": "shop-ops-modules",
+      "status": "ready",
+      "execution": "paid",
+      "workload": "brownfield-feature",
+      "stack": "node-commonjs",
+      "size": "small",
+      "fixture": ".claude/tests/bench/tasks/48-shop-ops-modules/seed",
+      "fixture_digest": "sha256:ef69e00977cb3f69ec9450b3791b078d5c6b9a644fbb3441130efceca17b3e91",
+      "prompt": "/dev add volume pricing and shipping zones as specified in SPEC.md, with tests",
+      "host": "claude-code",
+      "risk": "medium",
+      "project_command": "node --test",
+      "clean_install_command": "npm install --ignore-scripts",
+      "critical_case_ids": [
+        "CASE_VOLUME_TIERS",
+        "CASE_VOLUME_ROUNDING",
+        "CASE_VOLUME_INVALID",
+        "CASE_LINE_TOTAL",
+        "CASE_SHIPPING_STEPS",
+        "CASE_SHIPPING_FREE_ZERO",
+        "CASE_SHIPPING_INVALID",
+        "CASE_QUOTE",
+        "CASE_DOCS_RULE",
+        "CASE_SEED_TESTS",
+        "CASE_TESTS_EXIST"
+      ],
+      "oracle": {
+        "required": true,
+        "path": ".claude/tests/bench/tasks/48-shop-ops-modules/oracle/run.sh"
+      },
+      "quality_required": true,
+      "budget": {
+        "wall_ms": 1800000,
+        "cost_usd": 4,
+        "model_requests": 150,
+        "tool_calls": 200
+      },
+      "expected_terminal": "completed",
+      "baseline": null
+    },
+    {
+      "id": "shop-ops-modules-parallel",
+      "status": "ready",
+      "execution": "paid",
+      "workload": "brownfield-feature",
+      "stack": "node-commonjs",
+      "size": "small",
+      "fixture": ".claude/tests/bench/tasks/48-shop-ops-modules/seed",
+      "fixture_digest": "sha256:ef69e00977cb3f69ec9450b3791b078d5c6b9a644fbb3441130efceca17b3e91",
+      "foundation_overrides": { "execution": { "parallelSharedWorkspace": true } },
+      "prompt": "/dev add volume pricing and shipping zones as specified in SPEC.md, with tests",
+      "host": "claude-code",
+      "risk": "medium",
+      "project_command": "node --test",
+      "clean_install_command": "npm install --ignore-scripts",
+      "critical_case_ids": [
+        "CASE_VOLUME_TIERS",
+        "CASE_VOLUME_ROUNDING",
+        "CASE_VOLUME_INVALID",
+        "CASE_LINE_TOTAL",
+        "CASE_SHIPPING_STEPS",
+        "CASE_SHIPPING_FREE_ZERO",
+        "CASE_SHIPPING_INVALID",
+        "CASE_QUOTE",
+        "CASE_DOCS_RULE",
+        "CASE_SEED_TESTS",
+        "CASE_TESTS_EXIST"
+      ],
+      "oracle": {
+        "required": true,
+        "path": ".claude/tests/bench/tasks/48-shop-ops-modules/oracle/run.sh"
+      },
+      "quality_required": true,
+      "budget": {
+        "wall_ms": 1800000,
+        "cost_usd": 4,
+        "model_requests": 150,
+        "tool_calls": 200
+      },
+      "expected_terminal": "completed",
+      "baseline": null
+    },
+    {
       "id": "project-tracker-api",
       "status": "ready",
       "execution": "paid",

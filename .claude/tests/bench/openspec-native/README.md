@@ -298,6 +298,17 @@ count wins over a synthetic zero result envelope. A zero-cost envelope paired
 with observed model work is treated as unavailable rather than as free usage;
 nonzero final-envelope cost from an interrupted run remains partial.
 
+## Lanes that exercise repair, lane reuse, and parallel tasks
+
+`shop-ops-modules` asks for two independent modules (volume pricing,
+shipping zones) in a seed whose quality configuration declares one test lane
+per module with `paths` and a JSDoc rule from `CONTRIBUTING.md` that the
+prompt does not mention, so a first proof often fails and a repair round
+follows. `shop-ops-modules-parallel` runs the same frozen seed with
+`foundation_overrides: { execution: { parallelSharedWorkspace: true } }`: a
+scenario's `foundation_overrides` are merged into the installed
+`foundation.json` one top-level section at a time before the host starts.
+
 ## A/B verdict between two harness versions
 
 `time-gate.mjs compare` reports medians; it cannot tell a real speedup from

@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "runner-pi-isolation-assert-sh",
+      "requirementKey": "runner-pi-isolation",
+      "scenario": "test library",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "runner-pi-isolation-run-all-sh-suite",
+      "requirementKey": "runner-pi-isolation",
+      "scenario": "run-all",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "shop-ops-tests-oracle-oracle",
+      "requirementKey": "shop-ops-tests-oracle",
+      "scenario": "test ในไฟล์เดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "shop-ops-tests-oracle-oracle-2",
+      "requirementKey": "shop-ops-tests-oracle",
+      "scenario": "test ที่ไม่ทดสอบของใหม่",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "sh .claude/tests/harness/run-run-all-control-tests.sh && node --test .claude/tests/bench/tests/openspec-native-shop-ops.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

@@ -168,9 +168,21 @@ function parseArgs(argv) {
   return flags;
 }
 
+// Scenario `foundation_overrides` merge into the installed foundation.json one
+// top-level section at a time, so one seed runs with an option on and off.
+export function applyFoundationOverrides(project, overrides) {
+  if (!overrides || typeof overrides !== "object") return;
+  const path = join(project, "foundation.json");
+  const config = JSON.parse(readFileSync(path, "utf8"));
+  for (const [section, values] of Object.entries(overrides))
+    config[section] = values && typeof values === "object" && !Array.isArray(values)
+      ? { ...(config[section] || {}), ...values } : values;
+  writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
+}
+
 export function prepareLabProject({ fixture, installer = join(ROOT, "install.sh"),
   tempParent = tmpdir(), projectCommand = null, repositoryCatalog = null,
-  openspecHistory = null }) {
+  openspecHistory = null, foundationOverrides = null }) {
   const source = resolve(fixture);
   if (!existsSync(source) || !statSync(source).isDirectory())
     throw new Error(`fixture seed does not exist: ${source}`);
@@ -181,7 +193,7 @@ export function prepareLabProject({ fixture, installer = join(ROOT, "install.sh"
   if (openspecHistory) cpSync(resolve(openspecHistory), join(project, "openspec"),
     { recursive: true });
   const installed = commandResult(installer, [project, "--yes"], ROOT);
-  try { requireSuccess(installed, "Foundation install"); }
+  try { requireSuccess(installed, "Foundation install"); applyFoundationOverrides(project, foundationOverrides); }
   catch (error) { rmSync(project, { recursive: true, force: true }); throw error; }
   // Keep topology out of the frozen product seed: the direct baseline must
   // not acquire OpenSpec or harness configuration. JSON is valid YAML.
@@ -423,7 +435,7 @@ export function runScenarioLab({ matrixPath, scenarioId, outputRoot = DEFAULT_RE
       : prepareLabProject({
           fixture: resolve(ROOT, plan.fixture), installer, tempParent,
           projectCommand: scenario.project_command,
-          repositoryCatalog: scenario.repository_catalog,
+          repositoryCatalog: scenario.repository_catalog, foundationOverrides: scenario.foundation_overrides,
           openspecHistory: plan.openspecHistory ? resolve(ROOT, plan.openspecHistory) : null
         });
   let onboarding = null;

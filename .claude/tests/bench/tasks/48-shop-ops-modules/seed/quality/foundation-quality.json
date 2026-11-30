@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "policy": {
+    "version": 1,
+    "mode": "report",
+    "enforcement": "changed-code-ratchet",
+    "authority": "evidence-only",
+    "coverage": {
+      "unitChangedMinimum": 80,
+      "integrationChangedMinimum": 70,
+      "criticalJourneyMinimum": 50
+    },
+    "complexity": {
+      "warning": 11,
+      "refactor": 21,
+      "maximumChanged": 30
+    },
+    "crap": {
+      "warning": 20,
+      "maximumNew": 30,
+      "rejectRegression": true
+    },
+    "mutation": {
+      "rejectScoreRegression": true,
+      "rejectNewNoCoverage": true,
+      "changedCodeTarget": 70,
+      "semanticKillRate": 100
+    },
+    "findings": {
+      "fileSizeCeiling": 1000
+    },
+    "unsupportedCapability": {
+      "default": "report",
+      "neverAssumePass": true,
+      "neverAssumeZero": true
+    },
+    "remediation": {
+      "mode": "changed-code-only",
+      "allowBehaviorPreservingRefactor": true,
+      "allowPublicContractChange": false,
+      "allowCrossRepositoryExpansion": false
+    },
+    "risks": {
+      "low": {
+        "crapRequired": false,
+        "requireCompensatingEvidence": false
+      },
+      "medium": {
+        "crapRequired": false,
+        "requireCompensatingEvidence": true
+      },
+      "high": {
+        "crapRequired": true,
+        "requireCompensatingEvidence": true
+      }
+    }
+  },
+  "repositories": [
+    {
+      "id": "root",
+      "profiles": [
+        "application-js-ts"
+      ],
+      "include": [
+        "**/*"
+      ],
+      "exclude": [
+        "**/node_modules/**",
+        "**/vendor/**",
+        "**/.git/**",
+        "**/.foundation/**",
+        "**/.claude/**",
+        "**/dist/**",
+        "**/build/**"
+      ],
+      "providers": {
+        "test:pricing": {
+          "kind": "command",
+          "command": [
+            "node",
+            "--test",
+            "test/pricing/"
+          ],
+          "isolation": "read-only",
+          "paths": [
+            "src/pricing/**",
+            "test/pricing/**"
+          ]
+        },
+        "test:shipping": {
+          "kind": "command",
+          "command": [
+            "node",
+            "--test",
+            "test/shipping/"
+          ],
+          "isolation": "read-only",
+          "paths": [
+            "src/shipping/**",
+            "test/shipping/**"
+          ]
+        },
+        "lint:docs": {
+          "kind": "command",
+          "command": [
+            "node",
+            "scripts/doc-check.mjs"
+          ],
+          "isolation": "read-only"
+        }
+      }
+    }
+  ],
+  "exceptions": []
+}

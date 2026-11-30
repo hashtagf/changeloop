@@ -16,7 +16,7 @@ failures=0
 # (run-all.sh clears these too) would otherwise point fixture runtime and hook
 # calls at the caller's project and policy. Suites that need one set it inline
 # on the command under test; runner controls (FOUNDATION_TEST_*, shards) stay.
-unset CLAUDE_PROJECT_DIR CLAUDE_FOUNDATION_PROJECT \
+unset CLAUDE_PROJECT_DIR CLAUDE_FOUNDATION_PROJECT PI_SESSION_FILE \
   FOUNDATION_HOST FOUNDATION_HOST_COMMAND FOUNDATION_HOST_ARGUMENTS \
   FOUNDATION_SESSION_ID FOUNDATION_MAIN_IDENTITY FOUNDATION_GUARDRAIL_MODE \
   FOUNDATION_MODEL_ID FOUNDATION_MAIN_PROVIDER_FAMILY \

@@ -36,7 +36,8 @@ for _host_var in $(env | sed -n 's/^\(FOUNDATION_[A-Z0-9_]*\)=.*/\1/p'); do
     *) unset "$_host_var" ;;
   esac
 done
-unset CLAUDE_FOUNDATION_PROJECT CLAUDE_PROJECT_DIR _host_var
+# PI_SESSION_FILE names the live Pi session, which telemetry sync would import.
+unset CLAUDE_FOUNDATION_PROJECT CLAUDE_PROJECT_DIR PI_SESSION_FILE _host_var
 
 # Selection has two deterministic tiers. No flag runs the fast local gate:
 # every row except SLOW, exclusive, and RELEASE_ONLY rows (`--quick` is the
@@ -249,7 +250,7 @@ review closure helpers|node --test "$ROOT/.claude/harness/tests/review-closure-h
 review dispatch helpers|node --test "$ROOT/.claude/harness/tests/review-dispatch-helpers.test.mjs"
 review history recovery|node --test "$ROOT/.claude/harness/tests/review-history-recovery.test.mjs"
 agent repository conflicts|node --test "$ROOT/.claude/harness/tests/agent-repository-conflicts.test.mjs"
-lease acquisition helpers|node --test "$ROOT/.claude/harness/tests/lease-acquisition-helpers.test.mjs"
+lease acquisition helpers|node --test "$ROOT/.claude/harness/tests/lease-acquisition-helpers.test.mjs" "$ROOT/.claude/harness/tests/parallel-shared-workspace.test.mjs"
 required providers|node --test "$ROOT/.claude/harness/tests/required-providers.test.mjs"
 instruction recorder|node --test "$ROOT/.claude/harness/tests/instruction-recorder.test.mjs"
 land journal recovery helpers|node --test "$ROOT/.claude/harness/tests/land-journal-recovery-helpers.test.mjs"
@@ -357,7 +358,7 @@ scenario placement|node --test "$ROOT/.claude/harness/tests/scenario-placement.t
 plain-language proposals|node --test "$ROOT/.claude/harness/tests/plain-language.test.mjs"
 completeness checklist|node --test "$ROOT/.claude/harness/tests/completeness-checklist.test.mjs"
 ten-repository platform lanes|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-platform-workloads.test.mjs"
-benchmark workload oracles|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-workloads.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-workloads-2.test.mjs"
+benchmark workload oracles|node --test "$ROOT/.claude/tests/bench/tests/openspec-native-workloads.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-workloads-2.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-shop-ops.test.mjs"
 agent eval tooling|node --test "$HERE/evals/evals.test.mjs"
 agent evals|node "$HERE/evals/run-evals.mjs"
 !openspec native benchmark|node --test --test-concurrency=1 "$ROOT/.claude/tests/bench/tests/openspec-native-scorecard.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-runner.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-runner-2.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-lab.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-lifecycle.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-aggregate.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-release-report.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-cost.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-time-gate.test.mjs" "$ROOT/.claude/tests/bench/tests/openspec-native-pi-host.test.mjs"

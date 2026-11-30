@@ -121,6 +121,7 @@ independent หรือ diverse receipt จะบันทึก `independence-
 | `maxContinuationWindows` | จำนวนเต็ม `1..20` | จำกัดจำนวน continuation window ที่ operator อนุมัติแยกกัน โดยไม่บังคับงานเดิมที่ยังค้างให้แตกเป็น Change ใหม่ |
 | `planSummaryBytes` | จำนวนเต็ม `1024..16384` | จำกัด plan แบบย่อที่ส่งต่อระหว่าง phase |
 | `leaseMinutes` | ตัวเลข `1..1440` | เพิ่มสำหรับ build ช้า หรือลดเพื่อคืนงานจาก worker ที่ค้างเร็วขึ้น |
+| `parallelSharedWorkspace` | Boolean (default `false`) | เปิดเอง: task ใน repository เดียวที่ `[paths:]` เจาะจงและไม่ทับกันจะอยู่ในรอบเดียวกันและถือ lease พร้อมกันได้ ตอน release ไฟล์ที่อยู่ในขอบเขตของ task ที่ทำพร้อมกันจะนับเป็นของ task นั้น task ที่ครอบทั้ง repo หรือ paths ทับกันยังทำทีละตัว และ Prove ยังตรวจทั้ง workspace |
 
 เมื่อใช้ budget ถึง 85% Change Loop จะเข้า completion-only mode และหยุดงาน
 สำรวจหรือ refactor ที่ไม่จำเป็น เมื่อ change ถึง 100% ครั้งแรก

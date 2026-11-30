@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "parallel-plan-agents-plan",
+      "requirementKey": "parallel-plan",
+      "scenario": "เปิดใช้",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "parallel-plan-agents-plan-2",
+      "requirementKey": "parallel-plan",
+      "scenario": "ค่าเริ่มต้น",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "parallel-plan-agents-plan-3",
+      "requirementKey": "parallel-plan",
+      "scenario": "paths ทับกัน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "parallel-lease-acquire",
+      "requirementKey": "parallel-lease",
+      "scenario": "lease พร้อมกัน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "parallel-lease-t001-release",
+      "requirementKey": "parallel-lease",
+      "scenario": "release ข้างเคียง",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "parallel-lease-t002-acquire",
+      "requirementKey": "parallel-lease",
+      "scenario": "workspace ทั้งก้อน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/parallel-shared-workspace.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

@@ -102,10 +102,7 @@ export function leaseAcquisitionRequest(context, id, taskId, flags) {
   const expiresAt = new Date(context.nowMs() + durationMs).toISOString();
   // Also enforce the planner's shared-workspace serialization for callers of
   // the compatibility acquire primitive. Different changes have isolated roots.
-  const keys = [...new Set([
-    ...(task.leaseKeys || task.resources || []),
-    `resource:lease-workspace:${id}:${task.repository || "root"}`
-  ])].sort();
+  const keys = taskLeaseKeys(id, task);
   const taskLeasePath = join(context.leases, "tasks", id, `${task.id}.json`);
   const prior = context.exists(taskLeasePath)
     ? context.readJson(taskLeasePath, {}) : {};
@@ -116,8 +113,7 @@ export function acquireLeaseUnderLock(context) {
   const {
     id, task, owner, keys, prior, plan, expiresAt, taskLeasePath
   } = context;
-  const occupied = (context.workspaceLeases?.() || []).find((lease) =>
-    lease.taskId !== task.id && (lease.repository || "root") === (task.repository || "root"));
+  const occupied = workspaceOccupant(context.workspaceLeases?.() || [], task, keys);
   if (occupied)
     throw leaseWaitError(`workspace '${task.repository || "root"}' conflicts with active task '${occupied.taskId}'`,
       { changeId: occupied.changeId || id, taskId: occupied.taskId,
@@ -271,6 +267,36 @@ export function leaseReleaseIdentity(context, id, taskId, flags) {
   return { absent: false, owner, index, taskLease, force };
 }
 
+// A task that holds its workspace (the default) excludes every other task
+// there; one that shares it (parallelSharedWorkspace) conflicts only by scope.
+export function taskLeaseKeys(id, task) {
+  return [...new Set([
+    ...(task.leaseKeys || task.resources || []),
+    ...(task.sharesWorkspace ? [] : [`resource:lease-workspace:${id}:${task.repository || "root"}`])
+  ])].sort();
+}
+
+// The live lease of the same workspace this acquisition must wait for, if any.
+export function workspaceOccupant(leases, task, keys) {
+  const exclusive = keys.some((key) => key.startsWith("resource:lease-workspace:"));
+  return leases.find((lease) => lease.taskId !== task.id &&
+    (lease.repository || "root") === (task.repository || "root") &&
+    (exclusive || leaseHoldsWorkspace(lease)));
+}
+
+// A changed path inside a concurrent workspace-sharing task's scope is that
+// task's work; Prove checks the whole workspace either way.
+function concurrentTaskWrite(taskLease, owning) {
+  return owning.length > 0 && !leaseHoldsWorkspace(taskLease) && owning.every((lease) =>
+    !leaseHoldsWorkspace(lease) && (lease.repository || "root") === (taskLease.repository || "root"));
+}
+
+// Leases granted before path-scoped sharing always held their workspace.
+export function leaseHoldsWorkspace(lease) {
+  return !Array.isArray(lease?.resources) ||
+    lease.resources.some((key) => String(key).startsWith("resource:lease-workspace:"));
+}
+
 export function leaseAuthorityIsStale(plan, taskLease) {
   return plan.graphRevision !== taskLease.graphRevision ||
     plan.graphIdentity !== taskLease.graphIdentity ||
@@ -293,26 +319,33 @@ export function observedLeaseWrites(context, id, taskLease, force) {
     if (baseline.get(path) !== current.get(path)) observedWrites.push(path);
   observedWrites.sort();
   const allowed = taskLease.paths || [];
-  if (allowed.length) {
-    // `[paths:]` is bookkeeping, so a write outside it is accepted and Prove
-    // records it into the change surface. What still refuses is a write inside
-    // another live task's scope: that is the concurrent-task conflict leases
-    // exist to prevent.
-    const others = (context.workspaceLeases?.() || []).filter((lease) =>
-      lease.taskId !== taskLease.taskId && (lease.paths || []).length);
-    const contested = [];
-    for (const path of observedWrites) {
-      if (leasePathIsAllowed(path, allowed)) continue;
-      const owners = others.filter((lease) => leasePathIsAllowed(path, lease.paths))
-        .map((lease) => lease.taskId);
-      if (owners.length) contested.push(`${path} (owned by ${[...new Set(owners)].join(", ")})`);
-    }
-    if (contested.length)
-      context.fail(`task '${taskLease.taskId}' changed outside granted scope: ${contested.join(", ")}; result and proof were not accepted. ` +
-        `These paths belong to the named active task; revert them, then release again ` +
-        "(the lease is still held, so no re-acquire is needed)");
+  if (!allowed.length) return observedWrites;
+  const { kept, contested } = scopedLeaseWrites(taskLease, observedWrites, context.workspaceLeases?.() || []);
+  if (contested.length)
+    context.fail(`task '${taskLease.taskId}' changed outside granted scope: ${contested.join(", ")}; result and proof were not accepted. ` +
+      `These paths belong to the named active task; revert them, then release again ` +
+      "(the lease is still held, so no re-acquire is needed)");
+  return kept;
+}
+
+// `[paths:]` is bookkeeping, so a write outside it is accepted and Prove
+// records it into the change surface. What still refuses is a write inside
+// another live task's scope: that is the concurrent-task conflict leases exist
+// to prevent, unless both tasks share the workspace and the write is the
+// other task's own work.
+function scopedLeaseWrites(taskLease, observedWrites, leases) {
+  const allowed = taskLease.paths || [];
+  const others = leases.filter((lease) => lease.taskId !== taskLease.taskId && (lease.paths || []).length);
+  const kept = [];
+  const contested = [];
+  for (const path of observedWrites) {
+    const owning = leasePathIsAllowed(path, allowed) ? []
+      : others.filter((lease) => leasePathIsAllowed(path, lease.paths));
+    if (concurrentTaskWrite(taskLease, owning)) continue;
+    kept.push(path);
+    if (owning.length) contested.push(`${path} (owned by ${[...new Set(owning.map((lease) => lease.taskId))].join(", ")})`);
   }
-  return observedWrites;
+  return { kept, contested };
 }
 
 export function releaseLeaseUnderLock(context) {
