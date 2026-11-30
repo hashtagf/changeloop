@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "64bccf87792eeaaa6e978d3064dc8573f9afa153",
-  "workspaceDigest": "sha256:fc997727eb85f67eaa001e5266a02bbf0f79aa9dc8c0a6de3ef683e647ab7316",
+  "repositoryCommit": "763a5a599fb83c1ae4fcf7adc39beadb4c24ab88",
+  "workspaceDigest": "sha256:163d7a9249ae8ded28bbf92a4ac81ac4d63d22dc8085ca0dc88b91b04057cf00",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -446,8 +446,8 @@
     {
       "path": ".claude/harness/tests/configured-reviewer.test.mjs",
       "rule": "duplication/block",
-      "line": 695,
-      "message": "at least 8 lines repeat .claude/harness/tests/configured-reviewer.test.mjs:675; extract the shared code"
+      "line": 616,
+      "message": "at least 8 lines repeat .claude/harness/tests/configured-reviewer.test.mjs:596; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/convergent-gate.test.mjs",
@@ -1610,62 +1610,62 @@
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner-2.test.mjs",
       "rule": "duplication/block",
-      "line": 109,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:67; extract the shared code"
+      "line": 118,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:76; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner-2.test.mjs",
       "rule": "duplication/block",
-      "line": 122,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:80; extract the shared code"
+      "line": 131,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:89; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner-2.test.mjs",
       "rule": "duplication/block",
-      "line": 353,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:75; extract the shared code"
+      "line": 362,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:84; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 220,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:183; extract the shared code"
+      "line": 230,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:193; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 526,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:500; extract the shared code"
+      "line": 536,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:510; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 535,
+      "line": 545,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:521; extract the shared code"
+    },
+    {
+      "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
+      "rule": "duplication/block",
+      "line": 566,
       "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:511; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 556,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:501; extract the shared code"
+      "line": 722,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:613; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 712,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner.test.mjs:603; extract the shared code"
+      "line": 738,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:114; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
       "rule": "duplication/block",
-      "line": 728,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:105; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/bench/tests/openspec-native-runner.test.mjs",
-      "rule": "duplication/block",
-      "line": 737,
-      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:73; extract the shared code"
+      "line": 747,
+      "message": "at least 8 lines repeat .claude/tests/bench/tests/openspec-native-runner-2.test.mjs:82; extract the shared code"
     },
     {
       "path": ".claude/tests/bench/tests/openspec-native-workloads.test.mjs",
@@ -2046,6 +2046,24 @@
       "message": "at least 8 lines repeat .claude/tests/harness/run-feedback-review-tests.sh:1; extract the shared code"
     },
     {
+      "path": ".claude/tests/harness/run-installer-host-tests.sh",
+      "rule": "duplication/block",
+      "line": 113,
+      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-host-tests.sh:72; extract the shared code"
+    },
+    {
+      "path": ".claude/tests/harness/run-installer-host-tests.sh",
+      "rule": "duplication/block",
+      "line": 319,
+      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-host-tests.sh:297; extract the shared code"
+    },
+    {
+      "path": ".claude/tests/harness/run-installer-host-tests.sh",
+      "rule": "duplication/block",
+      "line": 331,
+      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-host-tests.sh:297; extract the shared code"
+    },
+    {
       "path": ".claude/tests/harness/run-installer-tests.sh",
       "rule": "duplication/block",
       "line": 28,
@@ -2068,24 +2086,6 @@
       "rule": "duplication/block",
       "line": 698,
       "message": "at least 8 lines repeat .claude/tests/harness/run-installer-tests.sh:205; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/run-installer-tests.sh",
-      "rule": "duplication/block",
-      "line": 1066,
-      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-tests.sh:1025; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/run-installer-tests.sh",
-      "rule": "duplication/block",
-      "line": 1272,
-      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-tests.sh:1250; extract the shared code"
-    },
-    {
-      "path": ".claude/tests/harness/run-installer-tests.sh",
-      "rule": "duplication/block",
-      "line": 1284,
-      "message": "at least 8 lines repeat .claude/tests/harness/run-installer-tests.sh:1250; extract the shared code"
     },
     {
       "path": ".claude/tests/harness/run-land-carry-undo-tests.mjs",

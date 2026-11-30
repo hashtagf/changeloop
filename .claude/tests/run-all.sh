@@ -195,7 +195,7 @@ harness contracts (evidence waiver)|sh "$HERE/harness/run-harness-tests.sh" evid
 harness contracts (evidence service)|sh "$HERE/harness/run-harness-tests.sh" evidence-proof-b-service
 change loop seams|sh "$HERE/harness/run-changeloop-seam-tests.sh"
 feedback review|sh "$HERE/harness/run-feedback-review-tests.sh"
-installer smoke|sh "$HERE/harness/run-installer-tests.sh"
+installer smoke|sh "$HERE/harness/run-installer-tests.sh" && sh "$HERE/harness/run-installer-host-tests.sh"
 cli root resolution|node --test "$HERE/harness/run-cli-root-resolution-tests.mjs"
 runtime root pin|node --test "$ROOT/.claude/harness/tests/project-root-pin.test.mjs"
 host instruction contract|FOUNDATION_UPDATE_CHECK=0 node --test "$HERE/harness/run-host-instruction-tests.mjs"

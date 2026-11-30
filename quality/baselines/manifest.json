@@ -751,6 +751,44 @@
           "repositoryCommit": "73a252fc20e54531259eacd564b2b9ec6e3e66c8"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T08:59:58.574Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "installer tests split (file-size)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "763a5a599fb83c1ae4fcf7adc39beadb4c24ab88"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-30T09:00:00.186Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "installer tests split (duplication)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "763a5a599fb83c1ae4fcf7adc39beadb4c24ab88"
+        }
+      ]
     }
   ]
 }

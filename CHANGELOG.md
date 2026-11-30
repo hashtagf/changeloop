@@ -14,6 +14,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - The fake Claude and Codex reviewer hosts of `configured-reviewer.test.mjs`
   move byte-identical into `fixtures/configured-reviewer-hosts.mjs`; the test
   drops under the 1000-line ceiling.
+- The installer smoke suite's host-adapter and allowlist-upgrade half moves
+  into `run-installer-host-tests.sh` (335 + 101 = the same 436 assertions);
+  one fewer file is over the 1000-line ceiling.
 
 ### Changed
 
