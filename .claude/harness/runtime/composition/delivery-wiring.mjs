@@ -28,6 +28,7 @@ import { spawnSync } from "node:child_process";
 import { transactionJournals as readTransactionJournals } from "../workflow/transaction/land-journal.mjs";
 import { relatedFiles } from "../quality/related-files.mjs";
 import { withPriorFailures } from "../observability/repair-memory.mjs";
+import { withInvariantGaps } from "../quality/invariant-gaps.mjs";
 
 export function composeDeliveryRuntimes({
   ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS, foundationPolicy,
@@ -156,7 +157,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, relatedFiles: withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT }),
+    approvalPackageLink, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({

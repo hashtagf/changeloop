@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "envelope-gaps-task-src-wallet-pay-ts",
+      "requirementKey": "envelope-gaps",
+      "scenario": "แตะไฟล์ใน domain ที่ขาด",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "envelope-gaps-task-domain",
+      "requirementKey": "envelope-gaps",
+      "scenario": "มี property test แล้ว",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "envelope-gaps-envelope",
+      "requirementKey": "envelope-gaps",
+      "scenario": "ไฟล์นอก domain",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "envelope-gaps-envelope-2",
+      "requirementKey": "envelope-gaps",
+      "scenario": "feature map เสีย",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "library-hint-1",
+      "requirementKey": "library-hint",
+      "scenario": "node ที่ติดตั้งแล้ว",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "library-hint-2",
+      "requirementKey": "library-hint",
+      "scenario": "python ที่ยังไม่ติดตั้ง",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "library-hint-3",
+      "requirementKey": "library-hint",
+      "scenario": "ไม่รู้ ecosystem",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/invariant-gaps.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

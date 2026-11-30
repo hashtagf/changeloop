@@ -391,7 +391,15 @@ summary, at }`. Read them to avoid repeating a past mistake; they are advisory.
 codes failed AI reviews of archived changes raised most often in this project
 (`test-cannot-fail`, `silent-pass`, `missing-failure-path`, `data-integrity`,
 `scope-drift`), or the first three with `seen: 0` without history. Verify each
-on your work before resuming to Prove; nothing checks the answer. A session Build EDIT may also
+on your work before resuming to Prove; nothing checks the answer.
+`invariantGaps` lists at most 3 `{ invariant, statement, tests, library }`:
+invariants in `openspec/feature-map.json` whose domain `paths` match a task
+file and that no property-based test checks yet; `library` is `{ name,
+installed }` for the workspace's ecosystem (fast-check, hypothesis,
+pgregory.net/rapid, proptest, jqwik) or null. When the task's paths allow,
+test the rule over generated inputs and name that test in the invariant's
+`tests`; it is advisory and never widens scope. `invariantGapsStatus` says why
+an unreadable map gave none. A session Build EDIT may also
 carry optional `skills`: at most four skill names chosen only from the change's
 work types, risk signals, and security triggers (never prose), limited to skills
 installed under `.claude/skills/`, with a matching load instruction as the

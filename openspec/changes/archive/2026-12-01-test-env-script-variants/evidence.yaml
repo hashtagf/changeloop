@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "env-variants-test-environment",
+      "requirementKey": "env-variants",
+      "scenario": "script มีคำต่อท้าย",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "env-variants-test-environment-2",
+      "requirementKey": "env-variants",
+      "scenario": "Supabase local",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "env-variants-test-environment-3",
+      "requirementKey": "env-variants",
+      "scenario": "ชื่อใกล้เคียงแต่ไม่ใช่",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/verification-properties.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

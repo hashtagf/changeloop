@@ -471,7 +471,7 @@ export const CRITERIA = Object.freeze([
     id: "test-environment", layer: "verification", label: "A reproducible test environment starts on demand",
     evaluate: ({ environment }) => environment === undefined ? { status: "unmeasured", detail: "test environment not read" }
       : environment ? { status: "met", detail: `${environment.source} (${environment.kind})` }
-        : { status: "unmet", detail: "no docker-compose.test.yml, testcontainers, devcontainer, or test:env script",
+        : { status: "unmet", detail: "no docker-compose.test.yml, testcontainers, devcontainer, supabase/config.toml, or test:env script",
           next: "add docker-compose.test.yml (or testcontainers) that starts the app's services with seeded test data, never production" }
   },
   {

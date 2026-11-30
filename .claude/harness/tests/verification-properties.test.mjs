@@ -29,6 +29,14 @@ test("a compose file, testcontainers, or a test:env script is a test environment
   assert.equal(row({ environment: { source: "docker-compose.test.yml", kind: "file" } }, "test-environment").status, "met");
 });
 
+test("a test:env script with :up or :start, or a Supabase local stack, is a test environment", (t) => {
+  assert.equal(testEnvironment(project(t, { "package.json": { scripts: { "test:env:up": "node scripts/test-env.mjs up" } } })).source,
+    "npm run test:env:up");
+  assert.equal(testEnvironment(project(t, { "package.json": { scripts: { "db:test:start": "x" } } })).source, "npm run db:test:start");
+  assert.equal(testEnvironment(project(t, { "supabase/config.toml": "project_id = \"x\"\n" })).source, "supabase/config.toml");
+  assert.equal(testEnvironment(project(t, { "package.json": { scripts: { "test:envx": "x", "test:env:down": "x" } } })), null);
+});
+
 test("no test environment is unmet with the next step", (t) => {
   assert.equal(testEnvironment(project(t, { "package.json": { name: "x" } })), null);
   const value = row({ environment: null }, "test-environment");

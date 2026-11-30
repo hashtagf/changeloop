@@ -67,7 +67,8 @@ export function journeyFacts(root, map) {
 }
 
 const ENVIRONMENT_FILES = ["docker-compose.test.yml", "docker-compose.test.yaml", "compose.test.yml", "compose.test.yaml",
-  "docker-compose.e2e.yml", "docker-compose.ci.yml", ".devcontainer/devcontainer.json", ".devcontainer.json"];
+  "docker-compose.e2e.yml", "docker-compose.ci.yml", ".devcontainer/devcontainer.json", ".devcontainer.json",
+  "supabase/config.toml"];
 
 // A named dev container lives at .devcontainer/<name>/devcontainer.json.
 function namedDevcontainer(root) {
@@ -77,7 +78,8 @@ function namedDevcontainer(root) {
   } catch { return null; }
 }
 const ENVIRONMENT_DEPENDENCY = /\b(?:testcontainers|@testcontainers\/[\w-]+|org\.testcontainers|github\.com\/testcontainers)\b/;
-const ENVIRONMENT_SCRIPTS = /^(?:test:env|test:up|env:test|db:test|test:db|services:up|e2e:up)$/;
+// A trailing :up or :start names the same script (test:env:up, db:test:start).
+const ENVIRONMENT_SCRIPTS = /^(?:test:env|test:up|env:test|db:test|test:db|services:up|e2e:up)(?::(?:up|start))?$/;
 
 // The first way the project starts a reproducible test environment, or null.
 export function testEnvironment(root) {

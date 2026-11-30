@@ -9,6 +9,21 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- EDIT and REPAIR envelopes list `invariantGaps`: at most three domain
+  invariants of the task's files (`openspec/feature-map.json` domain `paths`)
+  that no property-based test checks yet, with each statement, its current
+  tests, and the property library of the workspace's ecosystem (fast-check,
+  hypothesis, rapid, proptest, jqwik) and whether it is installed. Advisory:
+  property tests now grow through ordinary changes.
+
+### Fixed
+
+- `cloop quality readiness` counts a test-environment script with a trailing
+  `:up` or `:start` (`test:env:up`) and a Supabase local stack
+  (`supabase/config.toml`) as a reproducible test environment.
+
 ## [3.7.12] - 2026-11-30
 
 ### Fixed
