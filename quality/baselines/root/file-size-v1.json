@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14",
-  "workspaceDigest": "sha256:6d519a3b53f2b296cac717fe81eb41c36f2ab61e262e79aca838390a9a5dbc8f",
+  "repositoryCommit": "88677094fe5de4f355e3c36fdaa2d69048ff74c6",
+  "workspaceDigest": "sha256:2d55f33030083291083dfc003a277007244d12ef8d4f0816971920bf87814504",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -22,12 +22,6 @@
       "rule": "file-size",
       "message": "1519 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 1519
-    },
-    {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
-      "rule": "file-size",
-      "message": "3660 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 3660
     },
     {
       "path": ".claude/harness/tests/workflow-policy.test.mjs",

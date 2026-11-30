@@ -599,6 +599,44 @@
           "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T07:30:03.257Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "split semantic-draft tests into four files under 1000 lines",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "88677094fe5de4f355e3c36fdaa2d69048ff74c6"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-30T07:30:12.976Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "semantic-draft split moves its duplicates into the new files; total unchanged at 414",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "88677094fe5de4f355e3c36fdaa2d69048ff74c6"
+        }
+      ]
     }
   ]
 }

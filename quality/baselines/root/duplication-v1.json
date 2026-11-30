@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14",
-  "workspaceDigest": "sha256:8ba67be4ee0b65801a35c081ffed2a7f0edfd0c95e87b31f01fc1f26217aa31e",
+  "repositoryCommit": "88677094fe5de4f355e3c36fdaa2d69048ff74c6",
+  "workspaceDigest": "sha256:1430d6533d8b0ef08c97ba3c7a4d649a7ded279d68fea574651cb587818badf9",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -768,52 +768,52 @@
       "message": "at least 8 lines repeat .claude/harness/tests/npm-lockfile-auto-seam.test.mjs:57; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-2.test.mjs",
       "rule": "duplication/block",
-      "line": 877,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:42; extract the shared code"
+      "line": 676,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-2.test.mjs:573; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-2.test.mjs",
       "rule": "duplication/block",
-      "line": 1712,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:1609; extract the shared code"
+      "line": 711,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-2.test.mjs:608; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-2.test.mjs",
       "rule": "duplication/block",
-      "line": 1747,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:1644; extract the shared code"
+      "line": 728,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-2.test.mjs:625; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-3.test.mjs",
       "rule": "duplication/block",
-      "line": 1764,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:1661; extract the shared code"
+      "line": 180,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-3.test.mjs:165; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-3.test.mjs",
       "rule": "duplication/block",
-      "line": 2059,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:2044; extract the shared code"
+      "line": 212,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-3.test.mjs:48; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-3.test.mjs",
       "rule": "duplication/block",
-      "line": 2091,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:1927; extract the shared code"
+      "line": 295,
+      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft-3.test.mjs:269; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "path": ".claude/harness/tests/semantic-draft-4.test.mjs",
       "rule": "duplication/block",
-      "line": 2174,
-      "message": "at least 8 lines repeat .claude/harness/tests/semantic-draft.test.mjs:2148; extract the shared code"
-    },
-    {
-      "path": ".claude/harness/tests/semantic-draft.test.mjs",
-      "rule": "duplication/block",
-      "line": 3382,
+      "line": 614,
       "message": "at least 8 lines repeat .claude/harness/tests/change-draft-materialization.test.mjs:267; extract the shared code"
+    },
+    {
+      "path": ".claude/harness/tests/semantic-draft.test.mjs",
+      "rule": "duplication/block",
+      "line": 726,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:42; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/semantic-intake.test.mjs",
