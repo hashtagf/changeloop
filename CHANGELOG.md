@@ -11,6 +11,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- `openspec-native-runner.test.mjs` is split in two around a shared fixture
+  with the same 59 tests; files over the 1000-line ceiling fall from 7 to 6.
+
+### Changed
+
 - `semantic-draft.test.mjs`, the largest test file at 3660 lines, is split
   into four files under 1000 lines around a shared fixture, with the same 132
   tests.
