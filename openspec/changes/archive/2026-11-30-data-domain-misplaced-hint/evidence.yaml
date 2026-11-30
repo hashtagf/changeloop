@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "misplaced-hint-real-path-root",
+      "requirementKey": "misplaced-hint-real-path",
+      "scenario": "รู้ path",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "misplaced-hint-real-path-root-2",
+      "requirementKey": "misplaced-hint-real-path",
+      "scenario": "ไม่รู้ path",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/tests/harness/run-proof-fixit-tests.mjs scripts/quality/test/scorecard.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

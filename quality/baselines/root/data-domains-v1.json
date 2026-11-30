@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "c1a1a577edf6c5396a3d82f56c92f7adac9f481d",
+  "workspaceDigest": "sha256:5d44130373a6523e741e79175fbc07d36d5a7e7f4c614af09056125770e5bb11",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -10,12 +10,5 @@
     "adapterVersion": "1",
     "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
   },
-  "findings": [
-    {
-      "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
-      "rule": "domain/foreign-data",
-      "line": 429,
-      "message": "uses 'sandboxes', data owned by domain 'workflow'; call its API instead of reading or writing it here"
-    }
-  ]
+  "findings": []
 }

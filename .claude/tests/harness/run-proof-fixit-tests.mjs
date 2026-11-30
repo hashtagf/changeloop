@@ -20,6 +20,7 @@ import {
   recoveryLines,
   recoverySummaryLine
 } from "../../harness/runtime/evidence/proof-readiness.mjs";
+import { misplacedWorkspaceHint } from "../../harness/runtime/evidence/misplaced-workspace.mjs";
 import { proofReadinessRuntimeDeps } from "../../harness/tests/fixtures/runtime-deps.mjs";
 
 // A packet directory real enough for the readiness scan: only tasks.md is read.
@@ -186,4 +187,13 @@ test("recovery prose preserves summaries, commands, decisions and instructions",
   ]);
   assert.equal(recoverySummaryLine({}), null);
   assert.deepEqual(recoveryLines(), []);
+});
+
+// The hint names the target repository's real workspace, and never the
+// workflow domain's sandbox layout (data-domains: evidence must not read it).
+test("a misplaced root sandbox hint names the target workspace, not the sandbox layout", () => {
+  const known = misplacedWorkspaceHint(["api"], [{ id: "root", workspacePath: "/w/root" }, { id: "api", workspacePath: "/w/api" }]);
+  assert.match(known, /move it into that repository's own workspace \('api' at \/w\/api\)/);
+  assert.doesNotMatch(known, /\.foundation\//);
+  assert.match(misplacedWorkspaceHint(["api"], [{ id: "api" }]), /own workspace \('api'\); the root workspace is a different checkout/);
 });

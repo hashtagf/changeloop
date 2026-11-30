@@ -14,6 +14,7 @@ import {
   externalEvidenceRecoveryOperation, repositoryInfrastructureIssuesOperation
 } from "./evidence-recovery.mjs";
 import { activeWorkRecovery } from "./active-work-recovery.mjs";
+import { misplacedWorkspaceHint } from "./misplaced-workspace.mjs";
 
 const PREFLIGHT_SCAN_MAX_FILES = 20000;
 const PREFLIGHT_SCAN_MAX_BYTES = 1024 * 1024;
@@ -424,21 +425,12 @@ export function createProofReadinessRuntime({
         !generatedReports.some((report) => report.repository === repository.id &&
           report.path === path) && !allowed.some((scope) => scopeAllowsPath(scope, path)));
       if (outside.length) {
-        // Work landing in the root workspace while every implementation task
-        // targets a child repository is almost always a misplaced sandbox:
-        // `.foundation/sandboxes/<id>` (root workspace) sits next to
-        // `.foundation/repository-sandboxes/<id>/<repo>` (per-repository
-        // workspaces) and agents have written into the wrong one. Name that
-        // exit instead of leaving only a path list.
+        // Root-workspace edits while every task targets a child repository.
         const childTaskIds = [...new Set(tasks
           .filter((task) => task.repository !== "root").map((task) => task.repository))];
         const misplacedHint = repository.id === "root" && childTaskIds.length &&
           !tasks.some((task) => task.repository === "root")
-          ? `; all implementation tasks target ${childTaskIds.map((repo) =>
-            `'${repo}'`).join(", ")} — if this work belongs there, move it into ` +
-            ".foundation/repository-sandboxes/<change>/<repository> (the root " +
-            "workspace under .foundation/sandboxes/ is a different checkout)"
-          : "";
+          ? misplacedWorkspaceHint(childTaskIds, selectedRepositories(id, state)) : "";
         const workspace = repository.workspacePath;
         const oversized = outside.length > SURFACE_ADDITION_LIMIT;
         if (!misplacedHint && !oversized) {

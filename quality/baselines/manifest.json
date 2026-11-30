@@ -827,6 +827,25 @@
           "repositoryCommit": "074f8ed05b58164fcce34138366ed9c6898980d9"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T09:31:42.612Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "misplaced-sandbox hint names the target workspace instead of the workflow sandbox layout",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "data-domains",
+          "target": "quality/baselines/root/data-domains-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:1114dcd6f61fb563ab0172d7dbd528b26ee547109dc077f63d32a54f47286694"
+          },
+          "repositoryCommit": "c1a1a577edf6c5396a3d82f56c92f7adac9f481d"
+        }
+      ]
     }
   ]
 }

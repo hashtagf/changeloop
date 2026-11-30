@@ -8,7 +8,7 @@
     ".claude/harness/runtime/evidence/configured-reviewer.mjs": 750,
     ".claude/harness/runtime/evidence/evidence-contract.mjs": 790,
     ".claude/harness/runtime/evidence/proof-execution-runtime.mjs": 789,
-    ".claude/harness/runtime/evidence/proof-readiness.mjs": 794,
+    ".claude/harness/runtime/evidence/proof-readiness.mjs": 786,
     ".claude/harness/runtime/evidence/receipt-runtime.mjs": 792,
     ".claude/harness/runtime/evidence/review-attempt-store.mjs": 791,
     ".claude/harness/runtime/observability/telemetry-runtime.mjs": 792,

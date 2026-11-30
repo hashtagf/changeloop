@@ -11,6 +11,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- When work lands in the root workspace but every task targets a child
+  repository, Prove names that repository's own workspace path instead of the
+  sandbox directory layout; the evidence domain no longer reads the workflow
+  domain's data, and the data-domains baseline is empty.
+
+### Changed
+
 - `openspec-native-workloads.test.mjs` is split at real statement boundaries
   (the project-tracker workload alone is 669 lines of embedded app) into two
   files around shared helpers, with the same 24 tests.

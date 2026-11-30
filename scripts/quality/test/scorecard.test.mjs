@@ -169,7 +169,9 @@ test("the repository scorecard shows every codebase criterion with its sublayer"
   for (const id of ["function-size", "cognitive-complexity", "import-cycles", "dead-code", "feature-ownership", "data-domains"])
     assert.notEqual(codebase.find((row) => row.id === id).detail, `${id}: no-lane`, `${id} is configured`);
   assert.ok(codebase.every((row) => row.sublayer), "each codebase row names its sublayer");
-  assert.match(markdown(card), /\[codebase\/domain\]|1 codebase\s+\| 100%/);
+  // A codebase gap is listed under its sublayer; once one sublayer is fully met
+  // (data-domains reached 0) the next gap names another one.
+  assert.match(markdown(card), /\[codebase\/(?:domain|code-architecture|code)\]|1 codebase\s+\| 100%/);
 });
 
 test("a configured secret-scan lane with a matching baseline makes the row met", async (t) => {
