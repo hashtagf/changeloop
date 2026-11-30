@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1 | `ttvo-phase-breakdown` | archived | เพิ่ม TTVO ใน `outcomes` ด้วย |
 | 2 | `pi-host-telemetry-import` | archived | duration ของ tool นับแบบไม่ซ้อน (จากผลลัพธ์ก่อนหน้า) |
-| 3 | `harness-ab-eval-protocol` | archived | ยังไม่ได้รัน paid A/B: ต้องมี commit ของ candidate ก่อน |
+| 3 | `harness-ab-eval-protocol` | archived | paid A/B `7991a26c` vs `145a2e28` (80 run, US$30.43): wall 0.98, tokens 0.90, cost 0.97 — inconclusive ทุกตัว ดู [รายงาน](ab-ttvo-7991a26c-145a2e28-2026-11-30.md) |
 | 4 | `failure-digest-in-repair` | archived | secret rules ย้ายไป `core/secret-lines.mjs`; ช่องที่ REPAIR แบบ evidence-collection ไม่แนบ digest แก้แล้วใน `failure-digest-runtime-repair` (die() ทิ้ง details เมื่อ error ไม่มี owner) |
 | 5 | `lane-input-reuse` | archived | เดิมคือ `digest-based-test-reuse` (impact high) ซึ่ง abandon ตามที่ผู้ใช้ตัดสิน เพราะ high บังคับ CRAP แต่ repo นี้ไม่มี CRAP lane และ waive รายบรรทัดไม่ได้ จึงเริ่มใหม่ที่ impact medium; reuse เฉพาะ lane exit-code ที่ประกาศ `paths` และผ่านแบบ full (ไม่ใช่ระดับไฟล์ test) |
 | 6 | `flaky-test-classification` | archived | เกณฑ์เปลี่ยนเป็น "ล้มบน workspace ที่เคยผ่าน" แทน closure ของ diff |
