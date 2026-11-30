@@ -42,6 +42,18 @@ fail stays reusable only while its workspace hash is unchanged, and review
 findings plus failed evidence at the same hash return as one REPAIR batch.
 Handoff routes, external reviewers, and plain `proof advance` stay serial.
 
+A REPAIR caused by a failed executable provider carries `failureDigests`, one
+per failed provider whose receipt names a readable command log: `provider`,
+the absolute `logPath`, `failures` (failed test or suite names), `locations`
+(`file:line` outside `node_modules` and runtime internals), and an `excerpt` of
+the recognized failure lines with four lines after each (node test, TAP,
+jest/vitest, pytest, go test, run-all suites, ratchets, type errors; escaped
+suite output inside a JSON log is expanded), or the log's last 40 lines when
+none match (`kind: "tail"`). The excerpt is at most 6000 characters with the
+remainder counted in `truncated`, and a line holding a secret is replaced by
+`[redacted: <rule>]`. Digests are advisory: they never change the receipt, the
+repair plan, the progress fingerprint, or the gate's verdict.
+
 On the rapid lane with `minimum: 1`, a test-discovery run that exits 0 without
 a parseable count passes discovery only when its output shows an executed test
 (for example `✔`, `ok N`, `PASS file`, `--- PASS:`, `test … ok`, or `N passed`

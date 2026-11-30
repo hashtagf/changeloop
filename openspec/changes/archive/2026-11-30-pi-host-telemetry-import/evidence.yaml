@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "pi-telemetry-import-telemetry-import-format-pi",
+      "requirementKey": "pi-telemetry-import",
+      "scenario": "นำเข้า",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-telemetry-import-telemetry-import-format-pi-2",
+      "requirementKey": "pi-telemetry-import",
+      "scenario": "นำเข้าซ้ำ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-telemetry-import-telemetry-import-format-pi-3",
+      "requirementKey": "pi-telemetry-import",
+      "scenario": "ไม่มี usage",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-telemetry-import-telemetry-import-format-pi-4",
+      "requirementKey": "pi-telemetry-import",
+      "scenario": "ไม่เก็บข้อความ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-telemetry-sync-telemetry-sync-change",
+      "requirementKey": "pi-telemetry-sync",
+      "scenario": "sync ใน Pi",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-telemetry-sync-telemetry-sync-change-2",
+      "requirementKey": "pi-telemetry-sync",
+      "scenario": "ไฟล์หาย",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-tool-profile-cloop-metrics",
+      "requirementKey": "pi-tool-profile",
+      "scenario": "เวลา tool",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-tool-profile-cloop-metrics-2",
+      "requirementKey": "pi-tool-profile",
+      "scenario": "ไม่มีเวลา",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/pi-telemetry.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

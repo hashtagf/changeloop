@@ -145,12 +145,14 @@
       "paths": [
         ".claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs",
         ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs",
+        ".claude/harness/runtime/quality/context-query.mjs",
         ".claude/harness/runtime/workflow/sandbox/**"
       ],
       "tests": [
         ".claude/harness/tests/sandbox-create-phases.test.mjs",
         ".claude/harness/tests/sandbox-runtime-sync.test.mjs",
-        ".claude/harness/tests/sandbox-data-loss.test.mjs"
+        ".claude/harness/tests/sandbox-data-loss.test.mjs",
+        ".claude/harness/tests/context-query.test.mjs"
       ],
       "docs": [
         ".claude/harness/lifecycle/build.md",

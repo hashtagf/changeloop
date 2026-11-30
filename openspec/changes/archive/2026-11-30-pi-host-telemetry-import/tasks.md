@@ -1,0 +1,5 @@
+# Tasks
+
+> This is the sole implementation ledger.
+
+- [x] **T001** telemetry ของ Pi นำเข้าได้และแสดงใน metrics [key:pi-telemetry] [kind:implementation] [paths:.claude/harness/runtime/observability/pi-telemetry-source.mjs,.claude/harness/runtime/observability/telemetry-runtime.mjs,.claude/harness/runtime/observability/telemetry.mjs,.claude/harness/runtime/observability/metrics-runtime.mjs,.claude/harness/commands.json,.claude/harness/tests/pi-telemetry.test.mjs,.claude/harness/tests/host-tool-profile.test.mjs,.claude/tests/run-all.sh,.claude/tests/README.md,.claude/harness/README.md,CHANGELOG.md,quality/baselines/lint-ratchet-v1.json] [claims:pi-telemetry-import-telemetry-import-format-pi,pi-telemetry-import-telemetry-import-format-pi-2,pi-telemetry-import-telemetry-import-format-pi-3,pi-telemetry-import-telemetry-import-format-pi-4,pi-telemetry-sync-telemetry-sync-change,pi-telemetry-sync-telemetry-sync-change-2,pi-tool-profile-cloop-metrics,pi-tool-profile-cloop-metrics-2] — verify: `node --test .claude/harness/tests/pi-telemetry.test.mjs`

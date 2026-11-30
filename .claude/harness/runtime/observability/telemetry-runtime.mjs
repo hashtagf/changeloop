@@ -23,6 +23,7 @@ import {
   runtimeSessionId
 } from "./telemetry.mjs";
 import { usageAvailability } from "./metrics-runtime.mjs";
+import { importPiSession, piSessionFile, syncHostTelemetryOperation } from "./pi-telemetry-source.mjs";
 import { canonical, pathInside } from "../core/paths.mjs";
 
 export function validateTelemetryEventFlags(context, id, state, flags) {
@@ -109,6 +110,7 @@ export function recordTelemetryEvent(context, id, flags) {
   context.reportBudget(id, state);
 }
 
+const TRANSITION_FORMATS = new Set(["claude", "pi"]); // human messages mark user transitions
 export function normalizeTelemetryBatch({
   id, rows, format, context, known, knownTransitions, now,
   normalizeEvent = normalizeTelemetryRow,
@@ -131,7 +133,7 @@ export function normalizeTelemetryBatch({
     const since = Date.parse(rollingContext.since || "");
     if (Number.isFinite(rowTime) && Number.isFinite(since) && rowTime < since)
       continue;
-    if (format === "claude") {
+    if (TRANSITION_FORMATS.has(format)) {
       const transition = normalizeTransition(id, row, rollingContext, now());
       if (transition && !knownTransitions.has(transition.transitionId)) {
         knownTransitions.add(transition.transitionId);
@@ -228,7 +230,7 @@ export function buildPhaseContextRow({
 }
 
 export const TELEMETRY_IMPORT_FORMATS = Object.freeze([
-  "generic", "codex", "cursor", "otel", "claude"
+  "generic", "codex", "cursor", "otel", "claude", "pi"
 ]);
 
 export function validSourceOffset(source, size) {
@@ -297,9 +299,10 @@ export function importTelemetryOperation(context, id, values) {
   if (!source) context.fail("telemetry import requires a JSON or JSONL file");
   const format = flags.format || "generic";
   if (!TELEMETRY_IMPORT_FORMATS.includes(format))
-    context.fail("telemetry --format must be generic|codex|cursor|otel|claude");
+    context.fail(`telemetry --format must be ${TELEMETRY_IMPORT_FORMATS.join("|")}`);
   const path = context.resolvePath(context.cwd(), source);
   if (!context.pathExists(path)) context.fail(`telemetry source not found: ${source}`);
+  if (format === "pi") return importPiSession(context, id, path, { quiet: false });
   const rows = parseTelemetryImportRows(context, source, context.readFile(path, "utf8").trim());
   validateTelemetryImportRows(context, format, rows);
   const state = context.loadRuntime(id);
@@ -727,24 +730,16 @@ export function createTelemetryRuntime({
     return normalized.length;
   }
 
-  const syncClaudeTelemetry = syncClaudeTelemetryOperation.bind(null, {
-    loadRuntime,
-    claudeHostContext,
-    bindClaudeSession,
-    readJson,
-    snapshotPath,
-    collectClaudeSources,
-    sourceKey,
-    sourceReadOffset,
-    readCompleteJsonLines,
-    sourceCursor,
-    belongsToThisProject,
-    appendTelemetryRows,
-    saveClaudeCursors,
-    now,
-    fail,
-    basename,
-    output: console
+  const syncClaudeTranscript = syncClaudeTelemetryOperation.bind(null, {
+    loadRuntime, claudeHostContext, bindClaudeSession, readJson, snapshotPath, collectClaudeSources,
+    sourceKey, sourceReadOffset, readCompleteJsonLines, sourceCursor, belongsToThisProject,
+    appendTelemetryRows, saveClaudeCursors, now, fail, basename, output: console
+  });
+  const syncClaudeTelemetry = syncHostTelemetryOperation.bind(null, {
+    claudeHostContext, syncClaudeTranscript, piSessionFile, piContext: {
+      fail, readFile: readFileSync, readJson, loadRuntime, snapshotPath, appendTelemetryRows,
+      output: console
+    }
   });
 
   function prepareClaudeTelemetry(id, operationId) {

@@ -375,3 +375,197 @@ cloop lessons SHALL นับ blocker usage-invalid และ unknown-change ท
 - **GIVEN** unknown-change และ usage-invalid เกิดใน 3 changes
 - **WHEN** cloop lessons
 - **THEN** ทั้งสอง status enforced และ enforcedBy ระบุการปฏิเสธ
+
+### Requirement: ttvo-breakdown
+
+cloop metrics <change> SHALL รายงาน ttvo ที่มี timeToProvenMs, timeToArchivedMs, เวลาต่อหมวด และ provider ที่ช้าที่สุดไม่เกิน 3 ตัว โดยช่วงที่ซ้อนกันนับครั้งเดียว และค่าที่วัดไม่ได้เป็น null
+
+- หมวด: user-wait, prove, land, build, change, agent-checks, harness-other, between-commands
+- หน้าต่างเวลาเริ่มที่ createdAt ของ change และจบที่ archivedAt หรือ operation สุดท้าย
+- provenAt คือ createdAt ของ proof.json ที่ status pass
+
+#### Scenario: ช่วงซ้อนกัน
+
+- **GIVEN** operation quality-run 10 วินาทีอยู่ภายในช่วง prove ของ advance
+- **WHEN** คำนวณ ttvo
+- **THEN** prove นับ 10 วินาทีครั้งเดียว และผลรวมทุกหมวดเท่ากับความยาวหน้าต่าง
+
+#### Scenario: ยังไม่ proven
+
+- **GIVEN** ไม่มี proof.json ที่ pass
+- **WHEN** คำนวณ ttvo
+- **THEN** timeToProvenMs และ timeToArchivedMs เป็น null
+
+#### Scenario: archived
+
+- **GIVEN** change archived มี createdAt, proof pass และ archivedAt
+- **WHEN** cloop metrics
+- **THEN** timeToProvenMs = proof createdAt − createdAt และ timeToArchivedMs = archivedAt − createdAt
+
+#### Scenario: ไม่มี log
+
+- **GIVEN** ไม่มี operations
+- **WHEN** คำนวณ ttvo
+- **THEN** categories เป็น null และ measurement เป็น unavailable
+
+### Requirement: ttvo-outcomes
+
+cloop outcomes SHALL แสดง timeToProvenMs และ timeToArchivedMs ของทุก change ที่ archived และค่าเฉลี่ยที่รู้ค่าต่อ cohort โดยนับ change ที่ไม่รู้ค่าแยก
+
+#### Scenario: cohort mean
+
+- **GIVEN** cohort มีสอง change รู้ค่า 60000 และ 120000 และหนึ่ง change ไม่รู้ค่า
+- **WHEN** cloop outcomes
+- **THEN** timeToArchivedMs mean 90000 denominator 2 unknownCount 1
+
+### Requirement: pi-telemetry-import
+
+telemetry import <change> <file> --format pi SHALL นำเข้า assistant message และ usage entry ของ Pi session เป็น event ที่มี token, cost, model, session id และ tool call โดยไม่เก็บข้อความ prompt, ผลลัพธ์ หรือ argument ของ tool
+
+- นำเข้าซ้ำจากไฟล์เดิมแทนแถวเดิมของไฟล์นั้น ไม่นับซ้ำ
+- entry ที่เก่ากว่า createdAt ของ change ถูกข้าม
+- ข้อความของ user message ใช้เป็นจุดเวลา human transition เท่านั้น
+
+#### Scenario: นำเข้า
+
+- **GIVEN** Pi session มี assistant สองข้อความ usage input 100/200 และ tool call read, bash
+- **WHEN** telemetry import --format pi
+- **THEN** events มีสองแถว inputTokens 100 และ 200 และ toolCalls มีชื่อ read และ bash
+
+#### Scenario: นำเข้าซ้ำ
+
+- **GIVEN** นำเข้าไฟล์เดิมแล้ว
+- **WHEN** telemetry import --format pi อีกครั้ง
+- **THEN** จำนวน event ไม่เพิ่ม
+
+#### Scenario: ไม่มี usage
+
+- **GIVEN** ไฟล์มีแต่ user message
+- **WHEN** telemetry import --format pi
+- **THEN** ปฏิเสธด้วยข้อความ Pi session has no assistant usage
+
+#### Scenario: ไม่เก็บข้อความ
+
+- **GIVEN** user message และ bash argument มีข้อความลับ
+- **WHEN** telemetry import --format pi
+- **THEN** events.jsonl และ user-transitions.jsonl ไม่มีข้อความนั้น
+
+### Requirement: pi-telemetry-sync
+
+telemetry sync และการ sync อัตโนมัติตอน Land SHALL นำเข้า PI_SESSION_FILE แบบ format pi เมื่อไม่มี Claude transcript และ SHALL รายงาน imported 0 โดยไม่ล้มเมื่ออ่านไฟล์ไม่ได้
+
+#### Scenario: sync ใน Pi
+
+- **GIVEN** PI_SESSION_FILE ชี้ไฟล์ session ที่มี usage และไม่มี Claude transcript
+- **WHEN** telemetry sync <change>
+- **THEN** นำเข้า event และบอก source pi-session
+
+#### Scenario: ไฟล์หาย
+
+- **GIVEN** PI_SESSION_FILE ชี้ไฟล์ที่ไม่มีอยู่
+- **WHEN** telemetry sync <change>
+- **THEN** imported 0 และ exit 0
+
+### Requirement: pi-tool-profile
+
+metrics hostToolProfile SHALL นับ tool call จาก event ของ Claude transcript และ Pi session และ SHALL รายงาน durationMsByCategory เป็นผลรวมเวลาที่วัดได้ต่อหมวด หรือ null เมื่อไม่มีเวลา
+
+#### Scenario: เวลา tool
+
+- **GIVEN** tool call bash ที่รัน node --test ใช้ 3000ms และ read ใช้ 10ms
+- **WHEN** cloop metrics
+- **THEN** durationMsByCategory.testRuns เป็น 3000 และ source เป็น pi-session
+
+#### Scenario: ไม่มีเวลา
+
+- **GIVEN** event ของ Claude ไม่มี durationMs ของ tool
+- **WHEN** cloop metrics
+- **THEN** durationMsByCategory ทุกหมวดเป็น null
+
+### Requirement: tier-outcomes
+
+cloop outcomes SHALL ระบุ tier ของแต่ละ change ที่ archived จาก actualModel ที่พบบ่อยที่สุดใน phase-context โดยเทียบชื่อ family ของ tier ใน model config และ SHALL รายงาน byTier ที่มีจำนวน change, first-proof pass rate, ค่าเฉลี่ย review repair rounds และค่าเฉลี่ย timeToArchivedMs ต่อ tier โดย change ที่ไม่รู้ model อยู่ใน unknown
+
+#### Scenario: แยก tier
+
+- **GIVEN** change หนึ่งใช้ claude-opus-5-5 และอีกหนึ่งใช้ claude-sonnet-5 โดย config deep=opus standard=sonnet
+- **WHEN** cloop outcomes
+- **THEN** byTier มี deep 1 change และ standard 1 change
+
+#### Scenario: ไม่รู้ model
+
+- **GIVEN** change ไม่มี actualModel
+- **WHEN** cloop outcomes
+- **THEN** tier ของ change เป็น unknown และนับใน byTier unknown
+
+### Requirement: tier-escalation
+
+REPAIR ที่ harness บันทึกว่าไม่คืบหน้า (noProgress) SHALL มี modelEscalation ที่มี from, to และ reason โดย to เป็น tier ถัดไปของ tier ที่แนะนำสำหรับ phase นั้น (fast ไป standard, standard ไป deep) และ SHALL ไม่มี modelEscalation เมื่อ tier เป็น deep แล้วหรือการซ่อมยังคืบหน้า
+
+#### Scenario: ไม่คืบหน้า
+
+- **GIVEN** REPAIR ใน Prove ที่ findings และ inputs เหมือนรอบก่อน
+- **WHEN** advance ส่ง REPAIR
+- **THEN** modelEscalation from fast to standard
+
+#### Scenario: ยังคืบหน้า
+
+- **GIVEN** REPAIR ที่ findings เปลี่ยน
+- **WHEN** advance ส่ง REPAIR
+- **THEN** ไม่มี modelEscalation
+
+#### Scenario: deep แล้ว
+
+- **GIVEN** tier ปัจจุบันเป็น deep
+- **WHEN** คำนวณ escalation
+- **THEN** ไม่มีขั้นถัดไป
+
+### Requirement: improvement-proposals
+
+cloop outcomes SHALL รายงาน proposals จากกติกาตายตัวบน change ที่ archived แต่ละข้อมี area, evidence, suggestion และ draftSeed เรียงตามจำนวน change ที่เข้าเกณฑ์ และ SHALL รายงาน insufficient-data เมื่อวัด TTVO ได้น้อยกว่า 5 change
+
+- verification: prove เกิน 40% ของ TTVO ในอย่างน้อย 5 change
+- agent-time: เวลาระหว่างคำสั่งเกิน 60% ในอย่างน้อย 5 change
+- repair: ค่าเฉลี่ย review repair rounds เกิน 1
+- first-proof: first-proof pass rate ต่ำกว่า 0.7
+- routing: tier ที่มีอย่างน้อย 5 change มี first-proof pass rate ต่างกันเกิน 0.2
+
+#### Scenario: prove กินเวลา
+
+- **GIVEN** 6 change ที่ prove ใช้ 50% ของ TTVO
+- **WHEN** cloop outcomes
+- **THEN** proposals มี area verification ที่ evidence.changes เป็น 6 และมี draftSeed
+
+#### Scenario: ข้อมูลไม่พอ
+
+- **GIVEN** มี 3 change ที่วัด TTVO ได้
+- **WHEN** cloop outcomes
+- **THEN** proposals.status เป็น insufficient-data และไม่มี proposal
+
+#### Scenario: ต่ำกว่าเกณฑ์
+
+- **GIVEN** 6 change ที่ prove ใช้ 10% และ repair rounds เฉลี่ย 0.2 และ first-proof 0.9
+- **WHEN** cloop outcomes
+- **THEN** proposals ว่างและ status เป็น measured
+
+### Requirement: build-parallelism
+
+cloop outcomes SHALL รายงาน buildParallelism ต่อ change ที่ archived เป็น maxReadyTasks และ serializedWaves (จำนวนรอบที่ readyNodes มากกว่า executedNodes นับรอบละครั้ง) จาก schedulerEvents ของ build-task-plan และ SHALL เสนอ proposal area parallelism เมื่อ serializedWaves มากกว่าศูนย์ในอย่างน้อย 5 change
+
+#### Scenario: รอบถูกทำทีละตัว
+
+- **GIVEN** change มี event wave 1 ready 2 executed 1 บันทึกสามครั้ง และ wave 2 ready 1 executed 1
+- **WHEN** cloop outcomes
+- **THEN** buildParallelism เป็น maxReadyTasks 2 serializedWaves 1
+
+#### Scenario: ไม่มี event
+
+- **GIVEN** change ไม่มี schedulerEvents
+- **WHEN** cloop outcomes
+- **THEN** buildParallelism เป็น null
+
+#### Scenario: เกณฑ์ proposal
+
+- **GIVEN** 5 change มี serializedWaves 1 และอีก 1 change ไม่มี
+- **WHEN** คำนวณ proposals
+- **THEN** มี proposal parallelism ที่ evidence.changes เป็น 5

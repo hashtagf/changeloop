@@ -1,0 +1,5 @@
+# Tasks
+
+> This is the sole implementation ledger.
+
+- [x] **T001** REPAIR แนบ failure digest [key:digest] [kind:implementation] [paths:.claude/harness/runtime/evidence/failure-digest.mjs,.claude/harness/runtime/core/secret-lines.mjs,.claude/harness/runtime/quality/secret-scan.mjs,.claude/harness/tests/secret-scan.test.mjs,.claude/harness/runtime/evidence/proof-execution/repair-stops.mjs,.claude/harness/runtime/evidence/proof-execution-steps.mjs,.claude/harness/runtime/evidence/proof-execution-runtime.mjs,.claude/harness/runtime/workflow/advance/advance-actions.mjs,.claude/harness/tests/failure-digest.test.mjs,.claude/harness/EVIDENCE.md,.claude/tests/run-all.sh,.claude/tests/README.md,CHANGELOG.md] [claims:failure-digest-content-digest,failure-digest-content-digest-2,failure-digest-content-digest-3,failure-digest-content-digest-4,failure-digest-content-digest-5,failure-digest-envelope-prove-repair,failure-digest-envelope-prove-repair-2] — verify: `node --test .claude/harness/tests/failure-digest.test.mjs`

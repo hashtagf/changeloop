@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "related-files-advance-edit",
+      "requirementKey": "related-files",
+      "scenario": "test ครอบ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "related-files-advance-edit-2",
+      "requirementKey": "related-files",
+      "scenario": "เกิน 12",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "related-files-advance-edit-3",
+      "requirementKey": "related-files",
+      "scenario": "เกินงบเวลา",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "related-files-advance-edit-4",
+      "requirementKey": "related-files",
+      "scenario": "ไม่มีไฟล์ task ที่มีอยู่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/related-files.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

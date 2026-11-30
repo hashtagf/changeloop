@@ -4,20 +4,37 @@ import { join } from "node:path";
 import { measuredNumber } from "../core/measured-number.mjs";
 import { createModelDriftInspector } from "./host-execution-contract.mjs";
 import { commandProfile, operationPhaseRows } from "./operation-profile.mjs";
-import { toolCallProfile } from "./telemetry.mjs";
+import { TOOL_CALL_CATEGORIES, TRANSCRIPT_SOURCES, toolCallProfile } from "./telemetry.mjs";
+import { passingProofAt, ttvoBreakdown } from "./ttvo-breakdown.mjs";
 
-// Host tool calls observed in imported Claude transcript rows. Rows imported
-// before tool calls were recorded carry no `toolCalls` array: they make the
-// profile partial, and with no observable row every count stays null.
+const TRANSCRIPT_SOURCE_VALUES = new Set(Object.values(TRANSCRIPT_SOURCES));
+
+// Summed measured tool time per category; a category without any measured
+// call is null, never zero.
+export function toolDurationByCategory(calls) {
+  const result = Object.fromEntries(TOOL_CALL_CATEGORIES.map((category) => [category, null]));
+  for (const call of calls) {
+    const duration = measuredNumber(call?.durationMs);
+    const category = TOOL_CALL_CATEGORIES.includes(call?.category) ? call.category : "other";
+    if (duration !== null) result[category] = Number(result[category] || 0) + duration;
+  }
+  return result;
+}
+
+// Host tool calls observed in imported Claude transcript or Pi session rows.
+// Rows imported before tool calls were recorded carry no `toolCalls` array:
+// they make the profile partial, and with no observable row every count stays null.
 export function hostToolProfile(events = []) {
-  const transcript = events.filter((event) => event?.source === "claude-transcript");
+  const transcript = events.filter((event) => TRANSCRIPT_SOURCE_VALUES.has(event?.source));
   const observed = transcript.filter((event) => Array.isArray(event.toolCalls));
   const measurement = !observed.length ? "unavailable"
     : observed.length < transcript.length ? "partial" : "measured";
+  const calls = observed.flatMap((event) => event.toolCalls);
   return {
     measurement,
-    source: observed.length ? "claude-transcript" : null,
-    ...toolCallProfile(observed.length ? observed.flatMap((event) => event.toolCalls) : null)
+    source: observed.length ? [...new Set(observed.map((event) => event.source))].sort().join("+") : null,
+    ...toolCallProfile(observed.length ? calls : null),
+    durationMsByCategory: observed.length ? toolDurationByCategory(calls) : null
   };
 }
 
@@ -258,6 +275,34 @@ export function usageAvailability(events = [], phaseContextRows = [], changeId =
     measuredDimensions: { tokens: false, cost: false, model: false },
     recoveryActions
   };
+}
+
+// Evidence reuse rows: count, count by reason, and the 20 most recent.
+export function evidenceReuseSummary(reuseRows) {
+  return {
+    count: reuseRows.length,
+    byReason: reuseRows.reduce((result, row) => {
+      const reason = row.reason || "unknown";
+      result[reason] = Number(result[reason] || 0) + 1;
+      return result;
+    }, {}),
+    recent: reuseRows.slice(-20).map((row) => ({
+      timestamp: row.timestamp || null,
+      provider: row.provider || null,
+      reason: row.reason || "unknown",
+      fromWorkspaceHash: row.fromWorkspaceHash || null,
+      toWorkspaceHash: row.toWorkspaceHash || null,
+      inputFingerprint: row.inputFingerprint || null
+    }))
+  };
+}
+
+// Time to Verified Outcome of one change from its state, logs, and passing proof.
+function changeTtvo(receipts, id, state, { operations, humanWaitSpans, providers }) {
+  return ttvoBreakdown({
+    operations, humanWaitSpans, createdAt: state.createdAt || null,
+    provenAt: passingProofAt(receipts, id), archivedAt: state.archivedAt || null, providers
+  });
 }
 
 export function createMetricsRuntime({
@@ -653,6 +698,7 @@ export function createMetricsRuntime({
         ? null : Math.max(0, wallTimeMs - activeTimeMs),
       humanWaitMs,
       humanWaitSpans,
+      ttvo: changeTtvo(receipts, id, state, { operations, humanWaitSpans, providers }),
       humanWaitBasis: "authority-request to authority-record intervals, plus " +
         "orchestrator-answer to next verified human-message intervals from the host " +
         "transcript; overlapping spans are merged, so this is elapsed wait " +
@@ -714,22 +760,7 @@ export function createMetricsRuntime({
           note: "tokens spent re-reading context inherited across a phase boundary that did not reset"
         }
       },
-      evidenceReuse: {
-        count: reuseRows.length,
-        byReason: reuseRows.reduce((result, row) => {
-          const reason = row.reason || "unknown";
-          result[reason] = Number(result[reason] || 0) + 1;
-          return result;
-        }, {}),
-        recent: reuseRows.slice(-20).map((row) => ({
-          timestamp: row.timestamp || null,
-          provider: row.provider || null,
-          reason: row.reason || "unknown",
-          fromWorkspaceHash: row.fromWorkspaceHash || null,
-          toWorkspaceHash: row.toWorkspaceHash || null,
-          inputFingerprint: row.inputFingerprint || null
-        }))
-      },
+      evidenceReuse: evidenceReuseSummary(reuseRows),
       // Semantic intake is captured before its resumable draft snapshot is
       // retired. Older and non-semantic changes truthfully report unavailable.
       semanticIntake: state.semanticIntakeEffectiveness || null,

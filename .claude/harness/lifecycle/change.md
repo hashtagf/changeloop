@@ -376,7 +376,17 @@ Build references load only on their triggers. A minimal draft (`intent`,
 `requirements[{description, scenarios[{when, then}]}]`,
 `tasks[{outcome, verify, paths}]`, no `version`) is expanded by the compiler.
 Every EDIT or REPAIR lists `contextFiles` (absolute paths to open), `newFiles`
-(declared paths to create), and `contextScope`. A session Build EDIT may also
+(declared paths to create), and `contextScope`. It also lists `relatedFiles`:
+at most 12 workspace files related in code to the task's existing files, from
+the import graph, as `{ path, reason, via, symbols }` ordered `covering-test`
+(a test that imports the file), `imports-target`, then `imported-by-target`,
+with up to 8 top-level symbol names each; read them before searching. They are
+never writable scope. `relatedFilesStatus` is `built`, or why the list is empty
+(`no-existing-files`, `skipped-budget` past 2 seconds, `unavailable: <error>`).
+`priorFailures` lists at most 3 blocker or major findings that failed AI
+reviews of archived changes raised on the same file (first) or folder, newest
+first, whose file still exists: `{ change, path, line, code, severity,
+summary, at }`. Read them to avoid repeating a past mistake; they are advisory. A session Build EDIT may also
 carry optional `skills`: at most four skill names chosen only from the change's
 work types, risk signals, and security triggers (never prose), limited to skills
 installed under `.claude/skills/`, with a matching load instruction as the

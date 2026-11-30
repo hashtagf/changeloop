@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "build-parallelism-cloop-outcomes",
+      "requirementKey": "build-parallelism",
+      "scenario": "รอบถูกทำทีละตัว",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "build-parallelism-cloop-outcomes-2",
+      "requirementKey": "build-parallelism",
+      "scenario": "ไม่มี event",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "build-parallelism-proposals",
+      "requirementKey": "build-parallelism",
+      "scenario": "เกณฑ์ proposal",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/improvement-proposals.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

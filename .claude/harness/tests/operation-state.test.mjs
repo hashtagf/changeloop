@@ -33,6 +33,9 @@ test("a refusal is recorded, exits outside a trap, and throws inside one", () =>
   assert.throws(() => operation.trapFailures(() => operation.die("inner", 2, { code: "X", ignored: "y" })),
     (error) => error.exitCode === 2 && error.foundationBlocked && error.code === "X" && !("ignored" in error));
   assert.deepEqual(exits, [3], "a trapped failure never exits");
+  const digests = { failureDigests: [{ provider: "static-analysis", excerpt: "crap" }] };
+  assert.throws(() => operation.trapFailures(() => operation.die("evidence collection failed", 1, { details: digests })),
+    (error) => error.details === digests, "details such as failure digests survive die() without an owner");
   const detached = createOperationState({ detachedBlockScope: scope(true), env: {}, error() {}, exit() {} });
   detached.markBlocked("beside");
   assert.equal(detached.state.blocked, false, "a detached refusal stays in its scope");

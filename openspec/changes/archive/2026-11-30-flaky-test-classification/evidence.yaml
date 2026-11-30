@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "flaky-rerun-quality-run",
+      "requirementKey": "flaky-rerun",
+      "scenario": "ล้มแล้วผ่าน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "flaky-rerun-quality-run-2",
+      "requirementKey": "flaky-rerun",
+      "scenario": "ล้มสองครั้ง",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "flaky-rerun-lane",
+      "requirementKey": "flaky-rerun",
+      "scenario": "โค้ดใหม่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "flaky-record",
+      "requirementKey": "flaky-record",
+      "scenario": "บันทึก",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/flaky-lanes.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

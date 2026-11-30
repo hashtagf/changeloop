@@ -40,7 +40,7 @@ export function createAdvanceRuntime({
   recoverSandbox = null, recoverApply = null, saveRuntime, proofIsCurrent = null,
   settleSessionLeases, issueSessionLease, reverifyCompletedTasks,
   // Resolves a change's packet directory; enables `contextFiles` on EDIT/REPAIR.
-  changePath = null,
+  changePath = null, relatedFiles = (..._args) => ({}),
   // Harness-owned operations advance performs itself instead of handing the
   // agent a primitive: detected provider wiring and a configured reviewer.
   wireEvidence = null, runReview = null, synchronizeAgreement,
@@ -121,7 +121,7 @@ export function createAdvanceRuntime({
         const adequacy = value.action === "EDIT"
           ? testAdequacyInstruction({ workTypes: changeWorkTypes(changePath(id)), tasks }) : null;
         return { ...value, ...envelopeContextFiles({
-          packetDir: changePath(id), state, tasks, paths, scopedPaths, repairClaims
+          packetDir: changePath(id), state, tasks, paths, scopedPaths, repairClaims, related: relatedFiles
         }), ...(adequacy ? { instructions: [...(value.instructions || []), adequacy] } : {}) };
       });
     } catch { return value; }

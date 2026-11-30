@@ -5,8 +5,11 @@ import { createServiceSessions } from "./proof-execution/service-sessions.mjs";
 import { dirname, join } from "node:path";
 import { blockedOutcomeStop } from "../core/blocked-decision.mjs";
 import { createProofRepairStops } from "./proof-execution/repair-stops.mjs";
+import { failureDigests } from "./failure-digest.mjs";
 import { reviewExhaustedOutcome, prepareProofExecution, assertExecutionAvailable, runProofExecutionNodes, writeProofExecutionAdvance, proofCursorToken, proofExecutionResult, proofRunExecutionStops, stopProofRun, proofRunOutcome, stopProofCollection, beginProofCollection, rebindProofCollectionReceipts, assertProofCollectionOutcomes, persistProofCollectionArtifacts, proofCollectionOutcome, settleProofCollection } from "./proof-execution-steps.mjs";
 import { createProofAdvanceRecord } from "./proof-advance-record.mjs";
+
+const failureContext = (error) => ({ ...(error.owner ? { owner: error.owner, boundary: error.boundary } : {}), details: error.details }); // details (failure digests) travel without an owner
 
 export function createProofExecutionRuntime({
   proofReadinessValue, relevantSnapshot, loadRuntime, saveRuntime, now,
@@ -84,8 +87,7 @@ export function createProofExecutionRuntime({
       { loadRuntime, saveRuntime, now, timestamp: Date.now }, id, snapshot,
       options.proofRunId);
     rebindProofCollectionReceipts({
-      requiredProviders, receiptValidity, rebindReusableReceipt,
-      rebindDiffBoundReceipt
+      requiredProviders, receiptValidity, rebindReusableReceipt, rebindDiffBoundReceipt
     }, id, snapshot, proofRunId);
     let sessions = [];
     try {
@@ -103,7 +105,7 @@ export function createProofExecutionRuntime({
           .map((node) => ({ provider: node.provider, status: "skipped", advisory: true,
             detail: `advisory; dependency ${node.dependsOn.join(", ")} did not run` }))
       ]);
-      try { assertProofCollectionOutcomes(outcomes); } catch (error) {
+      try { assertProofCollectionOutcomes(outcomes, (failed) => failureDigests(visualReceipt, id, failed)); } catch (error) {
         // An open merge of another change's landed edit explains a failing
         // check better than the run itself: the sandbox no longer carries
         // that change's work, which only the agent's merge can restore.
@@ -132,8 +134,7 @@ export function createProofExecutionRuntime({
       // Before die(), not after: a stale activeProofRun makes the next receipt
       // bind the pre-failure workspace hash and land in a dead run directory.
       clearActiveProofRun(id);
-      die(error.message, 1, error.owner ? { owner: error.owner, boundary: error.boundary,
-        details: error.details } : undefined);
+      die(error.message, 1, failureContext(error));
     } finally {
       clearActiveProofRun(id);
     }
@@ -177,8 +178,7 @@ export function createProofExecutionRuntime({
     } catch (error) {
       stopAll(sessions);
       clearActiveProofRun(id);
-      die(error.message, 1, error.owner ? { owner: error.owner, boundary: error.boundary,
-        details: error.details } : undefined);
+      die(error.message, 1, failureContext(error));
     } finally {
       clearActiveProofRun(id);
     }

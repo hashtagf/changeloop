@@ -74,6 +74,14 @@
       "description": "Summarize every archived change (proof runs, first-proof pass, user decisions, lead time, known cost, declared escaped defects), work type × impact × risk cohorts over known values, and before/after onboarding, without writing state."
     },
     {
+      "name": "context",
+      "usage": "context <change> (--symbol <name> | --dependents <path> | --tests-for <path> | --rules-for <path>) [--pretty]",
+      "audience": "agent",
+      "kind": "read",
+      "idempotent": true,
+      "description": "Answer one question about the change's code from its workspace without writing state: where a top-level symbol is declared, which files or tests import a path, or which of the change's tasks and scenarios cover a path; an empty answer names its reason."
+    },
+    {
       "name": "features",
       "usage": "features [--change <id>] [--strict] [--pretty]",
       "audience": "agent",
@@ -679,7 +687,7 @@
       "audience": "host",
       "kind": "write",
       "idempotent": true,
-      "description": "Synchronize native host request usage."
+      "description": "Synchronize native host request usage (the Claude transcript, or the Pi session in PI_SESSION_FILE)."
     },
     {
       "name": "telemetry import",
@@ -687,7 +695,7 @@
       "audience": "host",
       "kind": "write",
       "idempotent": true,
-      "description": "Import authoritative host usage."
+      "description": "Import authoritative host usage (--format generic|codex|cursor|otel|claude|pi)."
     },
     {
       "name": "telemetry host-import",
@@ -838,6 +846,7 @@
     "outcomes",
     "lessons",
     "features",
+    "context",
     "product-status",
     "product-measure",
     "package",

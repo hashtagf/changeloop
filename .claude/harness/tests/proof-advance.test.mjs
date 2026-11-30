@@ -1122,8 +1122,8 @@ function concurrentFixture(options = {}) {
     recordDeterministicReviewClosure: options.closure
       ? (...args) => options.closure({ delivered, receipts, validity }, ...args)
       : undefined,
-    markBlocked: () => {},
-    die: (message) => { throw new Error(message); }
+    markBlocked: () => {}, ...(options.visualReceipt ? { visualReceipt: options.visualReceipt } : {}),
+    die: (message, _code, context) => { throw Object.assign(new Error(message), { details: context?.details }); }
   });
   return {
     runtime, events, reviewCommands, receipts, testRunIds, discriminationCalls,
@@ -1259,10 +1259,10 @@ function concurrentFixture(options = {}) {
 
 {
   const priorExitCode = process.exitCode;
-  // Tests failed, review passed: the provider failure surfaces as today and
-  // the verdict is reused while the workspace hash is unchanged.
-  const run = concurrentFixture({ testOutcome: "fail" });
-  await assert.rejects(run.advance(), /evidence collection failed: test:fail/);
+  // Tests failed, review passed: the failure carries its log digest (no owner); the verdict is reused.
+  const log = join(mkdtempSync(join(tmpdir(), "proof-digest-")), "test.log"); writeFileSync(log, "✖ rejects an empty title (1ms)\n");
+  const run = concurrentFixture({ testOutcome: "fail", visualReceipt: (_id, provider) => ({ provider, status: "fail", artifacts: [{ type: "command-log", path: log }] }) });
+  await assert.rejects(run.advance(), (error) => /evidence collection failed: test:fail/.test(error.message) && error.details?.failureDigests?.[0]?.failures?.[0] === "rejects an empty title");
   assert.equal(run.reviewCommands.length, 1);
   assert.deepEqual(run.receipts.review, { status: "pass", hash: "workspace-a" });
   const stop = await run.advance();

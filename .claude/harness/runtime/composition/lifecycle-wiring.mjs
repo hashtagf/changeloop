@@ -352,10 +352,10 @@ export function composeLifecycleRuntimes({
   });
   const {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showProductProgress, measureProduct,
+    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext, showProductProgress, measureProduct,
     showFeedback, showLessons, showOutcomes, undoLand, values
   } = composeDeliveryRuntimes({
-    ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS,
+    ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS, foundationPolicy,
     INSTRUCTION_MANIFESTS, LOGS, PACKAGES, PLANS, PREVIEWS, RECEIPTS, RECOVERY, REVIEWS, ROOT,
     RUNTIME, SNAPSHOTS, TRANSACTIONS, acquireAgentLease, activeChangeLeases, activeChangePath,
     adapterRuntime, agentDispatchValue, agentPlanValue, applyRuntime, applyTransactionRoot,
@@ -382,7 +382,7 @@ export function composeLifecycleRuntimes({
     landCheck, landGrantRuntime, proofAdvance, proofAudit, proofCollect, proofExecute,
     proofFinalize, proofRun, prove, pyramidReadinessCommand, recordTargetRestore, recoverLand,
     resumeLand, sessionLeases, showAdvance, showChanges, showCurrent, showDeliveryAdvance,
-    showFeatures, showFeedback, showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders,
+    showFeatures, showContext, showFeedback, showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders,
     undoLand, usage, values
   };
 }

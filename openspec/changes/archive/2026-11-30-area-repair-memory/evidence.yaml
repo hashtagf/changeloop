@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "prior-failures-task-change-b-src-pay-x-mjs",
+      "requirementKey": "prior-failures",
+      "scenario": "ไฟล์เดียวกัน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "prior-failures-advance-edit",
+      "requirementKey": "prior-failures",
+      "scenario": "ยังไม่ archived",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "prior-failures-advance-edit-2",
+      "requirementKey": "prior-failures",
+      "scenario": "ไฟล์ถูกลบ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "prior-failures-advance-edit-3",
+      "requirementKey": "prior-failures",
+      "scenario": "เกิน 3",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/repair-memory.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

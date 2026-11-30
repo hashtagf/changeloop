@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "context-query-cloop-context-c-symbol-creatething",
+      "requirementKey": "context-query",
+      "scenario": "symbol",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "context-query-cloop-context-c-dependents-src-a-mjs-tests-for-src",
+      "requirementKey": "context-query",
+      "scenario": "dependents และ tests",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "context-query-cloop-context-c-tests-for-src-c-mjs",
+      "requirementKey": "context-query",
+      "scenario": "ไม่มี test",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "context-query-cloop-context-c-rules-for-src-a-mjs",
+      "requirementKey": "context-query",
+      "scenario": "rules",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "context-query-cloop-context-c",
+      "requirementKey": "context-query",
+      "scenario": "query ไม่ครบ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/context-query.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

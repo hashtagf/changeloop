@@ -15,7 +15,8 @@ function project(t, files) {
   }
   return root;
 }
-import { entropy, secretScanFindings, secretsIn } from "../runtime/quality/secret-scan.mjs";
+import { secretScanFindings, secretsIn } from "../runtime/quality/secret-scan.mjs";
+import { entropy } from "../runtime/core/secret-lines.mjs";
 import { FINDINGS_ADAPTERS } from "../runtime/quality/findings-ratchet.mjs";
 
 const AWS = ["AKIA", "Q3EGRB7XZ4N2JMLT"].join("");

@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "lane-reuse-quality-run-change",
+      "requirementKey": "lane-reuse",
+      "scenario": "ไม่มีไฟล์เปลี่ยน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lane-reuse-quality-run-change-2",
+      "requirementKey": "lane-reuse",
+      "scenario": "ไฟล์ใน paths เปลี่ยน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lane-reuse-limits-quality-run-change",
+      "requirementKey": "lane-reuse-limits",
+      "scenario": "เคย fail",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lane-reuse-limits-quality-run-change-full",
+      "requirementKey": "lane-reuse-limits",
+      "scenario": "--full",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lane-reuse-limits-quality-run-change-2",
+      "requirementKey": "lane-reuse-limits",
+      "scenario": "change อื่น",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "lane-reuse-limits-quality-run-change-3",
+      "requirementKey": "lane-reuse-limits",
+      "scenario": "ปิด reuse",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/lane-reuse.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

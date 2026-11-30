@@ -124,7 +124,7 @@ const { readJsonLines, readJsonLinesTolerant } = createJsonlReader({
 // Lifecycle commands stay: metrics derives rework and typed-stop signals from
 // their rows, so proof-* and land-* are measurements, not inspections.
 const READ_ONLY_OPERATIONS = new Set([
-  "metrics", "feedback", "outcomes", "lessons", "features", "hash", "changes", "current", "providers", "repos", "models", "describe",
+  "metrics", "feedback", "outcomes", "lessons", "features", "context", "hash", "changes", "current", "providers", "repos", "models", "describe",
   "package", "budget-checkpoint",
   "packet", "agent-task", "audit-change", "authority-status",
   "handoff-list", "handoff-status", "handoff-packet", "evidence-detect", "evidence-doctor",
@@ -611,7 +611,7 @@ const {
   guardedRunAuthorityReviewer, guardedRunProvider, landCheck, landGrantRuntime, proofAdvance,
   proofAudit, proofCollect, proofExecute, proofFinalize, proofRun, prove,
   pyramidReadinessCommand, recordTargetRestore, recoverLand, resumeLand, sessionLeases,
-  showAdvance, showChanges, showCurrent, showDeliveryAdvance, showFeatures, showFeedback,
+  showAdvance, showChanges, showCurrent, showDeliveryAdvance, showFeatures, showContext, showFeedback,
   showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders, undoLand, usage, values
 } = composeLifecycleRuntimes({
   ACCEPTANCE_PROTOCOL_VERSION, ADAPTER_PROTOCOL_VERSION, AGENT_PLAN_SCHEMA_VERSION,
@@ -707,7 +707,7 @@ await routeRuntimeCommand(command, values, {
   showRepositories, foundationPolicy, showAgentPlan, showAgentDispatch, showAgentTask,
   releaseAgentLease, prepareClaudeTelemetry, recordPhaseContext, showPacket, showMetrics,
   showAdvance, recordTargetRestore, undoLand, showFeedback, showOutcomes, showLessons,
-  showFeatures, showProductProgress, measureProduct, execObserved, checkpointBudget, continueBudget, doctor, validate,
+  showFeatures, showContext, showProductProgress, measureProduct, execObserved, checkpointBudget, continueBudget, doctor, validate,
   showTraceabilityAudit, relevantHash, providerWorkspaceHash, proofPlan, proofReadiness,
   proofAdvance, proofRun, proofCollect, proofPreflight, proofExecute, proofAudit, proofFinalize,
   showEvidenceDetection, initializeEvidence, showEvidenceDoctor, showAuthorityStatus, prove,

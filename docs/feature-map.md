@@ -167,11 +167,11 @@ Implement the change in an isolated workspace so the main checkout stays untouch
 | | |
 |---|---|
 | Slash commands | `/build` |
-| CLI commands | `sandbox create`, `sandbox sync`, `sandbox inspect`, `sandbox challenge`, `exec` |
+| CLI commands | `sandbox create`, `sandbox sync`, `sandbox inspect`, `sandbox challenge`, `exec`, `context` |
 | User states | — |
 | Runtime groups | `workflow/sandbox` |
-| Code | `.claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs`, `.claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs` |
-| Tests | `.claude/harness/tests/sandbox-create-phases.test.mjs`, `.claude/harness/tests/sandbox-runtime-sync.test.mjs`, `.claude/harness/tests/sandbox-data-loss.test.mjs` |
+| Code | `.claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs`, `.claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs`, `.claude/harness/runtime/quality/context-query.mjs` |
+| Tests | `.claude/harness/tests/sandbox-create-phases.test.mjs`, `.claude/harness/tests/sandbox-runtime-sync.test.mjs`, `.claude/harness/tests/sandbox-data-loss.test.mjs`, `.claude/harness/tests/context-query.test.mjs` |
 | Docs | `.claude/harness/lifecycle/build.md`, `website/docs/src/content/docs/loop/build.md` |
 
 <a id="parallel-agents"></a>

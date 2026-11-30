@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "ttvo-breakdown-ttvo",
+      "requirementKey": "ttvo-breakdown",
+      "scenario": "ช่วงซ้อนกัน",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ttvo-breakdown-ttvo-2",
+      "requirementKey": "ttvo-breakdown",
+      "scenario": "ยังไม่ proven",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ttvo-breakdown-cloop-metrics",
+      "requirementKey": "ttvo-breakdown",
+      "scenario": "archived",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ttvo-breakdown-ttvo-3",
+      "requirementKey": "ttvo-breakdown",
+      "scenario": "ไม่มี log",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ttvo-outcomes",
+      "requirementKey": "ttvo-outcomes",
+      "scenario": "cohort mean",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/ttvo-breakdown.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

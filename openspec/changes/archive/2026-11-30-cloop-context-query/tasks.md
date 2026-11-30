@@ -1,0 +1,5 @@
+# Tasks
+
+> This is the sole implementation ledger.
+
+- [x] **T001** คำสั่ง cloop context [key:context] [kind:implementation] [paths:.claude/harness/runtime/quality/context-query.mjs,.claude/harness/runtime/core/cli-router.mjs,.claude/harness/runtime/composition/delivery-wiring.mjs,.claude/harness/runtime/composition/lifecycle-wiring.mjs,.claude/harness/foundation.mjs,.claude/harness/commands.json,.claude/harness/fixtures/public-command-contract-v1.json,.claude/harness/tests/public-command-golden.test.mjs,.claude/harness/README.md,.claude/harness/tests/context-query.test.mjs,.claude/tests/run-all.sh,.claude/tests/README.md,CHANGELOG.md,cli.sh,.claude/tests/harness/run-installer-tests.sh,docs/feature-map.json,docs/feature-map.md] [claims:context-query-cloop-context-c-symbol-creatething,context-query-cloop-context-c-dependents-src-a-mjs-tests-for-src,context-query-cloop-context-c-tests-for-src-c-mjs,context-query-cloop-context-c-rules-for-src-a-mjs,context-query-cloop-context-c] — verify: `node --test .claude/harness/tests/context-query.test.mjs`

@@ -63,7 +63,7 @@ export function createOperationState({
     markBlocked(message);
     if (trappedFailureDepth > 0) {
       throw Object.assign(new Error(String(message)), { exitCode: code, foundationBlocked: true },
-        Object.fromEntries(["decision", "boundary", "owner", "code"]
+        Object.fromEntries(["decision", "boundary", "owner", "code", "details"]
           .filter((key) => details?.[key]).map((key) => [key, details[key]])));
     }
     error(`BLOCKED: ${message}`);

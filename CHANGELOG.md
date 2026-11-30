@@ -11,6 +11,85 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- `cloop outcomes` reports each change's `buildParallelism` (most tasks ready
+  at once, and Build waves where more tasks were ready than ran) and proposes
+  measuring parallel dispatch when that happened in five or more changes. In
+  this repository it did in 62 of 131.
+
+### Fixed
+
+- A REPAIR from a failed evidence collection carries the failed providers'
+  `failureDigests` in `details`. The refusal path dropped them when the
+  failure named no owner, so the agent saw only `<provider>:fail`.
+
+### Added
+
+- Inside a change (not `--full`), an exit-code quality lane that declares
+  `paths` and already passed with full assurance in this change on the same
+  declared files, command, and configuration is reused (`assurance: reused`)
+  instead of rerun on every repair round. Failures, reduced or structured
+  results, other changes, lanes without paths, and `--full` before Land always
+  run; a repository turns it off with `"reuse": false`.
+
+- `cloop outcomes` proposes where to improve the harness by fixed rules over
+  archived changes (Prove share, time between commands, review repairs,
+  first-proof pass rate, tier gap), each with numeric evidence, a suggestion,
+  and a draft seed; below five measured changes it reports insufficient data.
+  Nothing is changed automatically.
+
+- EDIT and REPAIR envelopes list `priorFailures`: up to three blocker or
+  major findings that failed AI reviews of archived changes raised on the
+  task's files (then their folders), newest first, so the agent does not
+  repeat a mistake already made there.
+
+- `cloop outcomes` names each archived change's actual model tier (the
+  configured family in its most frequent `actualModel`, else `unknown`) and a
+  `byTier` rollup of first-proof pass, review repairs, and time to archive. A
+  Prove REPAIR that stopped making progress carries `modelEscalation` (fast to
+  standard, standard to deep) with its reason; nothing new stops for the user.
+
+- `cloop context <change>` answers one read-only question about the change's
+  code from its workspace: `--symbol` (where it is declared), `--dependents`
+  and `--tests-for` (who imports a path), and `--rules-for` (the change's
+  tasks covering a path, with each claim's requirement and scenario).
+
+- EDIT and REPAIR envelopes list `relatedFiles`: up to 12 workspace files
+  related in code to the task's files (covering tests first, then importers,
+  then imports) with their top-level symbols, so the agent opens them before
+  searching. Built from the import graph within a 2-second budget; never
+  writable scope.
+
+- A quality lane that fails on a workspace it already passed on runs once
+  more. A passing rerun is a `pass` labeled `flaky` with both results and a
+  row in `.foundation/quality/flaky.jsonl`, so the agent is not sent to repair
+  code that did not change; a failing rerun notes when the same code passed.
+
+- A REPAIR from a failed executable provider carries `failureDigests`: the
+  failed tests, `file:line` locations, the failure lines (or the log's tail),
+  and the full log's path, at most 6000 characters per provider with secrets
+  redacted. Before, it said only `<provider> is fail` and the agent searched
+  logs of thousands of lines. Digests never change a verdict.
+
+- Repository lab: `npm run bench:openspec-native:ab -- compare` judges two
+  harness arms from repeated runs as improved, regressed, or inconclusive with
+  a fixed-seed 95% bootstrap interval over completed, oracle-passing runs (at
+  least three per scenario per arm; a lower oracle rate regresses), and
+  `-- plan` prices an A/B and refuses it over or without a budget.
+
+- Pi sessions are a telemetry source: `cloop telemetry import <change> <file>
+  --format pi`, and under Pi `telemetry sync` and Land's automatic sync read
+  `PI_SESSION_FILE` when no Claude transcript is bound. Assistant usage, cost,
+  model, and each tool call's name, category, and duration are recorded;
+  prompt, output, and tool arguments are not, and re-importing a file replaces
+  its rows. `metrics` `hostToolProfile.durationMsByCategory` sums measured tool
+  time per category.
+- `cloop metrics <change>` reports `ttvo`: the time from creation to the
+  passing proof and to archive, the window split into user-wait, prove, land,
+  build, change, agent-checks, harness-other, and between-commands (each
+  instant counted once, so the parts sum to the window), and the three slowest
+  providers. `cloop outcomes` shows `timeToProvenMs` and `timeToArchivedMs` per
+  change with known-value means per cohort. Unmeasured values stay null.
+
 - A change's quality run fails scope for each literal path a finished task
   declares but the change never touched, naming the task and the
   `change amend` route. AI review had reported such stale file lists in six

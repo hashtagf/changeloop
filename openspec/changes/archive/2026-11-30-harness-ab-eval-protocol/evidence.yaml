@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "ab-verdict-ab-mjs-compare",
+      "requirementKey": "ab-verdict",
+      "scenario": "n=1",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-verdict-ab-mjs-compare-2",
+      "requirementKey": "ab-verdict",
+      "scenario": "ช้าลงชัด",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-verdict-ab-mjs-compare-3",
+      "requirementKey": "ab-verdict",
+      "scenario": "เร็วขึ้นชัด",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-verdict-ab-mjs-compare-4",
+      "requirementKey": "ab-verdict",
+      "scenario": "oracle fail ไม่ถูกนับ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-budget-ab-mjs-plan",
+      "requirementKey": "ab-budget",
+      "scenario": "เกินงบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-budget-ab-mjs-plan-2",
+      "requirementKey": "ab-budget",
+      "scenario": "ไม่ระบุงบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "ab-budget-ab-mjs-plan-3",
+      "requirementKey": "ab-budget",
+      "scenario": "อยู่ในงบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/tests/bench/tests/openspec-native-ab.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

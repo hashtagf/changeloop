@@ -15,6 +15,7 @@ import { createCheckReuse } from "../core/check-reuse.mjs";
 import { noticeSlowTaskCheck } from "../core/node-test-exit.mjs";
 import { escapingImportIssue, escapingImports } from "../workflow/change/repository-escape.mjs";
 import { createProjectFeaturesCommand } from "../workflow/validation/project-feature-map.mjs";
+import { createContextQueryCommand } from "../quality/context-query.mjs";
 import { createProductProgressCommand } from "../workflow/validation/product-progress.mjs";
 import { createPyramidReadinessCommand } from "./pyramid-readiness-command.mjs";
 import { createQualityGates, landAfterFullGate, preflightRepairMessage } from "../quality/quality-preflight.mjs";
@@ -25,9 +26,11 @@ import { join } from "node:path";
 import { providerCapability } from "../evidence/provider-catalog.mjs";
 import { spawnSync } from "node:child_process";
 import { transactionJournals as readTransactionJournals } from "../workflow/transaction/land-journal.mjs";
+import { relatedFiles } from "../quality/related-files.mjs";
+import { withPriorFailures } from "../observability/repair-memory.mjs";
 
 export function composeDeliveryRuntimes({
-  ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS,
+  ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS, foundationPolicy,
   INSTRUCTION_MANIFESTS, LOGS, PACKAGES, PLANS, PREVIEWS, RECEIPTS, RECOVERY, REVIEWS, ROOT,
   RUNTIME, SNAPSHOTS, TRANSACTIONS, acquireAgentLease, activeChangeLeases, activeChangePath,
   adapterRuntime, agentDispatchValue, agentPlanValue, applyRuntime, applyTransactionRoot,
@@ -153,7 +156,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink,
+    approvalPackageLink, relatedFiles: withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT }),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({
@@ -269,7 +272,7 @@ export function composeDeliveryRuntimes({
     nextAction: (id) => advanceValue(id, { inspect: true })
   });
   const { outcomesValue, showOutcomes } = createOutcomesRuntime({ runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT,
-    logsDir: LOGS, changeWorkTypes: (id, state) => changeWorkTypes(activeChangePath(id, state)), reviewAttemptRecords,
+    logsDir: LOGS, receiptsDir: RECEIPTS, modelPolicy: () => foundationPolicy().models, changeWorkTypes: (id, state) => changeWorkTypes(activeChangePath(id, state)), reviewAttemptRecords,
     // Onboarding is when the quality configuration was first committed.
     onboardedAt: () => {
       const result = git(["log", "--diff-filter=A", "--format=%cI", "--", "quality/foundation-quality.json"]);
@@ -289,8 +292,8 @@ export function composeDeliveryRuntimes({
     lessonsValue, outcomesValue, repositoryCatalog,
     changeStates: () => runtimeStates(RUNTIME).filter((row) => row.state).map((row) => row.state) });
   const { showFeatures } = createProjectFeaturesCommand({
-    root: ROOT, loadRuntime, activeChangePath, canonicalChangedSurface, fail: die
-  });
+    root: ROOT, loadRuntime, activeChangePath, canonicalChangedSurface, fail: die });
+  const { showContext } = createContextQueryCommand({ root: ROOT, loadRuntime, activeChangePath, fail: die });
   const { measureProduct, showProductProgress } = createProductProgressCommand({ root: ROOT, fail: die });
   const abandonRuntime = createAbandonRuntime({
     root: ROOT,
@@ -342,7 +345,7 @@ export function composeDeliveryRuntimes({
   const [command, ...values] = process.argv.slice(2);
   return {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures,
+    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext,
     showFeedback, showLessons, showOutcomes, showProductProgress, measureProduct, undoLand, values
   };
 }

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "improvement-proposals-cloop-outcomes",
+      "requirementKey": "improvement-proposals",
+      "scenario": "prove กินเวลา",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "improvement-proposals-cloop-outcomes-2",
+      "requirementKey": "improvement-proposals",
+      "scenario": "ข้อมูลไม่พอ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "improvement-proposals-cloop-outcomes-3",
+      "requirementKey": "improvement-proposals",
+      "scenario": "ต่ำกว่าเกณฑ์",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/improvement-proposals.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

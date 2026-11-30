@@ -24,7 +24,30 @@ Inside a change, without `--full`, a lane whose paths match no changed file is
 not run: it reports `pass` with assurance `not-affected`, is not required, and
 writes no history. It counts as compensating evidence only while the lane's
 latest recorded run passed. Without a change, or with `--full`, every lane
-runs. `doctor` suggests paths for a lane whose command names one directory
+runs.
+
+A lane that fails on a workspace (`workspaceDigest`) its history shows it
+passed on runs once more: the code is the same, so the change did not cause
+the difference. A passing rerun makes the lane `pass` with `flaky`
+(`firstStatus`, `firstReason`, `rerunStatus`, `passedBeforeAt`) and appends a
+row to `.foundation/quality/flaky.jsonl`; the failed first run stays in the
+lane's history (`flaky: true`), so readiness still reports the lane as
+unstable. A failing rerun stays `fail` with
+`nondeterministic.passedAt`. A failure on a workspace the lane never passed on
+runs once. Nothing is quarantined automatically.
+
+A lane with paths that the change does touch, judged by its exit code (kind
+`command`, no `protocol`; built-in adapters feed ratchets and always run), is
+reused rather than rerun when its latest recorded run is a full-assurance pass
+by the same change and its input digest is unchanged: every repository file
+matching `paths` (tracked or untracked, not ignored) with its content, plus the
+lane key, command, affected command, cwd, and the repository's quality
+configuration. It reports `pass` with assurance `reused` and `reusedFrom` (when
+it passed), counts as compensating evidence, and writes no history. A failure,
+a result from another change or from outside a change, a lane without paths,
+`--full` (the run before Land), and an uncomputable digest always run the lane.
+A lane that reads files outside its `paths` must list them, or the repository
+sets `"reuse": false` to turn reuse off. `doctor` suggests paths for a lane whose command names one directory
 (`cd <dir> &&`, `make -C`, `npm`/`pnpm`/`yarn --prefix|--dir|-C`,
 `go test ./<dir>/...`, `gradle -p`, `cargo --manifest-path`;
 `provider-paths-suggested`) and warns when a lane judged by its exit code

@@ -20,6 +20,8 @@ import { laneDirectory, laneFile, laneLabel, lanesOf, runnableLanes } from "./qu
 import { qualitySourceRoot } from "./quality-source.mjs";
 import { createBaselineWriter } from "./quality-baseline.mjs";
 import { untouchedPathIssues } from "./declared-paths.mjs";
+import { flakyHistoryEntries, laneHistory, settleNondeterministic } from "./flaky-lanes.mjs";
+import { laneInputDigest, laneStatus, reusedLane } from "./lane-reuse.mjs";
 import {
   FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
 } from "./findings-ratchet.mjs";
@@ -188,6 +190,19 @@ function notAffectedLane(repository, capability, provider, changed, statusPath) 
   try { lastStatus = existsSync(statusPath) ? readJsonFile(statusPath).status || null : null; } catch { lastStatus = null; }
   return { repository, capability, status: "pass", assurance: "not-affected", required: false, lastStatus,
     reason: `the change touches none of this lane's paths (${provider.paths.join(", ")})` };
+}
+
+// The lane this run need not execute inside a change (not --full): one the
+// change does not touch, or one that already passed in this change on the same
+// inputs. Returns the input digest the run records either way.
+function laneSkip({ activeChange, full, repository, repositoryConfig, key, capability, provider, changed, statusPath }) {
+  if (!activeChange || full) return { skipped: null, inputDigest: null };
+  const notAffected = notAffectedLane(repository.id, capability, provider, changed.get(repository.id), statusPath);
+  if (notAffected) return { skipped: notAffected, inputDigest: null };
+  const inputDigest = laneInputDigest({ path: repository.path, key, provider,
+    configDigest: configDigest(repositoryConfig) });
+  return { inputDigest, skipped: reusedLane({ status: laneStatus(statusPath), change: activeChange, inputDigest,
+    enabled: repositoryConfig.reuse !== false, provider, repository: repository.id, capability }) };
 }
 
 function providerResultPath(root, repository, capability) {
@@ -512,28 +527,28 @@ export function createQualityRuntime({
         // touches none of them does not wait for it (a 4.5-minute backend
         // mutation run on every frontend-only Prove). Without a change or with
         // --full every lane runs.
-        const skipped = activeChange && !options.full
-          ? notAffectedLane(repository.id, capability, provider, changed.get(repository.id), statusPath) : null;
+        const { skipped, inputDigest } = laneSkip({ activeChange, full: options.full, repository, repositoryConfig,
+          key, capability, provider, changed, statusPath });
         if (skipped) { lanes.push({ ...skipped, ...laneLabel(key, capability) }); continue; }
         const laneStarted = performance.now();
-        /** @type {Record<string, any>} */
-        const lane = { ...runQualityProvider({ repository, capability, provider, git, pathInside,
+        const previous = laneHistory(statusPath);
+        const execute = () => ({ ...runQualityProvider({ repository, capability, provider, git, pathInside,
           environment: { FOUNDATION_QUALITY_CHANGE: activeChange || "",
             FOUNDATION_QUALITY_CHANGED_FILES: [...(changed.get(repository.id) || [])].sort().join("\n") }, policy: config.policy,
-          durations: config.toolchains, clock }), ...laneLabel(key, capability) };
+          durations: config.toolchains, clock }), ...laneLabel(key, capability) });
+        /** @type {Record<string, any>} A failure on a workspace this lane passed on runs once more. */
+        const lane = settleNondeterministic(execute(), execute, { history: previous,
+          workspaceDigest: repository.workspaceDigest, root, repository: repository.id, lane: key, change: activeChange });
         if (lane.result)
           evaluateLane(lane, { repository, capability, key, full: options.full, configuredChanged, config, source });
         lane.durationMs = performance.now() - laneStarted;
         lanes.push(lane);
-        // The latest verdict per lane: readiness counts a test lane only while it passes.
-        // The latest verdict plus a short history: readiness judges whether the
-        // test lane is fast enough to run every turn and stable on unchanged code.
-        let previous = [];
-        try { previous = existsSync(statusPath) ? readJsonFile(statusPath).history || [] : []; } catch { previous = []; }
-        const entry = { status: lane.status, durationMs: Math.round(lane.durationMs),
+        // The latest verdict plus a short history: readiness counts a test lane only while it passes,
+        // and judges whether it is fast enough to run every turn and stable on unchanged code.
+        const entry = { status: lane.status, assurance: lane.assurance, durationMs: Math.round(lane.durationMs),
           ...("lingering" in lane && lane.lingering ? { lingering: lane.lingering } : {}),
-          workspaceDigest: repository.workspaceDigest || null, at: new Date().toISOString() };
-        writeJson(statusPath, { ...entry, history: [...previous, entry].slice(-LANE_HISTORY) });
+          workspaceDigest: repository.workspaceDigest || null, inputDigest, change: activeChange, at: new Date().toISOString() };
+        writeJson(statusPath, { ...entry, history: [...previous, ...flakyHistoryEntries(lane, entry), entry].slice(-LANE_HISTORY) });
       }
       for (const capability of profileCapabilities(repositoryConfig.profiles, config.toolchains || [])) {
         if (lanesOf(repositoryConfig).some((lane) => lane.capability === capability) ||
@@ -551,7 +566,7 @@ export function createQualityRuntime({
     for (const lane of lanes.filter((item) => item.assurance === "reduced-requires-evidence")) {
       const compensating = lanes.some((item) => item.repository === lane.repository &&
         item.status === "pass" &&
-        (item.assurance === "full" || (item.assurance === "not-affected" && item.lastStatus === "pass")) &&
+        (["full", "reused"].includes(item.assurance) || (item.assurance === "not-affected" && item.lastStatus === "pass")) &&
         ["test", "static-analysis", "coverage", "semantic-mutation", "integration"]
           .includes(item.capability));
       if (!compensating) {

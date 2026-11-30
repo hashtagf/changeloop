@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "failure-digest-content-digest",
+      "requirementKey": "failure-digest-content",
+      "scenario": "node test ล้ม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-content-digest-2",
+      "requirementKey": "failure-digest-content",
+      "scenario": "รูปแบบที่ไม่รู้จัก",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-content-digest-3",
+      "requirementKey": "failure-digest-content",
+      "scenario": "log ใหญ่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-content-digest-4",
+      "requirementKey": "failure-digest-content",
+      "scenario": "secret",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-content-digest-5",
+      "requirementKey": "failure-digest-content",
+      "scenario": "stderr ใน JSON",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-envelope-prove-repair",
+      "requirementKey": "failure-digest-envelope",
+      "scenario": "provider ล้ม",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "failure-digest-envelope-prove-repair-2",
+      "requirementKey": "failure-digest-envelope",
+      "scenario": "ไม่มี log",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/failure-digest.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

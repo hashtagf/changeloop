@@ -8,6 +8,7 @@ import {
 import { advisoryVisualRow, visualDriftDecision } from "../visual-review.mjs";
 import { blockedOutcomeStop } from "../../core/blocked-decision.mjs";
 import { authorityRunCommand, authorityStatusCommand } from "../../core/authority-run-command.mjs";
+import { failureDigests } from "../failure-digest.mjs";
 
 export function createProofRepairStops(ctx) {
   const {
@@ -80,9 +81,8 @@ export function createProofRepairStops(ctx) {
       progressFingerprint: progress.fingerprint,
       repairCycle: Number(advanceStart.repairCycle || 0) + 1,
       repairPlanDigest: repairPlan.digest,
-      failures,
-      requests,
-      repairBatch,
+      failures, failureDigests: failureDigests(visualReceipt, id, failures),
+      requests, repairBatch,
       repairPlan,
       ...(repairBatch ? { repairGraph: derivedReviewRepairGraph(
         deliveredAiAttempts(id).at(-1), stableHash

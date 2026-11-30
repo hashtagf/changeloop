@@ -287,7 +287,8 @@
         "sandbox sync",
         "sandbox inspect",
         "sandbox challenge",
-        "exec"
+        "exec",
+        "context"
       ],
       "states": [],
       "groups": [
@@ -295,12 +296,14 @@
       ],
       "code": [
         ".claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs",
-        ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs"
+        ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs",
+        ".claude/harness/runtime/quality/context-query.mjs"
       ],
       "tests": [
         ".claude/harness/tests/sandbox-create-phases.test.mjs",
         ".claude/harness/tests/sandbox-runtime-sync.test.mjs",
-        ".claude/harness/tests/sandbox-data-loss.test.mjs"
+        ".claude/harness/tests/sandbox-data-loss.test.mjs",
+        ".claude/harness/tests/context-query.test.mjs"
       ],
       "docs": [
         ".claude/harness/lifecycle/build.md",

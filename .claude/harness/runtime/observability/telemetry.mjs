@@ -167,6 +167,25 @@ export function toolCallProfile(calls) {
   return { total: unique.length, byTool, byCategory };
 }
 
+// Event `source` of host transcripts whose rows carry tool calls.
+export const TRANSCRIPT_SOURCES = Object.freeze({ claude: "claude-transcript", pi: "pi-session" });
+
+// Claude rows carry content blocks; Pi rows were converted with their calls
+// already categorized and timed. Other formats observe no tool calls.
+function transcriptToolCalls(format, row, message) {
+  if (format === "claude") return { toolCalls: messageToolCalls(message) };
+  if (format === "pi") return { toolCalls: Array.isArray(row.toolCalls) ? row.toolCalls : null };
+  return {};
+}
+
+// Transcript rows that are not a model request: a Claude row without assistant
+// usage, or a Pi human message (kept only as a user transition).
+function skippedTranscriptRow(format, row, message) {
+  if (format === "claude")
+    return row.type !== "assistant" || !message.usage || message.role !== "assistant";
+  return format === "pi" && row.type === "user";
+}
+
 function sourcePathDigest(path) {
   if (!path) return null;
   return createHash("sha256").update(path).digest("hex");
@@ -175,9 +194,7 @@ function sourcePathDigest(path) {
 export function normalizeTelemetryRow(id, row, format, context = {}, timestamp = null) {
   const message = row.message && typeof row.message === "object" ? row.message : {};
   const attributes = row.attributes && typeof row.attributes === "object" ? row.attributes : {};
-  if (format === "claude" &&
-      (row.type !== "assistant" || !message.usage || message.role !== "assistant"))
-    return null;
+  if (skippedTranscriptRow(format, row, message)) return null;
   const usage = telemetryUsage(format, row, message, attributes);
   const codexTotal = format === "codex" && row.type === "event_msg" &&
       row.payload?.type === "token_count"
@@ -224,13 +241,13 @@ export function normalizeTelemetryRow(id, row, format, context = {}, timestamp =
     cost: measuredNumber(firstPresent(row.cost, row.cost_usd, usage.cost_usd)),
     durationMs: measuredNumber(firstPresent(row.durationMs, row.duration_ms)),
     tool: firstTruthy(row.tool),
-    ...(format === "claude" ? { toolCalls: messageToolCalls(message) } : {}),
+    ...transcriptToolCalls(format, row, message),
     repositoryId: firstTruthy(row.repositoryId, row.repository_id, row.repository),
     taskId: firstTruthy(row.taskId, row.task_id, row.task),
     workspaceHash: firstTruthy(row.workspaceHash, snapshot.workspaceHash),
     workspaceSnapshotId: firstTruthy(row.workspaceSnapshotId, snapshot.id),
     changeId: id,
-    source: format === "claude" ? "claude-transcript" : format,
+    source: TRANSCRIPT_SOURCES[format] || format,
     instructionManifestDigest: firstTruthy(row.instructionManifestDigest),
     attempt: firstPresent(row.attempt),
     attemptStatus: firstTruthy(row.attemptStatus),

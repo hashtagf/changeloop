@@ -41,7 +41,7 @@ export async function routeRuntimeCommand(command, values, api) {
     showFeedback,
     showOutcomes,
     showLessons,
-    showFeatures,
+    showFeatures, showContext,
     showProductProgress,
     measureProduct,
     showPackage,
@@ -447,12 +447,11 @@ export async function routeRuntimeCommand(command, values, api) {
       showLessons(flags);
     },
     "features": async () => {
-      const { flags, rest } = parseStrictCommandFlags(values, "features", {
-        boolean: ["pretty", "strict"], value: ["change"]
-      });
+      const { flags, rest } = parseStrictCommandFlags(values, "features", { boolean: ["pretty", "strict"], value: ["change"] });
       if (rest.length) die("features takes no positional arguments; use --change <id>");
       showFeatures(flags);
     },
+    "context": async () => showContext(values, parseStrictCommandFlags),
     "product-status": async () => {
       const { flags, rest } = parseStrictCommandFlags(values, "product status", {
         boolean: ["pretty", "strict"], value: ["document"]

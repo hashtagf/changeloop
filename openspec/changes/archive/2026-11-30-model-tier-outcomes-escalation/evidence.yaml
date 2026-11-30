@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "tier-outcomes-cloop-outcomes",
+      "requirementKey": "tier-outcomes",
+      "scenario": "แยก tier",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "tier-outcomes-cloop-outcomes-2",
+      "requirementKey": "tier-outcomes",
+      "scenario": "ไม่รู้ model",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "tier-escalation-advance-repair",
+      "requirementKey": "tier-escalation",
+      "scenario": "ไม่คืบหน้า",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "tier-escalation-advance-repair-2",
+      "requirementKey": "tier-escalation",
+      "scenario": "ยังคืบหน้า",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "tier-escalation-escalation",
+      "requirementKey": "tier-escalation",
+      "scenario": "deep แล้ว",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/model-tiers.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

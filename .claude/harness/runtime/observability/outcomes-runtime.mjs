@@ -2,6 +2,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { executionProviders, firstProofFields, providerComparison, providerComparisonText } from "./outcomes-comparison.mjs";
 import { join } from "node:path";
 import { measuredNumber } from "../core/measured-number.mjs";
+import { passingProofAt, ttvoBreakdown } from "./ttvo-breakdown.mjs";
+import { buildParallelism, improvementProposals } from "./improvement-proposals.mjs";
+import { changeTier, tierOutcomes } from "../core/model-tiers.mjs";
 
 // Cross-change outcomes: a read-only rollup of every archived change. Nothing
 // here writes under .foundation or syncs telemetry; a value the store does not
@@ -145,8 +148,58 @@ export function outcomeCohorts(changes) {
       firstProofPass: knownRate(rows.map((row) => row.firstProofPass)),
       userDecisions: knownSummary(rows.map((row) => row.userDecisions)),
       cost: knownSummary(rows.map((row) => row.cost)),
+      timeToProvenMs: knownSummary(rows.map((row) => row.timeToProvenMs ?? null)),
+      timeToArchivedMs: knownSummary(rows.map((row) => row.timeToArchivedMs ?? null)),
       escapedDefects: knownSummary(rows.map((row) => row.escapedDefects))
     }));
+}
+
+// Milliseconds from creation to a later timestamp; null when either is missing.
+function elapsedMs(from, to) {
+  const start = Date.parse(from);
+  const end = Date.parse(to);
+  return Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : null;
+}
+
+const OUTCOMES_AVAILABILITY = Object.freeze({
+  escapedDefects: "declared-only",
+  cost: "known-events-only",
+  firstProofPass: "first-execution-artifacts",
+  leadTimeHours: "created-to-archived",
+  timeToProvenMs: "created-to-passing-proof",
+  timeToArchivedMs: "created-to-archived"
+});
+
+// Lead time and Time to Verified Outcome of one archived change.
+function proposalsText(value) {
+  if (value.status !== "measured")
+    return `Proposals: ${value.status} (${value.measured} of ${value.required} changes with a measured TTVO)`;
+  if (!value.proposals.length) return "Proposals: none; no rule's threshold is crossed";
+  return ["Proposals:", ...value.proposals.map((row) =>
+    `- ${row.area} (${row.changes} changes): ${row.suggestion}. Evidence: ${JSON.stringify(row.evidence)}`)].join("\n");
+}
+
+function timingFields(state, receiptsDir, id, logsDir = null) {
+  return {
+    leadTimeHours: leadTimeHours(state),
+    timeToProvenMs: elapsedMs(state.createdAt, passingProofAt(receiptsDir, id)),
+    timeToArchivedMs: elapsedMs(state.createdAt, state.archivedAt),
+    ...operationFields(state, logsDir ? jsonLines(join(logsDir, id, "operations.jsonl")) : null)
+  };
+}
+
+function operationFields(state, operations) {
+  return { ttvoShares: operations ? ttvoShares(state, operations) : null,
+    buildParallelism: operations ? buildParallelism(operations) : null };
+}
+
+// Each TTVO category's share of the change's window, or null without operations.
+function ttvoShares(state, operations) {
+  const ttvo = ttvoBreakdown({ operations: operations || [], createdAt: state.createdAt || null,
+    archivedAt: state.archivedAt || null });
+  if (!ttvo.categories || !ttvo.windowMs) return null;
+  return Object.fromEntries(Object.entries(ttvo.categories)
+    .map(([category, ms]) => [category, Number((ms / ttvo.windowMs).toFixed(4))]));
 }
 
 // Hours from a change's creation to its archive; null when either is missing.
@@ -229,6 +282,7 @@ function onboardingText(value) {
 }
 
 const cell = (value) => (value === null || value === undefined ? "unknown" : String(value));
+const minutes = (ms) => (ms === null || ms === undefined ? null : round(ms / 60000, 1));
 
 function table(headers, rows) {
   const widths = headers.map((header, index) =>
@@ -243,9 +297,10 @@ export function outcomesText(value) {
   const sections = [`Outcomes: ${value.changes.length} archived change(s)`];
   if (value.changes.length)
     sections.push(table(["change", "cohort", "proofRuns", "reviewRepairs", "firstProofPass",
-      "userDecisions", "cost", "escapedDefects"], value.changes.map((row) => [
+      "userDecisions", "cost", "provenMin", "archivedMin", "escapedDefects"], value.changes.map((row) => [
       row.id, row.cohort, cell(row.proofRuns), cell(row.reviewRepairRounds),
       cell(row.firstProofPass), cell(row.userDecisions), cell(row.cost),
+      cell(minutes(row.timeToProvenMs)), cell(minutes(row.timeToArchivedMs)),
       cell(row.escapedDefects)])));
   if (value.cohorts.length)
     sections.push(table(["cohort", "changes", "firstProofPassRate", "known", "unknown",
@@ -253,6 +308,11 @@ export function outcomesText(value) {
       row.key, String(row.changes), cell(row.firstProofPass.rate),
       String(row.firstProofPass.denominator), String(row.firstProofPass.unknownCount),
       cell(row.cost.mean), cell(row.userDecisions.mean)])));
+  if (value.byTier?.length)
+    sections.push(table(["tier", "changes", "firstProofPassRate", "meanReviewRepairs", "meanArchivedMin"],
+      value.byTier.map((row) => [row.tier, String(row.changes), cell(row.firstProofPassRate),
+        cell(row.meanReviewRepairRounds), cell(minutes(row.meanTimeToArchivedMs))])));
+  if (value.proposals) sections.push(proposalsText(value.proposals));
   if (value.onboarding) sections.push(onboardingText(value.onboarding));
   for (const row of value.onboardingByRepository || []) sections.push(`[${row.repository}] ${onboardingText(row)}`);
   if (value.skipped.length)
@@ -263,6 +323,7 @@ export function outcomesText(value) {
 
 export function createOutcomesRuntime({
   runtimeDir, evidenceDir, logsDir,
+  receiptsDir = null, modelPolicy = () => null, // proof time gives timeToProvenMs; models map actualModel to a tier
   // (id, state) => string[]: the change's declared work types.
   changeWorkTypes,
   // (id) => review attempt records, read only.
@@ -274,8 +335,8 @@ export function createOutcomesRuntime({
 }) {
   function outcomesValue() {
     const rows = runtimeStates(runtimeDir);
-    const skipped = rows.filter((row) => row.reason)
-      .map(({ id, reason }) => ({ id, reason }));
+    const skipped = rows.filter((row) => row.reason).map(({ id, reason }) => ({ id, reason }));
+    const models = modelPolicy();
     const states = rows.filter((row) => row.state);
     const fixedBy = new Map();
     for (const { id, state } of states)
@@ -304,7 +365,8 @@ export function createOutcomesRuntime({
           userDecisions: count(state.advanceRecovery?.answers) + count(state.waivers) +
             count(state.groundingReopens),
           repositories: Object.keys(state.repositories || {}).sort(),
-          leadTimeHours: leadTimeHours(state),
+          ...timingFields(state, receiptsDir, id, logsDir),
+          ...changeTier(jsonLines(join(logsDir, id, "phase-context.jsonl")), models),
           cost: knownCost(logsDir, id),
           escapedDefects: (fixedBy.get(id) || []).length,
           fixedBy: [...(fixedBy.get(id) || [])].sort()
@@ -312,14 +374,9 @@ export function createOutcomesRuntime({
       });
     return {
       version: OUTCOMES_SCHEMA_VERSION,
-      availability: {
-        escapedDefects: "declared-only",
-        cost: "known-events-only",
-        firstProofPass: "first-execution-artifacts",
-        leadTimeHours: "created-to-archived"
-      },
+      availability: OUTCOMES_AVAILABILITY,
       changes,
-      cohorts: outcomeCohorts(changes),
+      cohorts: outcomeCohorts(changes), byTier: tierOutcomes(changes), proposals: improvementProposals(changes),
       onboarding: onboardingComparison(changes, onboardedAt()),
       // Repositories onboard on different days: each is compared on the
       // changes that selected it, split at its own onboarding date.

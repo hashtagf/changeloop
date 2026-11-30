@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "collection-digest-prove-repair",
+      "requirementKey": "collection-digest",
+      "scenario": "ไม่มี owner",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "collection-digest-trapfailures",
+      "requirementKey": "collection-digest",
+      "scenario": "die ส่ง details",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/operation-state.test.mjs && node .claude/harness/tests/proof-advance.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

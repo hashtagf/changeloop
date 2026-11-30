@@ -86,7 +86,8 @@ test("transcript import keeps every tool_use of a request split across rows", ()
 test("metrics expose host tool calls only when the transcript observed them", () => {
   assert.deepEqual(hostToolProfile([]), {
     measurement: "unavailable", source: null, total: null, byTool: null,
-    byCategory: Object.fromEntries(TOOL_CALL_CATEGORIES.map((key) => [key, null]))
+    byCategory: Object.fromEntries(TOOL_CALL_CATEGORIES.map((key) => [key, null])),
+    durationMsByCategory: null
   });
   const generic = normalizeTelemetryRow("c1", {
     requestId: "g1", usage: { input_tokens: 1 }

@@ -375,6 +375,9 @@ case "${1:-}" in
   features)
     shift
     run_runtime read features "$@" ;;
+  context)
+    shift
+    run_runtime read context "$@" ;;
   product)
     shift
     sub="${1:-}"; [ "$#" -gt 0 ] && shift

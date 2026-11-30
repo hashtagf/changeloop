@@ -117,7 +117,9 @@ function packetSpecFiles(dir) {
 // (`<repository>/<path>`, as repair-graph nodes carry them) and resolve in
 // that repository's own sandbox, never in the shared sandbox's submodule mirror.
 export function envelopeContextFiles({
-  packetDir, state = /** @type {Record<string, any>} */ ({}), tasks = [], paths = [], scopedPaths = [], repairClaims = []
+  packetDir, state = /** @type {Record<string, any>} */ ({}), tasks = [], paths = [], scopedPaths = [], repairClaims = [],
+  // ({ workspace, files }) => { relatedFiles, relatedFilesStatus }, injected (quality/related-files.mjs).
+  related = (..._args) => ({})
 }) {
   const specs = packetSpecFiles(join(packetDir, "specs"));
   // A bound prototype is a read-only design reference for the work it
@@ -170,7 +172,9 @@ export function envelopeContextFiles({
   return {
     contextFiles: [...new Set([...packet, ...specs, ...prototype, ...existing])],
     newFiles: [...new Set(created)].filter((file) => !existing.includes(file)),
-    contextScope: { paths: "absolute", specs: specs.length ? "included" : "none" }
+    contextScope: { paths: "absolute", specs: specs.length ? "included" : "none" },
+    // Tests and files related in code to the task's existing files; read, never writable.
+    ...related({ workspace: repositoryWorkspace(state, null), files: existing })
   };
 }
 

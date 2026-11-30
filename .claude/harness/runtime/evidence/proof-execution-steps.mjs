@@ -179,7 +179,8 @@ export function rebindProofCollectionReceipts(
   }
 }
 
-export function assertProofCollectionOutcomes(outcomes) {
+// `digestsFor(failed)` returns the failed providers' log digests for the error details.
+export function assertProofCollectionOutcomes(outcomes, digestsFor = null) {
   // An advisory provider reports; its result never fails the collection.
   const failed = outcomes.filter((row) => row.status !== "pass" && !row.advisory);
   if (failed.length) {
@@ -193,7 +194,10 @@ export function assertProofCollectionOutcomes(outcomes) {
       ? `; critical cases non-passing: ${critical.join(", ")}; ` +
         "tag each covering test title with its literal [case-id] and resume advance --through proven"
       : "";
-    throw new Error(`evidence collection failed: ${summary}${recovery}`);
+    const error = new Error(`evidence collection failed: ${summary}${recovery}`);
+    const digests = digestsFor ? digestsFor(failed) : [];
+    if (digests.length) Object.assign(error, { details: { failureDigests: digests } });
+    throw error;
   }
 }
 

@@ -298,6 +298,26 @@ count wins over a synthetic zero result envelope. A zero-cost envelope paired
 with observed model work is treated as unavailable rather than as free usage;
 nonzero final-envelope cost from an interrupted run remains partial.
 
+## A/B verdict between two harness versions
+
+`time-gate.mjs compare` reports medians; it cannot tell a real speedup from
+run-to-run noise at n=1. `ab.mjs` judges two arms of repeated runs:
+
+```bash
+npm run bench:openspec-native:ab -- plan --scenarios 8 --runs 3 --usd-per-run 0.4 --budget-usd 20
+npm run bench:openspec-native:ab -- compare --old <results>... --new <results>... [--min-runs 3] [--json]
+```
+
+`plan` prices scenarios x runs x two arms and exits 2 over the budget (1
+without `--budget-usd`); it runs nothing, and paid runs still need explicit
+authorization. `compare` uses only runs that completed with a passing oracle,
+leaves out a scenario with fewer than `--min-runs` (default 3) such runs on
+either arm, and for wall time, tokens, and cost takes the median across
+scenarios of new median / old median with a fixed-seed 95% bootstrap interval:
+`improved` when the interval is below 1, `regressed` when above, otherwise
+`inconclusive`. A lower oracle pass rate on the new arm makes the overall
+verdict `regressed`; exit 2 on `regressed`.
+
 ## No-harness baseline arm
 
 Every paid scenario can also run without Change Loop, scored by the same

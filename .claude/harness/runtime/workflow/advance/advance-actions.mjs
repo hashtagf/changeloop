@@ -2,6 +2,7 @@ import { repairActionForWorkspace } from "../../evidence/repair-runtime.mjs";
 import { isProcessAlive } from "../../core/process-lock.mjs";
 import { shellDisplayArgument } from "../../core/shell-mutation-policy.mjs";
 import { automaticEvidenceWiring, automaticReviewRun } from "./advance-recovery.mjs";
+import { modelEscalation } from "../../core/model-tiers.mjs";
 import {
   advanceFailureAction, command, compactPreflight, compactRepairGraph, envelope,
   repositoryWorkspace, resume, taskCheckCommand, taskVerification
@@ -246,12 +247,12 @@ export function proofOperationAction(id, result) {
         "proof found work that must be repaired",
       route: result.route || null,
       decision: result.decision || null,
-      repairPlan: result.repairPlan || null,
-      repairGraph: compactRepairGraph(result.repairGraph),
+      repairPlan: result.repairPlan || null, repairGraph: compactRepairGraph(result.repairGraph),
       invalidation: result.invalidation || null,
+      failureDigests: result.failureDigests, // absent when no failed log was readable
+      modelEscalation: modelEscalation(result, "prove"), // only when the repair stopped progressing
       next: result.next || [],
-      recoveryType: "EDIT",
-      alternatives: ["repair the dependency-ordered finding batch"]
+      recoveryType: "EDIT", alternatives: ["repair the dependency-ordered finding batch"]
     });
   return null;
 }
