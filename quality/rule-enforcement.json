@@ -200,7 +200,11 @@
       "layer": "test",
       "enforcedBy": [
         ".claude/harness/tests/semantic-draft.test.mjs",
-        ".claude/harness/tests/change-atomic-start.test.mjs"
+        ".claude/harness/tests/semantic-draft-2.test.mjs",
+        ".claude/harness/tests/semantic-draft-3.test.mjs",
+        ".claude/harness/tests/semantic-draft-4.test.mjs",
+        ".claude/harness/tests/change-atomic-start.test.mjs",
+        ".claude/harness/tests/change-atomic-start-2.test.mjs"
       ],
       "scope": "each guidance text that restates a rule today: the scratch and undo rule, risk-signal coverage rows, and the amendment evidence repair; a new restatement needs its own test"
     },
@@ -211,7 +215,10 @@
       "layer": "test",
       "enforcedBy": [
         ".claude/harness/tests/required-sections.test.mjs",
-        ".claude/harness/tests/semantic-draft.test.mjs"
+        ".claude/harness/tests/semantic-draft.test.mjs",
+        ".claude/harness/tests/semantic-draft-2.test.mjs",
+        ".claude/harness/tests/semantic-draft-3.test.mjs",
+        ".claude/harness/tests/semantic-draft-4.test.mjs"
       ],
       "scope": "every string field of every work-type example and scratch.undo; fixed classifications (enums) are exempt by name"
     },
@@ -283,7 +290,10 @@
       "quote": "New changes use semantic draft v4: the harness owns risk-derived discovery coverage and",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/semantic-draft.test.mjs"
+        ".claude/harness/tests/semantic-draft.test.mjs",
+        ".claude/harness/tests/semantic-draft-2.test.mjs",
+        ".claude/harness/tests/semantic-draft-3.test.mjs",
+        ".claude/harness/tests/semantic-draft-4.test.mjs"
       ]
     },
     {

@@ -7,7 +7,8 @@
     "node",
     "--test",
     "--test-name-pattern=lessons",
-    ".claude/harness/tests/change-atomic-start.test.mjs"
+    ".claude/harness/tests/change-atomic-start.test.mjs",
+    ".claude/harness/tests/change-atomic-start-2.test.mjs"
   ],
   "expect": {
     "exit": 0,

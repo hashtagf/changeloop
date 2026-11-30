@@ -9,6 +9,18 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- The lifecycle safety mutation detectors, two agent evals, and the rule
+  enforcement registry name every part of the split test files; CI had gone
+  red (22/23 mutants killed, two evals missing tests). A new check fails when
+  a command names only the first file of a split.
+
+### Changed
+
+- `openspec-native-runner.test.mjs` is split in two around a shared fixture
+  with the same 59 tests; files over the 1000-line ceiling fall from 7 to 6.
+
 ### Changed
 
 - `openspec-native-runner.test.mjs` is split in two around a shared fixture

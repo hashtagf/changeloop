@@ -8,13 +8,17 @@ import { dirname, join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "../../..");
 const HOOK_DETECTOR = ["node", "--test", ".claude/tests/hooks/phase-guard-policy.test.mjs"];
 const EXEC_DETECTOR = ["node", "--test", ".claude/harness/tests/exec-runtime.test.mjs"];
-const SEMANTIC_DETECTOR = ["node", "--test", ".claude/harness/tests/semantic-draft.test.mjs"];
+const SEMANTIC_DETECTOR = ["node", "--test", ".claude/harness/tests/semantic-draft.test.mjs",
+  ".claude/harness/tests/semantic-draft-2.test.mjs", ".claude/harness/tests/semantic-draft-3.test.mjs",
+  ".claude/harness/tests/semantic-draft-4.test.mjs"];
 const TOPOLOGY_DETECTOR = ["node", "--test", ".claude/harness/tests/repository-topology.test.mjs"];
 const SNAPSHOT_DETECTOR = ["node", "--test", ".claude/harness/tests/repository-snapshot.test.mjs"];
 const INFRASTRUCTURE_DETECTOR = ["node", "--test", ".claude/harness/tests/repository-infrastructure-issues.test.mjs"];
 const PROOF_VALUE_DETECTOR = ["node", "--test", ".claude/harness/tests/proof-readiness-value.test.mjs"];
-const ADVANCE_DETECTOR = ["node", "--test", ".claude/harness/tests/advance-runtime.test.mjs"];
-const SANDBOX_DETECTOR = ["node", "--test", ".claude/harness/tests/sandbox-create-phases.test.mjs"];
+const ADVANCE_DETECTOR = ["node", "--test", ".claude/harness/tests/advance-runtime.test.mjs",
+  ".claude/harness/tests/advance-runtime-2.test.mjs"];
+const SANDBOX_DETECTOR = ["node", "--test", ".claude/harness/tests/sandbox-create-phases.test.mjs",
+  ".claude/harness/tests/sandbox-create-phases-2.test.mjs"];
 const PACKET_DETECTOR = ["node", ".claude/harness/tests/packet-value.test.mjs"];
 const LAND_DETECTOR = ["node", "--test", ".claude/harness/tests/land-check-phases.test.mjs"];
 const LAND_GRANT_DETECTOR = ["node", "--test", ".claude/harness/tests/land-grant.test.mjs"];

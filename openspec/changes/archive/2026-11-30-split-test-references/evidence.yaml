@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "split-references-1",
+      "requirementKey": "split-references",
+      "scenario": "อ้างครบ",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "split-references-2",
+      "requirementKey": "split-references",
+      "scenario": "ขาดไฟล์คู่",
+      "impact": "medium",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test scripts/quality/test/split-test-references.test.mjs && node .claude/tests/harness/run-lifecycle-safety-mutation.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}
