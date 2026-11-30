@@ -27,8 +27,10 @@ blockers to the parent for coordination; that report is not evidence.
 Foundation accepts results from observed workspace writes and lease authority.
 Resume `advance`; Proof owns the aggregate graph join.
 The planner serializes tasks in a shared repository workspace because lease
-release observes the repository diff. Parallel groups use independent
-workspaces; do not widen a returned group just because paths look disjoint.
+release observes the repository diff, unless the project sets
+`execution.parallelSharedWorkspace`: then tasks with specific, non-overlapping
+`[paths:]` share a group in one workspace. Either way, run exactly the returned
+group; do not widen it just because paths look disjoint.
 Never acquire or release a lease or edit checkboxes yourself. A task returned
 under `reverification` is already implemented: repair what its check reports,
 then resume; never redo it or split the diff per task.

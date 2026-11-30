@@ -148,3 +148,41 @@ agents plan SHALL จัด task ใน repository เดียวกันท�
 - **GIVEN** T001 ถือ workspace resource
 - **WHEN** T002 acquire
 - **THEN** ต้องรอเหมือนเดิม
+
+### Requirement: group-instructions
+
+EDIT แบบ parallel SHALL มี instructions ให้เริ่ม worker ทุกตัวในเทิร์นเดียวก่อนรอ พร้อมตัวอย่างเครื่องมือ worker ของ host (Task ของ Claude Code, agent_spawn ของ Pi) และ SHALL ห้าม parent แก้ไฟล์ของ task ในกลุ่มเอง
+
+#### Scenario: group
+
+- **GIVEN** advance ส่ง group ที่มี 2 workers
+- **WHEN** harness ออก EDIT
+- **THEN** instructions มีคำสั่งเริ่มทุก worker ในเทิร์นเดียว ชื่อ Task และ agent_spawn และคำห้ามแก้ไฟล์ของ task เอง
+
+#### Scenario: session
+
+- **GIVEN** EDIT แบบ session
+- **WHEN** harness ออก EDIT
+- **THEN** ไม่มีคำสั่งเรื่อง worker
+
+### Requirement: self-check
+
+envelope EDIT SHALL มี selfCheck ไม่เกิน 3 ข้อ แต่ละข้อมี code, check และ seen (จำนวน finding blocker หรือ major ที่มีรหัสนั้นใน review ที่ fail ของ change ที่ archived) เรียงจากพบบ่อยไปน้อยเฉพาะรหัสที่มีคำแนะนำ และ SHALL ใช้ test-cannot-fail, silent-pass และ missing-failure-path ที่ seen เป็น 0 เมื่อไม่มีรหัสที่รู้จักในประวัติ
+
+#### Scenario: จากประวัติ
+
+- **GIVEN** review ที่ fail ใน change ที่ archived มี silent-pass 3 ครั้ง data-integrity 2 ครั้ง และ style 5 ครั้ง
+- **WHEN** advance ส่ง EDIT
+- **THEN** selfCheck เรียง silent-pass แล้ว data-integrity และไม่มี style
+
+#### Scenario: ไม่มีประวัติ
+
+- **GIVEN** ไม่มี change ที่ archived
+- **WHEN** advance ส่ง EDIT
+- **THEN** selfCheck เป็นชุดมาตรฐาน 3 ข้อที่ seen 0
+
+#### Scenario: change ที่ยังไม่จบ
+
+- **GIVEN** finding มาจาก change ที่ยังไม่ archived
+- **WHEN** advance ส่ง EDIT
+- **THEN** ไม่ถูกนับ

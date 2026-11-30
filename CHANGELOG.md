@@ -9,6 +9,20 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- EDIT and REPAIR envelopes carry `selfCheck`: at most three one-line checks
+  for the review finding codes this project's archived changes were sent back
+  for most often (or three defaults without history), to verify before Prove.
+  In this repository 39 of 55 first proofs that failed were review rejections.
+
+### Fixed
+
+- A parallel EDIT tells the agent to start every worker in one turn (Claude
+  Code: one Task call each in a single message; Pi: `agent_spawn`) and not to
+  edit the group's task files itself. In the lab the agent implemented both
+  tasks of a group alone, so the group ran no faster than one session.
+
 ### Fixed
 
 - `run-all.sh` and the shared test library clear `PI_SESSION_FILE`. Since Pi

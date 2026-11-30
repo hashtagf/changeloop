@@ -74,6 +74,20 @@ function sessionScopeError(id, detail, through = "build") {
   return error;
 }
 
+// What the parent of a parallel group does: start every worker at once, never
+// implement a worker's task itself, then resume once.
+const PARALLEL_GROUP_INSTRUCTIONS = Object.freeze([
+  "Start every worker now, in this one turn, before waiting on any: one native worker per " +
+  "execution.workers entry (Claude Code: one Task call each, all in a single message; Pi: " +
+  "agent_spawn), given only the output of its packetCommand and the repository state; never " +
+  "replay this transcript.",
+  "Do not edit these tasks' files yourself: the workers implement them at the same time.",
+  "Each worker implements only its task inside its allowed paths and runs the task's " +
+  "focused check. Nobody acquires or releases a lease or edits tasks.md.",
+  "Wait for every worker, then run the resume command once: advance reruns each task's " +
+  "verify, ticks the passing tasks, releases their leases, and hands back only failures."
+]);
+
 export function createSessionLeaseRuntime({
   loadRuntime, activeChangeLeases, acquire, release, discard, stableHash,
   runCheck = null, saveRuntime = null,
@@ -414,15 +428,7 @@ export function createSessionLeaseRuntime({
         })),
         managedLeases
       },
-      instructions: [
-        "Spawn one native worker per execution.workers entry and give it only the output of " +
-        "its packetCommand and the repository state; never replay this transcript.",
-        "Each worker implements only its task inside its allowed paths and runs the task's " +
-        "focused check. Nobody acquires or releases a lease or edits tasks.md.",
-        "Wait for every worker, then run the resume command once: advance reruns each task's " +
-        "verify, ticks the passing tasks, releases their leases, and hands back only failures.",
-        ...(value.instructions || [])
-      ]
+      instructions: [...PARALLEL_GROUP_INSTRUCTIONS, ...(value.instructions || [])]
     };
   }
 

@@ -51,10 +51,38 @@ function severeFindings(state, attempt) {
 
 const slash = (path) => path.split(sep).join("/");
 
-// The envelope's injected context builder with prior failures added beside
-// whatever `related` returns (relatedFiles).
+// The envelope's injected context builder with prior failures and the
+// self-check added beside whatever `related` returns (relatedFiles).
 export function withPriorFailures(related, stores) {
-  return (input) => ({ ...related(input), ...priorFailures(stores, input) });
+  return (input) => ({ ...related(input), ...priorFailures(stores, input), ...selfCheck(stores) });
+}
+
+// One check per review finding code an agent can verify on its own work.
+const SELF_CHECKS = Object.freeze({
+  "test-cannot-fail": "Each new or changed test fails when its code is reverted: name the assertion that would break.",
+  "silent-pass": "No path reports success without doing the work (missing input, unavailable tool, empty result): each fails or says so.",
+  "missing-failure-path": "Every failure, boundary, and invalid-input scenario has a test that asserts the refusal, not only the happy path.",
+  "data-integrity": "Recorded or written state comes only from what this change measured; nothing stale or from another source is persisted.",
+  "scope-drift": "Only the task's declared paths changed, and docs, commands, and specs describe the new behavior."
+});
+const DEFAULT_SELF_CHECK = Object.freeze(["test-cannot-fail", "silent-pass", "missing-failure-path"]);
+export const MAX_SELF_CHECKS = 3;
+
+/**
+ * The project's most frequent checkable review finding codes in archived
+ * changes, as a short self-check before Prove; the defaults without history.
+ * @param {{ runtimeDir: string, evidenceDir: string }} stores
+ */
+export function selfCheck(stores) {
+  let rows;
+  try { rows = archivedReviewFindings(stores); }
+  catch (error) { rows = []; void error; } // unreadable history: the defaults still help
+  const seen = new Map();
+  for (const row of rows) if (SELF_CHECKS[row.code]) seen.set(row.code, (seen.get(row.code) || 0) + 1);
+  const codes = [...seen.entries()].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .map(([code]) => code).slice(0, MAX_SELF_CHECKS);
+  return { selfCheck: (codes.length ? codes : DEFAULT_SELF_CHECK)
+    .map((code) => ({ code, check: SELF_CHECKS[code], seen: seen.get(code) || 0 })) };
 }
 
 /**

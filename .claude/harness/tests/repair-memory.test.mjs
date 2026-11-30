@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MAX_PRIOR_FAILURES, priorFailures, withPriorFailures } from "../runtime/observability/repair-memory.mjs";
+import { MAX_PRIOR_FAILURES, priorFailures, selfCheck, withPriorFailures } from "../runtime/observability/repair-memory.mjs";
 import { relatedFiles } from "../runtime/quality/related-files.mjs";
 import { envelopeContextFiles } from "../runtime/workflow/advance/advance-envelope.mjs";
 
@@ -76,6 +76,26 @@ test("the EDIT/REPAIR context carries prior failures beside related files throug
   const wiring = readFileSync(fileURLToPath(new URL("../runtime/composition/delivery-wiring.mjs", import.meta.url)), "utf8");
   assert.match(wiring, /relatedFiles: withPriorFailures\(relatedFiles, \{ runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT \}\)/,
     "the advance runtime receives the composed builder over the real runtime and evidence stores");
+});
+
+test("the self-check lists the project's most frequent checkable review codes", (t) => {
+  const value = stores(t);
+  value.change("a", "archived", "2026-11-01T00:00:00Z", [finding("src/pay/x.mjs", "silent-pass"),
+    finding("src/pay/x.mjs", "silent-pass", "blocker", 2), finding("src/pay/y.mjs", "silent-pass", "major", 3),
+    finding("src/pay/y.mjs", "data-integrity"), finding("src/pay/y.mjs", "data-integrity", "major", 4),
+    ...Array.from({ length: 5 }, (_, index) => finding("src/pay/x.mjs", "style", "major", index + 20))]);
+  value.change("open", "building", "2026-11-02T00:00:00Z", Array.from({ length: 9 }, (_, index) =>
+    finding("src/pay/x.mjs", "scope-drift", "major", index + 40)));
+  assert.deepEqual(selfCheck(value).selfCheck.map((row) => [row.code, row.seen]), [["silent-pass", 3], ["data-integrity", 2]]);
+  assert.match(selfCheck(value).selfCheck[0].check, /reports success without doing the work/);
+});
+
+test("without history the self-check is the three default checks", (t) => {
+  const value = stores(t);
+  assert.deepEqual(selfCheck(value).selfCheck.map((row) => [row.code, row.seen]),
+    [["test-cannot-fail", 0], ["silent-pass", 0], ["missing-failure-path", 0]]);
+  const context = withPriorFailures(() => ({}), value)({ workspace: value.workspace, files: [] });
+  assert.equal(context.selfCheck.length, 3, "the composed envelope builder carries it");
 });
 
 test("no workspace or no task file gives an empty list", (t) => {

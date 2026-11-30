@@ -316,6 +316,11 @@ test("a parallel group runs on harness-held leases; the parent only spawns and w
   const text = JSON.stringify(issued);
   assert.doesNotMatch(text, /agents (acquire|release)/, "no lease command reaches the agent");
   assert.match(issued.instructions.join(" "), /Nobody acquires or releases a lease or edits tasks\.md/);
+  const said = issued.instructions.join(" ");
+  assert.match(said, /Start every worker now, in this one turn/);
+  assert.match(said, /one Task call each, all in a single message/);
+  assert.match(said, /agent_spawn/);
+  assert.match(said, /Do not edit these tasks' files yourself/);
 });
 
 test("a parallel group that cannot lease every worker returns the leases it took", () => {

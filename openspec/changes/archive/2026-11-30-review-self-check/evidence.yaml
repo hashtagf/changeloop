@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "self-check-advance-edit",
+      "requirementKey": "self-check",
+      "scenario": "จากประวัติ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "self-check-advance-edit-2",
+      "requirementKey": "self-check",
+      "scenario": "ไม่มีประวัติ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "self-check-advance-edit-3",
+      "requirementKey": "self-check",
+      "scenario": "change ที่ยังไม่จบ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/repair-memory.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

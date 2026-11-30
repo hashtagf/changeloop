@@ -386,7 +386,12 @@ never writable scope. `relatedFilesStatus` is `built`, or why the list is empty
 `priorFailures` lists at most 3 blocker or major findings that failed AI
 reviews of archived changes raised on the same file (first) or folder, newest
 first, whose file still exists: `{ change, path, line, code, severity,
-summary, at }`. Read them to avoid repeating a past mistake; they are advisory. A session Build EDIT may also
+summary, at }`. Read them to avoid repeating a past mistake; they are advisory.
+`selfCheck` lists at most 3 `{ code, check, seen }`: the checkable finding
+codes failed AI reviews of archived changes raised most often in this project
+(`test-cannot-fail`, `silent-pass`, `missing-failure-path`, `data-integrity`,
+`scope-drift`), or the first three with `seen: 0` without history. Verify each
+on your work before resuming to Prove; nothing checks the answer. A session Build EDIT may also
 carry optional `skills`: at most four skill names chosen only from the change's
 work types, risk signals, and security triggers (never prose), limited to skills
 installed under `.claude/skills/`, with a matching load instruction as the
