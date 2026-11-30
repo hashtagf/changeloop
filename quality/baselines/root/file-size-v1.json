@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "145a2e285dc90d5c50457f36762feaa6f351131d",
-  "workspaceDigest": "sha256:c4929182485dade2aa47e5d7a2646bc04f3d6355880df6f959299c0423d75594",
+  "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14",
+  "workspaceDigest": "sha256:6d519a3b53f2b296cac717fe81eb41c36f2ab61e262e79aca838390a9a5dbc8f",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -11,12 +11,6 @@
     "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
   },
   "findings": [
-    {
-      "path": ".claude/harness/tests/change-atomic-start.test.mjs",
-      "rule": "file-size",
-      "message": "1825 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1825
-    },
     {
       "path": ".claude/harness/tests/configured-reviewer.test.mjs",
       "rule": "file-size",

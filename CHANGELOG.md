@@ -11,6 +11,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- `change-atomic-start.test.mjs` is split in two around a shared fixture;
+  files over the 1000-line ceiling fall from 10 to 9.
+
+### Changed
+
 - `pull-request-runtime.test.mjs` and `advance-runtime.test.mjs` are split in
   two around a shared fixture; files over the 1000-line ceiling fall from 12
   to 10.

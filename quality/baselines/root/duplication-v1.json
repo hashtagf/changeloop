@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "145a2e285dc90d5c50457f36762feaa6f351131d",
-  "workspaceDigest": "sha256:f75c61a565550408afdb6b3b46e2f9620703b706b48a249edc4abb0f6468a218",
+  "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14",
+  "workspaceDigest": "sha256:8ba67be4ee0b65801a35c081ffed2a7f0edfd0c95e87b31f01fc1f26217aa31e",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -366,52 +366,46 @@
       "message": "at least 8 lines repeat .claude/harness/tests/archive-appendices.test.mjs:72; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/change-atomic-start.test.mjs",
+      "path": ".claude/harness/tests/change-atomic-start-2.test.mjs",
       "rule": "duplication/block",
-      "line": 191,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:153; extract the shared code"
+      "line": 611,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start-2.test.mjs:584; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 424,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:154; extract the shared code"
+      "line": 278,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:43; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 531,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:154; extract the shared code"
+      "line": 385,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:43; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 716,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:630; extract the shared code"
+      "line": 571,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:485; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 778,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:506; extract the shared code"
+      "line": 619,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start-2.test.mjs:389; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 939,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:795; extract the shared code"
+      "line": 633,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:360; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-atomic-start.test.mjs",
       "rule": "duplication/block",
-      "line": 1408,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:764; extract the shared code"
-    },
-    {
-      "path": ".claude/harness/tests/change-atomic-start.test.mjs",
-      "rule": "duplication/block",
-      "line": 1630,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:1603; extract the shared code"
+      "line": 782,
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:650; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/change-revise.test.mjs",
@@ -777,7 +771,7 @@
       "path": ".claude/harness/tests/semantic-draft.test.mjs",
       "rule": "duplication/block",
       "line": 877,
-      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:153; extract the shared code"
+      "message": "at least 8 lines repeat .claude/harness/tests/change-atomic-start.test.mjs:42; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/semantic-draft.test.mjs",

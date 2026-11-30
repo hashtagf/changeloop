@@ -561,6 +561,44 @@
           "repositoryCommit": "145a2e285dc90d5c50457f36762feaa6f351131d"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T07:18:40.226Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "change-atomic-start split moves its duplicates into the -2 file; total 415 -> 414",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "duplication",
+          "target": "quality/baselines/root/duplication-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:47a4eeada0a546f5fc423746b148e44d12e3ea83a7e87290159acb77b66cf0e3"
+          },
+          "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-30T07:18:41.527Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "split change-atomic-start tests under 1000 lines",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "3a5d4c1e59b989b9ae715700d307e2c2e1c3dc14"
+        }
+      ]
     }
   ]
 }
