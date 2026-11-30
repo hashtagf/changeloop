@@ -11,6 +11,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `harness reliability gaps` gets the 600-second limit of `apply conflict`, whose
+  tests it runs: a release-gate shard stopped it at 300s mid-run.
+
 - `upgrade compatibility` gets the 600-second suite limit of the other upgrade
   suites: in a release-gate shard it passed 65/65 but was stopped at 300s.
 
