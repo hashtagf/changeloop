@@ -15,6 +15,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   repository, Prove names that repository's own workspace path instead of the
   sandbox directory layout; the evidence domain no longer reads the workflow
   domain's data, and the data-domains baseline is empty.
+- Investigation intake validation (`intakeIssues`, cognitive complexity 203)
+  runs one small check per section; a fixture of intakes reaching all 49
+  messages pins the same issues in the same order. Complex functions fall
+  from 480 to 479 and long functions from 153 to 152.
 
 ### Changed
 

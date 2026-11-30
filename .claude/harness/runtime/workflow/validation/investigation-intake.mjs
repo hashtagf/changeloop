@@ -27,79 +27,130 @@ export function currentRequirements(record) {
   return rows(record.requirements).filter(active);
 }
 
+// The issues an investigation intake record has, in a stable order: shape,
+// then each section against the indexes built from the record, then (with the
+// previous record) what retained history changed. Each check is its own step.
 export function intakeIssues(record, previous = null) {
   if (record?.version !== 2) return [];
   const issues = [];
   const issue = (at, message) => issues.push(`intake ${at}: ${message}`);
-  const stringArray = (value, at) => {
-    if (value === undefined) return;
-    if (!Array.isArray(value)) { issue(at, "must be an array"); return; }
-    if (value.some((entry) => !text(entry))) issue(at, "must contain nonempty strings");
+  const stringArray = stringArrayCheck(issue);
+  checkShape({ record, issue, stringArray });
+  const index = indexer({ record, issue });
+  const conversations = index("conversation");
+  const context = {
+    record, issue, stringArray, conversations, requirements: index("requirements", ref), questions: index("questions"),
+    work: index("work"), experimentIndex: index("experiments"), events: eventsCheck({ issue, conversations })
   };
+  for (const check of [checkConversation, checkRequirements, checkActiveRevisions, checkQuestions,
+    checkQuestionCycles, checkWork, checkExperiments, checkHistoryGaps]) check(context);
+  if (previous) for (const check of [retainedConversation, retainedRequirements, retainedQuestions,
+    retainedExperiments, retainedHistoryGaps]) check(context, previous);
+  return issues;
+}
+
+const stringArrayCheck = (issue) => (value, at) => {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) { issue(at, "must be an array"); return; }
+  if (value.some((entry) => !text(entry))) issue(at, "must contain nonempty strings");
+};
+
+function checkShape({ record, issue, stringArray }) {
   if (!["research", "change"].includes(record.purpose)) issue("purpose", "must be research|change");
   if (!record.intent || typeof record.intent !== "object" || Array.isArray(record.intent))
     issue("intent", "must be an object");
   for (const key of ["actors", "scope"]) stringArray(record.intent?.[key], `intent.${key}`);
   for (const key of fields.filter((key) => key !== "intent"))
     if (!Array.isArray(record[key])) issue(key, "must be an array");
-  const index = (name, identity = (r) => r.key) => {
-    const found = new Map();
-    for (const row of rows(record[name])) {
-      const key = identity(row || {});
-      if (!row || !text(row.key)) issue(name, "each row needs a key");
-      else if (found.has(key)) issue(name, `duplicate identity '${key}'`);
-      else found.set(key, row);
-    }
-    return found;
-  };
-  const conversations = index("conversation");
-  const requirements = index("requirements", ref);
-  const questions = index("questions");
-  const work = index("work");
-  const experimentIndex = index("experiments");
-  const events = (value, at, requireUser = false) => {
-    if (!Array.isArray(value) || !value.length) issue(at, "conversationKeys must cite retained events");
-    for (const key of rows(value)) if (!conversations.has(key)) issue(at, `unknown conversation '${key}'`);
-    if (requireUser && !rows(value).some((key) => conversations.get(key)?.speaker === "user"))
-      issue(at, "user intent/answer needs a user conversation event; silence is not confirmation");
-  };
+}
+
+// Rows of one section keyed by identity; a missing key or a duplicate is an issue.
+const indexer = ({ record, issue }) => (name, identity = (r) => r.key) => {
+  const found = new Map();
+  for (const row of rows(record[name])) {
+    const key = identity(row || {});
+    if (!row || !text(row.key)) issue(name, "each row needs a key");
+    else if (found.has(key)) issue(name, `duplicate identity '${key}'`);
+    else found.set(key, row);
+  }
+  return found;
+};
+
+const eventsCheck = ({ issue, conversations }) => (value, at, requireUser = false) => {
+  if (!Array.isArray(value) || !value.length) issue(at, "conversationKeys must cite retained events");
+  for (const key of rows(value)) if (!conversations.has(key)) issue(at, `unknown conversation '${key}'`);
+  if (requireUser && !rows(value).some((key) => conversations.get(key)?.speaker === "user"))
+    issue(at, "user intent/answer needs a user conversation event; silence is not confirmation");
+};
+
+function checkConversation({ issue, conversations }) {
   for (const event of conversations.values()) {
     if (!["user", "agent"].includes(event.speaker)) issue(event.key, "speaker must be user|agent");
     if (!text(event.statement)) issue(event.key, "statement is required");
     if (!text(event.source)) issue(event.key, "source must identify the accessible message or retained note");
   }
-  for (const row of requirements.values()) {
-    const at = ref(row);
-    if (!Number.isSafeInteger(row.revision) || row.revision < 1) issue(at, "revision must be a positive integer");
-    if (!kinds.has(row.kind)) issue(at, "unknown requirement kind");
-    if (!statuses.has(row.status)) issue(at, "unknown requirement status");
-    if (!["user", "agent"].includes(row.origin)) issue(at, "origin must be user|agent");
-    if (!text(row.statement)) issue(at, "statement is required");
-    for (const key of ["examples", "criteria"]) stringArray(row[key], `${at}.${key}`);
-    events(row.conversationKeys, at, row.origin === "user" || ["stated", "confirmed"].includes(row.status));
-    if (typeof row.material !== "boolean") issue(at, "material must be boolean");
-    if (!active(row) && !text(row.reason)) issue(at, "retirement needs a reason");
-    if (row.status === "superseded" && (!row.supersededBy || !requirements.has(ref(row.supersededBy)) ||
-        ref(row.supersededBy) === at)) issue(at, "supersededBy must reference a different retained revision");
+}
+
+function checkRequirements(context) {
+  for (const row of context.requirements.values()) {
+    requirementFields(context, row, ref(row));
+    requirementLifecycle(context, row, ref(row));
   }
+}
+
+function requirementFields({ issue, stringArray }, row, at) {
+  if (!Number.isSafeInteger(row.revision) || row.revision < 1) issue(at, "revision must be a positive integer");
+  if (!kinds.has(row.kind)) issue(at, "unknown requirement kind");
+  if (!statuses.has(row.status)) issue(at, "unknown requirement status");
+  if (!["user", "agent"].includes(row.origin)) issue(at, "origin must be user|agent");
+  if (!text(row.statement)) issue(at, "statement is required");
+  for (const key of ["examples", "criteria"]) stringArray(row[key], `${at}.${key}`);
+}
+
+function requirementLifecycle({ issue, requirements, events }, row, at) {
+  events(row.conversationKeys, at, row.origin === "user" || ["stated", "confirmed"].includes(row.status));
+  if (typeof row.material !== "boolean") issue(at, "material must be boolean");
+  if (!active(row) && !text(row.reason)) issue(at, "retirement needs a reason");
+  if (row.status === "superseded" && !supersedesAnother(row, requirements))
+    issue(at, "supersededBy must reference a different retained revision");
+}
+
+const supersedesAnother = (row, requirements) => Boolean(row.supersededBy) &&
+  requirements.has(ref(row.supersededBy)) && ref(row.supersededBy) !== ref(row);
+
+function checkActiveRevisions({ record, issue }) {
   const currentKeys = new Set();
   for (const row of currentRequirements(record)) {
     if (currentKeys.has(row.key)) issue(row.key, "only one active revision is allowed");
     currentKeys.add(row.key);
   }
-  for (const row of questions.values()) {
-    if (!text(row.question)) issue(row.key, "question is required");
-    if (!["open", "answered", "deferred"].includes(row.status)) issue(row.key, "unknown question status");
-    if (typeof row.material !== "boolean") issue(row.key, "material must be boolean");
-    if (row.status === "answered") {
-      if (!text(row.answer)) issue(row.key, "answered question needs answer");
-      events(row.conversationKeys, row.key, true);
-    }
-    if (row.status === "deferred" && !text(row.reason)) issue(row.key, "deferral needs reason");
-    for (const key of ["dependsOn", "workKeys"]) stringArray(row[key], `${row.key}.${key}`);
-    for (const key of rows(row.dependsOn)) if (!questions.has(key)) issue(row.key, `unknown dependency '${key}'`);
-    for (const key of rows(row.workKeys)) if (!work.has(key)) issue(row.key, `unknown work '${key}'`);
+}
+
+function checkQuestions(context) {
+  for (const row of context.questions.values()) {
+    questionStatus(context, row);
+    questionLinks(context, row);
   }
+}
+
+function questionStatus({ issue, events }, row) {
+  if (!text(row.question)) issue(row.key, "question is required");
+  if (!["open", "answered", "deferred"].includes(row.status)) issue(row.key, "unknown question status");
+  if (typeof row.material !== "boolean") issue(row.key, "material must be boolean");
+  if (row.status === "answered") {
+    if (!text(row.answer)) issue(row.key, "answered question needs answer");
+    events(row.conversationKeys, row.key, true);
+  }
+  if (row.status === "deferred" && !text(row.reason)) issue(row.key, "deferral needs reason");
+}
+
+function questionLinks({ issue, stringArray, questions, work }, row) {
+  for (const key of ["dependsOn", "workKeys"]) stringArray(row[key], `${row.key}.${key}`);
+  for (const key of rows(row.dependsOn)) if (!questions.has(key)) issue(row.key, `unknown dependency '${key}'`);
+  for (const key of rows(row.workKeys)) if (!work.has(key)) issue(row.key, `unknown work '${key}'`);
+}
+
+function checkQuestionCycles({ issue, questions }) {
   const visiting = new Set(), visited = new Set();
   const visit = (key) => {
     if (visiting.has(key)) { issue(key, "question dependency cycle"); return; }
@@ -109,68 +160,106 @@ export function intakeIssues(record, previous = null) {
     visiting.delete(key); visited.add(key);
   };
   for (const key of questions.keys()) visit(key);
+}
+
+function checkWork({ issue, stringArray, work, questions }) {
   for (const row of work.values()) {
     if (!text(row.outcome)) issue(row.key, "work outcome is required");
     stringArray(row.questionKeys, `${row.key}.questionKeys`);
     for (const key of rows(row.questionKeys)) if (!questions.has(key)) issue(row.key, `unknown question '${key}'`);
   }
-  for (const row of rows(record.experiments)) {
-    if (!row || typeof row !== "object") { issue("experiments", "rows must be objects"); continue; }
-    for (const key of ["criteria", "findings", "limitations", "prototypePaths"])
-      stringArray(row[key], `${row.key}.${key}`);
-    if (!text(row.question) || !rows(row.criteria).length) issue(row.key, "experiment needs question and criteria");
-    if (!["planned", "complete"].includes(row.status)) issue(row.key, "status must be planned|complete");
-    if (typeof row.material !== "boolean") issue(row.key, "material must be boolean");
-    if (!rows(row.requirementRefs).length) issue(row.key, "experiment needs requirementRefs");
-    for (const r of rows(row.requirementRefs)) if (!requirements.has(ref(r)))
-      issue(row.key, `unknown requirement revision '${ref(r)}'`);
-    if (row.status === "complete" && (!rows(row.findings).length || !rows(row.limitations).length))
-      issue(row.key, "complete experiment needs findings and limitations");
-    if (row.supersededBy && (!experimentIndex.has(row.supersededBy) || row.supersededBy === row.key || !text(row.reason)))
-      issue(row.key, "superseded experiment needs another retained experiment and reason");
-    for (const path of rows(row.prototypePaths)) {
-      if (typeof path !== "string" || !path.startsWith(`.foundation/prototypes/${record.id}/`) ||
-          path.includes("\\") || path.split("/").some((part) => part === ".." || part === "."))
-        issue(row.key, "prototypePaths must stay within the investigation prototype directory");
-    }
+}
+
+function checkExperiments(context) {
+  for (const row of rows(context.record.experiments)) {
+    if (!row || typeof row !== "object") { context.issue("experiments", "rows must be objects"); continue; }
+    checkExperiment(context, row);
   }
+}
+
+function checkExperiment(context, row) {
+  experimentFields(context, row);
+  experimentResult(context, row);
+}
+
+function experimentFields({ issue, stringArray, requirements }, row) {
+  for (const key of ["criteria", "findings", "limitations", "prototypePaths"])
+    stringArray(row[key], `${row.key}.${key}`);
+  if (!text(row.question) || !rows(row.criteria).length) issue(row.key, "experiment needs question and criteria");
+  if (!["planned", "complete"].includes(row.status)) issue(row.key, "status must be planned|complete");
+  if (typeof row.material !== "boolean") issue(row.key, "material must be boolean");
+  if (!rows(row.requirementRefs).length) issue(row.key, "experiment needs requirementRefs");
+  for (const r of rows(row.requirementRefs)) if (!requirements.has(ref(r)))
+    issue(row.key, `unknown requirement revision '${ref(r)}'`);
+}
+
+function experimentResult({ record, issue, experimentIndex }, row) {
+  if (row.status === "complete" && (!rows(row.findings).length || !rows(row.limitations).length))
+    issue(row.key, "complete experiment needs findings and limitations");
+  if (row.supersededBy && (!experimentIndex.has(row.supersededBy) || row.supersededBy === row.key || !text(row.reason)))
+    issue(row.key, "superseded experiment needs another retained experiment and reason");
+  for (const path of rows(row.prototypePaths))
+    if (!prototypePathInside(path, record.id))
+      issue(row.key, "prototypePaths must stay within the investigation prototype directory");
+}
+
+const prototypePathInside = (path, id) => typeof path === "string" && path.startsWith(`.foundation/prototypes/${id}/`) &&
+  !path.includes("\\") && !path.split("/").some((part) => part === ".." || part === ".");
+
+function checkHistoryGaps({ record, issue }) {
   for (const gap of rows(record.historyGaps)) if (!text(gap)) issue("historyGaps", "gaps must be nonempty strings");
-  if (previous) {
-    for (const old of rows(previous.conversation)) {
-      const next = conversations.get(old.key);
-      if (!next || sortedJson(next) !== sortedJson(old)) issue(old.key, "retained conversation event changed or disappeared");
-    }
-    for (const old of rows(previous.requirements)) {
-      const next = requirements.get(ref(old));
-      if (!next) { issue(ref(old), "retained requirement disappeared; keep it with explicit retirement"); continue; }
-      const immutable = (r) => Object.fromEntries(Object.entries(r).filter(([k]) =>
-        !["status", "reason", "supersededBy", "conversationKeys"].includes(k)));
-      if (sortedJson(immutable(old)) !== sortedJson(immutable(next)))
-        issue(ref(old), "requirement content changed without a new revision");
-      for (const key of rows(old.conversationKeys))
-        if (!rows(next.conversationKeys).includes(key)) issue(ref(old), "requirement provenance disappeared");
-      if (old.status !== next.status && !text(next.reason)) issue(ref(old), "status transition needs reason");
-      if (!active(old) && sortedJson(old) !== sortedJson(next)) issue(ref(old), "retired revision must remain unchanged");
-    }
-    for (const old of rows(previous.questions)) {
-      const next = questions.get(old.key);
-      if (!next) issue(old.key, "retained question disappeared; answer or defer it");
-      else if (old.status === "answered" && sortedJson(old) !== sortedJson(next))
-        issue(old.key, "answered question must remain unchanged; add a new question for corrections");
-    }
-    for (const old of rows(previous.experiments)) {
-      const next = experimentIndex.get(old.key);
-      if (!next) issue(old.key, "retained experiment disappeared");
-      else if (old.status === "complete") {
-        const result = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !["supersededBy", "reason"].includes(k)));
-        if (sortedJson(result(old)) !== sortedJson(result(next)))
-          issue(old.key, "completed result changed; retain it and supersede with a new experiment");
-      }
-    }
-    for (const gap of rows(previous.historyGaps))
-      if (!rows(record.historyGaps).includes(gap)) issue("historyGaps", "retained history gap disappeared");
+}
+
+function retainedConversation({ issue, conversations }, previous) {
+  for (const old of rows(previous.conversation)) {
+    const next = conversations.get(old.key);
+    if (!next || sortedJson(next) !== sortedJson(old)) issue(old.key, "retained conversation event changed or disappeared");
   }
-  return issues;
+}
+
+const IMMUTABLE_EXCEPT = ["status", "reason", "supersededBy", "conversationKeys"];
+const without = (row, keys) => Object.fromEntries(Object.entries(row).filter(([k]) => !keys.includes(k)));
+
+function retainedRequirements({ issue, requirements }, previous) {
+  for (const old of rows(previous.requirements)) {
+    const next = requirements.get(ref(old));
+    if (!next) issue(ref(old), "retained requirement disappeared; keep it with explicit retirement");
+    else retainedRequirement(issue, old, next);
+  }
+}
+
+function retainedRequirement(issue, old, next) {
+  const at = ref(old);
+  if (sortedJson(without(old, IMMUTABLE_EXCEPT)) !== sortedJson(without(next, IMMUTABLE_EXCEPT)))
+    issue(at, "requirement content changed without a new revision");
+  for (const key of rows(old.conversationKeys))
+    if (!rows(next.conversationKeys).includes(key)) issue(at, "requirement provenance disappeared");
+  if (old.status !== next.status && !text(next.reason)) issue(at, "status transition needs reason");
+  if (!active(old) && sortedJson(old) !== sortedJson(next)) issue(at, "retired revision must remain unchanged");
+}
+
+function retainedQuestions({ issue, questions }, previous) {
+  for (const old of rows(previous.questions)) {
+    const next = questions.get(old.key);
+    if (!next) issue(old.key, "retained question disappeared; answer or defer it");
+    else if (old.status === "answered" && sortedJson(old) !== sortedJson(next))
+      issue(old.key, "answered question must remain unchanged; add a new question for corrections");
+  }
+}
+
+function retainedExperiments({ issue, experimentIndex }, previous) {
+  for (const old of rows(previous.experiments)) {
+    const next = experimentIndex.get(old.key);
+    if (!next) issue(old.key, "retained experiment disappeared");
+    else if (old.status === "complete" &&
+        sortedJson(without(old, ["supersededBy", "reason"])) !== sortedJson(without(next, ["supersededBy", "reason"])))
+      issue(old.key, "completed result changed; retain it and supersede with a new experiment");
+  }
+}
+
+function retainedHistoryGaps({ record, issue }, previous) {
+  for (const gap of rows(previous.historyGaps))
+    if (!rows(record.historyGaps).includes(gap)) issue("historyGaps", "retained history gap disappeared");
 }
 
 export function intakeFrontier(record) {

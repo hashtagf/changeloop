@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "af279940a19beedcdb4c70c079c1cb45ad314ca3",
+  "workspaceDigest": "sha256:0643d169c983c469a1991b3e562000194755fb6ebfc2b4cf7c754de2c16bab23",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -42,9 +42,9 @@
     {
       "path": ".claude/harness/runtime/composition/delivery-wiring.mjs",
       "rule": "function/size/composeDeliveryRuntimes",
-      "line": 29,
-      "message": "composeDeliveryRuntimes is 321 lines (limit 80); extract its steps into named functions",
-      "value": 321
+      "line": 32,
+      "message": "composeDeliveryRuntimes is 320 lines (limit 80); extract its steps into named functions",
+      "value": 320
     },
     {
       "path": ".claude/harness/runtime/composition/environment-wiring.mjs",
@@ -84,9 +84,9 @@
     {
       "path": ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
       "rule": "function/size/createPyramidReadinessCommand",
-      "line": 89,
-      "message": "createPyramidReadinessCommand is 115 lines (limit 80); extract its steps into named functions",
-      "value": 115
+      "line": 184,
+      "message": "createPyramidReadinessCommand is 103 lines (limit 80); extract its steps into named functions",
+      "value": 103
     },
     {
       "path": ".claude/harness/runtime/composition/state-wiring.mjs",
@@ -105,7 +105,7 @@
     {
       "path": ".claude/harness/runtime/core/cli-router.mjs",
       "rule": "function/size/<anonymous>",
-      "line": 494,
+      "line": 493,
       "message": "<anonymous> is 96 lines (limit 80); extract its steps into named functions",
       "value": 96
     },
@@ -113,8 +113,8 @@
       "path": ".claude/harness/runtime/core/cli-router.mjs",
       "rule": "function/size/routeRuntimeCommand",
       "line": 3,
-      "message": "routeRuntimeCommand is 788 lines (limit 80); extract its steps into named functions",
-      "value": 788
+      "message": "routeRuntimeCommand is 787 lines (limit 80); extract its steps into named functions",
+      "value": 787
     },
     {
       "path": ".claude/harness/runtime/core/cli-routes-evidence.mjs",
@@ -266,9 +266,9 @@
     {
       "path": ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
       "rule": "function/size/createProofExecutionRuntime",
-      "line": 11,
-      "message": "createProofExecutionRuntime is 779 lines (limit 80); extract its steps into named functions",
-      "value": 779
+      "line": 14,
+      "message": "createProofExecutionRuntime is 776 lines (limit 80); extract its steps into named functions",
+      "value": 776
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
@@ -280,28 +280,21 @@
     {
       "path": ".claude/harness/runtime/evidence/proof-execution/repair-stops.mjs",
       "rule": "function/size/createProofRepairStops",
-      "line": 12,
-      "message": "createProofRepairStops is 499 lines (limit 80); extract its steps into named functions",
-      "value": 499
-    },
-    {
-      "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
-      "rule": "function/size/changedSurfaceIssues",
-      "line": 403,
-      "message": "changedSurfaceIssues is 84 lines (limit 80); extract its steps into named functions",
-      "value": 84
+      "line": 13,
+      "message": "createProofRepairStops is 498 lines (limit 80); extract its steps into named functions",
+      "value": 498
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/size/createProofReadinessRuntime",
-      "line": 329,
-      "message": "createProofReadinessRuntime is 466 lines (limit 80); extract its steps into named functions",
-      "value": 466
+      "line": 330,
+      "message": "createProofReadinessRuntime is 457 lines (limit 80); extract its steps into named functions",
+      "value": 457
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/size/proofReadinessValueOperation",
-      "line": 221,
+      "line": 222,
       "message": "proofReadinessValueOperation is 86 lines (limit 80); extract its steps into named functions",
       "value": 86
     },
@@ -357,7 +350,7 @@
     {
       "path": ".claude/harness/runtime/evidence/review-closure-receipts.mjs",
       "rule": "function/size/recordDeterministicReviewClosureOperation",
-      "line": 235,
+      "line": 238,
       "message": "recordDeterministicReviewClosureOperation is 116 lines (limit 80); extract its steps into named functions",
       "value": 116
     },
@@ -406,30 +399,30 @@
     {
       "path": ".claude/harness/runtime/observability/lessons-runtime.mjs",
       "rule": "function/size/createLessonsRuntime",
-      "line": 169,
+      "line": 157,
       "message": "createLessonsRuntime is 87 lines (limit 80); extract its steps into named functions",
       "value": 87
     },
     {
       "path": ".claude/harness/runtime/observability/metrics-runtime.mjs",
       "rule": "function/size/createMetricsRuntime",
-      "line": 263,
-      "message": "createMetricsRuntime is 506 lines (limit 80); extract its steps into named functions",
-      "value": 506
+      "line": 308,
+      "message": "createMetricsRuntime is 492 lines (limit 80); extract its steps into named functions",
+      "value": 492
     },
     {
       "path": ".claude/harness/runtime/observability/metrics-runtime.mjs",
       "rule": "function/size/metricsValue",
-      "line": 612,
-      "message": "metricsValue is 148 lines (limit 80); extract its steps into named functions",
-      "value": 148
+      "line": 657,
+      "message": "metricsValue is 134 lines (limit 80); extract its steps into named functions",
+      "value": 134
     },
     {
       "path": ".claude/harness/runtime/observability/telemetry-runtime.mjs",
       "rule": "function/size/createTelemetryRuntime",
-      "line": 507,
-      "message": "createTelemetryRuntime is 291 lines (limit 80); extract its steps into named functions",
-      "value": 291
+      "line": 510,
+      "message": "createTelemetryRuntime is 283 lines (limit 80); extract its steps into named functions",
+      "value": 283
     },
     {
       "path": ".claude/harness/runtime/quality/function-metrics.mjs",
@@ -448,49 +441,42 @@
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/size/createQualityRuntime",
-      "line": 195,
-      "message": "createQualityRuntime is 595 lines (limit 80); extract its steps into named functions",
-      "value": 595
+      "line": 222,
+      "message": "createQualityRuntime is 553 lines (limit 80); extract its steps into named functions",
+      "value": 553
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/size/run",
-      "line": 454,
+      "line": 480,
       "message": "run is 114 lines (limit 80); extract its steps into named functions",
       "value": 114
     },
     {
-      "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
-      "rule": "function/size/runQualityProvider",
-      "line": 77,
-      "message": "runQualityProvider is 94 lines (limit 80); extract its steps into named functions",
-      "value": 94
-    },
-    {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/size/buildAction",
-      "line": 352,
+      "line": 353,
       "message": "buildAction is 105 lines (limit 80); extract its steps into named functions",
       "value": 105
     },
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/size/coordinatorAction",
-      "line": 458,
+      "line": 459,
       "message": "coordinatorAction is 183 lines (limit 80); extract its steps into named functions",
       "value": 183
     },
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/size/proofOperationAction",
-      "line": 123,
+      "line": 124,
       "message": "proofOperationAction is 135 lines (limit 80); extract its steps into named functions",
       "value": 135
     },
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-envelope.mjs",
       "rule": "function/size/failureEnvelope",
-      "line": 291,
+      "line": 295,
       "message": "failureEnvelope is 135 lines (limit 80); extract its steps into named functions",
       "value": 135
     },
@@ -840,21 +826,21 @@
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/size/normalizeRequirements",
-      "line": 340,
+      "line": 339,
       "message": "normalizeRequirements is 121 lines (limit 80); extract its steps into named functions",
       "value": 121
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/size/normalizeSemanticDraft",
-      "line": 595,
-      "message": "normalizeSemanticDraft is 86 lines (limit 80); extract its steps into named functions",
-      "value": 86
+      "line": 594,
+      "message": "normalizeSemanticDraft is 82 lines (limit 80); extract its steps into named functions",
+      "value": 82
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/size/semanticDraftIssues",
-      "line": 244,
+      "line": 243,
       "message": "semanticDraftIssues is 85 lines (limit 80); extract its steps into named functions",
       "value": 85
     },
@@ -1025,13 +1011,6 @@
       "line": 95,
       "message": "planAmendmentInvalidation is 162 lines (limit 80); extract its steps into named functions",
       "value": 162
-    },
-    {
-      "path": ".claude/harness/runtime/workflow/validation/investigation-intake.mjs",
-      "rule": "function/size/intakeIssues",
-      "line": 30,
-      "message": "intakeIssues is 145 lines (limit 80); extract its steps into named functions",
-      "value": 145
     },
     {
       "path": ".claude/harness/runtime/workflow/validation/repository-intelligence.mjs",

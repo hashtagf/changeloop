@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "deff4dc3d51a13b8af2f7d19dec44d052cb1afc0",
-  "workspaceDigest": "sha256:6c7104e5757a95e5ef39a34c6ebf2193fd52cf226065a67ebced74dc44278668",
+  "repositoryCommit": "af279940a19beedcdb4c70c079c1cb45ad314ca3",
+  "workspaceDigest": "sha256:257d23d618c6585a38bac9760bf34a03b5370fbbad803029d7b8157cdcc0c04b",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -91,30 +91,16 @@
     {
       "path": ".claude/harness/runtime/composition/delivery-wiring.mjs",
       "rule": "function/cognitive/composeDeliveryRuntimes",
-      "line": 29,
+      "line": 32,
       "message": "composeDeliveryRuntimes has cognitive complexity 56 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 56
     },
     {
       "path": ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
       "rule": "function/cognitive/createPyramidReadinessCommand",
-      "line": 89,
-      "message": "createPyramidReadinessCommand has cognitive complexity 70 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 70
-    },
-    {
-      "path": ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
-      "rule": "function/cognitive/readinessFacts",
-      "line": 91,
-      "message": "readinessFacts has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 17
-    },
-    {
-      "path": ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
-      "rule": "function/cognitive/repositoryRows",
-      "line": 140,
-      "message": "repositoryRows has cognitive complexity 24 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 24
+      "line": 184,
+      "message": "createPyramidReadinessCommand has cognitive complexity 38 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 38
     },
     {
       "path": ".claude/harness/runtime/contracts/change-artifacts.mjs",
@@ -196,14 +182,14 @@
     {
       "path": ".claude/harness/runtime/core/cli-router.mjs",
       "rule": "function/cognitive/<anonymous>",
-      "line": 494,
+      "line": 493,
       "message": "<anonymous> has cognitive complexity 57 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 57
     },
     {
       "path": ".claude/harness/runtime/core/cli-router.mjs",
       "rule": "function/cognitive/<anonymous>",
-      "line": 700,
+      "line": 699,
       "message": "<anonymous> has cognitive complexity 19 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 19
     },
@@ -714,9 +700,9 @@
     {
       "path": ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
       "rule": "function/cognitive/createProofExecutionRuntime",
-      "line": 11,
-      "message": "createProofExecutionRuntime has cognitive complexity 168 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 168
+      "line": 14,
+      "message": "createProofExecutionRuntime has cognitive complexity 164 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 164
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
@@ -726,16 +712,9 @@
       "value": 20
     },
     {
-      "path": ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
-      "rule": "function/cognitive/proofCollectUnlocked",
-      "line": 66,
-      "message": "proofCollectUnlocked has cognitive complexity 16 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 16
-    },
-    {
       "path": ".claude/harness/runtime/evidence/proof-execution/repair-stops.mjs",
       "rule": "function/cognitive/createProofRepairStops",
-      "line": 12,
+      "line": 13,
       "message": "createProofRepairStops has cognitive complexity 157 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 157
     },
@@ -749,42 +728,42 @@
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/changedSurfaceIssues",
-      "line": 403,
+      "line": 404,
       "message": "changedSurfaceIssues has cognitive complexity 58 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 58
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/createProofReadinessRuntime",
-      "line": 329,
+      "line": 330,
       "message": "createProofReadinessRuntime has cognitive complexity 121 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 121
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/criticalCaseIssues",
-      "line": 505,
+      "line": 497,
       "message": "criticalCaseIssues has cognitive complexity 26 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 26
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/filesystemLiteralSearch",
-      "line": 50,
+      "line": 51,
       "message": "filesystemLiteralSearch has cognitive complexity 36 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 36
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/proofReadinessValueOperation",
-      "line": 221,
+      "line": 222,
       "message": "proofReadinessValueOperation has cognitive complexity 16 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 16
     },
     {
       "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
       "rule": "function/cognitive/walk",
-      "line": 55,
+      "line": 56,
       "message": "walk has cognitive complexity 23 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 23
     },
@@ -910,35 +889,35 @@
     {
       "path": ".claude/harness/runtime/evidence/review-closure-receipts.mjs",
       "rule": "function/cognitive/groundedRepairBinding",
-      "line": 6,
+      "line": 7,
       "message": "groundedRepairBinding has cognitive complexity 20 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 20
     },
     {
       "path": ".claude/harness/runtime/evidence/review-diff.mjs",
       "rule": "function/cognitive/parseScenarioCoverage",
-      "line": 421,
+      "line": 427,
       "message": "parseScenarioCoverage has cognitive complexity 24 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 24
     },
     {
       "path": ".claude/harness/runtime/evidence/review-diff.mjs",
       "rule": "function/cognitive/parseSpecScenarios",
-      "line": 215,
+      "line": 216,
       "message": "parseSpecScenarios has cognitive complexity 28 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 28
     },
     {
       "path": ".claude/harness/runtime/evidence/review-diff.mjs",
       "rule": "function/cognitive/reviewDiffValue",
-      "line": 57,
+      "line": 58,
       "message": "reviewDiffValue has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 17
     },
     {
       "path": ".claude/harness/runtime/evidence/review-diff.mjs",
       "rule": "function/cognitive/reviewRowDiff",
-      "line": 30,
+      "line": 31,
       "message": "reviewRowDiff has cognitive complexity 18 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 18
     },
@@ -952,7 +931,7 @@
     {
       "path": ".claude/harness/runtime/evidence/review-result-validation.mjs",
       "rule": "function/cognitive/findingScopeBinding",
-      "line": 185,
+      "line": 188,
       "message": "findingScopeBinding has cognitive complexity 47 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 47
     },
@@ -1022,7 +1001,7 @@
     {
       "path": ".claude/harness/runtime/observability/command-telemetry.mjs",
       "rule": "function/cognitive/createCommandPhaseRecorder",
-      "line": 215,
+      "line": 229,
       "message": "createCommandPhaseRecorder has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 17
     },
@@ -1064,63 +1043,63 @@
     {
       "path": ".claude/harness/runtime/observability/lessons-runtime.mjs",
       "rule": "function/cognitive/createLessonsRuntime",
-      "line": 169,
+      "line": 157,
       "message": "createLessonsRuntime has cognitive complexity 50 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 50
     },
     {
       "path": ".claude/harness/runtime/observability/lessons-runtime.mjs",
       "rule": "function/cognitive/lessonsValue",
-      "line": 180,
+      "line": 168,
       "message": "lessonsValue has cognitive complexity 33 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 33
     },
     {
       "path": ".claude/harness/runtime/observability/metrics-runtime.mjs",
       "rule": "function/cognitive/createMetricsRuntime",
-      "line": 263,
-      "message": "createMetricsRuntime has cognitive complexity 203 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 203
+      "line": 308,
+      "message": "createMetricsRuntime has cognitive complexity 200 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 200
     },
     {
       "path": ".claude/harness/runtime/observability/metrics-runtime.mjs",
       "rule": "function/cognitive/lifecycleSchedulerMetrics",
-      "line": 126,
+      "line": 143,
       "message": "lifecycleSchedulerMetrics has cognitive complexity 19 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 19
     },
     {
       "path": ".claude/harness/runtime/observability/metrics-runtime.mjs",
       "rule": "function/cognitive/metricsValue",
-      "line": 612,
-      "message": "metricsValue has cognitive complexity 23 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 23
+      "line": 657,
+      "message": "metricsValue has cognitive complexity 20 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 20
     },
     {
       "path": ".claude/harness/runtime/observability/outcomes-runtime.mjs",
       "rule": "function/cognitive/createOutcomesRuntime",
-      "line": 274,
+      "line": 324,
       "message": "createOutcomesRuntime has cognitive complexity 34 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 34
     },
     {
       "path": ".claude/harness/runtime/observability/outcomes-runtime.mjs",
       "rule": "function/cognitive/outcomesValue",
-      "line": 285,
+      "line": 336,
       "message": "outcomesValue has cognitive complexity 25 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 25
     },
     {
       "path": ".claude/harness/runtime/observability/telemetry-runtime.mjs",
       "rule": "function/cognitive/createTelemetryRuntime",
-      "line": 507,
+      "line": 510,
       "message": "createTelemetryRuntime has cognitive complexity 44 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 44
     },
     {
       "path": ".claude/harness/runtime/observability/telemetry-runtime.mjs",
       "rule": "function/cognitive/normalizeTelemetryBatch",
-      "line": 112,
+      "line": 114,
       "message": "normalizeTelemetryBatch has cognitive complexity 32 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 32
     },
@@ -1134,7 +1113,7 @@
     {
       "path": ".claude/harness/runtime/observability/telemetry.mjs",
       "rule": "function/cognitive/normalizeClaudeUserTransition",
-      "line": 247,
+      "line": 264,
       "message": "normalizeClaudeUserTransition has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 17
     },
@@ -1211,28 +1190,28 @@
     {
       "path": ".claude/harness/runtime/quality/findings-ratchet.mjs",
       "rule": "function/cognitive/evaluateFindingsRatchet",
-      "line": 380,
+      "line": 402,
       "message": "evaluateFindingsRatchet has cognitive complexity 25 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 25
     },
     {
       "path": ".claude/harness/runtime/quality/findings-ratchet.mjs",
       "rule": "function/cognitive/moduleBoundaryFindings",
-      "line": 238,
+      "line": 249,
       "message": "moduleBoundaryFindings has cognitive complexity 23 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 23
     },
     {
       "path": ".claude/harness/runtime/quality/findings-ratchet.mjs",
       "rule": "function/cognitive/normalizeFindingsReport",
-      "line": 55,
+      "line": 66,
       "message": "normalizeFindingsReport has cognitive complexity 26 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 26
     },
     {
       "path": ".claude/harness/runtime/quality/findings-ratchet.mjs",
       "rule": "function/cognitive/validateModuleBoundaries",
-      "line": 209,
+      "line": 220,
       "message": "validateModuleBoundaries has cognitive complexity 23 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 23
     },
@@ -1335,44 +1314,37 @@
       "value": 19
     },
     {
-      "path": ".claude/harness/runtime/quality/pyramid-readiness.mjs",
-      "rule": "function/cognitive/pyramidReadiness",
-      "line": 399,
-      "message": "pyramidReadiness has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 17
-    },
-    {
       "path": ".claude/harness/runtime/quality/quality-discovery.mjs",
       "rule": "function/cognitive/detectedProviders",
-      "line": 175,
+      "line": 176,
       "message": "detectedProviders has cognitive complexity 47 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 47
     },
     {
       "path": ".claude/harness/runtime/quality/quality-discovery.mjs",
       "rule": "function/cognitive/discoverRepositoryQuality",
-      "line": 276,
+      "line": 312,
       "message": "discoverRepositoryQuality has cognitive complexity 24 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 24
     },
     {
       "path": ".claude/harness/runtime/quality/quality-discovery.mjs",
       "rule": "function/cognitive/inventoryRepository",
-      "line": 23,
+      "line": 24,
       "message": "inventoryRepository has cognitive complexity 29 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 29
     },
     {
       "path": ".claude/harness/runtime/quality/quality-discovery.mjs",
       "rule": "function/cognitive/packProviders",
-      "line": 155,
+      "line": 156,
       "message": "packProviders has cognitive complexity 20 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 20
     },
     {
       "path": ".claude/harness/runtime/quality/quality-discovery.mjs",
       "rule": "function/cognitive/walk",
-      "line": 31,
+      "line": 32,
       "message": "walk has cognitive complexity 19 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 19
     },
@@ -1434,52 +1406,45 @@
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
-      "rule": "function/cognitive/baseline",
-      "line": 577,
-      "message": "baseline has cognitive complexity 24 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 24
-    },
-    {
-      "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/createQualityRuntime",
-      "line": 195,
-      "message": "createQualityRuntime has cognitive complexity 326 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 326
+      "line": 222,
+      "message": "createQualityRuntime has cognitive complexity 292 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 292
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/doctor",
-      "line": 333,
+      "line": 360,
       "message": "doctor has cognitive complexity 57 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 57
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/initialize",
-      "line": 284,
+      "line": 311,
       "message": "initialize has cognitive complexity 21 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 21
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/laneStates",
-      "line": 747,
+      "line": 732,
       "message": "laneStates has cognitive complexity 30 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 30
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/run",
-      "line": 454,
-      "message": "run has cognitive complexity 77 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 77
+      "line": 480,
+      "message": "run has cognitive complexity 67 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 67
     },
     {
       "path": ".claude/harness/runtime/quality/quality-runtime.mjs",
       "rule": "function/cognitive/runQualityProvider",
-      "line": 77,
-      "message": "runQualityProvider has cognitive complexity 33 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 33
+      "line": 110,
+      "message": "runQualityProvider has cognitive complexity 26 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 26
     },
     {
       "path": ".claude/harness/runtime/quality/reference-implementations.mjs",
@@ -1533,21 +1498,21 @@
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/cognitive/buildAction",
-      "line": 352,
+      "line": 353,
       "message": "buildAction has cognitive complexity 42 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 42
     },
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/cognitive/coordinatorAction",
-      "line": 458,
+      "line": 459,
       "message": "coordinatorAction has cognitive complexity 58 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 58
     },
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-actions.mjs",
       "rule": "function/cognitive/proofOperationAction",
-      "line": 123,
+      "line": 124,
       "message": "proofOperationAction has cognitive complexity 54 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 54
     },
@@ -1561,7 +1526,7 @@
     {
       "path": ".claude/harness/runtime/workflow/advance/advance-envelope.mjs",
       "rule": "function/cognitive/failureEnvelope",
-      "line": 291,
+      "line": 295,
       "message": "failureEnvelope has cognitive complexity 26 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 26
     },
@@ -1687,7 +1652,7 @@
     {
       "path": ".claude/harness/runtime/workflow/authority/authority-response.mjs",
       "rule": "function/cognitive/authorityResponsePreflightIssues",
-      "line": 95,
+      "line": 100,
       "message": "authorityResponsePreflightIssues has cognitive complexity 28 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 28
     },
@@ -2338,14 +2303,14 @@
     {
       "path": ".claude/harness/runtime/workflow/draft/draft-folder.mjs",
       "rule": "function/cognitive/loadDraftFolder",
-      "line": 132,
+      "line": 149,
       "message": "loadDraftFolder has cognitive complexity 24 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 24
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/draft-folder.mjs",
       "rule": "function/cognitive/splitProse",
-      "line": 33,
+      "line": 50,
       "message": "splitProse has cognitive complexity 28 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 28
     },
@@ -2478,56 +2443,56 @@
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/applyCapabilityOverviews",
-      "line": 511,
+      "line": 510,
       "message": "applyCapabilityOverviews has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 17
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/applyIntegrationRequirements",
-      "line": 565,
+      "line": 564,
       "message": "applyIntegrationRequirements has cognitive complexity 31 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 31
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/canonicalScenarioDetails",
-      "line": 124,
+      "line": 123,
       "message": "canonicalScenarioDetails has cognitive complexity 16 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 16
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/normalizeRequirements",
-      "line": 340,
+      "line": 339,
       "message": "normalizeRequirements has cognitive complexity 80 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 80
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/normalizeSemanticDraft",
-      "line": 595,
-      "message": "normalizeSemanticDraft has cognitive complexity 26 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 26
+      "line": 594,
+      "message": "normalizeSemanticDraft has cognitive complexity 23 (limit 15); return early, split the branches into functions, or name the conditions",
+      "value": 23
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/readableScenarioIssues",
-      "line": 61,
+      "line": 60,
       "message": "readableScenarioIssues has cognitive complexity 18 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 18
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/semanticDraftIssues",
-      "line": 244,
+      "line": 243,
       "message": "semanticDraftIssues has cognitive complexity 65 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 65
     },
     {
       "path": ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
       "rule": "function/cognitive/semanticScenarios",
-      "line": 32,
+      "line": 31,
       "message": "semanticScenarios has cognitive complexity 18 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 18
     },
@@ -3029,13 +2994,6 @@
       "value": 23
     },
     {
-      "path": ".claude/harness/runtime/workflow/validation/investigation-intake.mjs",
-      "rule": "function/cognitive/intakeIssues",
-      "line": 30,
-      "message": "intakeIssues has cognitive complexity 203 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 203
-    },
-    {
       "path": ".claude/harness/runtime/workflow/validation/packet-overview.mjs",
       "rule": "function/cognitive/renderScope",
       "line": 102,
@@ -3129,14 +3087,14 @@
     {
       "path": ".claude/harness/runtime/workflow/validation/project-feature-map.mjs",
       "rule": "function/cognitive/createProjectFeaturesCommand",
-      "line": 133,
+      "line": 150,
       "message": "createProjectFeaturesCommand has cognitive complexity 20 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 20
     },
     {
       "path": ".claude/harness/runtime/workflow/validation/project-feature-map.mjs",
       "rule": "function/cognitive/domainIssues",
-      "line": 59,
+      "line": 76,
       "message": "domainIssues has cognitive complexity 58 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 58
     },
@@ -3391,13 +3349,6 @@
       "line": 41,
       "message": "sourceFunctionRanges has cognitive complexity 16 (limit 15); return early, split the branches into functions, or name the conditions",
       "value": 16
-    },
-    {
-      "path": "scripts/quality/run-shipping-semantic-mutation.mjs",
-      "rule": "function/cognitive/main",
-      "line": 51,
-      "message": "main has cognitive complexity 17 (limit 15); return early, split the branches into functions, or name the conditions",
-      "value": 17
     },
     {
       "path": "scripts/release/rollout-report.mjs",

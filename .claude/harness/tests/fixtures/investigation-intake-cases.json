@@ -1,0 +1,2038 @@
+[
+  {
+    "name": "valid",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": []
+  },
+  {
+    "name": "not version 2",
+    "record": {
+      "version": 1,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": []
+  },
+  {
+    "name": "shape",
+    "record": {
+      "version": 2,
+      "purpose": "other",
+      "intent": [],
+      "requirements": {},
+      "conversation": null,
+      "questions": "x",
+      "experiments": 1,
+      "work": true,
+      "historyGaps": {}
+    },
+    "previous": null,
+    "issues": [
+      "intake purpose: must be research|change",
+      "intake intent: must be an object",
+      "intake requirements: must be an array",
+      "intake conversation: must be an array",
+      "intake questions: must be an array",
+      "intake experiments: must be an array",
+      "intake work: must be an array",
+      "intake historyGaps: must be an array"
+    ]
+  },
+  {
+    "name": "intent arrays",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "actors": "a",
+        "scope": [
+          "",
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake intent.actors: must be an array",
+      "intake intent.scope: must contain nonempty strings"
+    ]
+  },
+  {
+    "name": "conversation rows",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        },
+        {
+          "key": ""
+        },
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c3",
+          "speaker": "bot",
+          "statement": "",
+          "source": ""
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake conversation: each row needs a key",
+      "intake conversation: duplicate identity 'c1'",
+      "intake c3: speaker must be user|agent",
+      "intake c3: statement is required",
+      "intake c3: source must identify the accessible message or retained note"
+    ]
+  },
+  {
+    "name": "requirements",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        },
+        {
+          "key": "r3",
+          "revision": 0,
+          "kind": "wish",
+          "status": "maybe",
+          "origin": "bot",
+          "statement": "",
+          "conversationKeys": [],
+          "material": "yes",
+          "examples": "x",
+          "criteria": [
+            ""
+          ]
+        },
+        {
+          "key": "r4",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "superseded",
+          "origin": "user",
+          "statement": "req r4",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true,
+          "supersededBy": {
+            "key": "r4",
+            "revision": 1
+          }
+        },
+        {
+          "key": "r5",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "cancelled",
+          "origin": "user",
+          "statement": "req r5",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r1",
+          "revision": 2,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r6",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r6",
+          "conversationKeys": [
+            "c2",
+            "missing"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake requirements: duplicate identity 'r1@1'",
+      "intake r3@0: revision must be a positive integer",
+      "intake r3@0: unknown requirement kind",
+      "intake r3@0: unknown requirement status",
+      "intake r3@0: origin must be user|agent",
+      "intake r3@0: statement is required",
+      "intake r3@0.examples: must be an array",
+      "intake r3@0.criteria: must contain nonempty strings",
+      "intake r3@0: conversationKeys must cite retained events",
+      "intake r3@0: material must be boolean",
+      "intake r4@1: retirement needs a reason",
+      "intake r4@1: supersededBy must reference a different retained revision",
+      "intake r5@1: retirement needs a reason",
+      "intake r6@1: unknown conversation 'missing'",
+      "intake r6@1: user intent/answer needs a user conversation event; silence is not confirmation",
+      "intake r1: only one active revision is allowed",
+      "intake r1: only one active revision is allowed"
+    ]
+  },
+  {
+    "name": "questions and cycles",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        },
+        {
+          "key": "q3",
+          "question": "",
+          "status": "maybe",
+          "material": 1
+        },
+        {
+          "key": "q4",
+          "question": "?",
+          "status": "answered",
+          "material": false,
+          "conversationKeys": [
+            "c2"
+          ]
+        },
+        {
+          "key": "q5",
+          "question": "?",
+          "status": "deferred",
+          "material": false,
+          "dependsOn": [
+            "nope",
+            "q6"
+          ],
+          "workKeys": [
+            "nowork"
+          ]
+        },
+        {
+          "key": "q6",
+          "question": "?",
+          "status": "open",
+          "material": false,
+          "dependsOn": [
+            "q5"
+          ]
+        },
+        {
+          "key": "q7",
+          "question": "?",
+          "status": "open",
+          "material": true,
+          "dependsOn": "q1",
+          "workKeys": [
+            ""
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake q3: question is required",
+      "intake q3: unknown question status",
+      "intake q3: material must be boolean",
+      "intake q4: answered question needs answer",
+      "intake q4: user intent/answer needs a user conversation event; silence is not confirmation",
+      "intake q5: deferral needs reason",
+      "intake q5: unknown dependency 'nope'",
+      "intake q5: unknown work 'nowork'",
+      "intake q7.dependsOn: must be an array",
+      "intake q7.workKeys: must contain nonempty strings",
+      "intake q7: unknown work ''",
+      "intake q5: question dependency cycle"
+    ]
+  },
+  {
+    "name": "work",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        },
+        {
+          "key": "w2",
+          "outcome": "",
+          "questionKeys": [
+            "missing",
+            ""
+          ]
+        },
+        {
+          "key": "w3",
+          "outcome": "x",
+          "questionKeys": "q1"
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake w2: work outcome is required",
+      "intake w2.questionKeys: must contain nonempty strings",
+      "intake w2: unknown question 'missing'",
+      "intake w2: unknown question ''",
+      "intake w3.questionKeys: must be an array"
+    ]
+  },
+  {
+    "name": "experiments and gaps",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        },
+        null,
+        {
+          "key": "e2",
+          "question": "",
+          "criteria": [],
+          "status": "maybe",
+          "material": "no",
+          "requirementRefs": [],
+          "findings": "x",
+          "limitations": [
+            ""
+          ]
+        },
+        {
+          "key": "e3",
+          "question": "q",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": false,
+          "requirementRefs": [
+            {
+              "key": "zz",
+              "revision": 9
+            }
+          ],
+          "findings": [],
+          "limitations": [],
+          "supersededBy": "e3",
+          "prototypePaths": [
+            "../escape",
+            ".foundation/prototypes/other/x",
+            ".foundation/prototypes/inv/./x",
+            ".foundation/prototypes/inv/a\\b",
+            7
+          ]
+        },
+        {
+          "key": "e4",
+          "question": "q",
+          "criteria": [
+            "c"
+          ],
+          "status": "planned",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "supersededBy": "e1"
+        }
+      ],
+      "historyGaps": [
+        "gap",
+        "",
+        3
+      ]
+    },
+    "previous": null,
+    "issues": [
+      "intake experiments: each row needs a key",
+      "intake experiments: rows must be objects",
+      "intake e2.findings: must be an array",
+      "intake e2.limitations: must contain nonempty strings",
+      "intake e2: experiment needs question and criteria",
+      "intake e2: status must be planned|complete",
+      "intake e2: material must be boolean",
+      "intake e2: experiment needs requirementRefs",
+      "intake e3.prototypePaths: must contain nonempty strings",
+      "intake e3: unknown requirement revision 'zz@9'",
+      "intake e3: complete experiment needs findings and limitations",
+      "intake e3: superseded experiment needs another retained experiment and reason",
+      "intake e3: prototypePaths must stay within the investigation prototype directory",
+      "intake e3: prototypePaths must stay within the investigation prototype directory",
+      "intake e3: prototypePaths must stay within the investigation prototype directory",
+      "intake e3: prototypePaths must stay within the investigation prototype directory",
+      "intake e3: prototypePaths must stay within the investigation prototype directory",
+      "intake e4: superseded experiment needs another retained experiment and reason",
+      "intake historyGaps: gaps must be nonempty strings",
+      "intake historyGaps: gaps must be nonempty strings"
+    ]
+  },
+  {
+    "name": "retained changes",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "changed",
+          "source": "msg:c1"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "confirmed",
+          "origin": "user",
+          "statement": "rewritten",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "different",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "new"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": []
+    },
+    "previous": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "issues": [
+      "intake r1@1: unknown conversation 'c2'",
+      "intake r1@1: user intent/answer needs a user conversation event; silence is not confirmation",
+      "intake c1: retained conversation event changed or disappeared",
+      "intake c2: retained conversation event changed or disappeared",
+      "intake r1@1: requirement content changed without a new revision",
+      "intake r1@1: requirement provenance disappeared",
+      "intake r1@1: status transition needs reason",
+      "intake r2@1: retained requirement disappeared; keep it with explicit retirement",
+      "intake q1: answered question must remain unchanged; add a new question for corrections",
+      "intake q2: retained question disappeared; answer or defer it",
+      "intake e1: completed result changed; retain it and supersede with a new experiment",
+      "intake historyGaps: retained history gap disappeared"
+    ]
+  },
+  {
+    "name": "retired revision and missing experiment",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        },
+        {
+          "key": "r9",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "cancelled",
+          "origin": "user",
+          "statement": "edited after retirement",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true,
+          "reason": "dropped"
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        },
+        {
+          "key": "r9",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "cancelled",
+          "origin": "user",
+          "statement": "req r9",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true,
+          "reason": "dropped"
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        },
+        {
+          "key": "e9",
+          "question": "q",
+          "criteria": [
+            "c"
+          ],
+          "status": "planned",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "issues": [
+      "intake r9@1: requirement content changed without a new revision",
+      "intake r9@1: retired revision must remain unchanged",
+      "intake e9: retained experiment disappeared"
+    ]
+  },
+  {
+    "name": "completed result superseded only",
+    "record": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ],
+          "supersededBy": "e1",
+          "reason": "redo"
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "previous": {
+      "version": 2,
+      "id": "inv",
+      "purpose": "change",
+      "intent": {
+        "goal": "g",
+        "outcome": "o",
+        "actors": [
+          "a"
+        ],
+        "scope": [
+          "s"
+        ]
+      },
+      "conversation": [
+        {
+          "key": "c1",
+          "speaker": "user",
+          "statement": "said c1",
+          "source": "msg:c1"
+        },
+        {
+          "key": "c2",
+          "speaker": "agent",
+          "statement": "said c2",
+          "source": "msg:c2"
+        }
+      ],
+      "requirements": [
+        {
+          "key": "r1",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "stated",
+          "origin": "user",
+          "statement": "req r1",
+          "conversationKeys": [
+            "c1"
+          ],
+          "material": true
+        },
+        {
+          "key": "r2",
+          "revision": 1,
+          "kind": "behavior",
+          "status": "proposed",
+          "origin": "agent",
+          "statement": "req r2",
+          "conversationKeys": [
+            "c2"
+          ],
+          "material": true
+        }
+      ],
+      "questions": [
+        {
+          "key": "q1",
+          "question": "why?",
+          "status": "answered",
+          "answer": "because",
+          "material": true,
+          "conversationKeys": [
+            "c1"
+          ],
+          "dependsOn": [],
+          "workKeys": [
+            "w1"
+          ]
+        },
+        {
+          "key": "q2",
+          "question": "how?",
+          "status": "open",
+          "material": true,
+          "dependsOn": [
+            "q1"
+          ]
+        }
+      ],
+      "work": [
+        {
+          "key": "w1",
+          "outcome": "done",
+          "questionKeys": [
+            "q1"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "key": "e1",
+          "question": "does it?",
+          "criteria": [
+            "c"
+          ],
+          "status": "complete",
+          "material": true,
+          "requirementRefs": [
+            {
+              "key": "r1",
+              "revision": 1
+            }
+          ],
+          "findings": [
+            "f"
+          ],
+          "limitations": [
+            "l"
+          ],
+          "prototypePaths": [
+            ".foundation/prototypes/inv/a.js"
+          ]
+        }
+      ],
+      "historyGaps": [
+        "gap"
+      ]
+    },
+    "issues": [
+      "intake e1: superseded experiment needs another retained experiment and reason"
+    ]
+  }
+]

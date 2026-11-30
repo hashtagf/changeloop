@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "intake-checks-split-1",
+      "requirementKey": "intake-checks-split",
+      "scenario": "ผลเท่าเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "intake-checks-split-cognitive-complexity",
+      "requirementKey": "intake-checks-split",
+      "scenario": "ไม่ซับซ้อน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/investigation-intake-equivalence.test.mjs .claude/harness/tests/investigation-runtime.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

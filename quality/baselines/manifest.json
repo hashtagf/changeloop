@@ -846,6 +846,44 @@
           "repositoryCommit": "c1a1a577edf6c5396a3d82f56c92f7adac9f481d"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T09:55:16.882Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "intakeIssues split into per-section checks (cognitive-complexity)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "cognitive-complexity",
+          "target": "quality/baselines/root/cognitive-complexity-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:d81d651c9411af74015a35da76c85199f0baa1bd773159246659162478b7324f"
+          },
+          "repositoryCommit": "af279940a19beedcdb4c70c079c1cb45ad314ca3"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-11-30T09:55:18.241Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "intakeIssues split into per-section checks (function-size)",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "function-size",
+          "target": "quality/baselines/root/function-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:5c123766b86034b8445452d5fc28b27587c4e1fe346cfb25198533d09e8f0f38"
+          },
+          "repositoryCommit": "af279940a19beedcdb4c70c079c1cb45ad314ca3"
+        }
+      ]
     }
   ]
 }
