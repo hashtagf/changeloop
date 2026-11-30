@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "child-env-isolated",
+      "requirementKey": "child-env-isolated",
+      "scenario": "ผู้เรียกอยู่ใน change",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "FOUNDATION_CHANGE_ID=caller-change node --test --test-reporter=tap .claude/harness/tests/checks-outside-the-change.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

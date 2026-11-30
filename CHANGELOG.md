@@ -9,6 +9,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- `checks-outside-the-change.test.mjs` no longer passes the caller's
+  `FOUNDATION_CHANGE_ID` to its child `quality-run`; inside a change's Prove
+  (the coverage ratchet) it measured an unknown change and failed.
+
 ### Added
 
 - EDIT and REPAIR envelopes carry `selfCheck`: at most three one-line checks

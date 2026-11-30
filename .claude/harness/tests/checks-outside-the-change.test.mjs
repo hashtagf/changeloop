@@ -43,6 +43,9 @@ test("quality run from a change sandbox uses the root's configuration and baseli
 
   const env = { ...process.env, FOUNDATION_TELEMETRY: "0" };
   delete env.CLAUDE_FOUNDATION_PROJECT;
+  // A caller inside a change (Prove's coverage run) exports its change id; the
+  // child would then measure that unknown change and write no summary.
+  delete env.FOUNDATION_CHANGE_ID;
   const run = spawnSync(process.execPath, [join(sandbox, ".claude/harness/foundation.mjs"), "quality-run"],
     { cwd: sandbox, encoding: "utf8", env });
   assert.match(run.stderr, /control-plane state resolves at the project root/);
