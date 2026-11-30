@@ -7,8 +7,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
-  assertBaselineProject, assertDisposableProject, baselineOutcome, baselinePrompt, oracleRepairLoop, hostModels, requestedHostModel, externalAuthorityBoundary, guardrailOutcomes, hostFriction, parseHostOutput
+  assertBaselineProject, assertDisposableProject, oracleRepairLoop
 } from "../openspec-native/run.mjs";
+import {
+  baselineOutcome, baselinePrompt
+} from "../openspec-native/run-prompts.mjs";
+import {
+  externalAuthorityBoundary
+} from "../openspec-native/run-boundaries.mjs";
+import {
+  hostModels, requestedHostModel, guardrailOutcomes, hostFriction, parseHostOutput
+} from "../openspec-native/host-stream.mjs";
 import { loadMatrix } from "../openspec-native/matrix.mjs";
 import { validate, write, projectFixture, runRunner, stubHost, outputScratch, removeAll } from "./fixtures/openspec-native-runner-fixture.mjs";
 

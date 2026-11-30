@@ -7,8 +7,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
-  assertDisposableProject, BENCHMARK_VERIFY_AUTHORITY, backendLandArgs, benchmarkLandAuthority, changeLoopAuthority, collectNativeScorecard, discoverChangeId, projectProcessIds, watchedStatusReached, observedOutcome, operationRowsInWindow, mergeHostExecutions, oracleRepairPrompt, pendingTaskCount, provenLandReady, remainingTimeoutMs, runBenchmarkOracle, runClaude, terminalChangeId
+  assertDisposableProject, backendLandArgs, collectNativeScorecard, discoverChangeId, watchedStatusReached, observedOutcome, pendingTaskCount, runBenchmarkOracle, runClaude
 } from "../openspec-native/run.mjs";
+import { projectProcessIds } from "../openspec-native/project-processes.mjs";
+import {
+  BENCHMARK_VERIFY_AUTHORITY, benchmarkLandAuthority, changeLoopAuthority, oracleRepairPrompt
+} from "../openspec-native/run-prompts.mjs";
+import {
+  provenLandReady
+} from "../openspec-native/run-boundaries.mjs";
+import {
+  operationRowsInWindow, mergeHostExecutions, remainingTimeoutMs, terminalChangeId
+} from "../openspec-native/host-stream.mjs";
 import { benchmarkEvaluationWorkspace, collectBenchmarkQuality } from "../openspec-native/quality.mjs";
 import { validate, write, projectFixture, runRunner, stubHost, outputScratch, removeAll, crapSandbox, statusHost } from "./fixtures/openspec-native-runner-fixture.mjs";
 

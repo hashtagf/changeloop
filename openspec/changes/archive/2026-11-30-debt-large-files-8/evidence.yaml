@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "host-stream-module-runner-cost-lifecycle",
+      "requirementKey": "host-stream-module",
+      "scenario": "เทสต์ผ่าน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "host-stream-module-file-size",
+      "requirementKey": "host-stream-module",
+      "scenario": "ไม่เกินเพดาน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test --test-concurrency=1 .claude/tests/bench/tests/openspec-native-runner.test.mjs .claude/tests/bench/tests/openspec-native-runner-2.test.mjs .claude/tests/bench/tests/openspec-native-cost.test.mjs .claude/tests/bench/tests/openspec-native-lifecycle.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

@@ -9,6 +9,14 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- The benchmark runner `openspec-native/run.mjs` (1623 lines) is split into
+  `host-stream.mjs` (host stream and run accounting), `run-boundaries.mjs`
+  (decision and authority boundaries), `run-prompts.mjs` (arm prompts and
+  authority text), and `project-processes.mjs`; `run.mjs` keeps the host
+  driver and the CLI at 997 lines. Tests import from the defining module.
+
 ### Fixed
 
 - The lifecycle safety mutation detectors, two agent evals, and the rule

@@ -2,8 +2,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import {
-  appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync,
-  realpathSync, statSync, writeFileSync
+  existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -16,8 +15,15 @@ import {
   benchmarkEvaluationWorkspace, collectBenchmarkQuality, collectPacketMetrics
 } from "./quality.mjs";
 import {
-  messageToolCalls, toolCallProfile
-} from "../../../harness/runtime/observability/telemetry.mjs";
+  readJsonLines, operationRowsInWindow, DEFAULT_HOST_MODEL, guardrailOutcomes, streamToolUseIds, streamToolResultIds, streamUsage, parseHostOutput, requestedHostModel, writeResult, mergeHostExecutions, hostSessionRecords, hostSessionCost, remainingHostCostBudget, remainingTimeoutMs, terminalChangeId
+} from "./host-stream.mjs";
+import {
+  externalAuthorityBoundary, proofDecisionBoundary, provenLandReady
+} from "./run-boundaries.mjs";
+import {
+  required, changeLoopAuthority, baselinePrompt, baselineOutcome, oracleRepairPrompt
+} from "./run-prompts.mjs";
+import { settleProjectProcesses } from "./project-processes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../../..");
@@ -46,28 +52,6 @@ function readJson(path, fallback = null) {
   try { return JSON.parse(readFileSync(path, "utf8")); } catch { return fallback; }
 }
 
-function readJsonLines(path) {
-  if (!path || !existsSync(path)) return [];
-  return readFileSync(path, "utf8").split(/\r?\n/).filter(Boolean)
-    .flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-}
-
-export function operationRowsInWindow(rows, stopwatch = {}) {
-  const started = Number(stopwatch.startedEpochMs ?? Date.parse(stopwatch.startedAt));
-  const finished = Number(Date.parse(stopwatch.finishedAt));
-  if (!Number.isFinite(started) && !Number.isFinite(finished)) return rows;
-  return rows.filter((row) => {
-    const timestamp = Date.parse(row.startedAt || row.finishedAt || "");
-    if (!Number.isFinite(timestamp)) return true;
-    return (!Number.isFinite(started) || timestamp >= started - 1000) &&
-      (!Number.isFinite(finished) || timestamp <= finished + 1000);
-  });
-}
-
-function required(value, field) {
-  if (typeof value !== "string" || !value.trim()) throw new Error(`${field} is required`);
-  return value.trim();
-}
 
 function git(args, cwd = ROOT) {
   const result = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -96,79 +80,6 @@ export function assertBaselineProject(project) {
   if (present.length)
     throw new Error(`baseline project must not contain Change Loop files: ${present.join(", ")}`);
   return marker;
-}
-
-// Shared task hint: both arms receive the same partition guidance; only the
-// lifecycle phrase in front of it differs.
-const PARTITION_HINT = "cover zero, negative, fractional, finite oversized, non-finite, non-numeric/coercible, production-entry, no-collateral, and return-shape partitions when they apply to this task.";
-
-export function changeLoopAuthority({ selfReviewAuthorized = false, landAuthorized = false,
-  oracleConfigured = false } = {}) {
-  return [
-    BENCHMARK_VERIFY_AUTHORITY,
-    "Use change start --template as the sole draft schema contract; do not inspect managed .claude/harness files or openspec schema/templates. Keep tasks, claims, and critical cases to the smallest set that proves this scenario, let the backend derive mechanical IDs and unambiguous bindings, and apply any returned repair plan as one batch.",
-    `Before Prove, ${PARTITION_HINT}`,
-    selfReviewAuthorized
-      ? "This disposable benchmark explicitly authorizes main-session self-review; record the waiver and continue without asking." : "",
-    // The no-harness arms have no approval gate. Without an explicit approval
-    // the host either stops at the spec question or approves on its own
-    // reading of /dev, so the same lane measured different work per run.
-    selfReviewAuthorized
-      ? "This disposable benchmark approves the compiled spec (decision ref benchmark:spec-approval); record that approval and continue without asking." : "",
-    benchmarkLandAuthority({ landAuthorized, oracleConfigured })
-  ].filter(Boolean).join(" ");
-}
-
-// The baseline receives the scenario's task text and the same acceptance hint,
-// minus every Change Loop instruction: a leading slash command such as `/dev`
-// is the harness entry point and is dropped, and no lifecycle, review, or Land
-// line is added.
-export function baselinePrompt({ prompt, projectCommand, review = false }) {
-  const task = required(prompt, "--prompt").replace(/^\/[A-Za-z][\w:-]*\s+/, "").trim();
-  const command = required(projectCommand, "baseline projectCommand");
-  return [
-    task,
-    [
-      `The canonical project test command is \`${command}\`; use it as the sole test command and do not probe alternate runner paths, globs, or reporters.`,
-      "Implement the change directly in this repository, with tests, and run that command until it passes.",
-      `Before finishing, ${PARTITION_HINT}`,
-      // The reviewed baseline adds the one thing Change Loop always spends on:
-      // a review of the finished diff with its findings repaired before the
-      // run ends. Same session, same model; no harness.
-      review ? BASELINE_REVIEW_HINT : "",
-      "Do not ask clarifying questions; make reasonable assumptions and continue.",
-      "Leave your changes uncommitted: do not commit, push, or open a pull request."
-    ].filter(Boolean).join(" ")
-  ].join("\n\n");
-}
-
-export const BASELINE_REVIEW_HINT = "After the test command passes, review the complete diff (`git diff`) once as an independent reviewer would: correctness against the task, security and data-loss risks, missing or non-discriminating tests, and unrequested scope. Write every finding with a severity (blocker, major, minor) to REVIEW.md at the repository root, then fix every blocker and major finding, rerun the test command until it passes, and mark those findings resolved in REVIEW.md.";
-
-// A baseline has no lifecycle: the host's exit, its own green project command,
-// and the hidden oracle are the whole terminal truth.
-export function baselineOutcome({
-  envelope = {}, exitCode, timedOut, budgetExhausted = null, oracle = null,
-  projectCheck = null
-}) {
-  const oracleRequired = oracle?.configured === true;
-  const oracleUnavailable = oracleRequired && oracle?.measurement !== "measured";
-  const oracleFailed = oracleRequired && oracle?.verdict !== "pass";
-  const projectPassed = projectCheck ? projectCheck.status === "pass" : null;
-  const failureClass = budgetExhausted ? `budget-exhausted-${budgetExhausted.kind}`
-    : timedOut ? "host-timeout"
-      : exitCode !== 0 ? `host-exit-${exitCode}`
-        : envelope?.is_error === true ? "host-result-error"
-          : oracleUnavailable ? "task-oracle-unavailable"
-            : oracleFailed ? "task-oracle-failed"
-              : projectPassed !== true ? "project-command-failed" : null;
-  return {
-    status: budgetExhausted ? "needs-user-decision"
-      : timedOut ? "timeout" : failureClass ? "failed" : "completed",
-    failureClass,
-    changeId: null, workflowStatus: null, pendingTasks: null,
-    requiredEvidencePassed: projectPassed,
-    proofStatus: null, landStatus: null
-  };
 }
 
 export function discoverChangeId(project, explicit = null, startedAtMs = null) {
@@ -304,181 +215,6 @@ export function lifecycleOperationRows(project, run) {
   });
 }
 
-// Typed `advance` ASK_USER decisions only the user may answer. They carry no
-// external-authority budget, so readiness alone would not stop the host.
-const ADVANCE_USER_DECISIONS = { "visual-drift": "visual" };
-
-function advanceDecisionBoundary(value, detectionSource) {
-  const kind = value?.decision?.kind;
-  if (value?.action !== "ASK_USER" || !Object.hasOwn(ADVANCE_USER_DECISIONS, kind)) return null;
-  const options = Array.isArray(value.decision.options)
-    ? value.decision.options.map((option) => option?.id).filter(Boolean).sort() : [];
-  const provider = ADVANCE_USER_DECISIONS[kind];
-  return {
-    provider, kind,
-    fingerprint: digest({ action: "ASK_USER", provider, kind, options,
-      decision: value.decision.fingerprint || null }),
-    recommended: value.decision.recommended || null,
-    options,
-    reason: value.reason || value.decision.summary || null,
-    workflowStatus: null,
-    pendingTasks: null,
-    detectionSource
-  };
-}
-
-function boundaryFromReadiness(readiness, detectionSource = "readiness-json") {
-  const typed = advanceDecisionBoundary(readiness, detectionSource);
-  if (typed) return typed;
-  if (readiness?.status !== "NEEDS_USER_DECISION") return null;
-  const next = Array.isArray(readiness.next) ? readiness.next : [];
-  const boundary = next.find((item) => item?.kind === "user-decision");
-  const externalBudget = readiness?.budget?.class === "external-authority";
-  if (!externalBudget && !boundary) return null;
-  const selected = boundary || next[0] || {};
-  const decision = selected?.decision && typeof selected.decision === "object"
-    ? selected.decision : {};
-  const options = Array.isArray(decision.options)
-    ? decision.options.map((option) => option?.id).filter(Boolean).sort() : [];
-  const identity = {
-    status: readiness.status,
-    budgetClass: "external-authority",
-    provider: selected.provider || null,
-    kind: decision.kind || "external-authority",
-    options
-  };
-  return {
-    provider: identity.provider,
-    kind: identity.kind,
-    fingerprint: digest(identity),
-    recommended: decision.recommended || null,
-    options,
-    reason: readiness?.budget?.reason || null,
-    workflowStatus: null,
-    pendingTasks: Array.isArray(readiness.pendingTasks)
-      ? readiness.pendingTasks.length : null,
-    detectionSource
-  };
-}
-
-function balancedJsonAt(value, start) {
-  const opening = value[start];
-  const closing = opening === "{" ? "}" : opening === "[" ? "]" : null;
-  if (!closing) return null;
-  let depth = 0;
-  let quoted = false;
-  let escaped = false;
-  for (let index = start; index < value.length; index += 1) {
-    const character = value[index];
-    if (quoted) {
-      if (escaped) escaped = false;
-      else if (character === "\\") escaped = true;
-      else if (character === '"') quoted = false;
-      continue;
-    }
-    if (character === '"') quoted = true;
-    else if (character === opening) depth += 1;
-    else if (character === closing && --depth === 0) return value.slice(start, index + 1);
-  }
-  return null;
-}
-
-function readinessCandidates(value) {
-  const candidates = [];
-  const trimmed = String(value || "").trim();
-  if (!trimmed) return candidates;
-  try { candidates.push({ value: JSON.parse(trimmed), source: "exact-json" }); }
-  catch { /* prefixed, fenced, or summarized output */ }
-  for (let index = 0; index < trimmed.length; index += 1) {
-    if (!["{", "["].includes(trimmed[index])) continue;
-    const segment = balancedJsonAt(trimmed, index);
-    if (!segment) continue;
-    try {
-      candidates.push({ value: JSON.parse(segment), source: "embedded-json" });
-      index += segment.length - 1;
-    } catch { /* keep scanning */ }
-  }
-  if (/\bstatus\s*=\s*["']NEEDS_USER_DECISION["']/.test(trimmed)) {
-    const nextMatch = /\bnext\s*=\s*/.exec(trimmed);
-    if (nextMatch) {
-      const start = trimmed.indexOf("[", nextMatch.index + nextMatch[0].length);
-      const segment = start >= 0 ? balancedJsonAt(trimmed, start) : null;
-      if (segment) {
-        try {
-          candidates.push({
-            value: { status: "NEEDS_USER_DECISION", next: JSON.parse(segment) },
-            source: "readiness-summary"
-          });
-        } catch { /* malformed summary is not a boundary */ }
-      }
-    }
-  }
-  return candidates;
-}
-
-function toolResultValues(row) {
-  if (!row || typeof row !== "object") return [];
-  const values = [];
-  const queue = [row];
-  while (queue.length) {
-    const candidate = queue.shift();
-    if (!candidate || typeof candidate !== "object") continue;
-    if (candidate.type === "tool_result") {
-      values.push(candidate.content);
-      continue;
-    }
-    if (Array.isArray(candidate)) queue.push(...candidate);
-    else queue.push(...Object.values(candidate));
-  }
-  return values;
-}
-
-export function externalAuthorityBoundary(value) {
-  const streamRow = value && typeof value === "object" && typeof value.type === "string";
-  const queue = streamRow ? toolResultValues(value) : [value];
-  while (queue.length) {
-    const candidate = queue.shift();
-    if (typeof candidate === "string") {
-      for (const parsed of readinessCandidates(candidate)) {
-        const boundary = boundaryFromReadiness(parsed.value, parsed.source);
-        if (boundary) return boundary;
-      }
-      continue;
-    }
-    if (!candidate || typeof candidate !== "object") continue;
-    const boundary = boundaryFromReadiness(candidate);
-    if (boundary) return boundary;
-    if (Array.isArray(candidate)) queue.push(...candidate);
-    else queue.push(...Object.values(candidate));
-  }
-  return null;
-}
-
-export function proofDecisionBoundary(project, changeId) {
-  if (!changeId) return null;
-  const harness = join(project, ".claude/harness/foundation.mjs");
-  if (!existsSync(harness)) return null;
-  const result = spawnSync(process.execPath, [harness, "proof-readiness", changeId], {
-    cwd: project, encoding: "utf8",
-    env: { ...process.env, FOUNDATION_TELEMETRY: "0" },
-    maxBuffer: 10 * 1024 * 1024
-  });
-  try { return boundaryFromReadiness(JSON.parse(String(result.stdout || "").trim())); }
-  catch { return null; }
-}
-
-export function provenLandReady(project, changeId) {
-  if (!changeId) return false;
-  const harness = join(project, ".claude/harness/foundation.mjs");
-  if (!existsSync(harness)) return false;
-  const result = spawnSync(process.execPath, [harness, "land-check", changeId], {
-    cwd: project, encoding: "utf8",
-    env: { ...process.env, FOUNDATION_TELEMETRY: "0" },
-    maxBuffer: 10 * 1024 * 1024
-  });
-  return result.status === 0;
-}
-
 export function runBenchmarkOracle({ project, changeId, oraclePath, timeoutMs = 120000 }) {
   if (!oraclePath) return {
     configured: false, measurement: "unavailable", verdict: null,
@@ -598,48 +334,6 @@ export function watchedStatusReached(watched, status) {
     (watched === "proven" && ["applied", "archived"].includes(status));
 }
 
-function parentPid(pid) {
-  try {
-    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-    return Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]) || null;
-  } catch { return null; }
-}
-
-// Processes still working inside the disposable project. Claude Code runs each
-// Bash tool command in its own process group, so stopping the host group can
-// leave a harness command (for example a Land) running on. Linux-only; other
-// platforms report none rather than guess.
-export function projectProcessIds(project) {
-  if (process.platform !== "linux" || !existsSync("/proc")) return [];
-  let root;
-  try { root = realpathSync(project); } catch { return []; }
-  const excluded = new Set();
-  for (let pid = process.pid; pid && !excluded.has(pid); pid = parentPid(pid))
-    excluded.add(pid);
-  const ids = [];
-  for (const entry of readdirSync("/proc")) {
-    if (!/^\d+$/.test(entry) || excluded.has(Number(entry))) continue;
-    let cwd;
-    try { cwd = readlinkSync(`/proc/${entry}/cwd`); } catch { continue; }
-    if (cwd === root || cwd.startsWith(`${root}/`)) ids.push(Number(entry));
-  }
-  return ids;
-}
-
-// Wait for host-orphaned project processes before anything reads, lands in, or
-// removes the project; force-stop only what outlives the bound.
-export async function settleProjectProcesses(project, { timeoutMs = 60000, pollMs = 200 } = {}) {
-  const deadline = Date.now() + timeoutMs;
-  let ids = projectProcessIds(project);
-  const observed = ids.length;
-  while (ids.length && Date.now() < deadline) {
-    await new Promise((done) => setTimeout(done, pollMs));
-    ids = projectProcessIds(project);
-  }
-  for (const pid of ids) { try { process.kill(pid, "SIGKILL"); } catch {} }
-  return { observed, killed: ids.length };
-}
-
 // Model requests made up to the moment the backend reached the terminal state,
 // reported apart from the host's closing narration after it.
 export function requestsUntilTerminal(total, atTerminal) {
@@ -659,11 +353,6 @@ export const HOST_SETTINGS_ISOLATION = Object.freeze({
 const HOST_ISOLATION_ARGS = Object.freeze([
   "--setting-sources", HOST_SETTINGS_ISOLATION.settingSources, "--strict-mcp-config"
 ]);
-
-// Paid runs always use one model so runs compare across versions (owner
-// decision, 2026-11-25): the host's own default changes with the account and
-// once turned a run into Opus. An explicit `--model` still wins (last wins).
-export const DEFAULT_HOST_MODEL = "claude-sonnet-5-5";
 
 // The exact host argv; the dry-run plan prints this same value.
 export function hostArgv(prompt, claudeArgs = []) {
@@ -885,301 +574,8 @@ export function runClaude({ project, prompt, claudeBin, claudeArgs, timeoutMs,
   });
 }
 
-function streamRows(stdout) {
-  return String(stdout || "").split(/\r?\n/).filter(Boolean)
-    .flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-}
-
-function hostToolCalls(rows) {
-  const calls = rows.flatMap((row) => row?.type === "assistant" &&
-    Array.isArray(row.message?.content) ? row.message.content : [])
-    .filter((item) => item?.type === "tool_use");
-  const unique = [...new Map(calls.map((call, index) =>
-    [call.id || `anonymous-${index}`, call])).values()];
-  const browser = unique.filter((call) =>
-    /(?:^|__)(?:browseros(?:-neo)?|browser|chrome)(?:__|$)/i.test(call.name || ""));
-  const taskMirror = unique.filter((call) => {
-    const command = call.input?.command || "";
-    return /(?:task(?:s)?[-_ ]mirror|mirror[-_ ]task(?:s)?|task[-_ ]ledger)/i
-      .test(`${call.name || ""} ${command}`);
-  });
-  const profile = toolCallProfile(rows.flatMap((row) => row?.type === "assistant"
-    ? messageToolCalls(row.message) || [] : []));
-  return { total: unique.length, browserCalls: browser.length,
-    taskMirrorOperations: taskMirror.length,
-    byTool: profile.byTool, byCategory: profile.byCategory,
-    friction: hostFriction(rows), skillUsage: hostSkillUsage(unique) };
-}
-
-// Which skills the agent loaded and which skill files it read, from unique
-// tool_use blocks. Paths keep only the part after `skills/`.
-function hostSkillUsage(calls) {
-  const sorted = (values) => [...new Set(values)].sort();
-  const skillCalls = calls.filter((call) => call.name === "Skill");
-  const skillFiles = calls.filter((call) => call.name === "Read")
-    .map((call) => String(call.input?.file_path || "")
-      .match(/(?:^|\/)\.(?:claude|agents)\/skills\/(.+)$/)?.[1])
-    .filter(Boolean);
-  return {
-    skillToolCalls: skillCalls.length,
-    skillsLoaded: sorted(skillCalls.map((call) => call.input?.skill).filter(
-      (skill) => typeof skill === "string" && skill)),
-    skillFilesRead: sorted(skillFiles)
-  };
-}
-
-const ADVANCE_ACTIONS = ["EDIT", "REPAIR", "RUN_EXTERNAL", "WAIT", "ASK_USER", "DONE"];
-
-function toolResultText(item) {
-  return typeof item?.content === "string" ? item.content
-    : Array.isArray(item?.content) ? item.content.map((part) => part?.text || "").join("\n") : "";
-}
-
-// What the run cost the agent in friction, read from the host stream: hook
-// refusals, host permission prompts, failed tool calls, and the harness actions
-// it was handed. The harness goal is zero hook refusals in a normal run.
-// A failed result that no later assistant turn of its session follows, before
-// the turn's `result` row, is the bench stopping the host mid-tool (exit
-// 137/143) or the turn ending, which the agent never saw.
-// Host safety denials ("Contains brace…") are approval prompts too.
-export function hostFriction(rows) {
-  const results = rows.flatMap((row) => row?.type === "user" &&
-    Array.isArray(row.message?.content) ? row.message.content : [])
-    .filter((item) => item?.type === "tool_result");
-  const denied = new Set(rows.filter((row) => row?.type === "system" &&
-    row.subtype === "permission_denied").map((row) => row.tool_use_id).filter(Boolean));
-  const seen = [];
-  let pending = [];
-  for (const row of rows) {
-    if (row?.type === "assistant") { seen.push(...pending); pending = []; }
-    else if (row?.type === "result" ||
-      (row?.type === "system" && row.subtype === "init")) pending = [];
-    else if (row?.type === "user" && Array.isArray(row.message?.content))
-      pending.push(...row.message.content.filter((item) =>
-        item?.type === "tool_result" && item.is_error === true));
-  }
-  const errors = seen.map((item) => ({ body: toolResultText(item),
-    denied: denied.has(item.tool_use_id) }));
-  const actions = Object.fromEntries(ADVANCE_ACTIONS.map((action) => [action, 0]));
-  for (const body of results.map(toolResultText))
-    for (const match of body.matchAll(/"action"\s*:\s*"([A-Z_]+)"/g))
-      if (Object.hasOwn(actions, match[1])) actions[match[1]] += 1;
-  return {
-    toolErrors: errors.length,
-    hookBlocks: errors.filter(({ body }) => /hook error: BLOCKED|BLOCKED by secrets guard|BLOCKED: phase guard/
-      .test(body)).length,
-    permissionPrompts: errors.filter(({ body, denied }) =>
-      denied || /requires approval/i.test(body)).length,
-    advanceActions: actions
-  };
-}
-
-// The guard's own audit of what it did instead of refusing, inside the run window.
-export function guardrailOutcomes(project, stopwatch = {}) {
-  const rows = operationRowsInWindow(readJsonLines(join(project, ".foundation/logs/guardrail-audit.jsonl"))
-    .map((row) => ({ ...row, startedAt: row.timestamp })), stopwatch);
-  const outcomes = {};
-  for (const row of rows) outcomes[row.outcome || "unknown"] = (outcomes[row.outcome || "unknown"] || 0) + 1;
-  return outcomes;
-}
-
-// Counts distinct tool_use ids in one stream-json row for the live stop.
-export function streamToolUseIds(row) {
-  if (row?.type !== "assistant") return [];
-  return (messageToolCalls(row.message) || []).map((call) => call.id).filter(Boolean);
-}
-
-export function streamToolResultIds(row) {
-  if (row?.type !== "user" || !Array.isArray(row.message?.content)) return [];
-  return row.message.content
-    .filter((item) => item?.type === "tool_result" && item.tool_use_id)
-    .map((item) => item.tool_use_id);
-}
-
-// Token usage the host streamed per model request: the largest value each
-// request reported (a request repeats its usage per content block), summed over
-// distinct request ids. It covers a host stopped before its result envelope;
-// the last request's output count may still be growing, so it is a floor.
-// Null when the stream carries no usage; dollars are never derived from it.
-export function streamUsage(rows) {
-  const byRequest = new Map();
-  for (const row of rows) {
-    const usage = row?.type === "assistant" ? row.message?.usage : null;
-    const id = row?.message?.id || row?.request_id;
-    if (!usage || !id) continue;
-    const seen = byRequest.get(id) || {};
-    for (const [key, field] of [["inputTokens", "input_tokens"], ["outputTokens", "output_tokens"],
-      ["cacheCreationTokens", "cache_creation_input_tokens"],
-      ["cacheReadTokens", "cache_read_input_tokens"]]) {
-      const value = Number(usage[field]);
-      if (Number.isFinite(value) && value >= 0) seen[key] = Math.max(seen[key] ?? 0, value);
-    }
-    byRequest.set(id, seen);
-  }
-  if (!byRequest.size) return null;
-  const total = (key) => {
-    const values = [...byRequest.values()].map((row) => row[key]).filter(Number.isFinite);
-    return values.length ? values.reduce((left, right) => left + right, 0) : null;
-  };
-  return { inputTokens: total("inputTokens"), outputTokens: total("outputTokens"),
-    cacheCreationTokens: total("cacheCreationTokens"), cacheReadTokens: total("cacheReadTokens") };
-}
-
-export function parseHostOutput(stdout) {
-  const rows = streamRows(stdout);
-  const observedRequestIds = new Set(rows.flatMap((row) => row?.type === "assistant"
-    ? [row.message?.id || row.request_id].filter(Boolean) : []));
-  const observedUsage = {
-    observedModelRequests: observedRequestIds.size || null,
-    streamUsage: streamUsage(rows)
-  };
-  const isStream = rows.some((row) =>
-    ["system", "assistant", "user", "result"].includes(row?.type));
-  if (!isStream) {
-    try {
-      const envelope = JSON.parse(stdout);
-      return { envelope, hostTelemetry: { total: null, browserCalls: null,
-        taskMirrorOperations: null, byTool: null, byCategory: null,
-        skillUsage: null },
-      observedUsage, rows: [envelope] };
-    } catch {
-      return { envelope: {}, hostTelemetry: { total: null, browserCalls: null,
-        taskMirrorOperations: null, byTool: null, byCategory: null,
-        skillUsage: null },
-      observedUsage, rows: [] };
-    }
-  }
-  const envelope = [...rows].reverse().find((row) => row?.type === "result") || {};
-  return { envelope, hostTelemetry: hostToolCalls(rows), observedUsage, rows,
-    models: hostModels(rows, envelope) };
-}
-
-// The model the host session was started with (its `system/init` row) and the
-// model that actually answered (the most frequent assistant-row model, else the
-// result envelope's `model`, else its single or costliest `modelUsage` entry).
-// Null only when the stream names none.
-export function hostModels(rows, envelope = {}) {
-  const named = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
-  const init = rows.find((row) => row?.type === "system" && row.subtype === "init" &&
-    named(row.model));
-  const counts = new Map();
-  for (const row of rows) {
-    const model = row?.type === "assistant" ? named(row.message?.model) : null;
-    if (model && model !== "<synthetic>") counts.set(model, (counts.get(model) || 0) + 1);
-  }
-  const answered = [...counts].sort((left, right) => right[1] - left[1])[0]?.[0] ?? null;
-  const usage = Object.entries(envelope?.modelUsage && typeof envelope.modelUsage === "object"
-    ? envelope.modelUsage : {})
-    .sort((left, right) => Number(right[1]?.costUSD || 0) - Number(left[1]?.costUSD || 0));
-  return {
-    sessionModel: named(init?.model),
-    actualModel: answered ?? named(envelope?.model) ?? named(usage[0]?.[0])
-  };
-}
-
-// The model handed to the host: an explicit `--model` (last one wins, as in
-// the CLI), else the pinned default every host launch carries.
-export function requestedHostModel(claudeArgs = []) {
-  const index = claudeArgs.lastIndexOf("--model");
-  return index >= 0 && claudeArgs[index + 1] ? claudeArgs[index + 1] : DEFAULT_HOST_MODEL;
-}
-
-function writeResult(output, scorecard) {
-  mkdirSync(dirname(output), { recursive: true });
-  appendFileSync(output, `${JSON.stringify(scorecard)}\n`);
-}
-
-export function mergeHostExecutions(base, next) {
-  return {
-    ...base,
-    exitCode: next.exitCode,
-    timedOut: next.timedOut,
-    budgetExhausted: next.budgetExhausted,
-    decisionBoundary: next.decisionBoundary,
-    terminalReached: next.terminalReached,
-    noModelDispatch: base.noModelDispatch === true && next.noModelDispatch === true,
-    hostSessions: [...hostSessionRecords(base), ...hostSessionRecords(next)],
-    stdout: `${base.stdout || ""}${base.stdout && !base.stdout.endsWith("\n") ? "\n" : ""}${next.stdout || ""}`,
-    stderr: `${base.stderr || ""}${next.stderr || ""}`,
-    observedModelRequests: Number(base.observedModelRequests || 0) +
-      Number(next.observedModelRequests || 0),
-    postTerminalModelRequests: Number(base.postTerminalModelRequests || 0) +
-      Number(next.postTerminalModelRequests || 0),
-    observedToolCalls: Number(base.observedToolCalls || 0) +
-      Number(next.observedToolCalls || 0),
-    stopwatch: {
-      ...base.stopwatch,
-      wallMs: Number(base.stopwatch?.wallMs || 0) + Number(next.stopwatch?.wallMs || 0),
-      finalEnvelopeWaitMs: Number(base.stopwatch?.finalEnvelopeWaitMs || 0) +
-        Number(next.stopwatch?.finalEnvelopeWaitMs || 0),
-      finishedAt: next.stopwatch?.finishedAt || base.stopwatch?.finishedAt
-    }
-  };
-}
-
-export function hostSessionRecords(execution) {
-  if (Array.isArray(execution.hostSessions)) return execution.hostSessions;
-  const parsed = parseHostOutput(execution.stdout);
-  const cost = costMeasurement(parsed.envelope, {}, {
-    noModelDispatch: execution.noModelDispatch === true,
-    observedModelRequests: execution.observedModelRequests ?? parsed.observedUsage.observedModelRequests,
-    forcedTermination: Boolean(execution.budgetExhausted || execution.timedOut || execution.decisionBoundary)
-  });
-  return [{ envelope: parsed.envelope, cost,
-    noModelDispatch: execution.noModelDispatch === true }];
-}
-
-export function hostSessionCost(execution) {
-  const sessions = hostSessionRecords(execution);
-  const known = sessions.map(({cost}) => cost.value).filter(value => Number.isFinite(value));
-  const complete = sessions.every(({cost}) => cost.status === 'measured' && Number.isFinite(cost.value));
-  return { value: known.length ? known.reduce((sum, value) => sum + value, 0) : null,
-    status: complete ? 'measured' : known.length ? 'partial' : 'unavailable',
-    source: known.length ? 'host-session-envelopes' : null };
-}
-
-// A missing/partial envelope cannot replenish a paid allowance. The CLI owns
-// the per-session limit; each continuation receives only measured remaining
-// allowance from the run-wide cap.
-export function remainingHostCostBudget(execution, limit) {
-  const cap = Number(limit);
-  if (!Number.isFinite(cap) || cap <= 0) throw new Error('--max-cost-usd must be positive');
-  const cost = hostSessionCost(execution);
-  return cost.status === 'measured' ? Math.max(0, cap - cost.value) : null;
-}
-
-export function remainingTimeoutMs(total, used) {
-  return Math.max(1000, Math.floor(Number(total) - Number(used || 0)));
-}
-
-export function terminalChangeId(execution, fallback = null) {
-  return execution?.terminalReached?.changeId || fallback;
-}
-
 export function backendLandArgs(changeId) {
   return ["advance", changeId, "--through", "archived"];
-}
-
-// Raw test runners are deliberately not pre-allowed in consumers, so the
-// initial and repair routes verify only through harness commands the seeded
-// rules cover; projectCommand is the draft's `verify` value, not a shell step.
-export const BENCHMARK_VERIFY_AUTHORITY = "Use .foundation-benchmark.json projectCommand " +
-  "as each draft task's verify value; do not probe alternate runner paths, globs, or " +
-  "reporters. Run verification only through each Build task's returned checkCommand " +
-  "(cloop exec ...) and cloop advance, never a raw test runner " +
-  "(npm test, node --test, pytest), which is not pre-allowed.";
-
-// With a task oracle the backend owns the pre-Land oracle and Land, so the
-// host gets no Land authority and stops at `proven`. Granting it Land made the
-// host run one `advance --through archived` straight past the oracle while the
-// runner stopped it at `proven` and landed concurrently.
-export function benchmarkLandAuthority({ landAuthorized = false, oracleConfigured = false } = {}) {
-  if (!landAuthorized) return "";
-  return oracleConfigured
-    ? "This disposable benchmark does not grant Land authority to this session: the " +
-      "backend runs a pre-Land oracle and then lands. Carry the change to proven with " +
-      "cloop advance <change> --through proven and stop there; do not Land."
-    : "This disposable benchmark explicitly authorizes Land; continue until the change is landed and archived.";
 }
 
 function runtimeStatus(project, changeId) {
@@ -1203,28 +599,6 @@ export async function oracleRepairLoop({ evaluate, repair, reachedProven }) {
     stale = true;
   } while (reachedProven());
   return stale ? evaluate() : oracle;
-}
-
-export function oracleRepairPrompt(changeId, failedCases) {
-  const cases = failedCases.join(", ");
-  return `Resume existing change ${changeId}. The deterministic pre-Land oracle failed: ` +
-    `${cases}. This failure is a real product defect the harness cannot see: ` +
-    `cloop advance ${changeId} --through build will report its target reached ` +
-    "and hand you no task, because every task's own verify passed. Do not stop there. " +
-    `Read the change's specs and the code paths behind ${cases}, find the root cause in the ` +
-    "Build workspace (the sandbox, or the repository sandbox owning that behavior), fix it " +
-    "there, and add a test that fails on the old code for that case and its adjacent " +
-    "partitions. Verify only through cloop exec " +
-    `${changeId} --task <task> -- <verify> (or --repo <repository> -- <verify>), then run ` +
-    `cloop advance ${changeId} --through proven so the harness re-proves the ` +
-    "edited workspace. Finish with code changed, not a report that nothing was required. " +
-    "Never run a test runner (npm test, node --test, pytest) directly; it is not pre-allowed. " +
-    "If that advance returns the review-exhausted decision (every AI review wave is delivered " +
-    "and the request still needs a verdict), the user reporting this defect grants exactly one " +
-    `more AI wave: run cloop authority extend-review ${changeId} ` +
-    "--decision-ref user-prompt:oracle-repair-review-wave and rerun the same advance. Never " +
-    "record a human verdict yourself. " +
-    "Do not Land; the backend owns the oracle and Land boundary.";
 }
 
 // The zero-cost plan: exactly what a live run would hand the host.

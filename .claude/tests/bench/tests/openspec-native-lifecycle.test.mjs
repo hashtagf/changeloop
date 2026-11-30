@@ -12,9 +12,14 @@ import {
   amendmentPrompt, describeLandRoute, landPrompt, midBuildTrigger, midLandTrigger, runLifecycle, stackedPrompt
 } from "../openspec-native/lifecycle.mjs";
 import {
-  backendLandArgs, changeLoopAuthority, hostSessionRecords, lifecycleOutcome,
-  mergeHostExecutions, oracleRepairPrompt, remainingTimeoutMs
+  backendLandArgs, lifecycleOutcome
 } from "../openspec-native/run.mjs";
+import {
+  changeLoopAuthority, oracleRepairPrompt
+} from "../openspec-native/run-prompts.mjs";
+import {
+  hostSessionRecords, mergeHostExecutions, remainingTimeoutMs
+} from "../openspec-native/host-stream.mjs";
 import { buildScorecard, lifecycleSummary } from "../openspec-native/scorecard.mjs";
 
 const PHASES = fileURLToPath(new URL("../tasks/25-order-inventory-lifecycle/phases", import.meta.url));

@@ -1,0 +1,5 @@
+# Tasks
+
+> This is the sole implementation ledger.
+
+- [x] **T001** แยกโมดูล [key:split] [kind:implementation] [paths:.claude/tests/bench/openspec-native/run.mjs,.claude/tests/bench/openspec-native/host-stream.mjs,.claude/tests/bench/openspec-native/run-boundaries.mjs,.claude/tests/bench/openspec-native/run-prompts.mjs,.claude/tests/bench/openspec-native/project-processes.mjs,.claude/tests/bench/tests/openspec-native-runner.test.mjs,.claude/tests/bench/tests/openspec-native-runner-2.test.mjs,.claude/tests/bench/tests/openspec-native-cost.test.mjs,.claude/tests/bench/tests/openspec-native-lifecycle.test.mjs,quality/baselines/root/file-size-v1.json,quality/baselines/manifest.json,CHANGELOG.md] [claims:host-stream-module-runner-cost-lifecycle,host-stream-module-file-size] — verify: `node --test --test-concurrency=1 .claude/tests/bench/tests/openspec-native-runner.test.mjs .claude/tests/bench/tests/openspec-native-runner-2.test.mjs .claude/tests/bench/tests/openspec-native-cost.test.mjs .claude/tests/bench/tests/openspec-native-lifecycle.test.mjs`

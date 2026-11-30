@@ -4,8 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import { hostSessionCost, mergeHostExecutions, parseHostOutput, remainingHostCostBudget,
-  runClaude, streamUsage } from "../openspec-native/run.mjs";
+import {
+  runClaude
+} from "../openspec-native/run.mjs";
+import {
+  hostSessionCost, mergeHostExecutions, parseHostOutput, remainingHostCostBudget, streamUsage
+} from "../openspec-native/host-stream.mjs";
 import { buildScorecard } from "../openspec-native/scorecard.mjs";
 
 // Cost measurement for hosts the runner stops at `proven`/`archived`: the host
