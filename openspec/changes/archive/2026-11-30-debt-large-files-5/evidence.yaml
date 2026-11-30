@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "split-proof-advance-1",
+      "requirementKey": "split-proof-advance",
+      "scenario": "ผ่านทั้งสอง",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "split-proof-advance-file-size",
+      "requirementKey": "split-proof-advance",
+      "scenario": "ไม่เกินเพดาน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node .claude/harness/tests/proof-advance.test.mjs && node .claude/harness/tests/proof-advance-2.test.mjs && node --test scripts/quality/test/suite-durations.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

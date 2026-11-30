@@ -17,6 +17,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- `proof-advance.test.mjs` is split in two around a shared fixture with the
+  same 270 assertions; one fewer file is over the 1000-line ceiling.
 - `change-atomic-start.test.mjs` is split in two around a shared fixture;
   files over the 1000-line ceiling fall from 10 to 9.
 

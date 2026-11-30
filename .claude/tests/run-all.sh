@@ -402,7 +402,7 @@ repository delivery saga|node --test "$ROOT/.claude/harness/tests/repository-del
 repository snapshot|node --test "$ROOT/.claude/harness/tests/repository-snapshot.test.mjs"
 task node proof|node "$ROOT/.claude/harness/tests/task-node-proof.test.mjs"
 proof finalize|node "$ROOT/.claude/harness/tests/proof-finalize.test.mjs"
-proof advance runtime|node "$ROOT/.claude/harness/tests/proof-advance.test.mjs"
+proof advance runtime|node "$ROOT/.claude/harness/tests/proof-advance.test.mjs" && node "$ROOT/.claude/harness/tests/proof-advance-2.test.mjs"
 advance lifecycle outcomes|node --test "$ROOT/.claude/harness/tests/advance-runtime.test.mjs" "$ROOT/.claude/harness/tests/advance-runtime-2.test.mjs" "$ROOT/.claude/harness/tests/related-files.test.mjs" "$ROOT/.claude/harness/tests/repair-memory.test.mjs" "$ROOT/.claude/harness/tests/delivery-convergence.test.mjs" "$ROOT/.claude/harness/tests/user-decisions.test.mjs" "$ROOT/.claude/harness/tests/target-edits.test.mjs" "$ROOT/.claude/harness/tests/session-lease.test.mjs" "$ROOT/.claude/harness/tests/task-change.test.mjs"
 advance recovery decisions|node --test "$ROOT/.claude/harness/tests/advance-recovery.test.mjs" "$ROOT/.claude/harness/tests/advance-recovery-2.test.mjs"
 convergent gate controller|node "$ROOT/.claude/harness/tests/convergent-gate.test.mjs"
