@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "reviewer-host-fixture-configured-reviewer-test-mjs",
+      "requirementKey": "reviewer-host-fixture",
+      "scenario": "ผ่านเท่าเดิม",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "reviewer-host-fixture-file-size",
+      "requirementKey": "reviewer-host-fixture",
+      "scenario": "ไม่เกินเพดาน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node .claude/harness/tests/configured-reviewer.test.mjs && node --test scripts/quality/test/suite-durations.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

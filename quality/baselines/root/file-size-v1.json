@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "f606c8dc69eac783e0db9f643552910a180c42aa",
-  "workspaceDigest": "sha256:fa9d4475f782cb3524cfb9c17ea1fb70c242cba43773fe8fc83624c6c7d518d4",
+  "repositoryCommit": "73a252fc20e54531259eacd564b2b9ec6e3e66c8",
+  "workspaceDigest": "sha256:cbe0916b60a8b909b6249d01395db8a423ae9da6657dc327ecb6a3aa250fe3f9",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -11,12 +11,6 @@
     "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
   },
   "findings": [
-    {
-      "path": ".claude/harness/tests/configured-reviewer.test.mjs",
-      "rule": "file-size",
-      "message": "1057 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1057
-    },
     {
       "path": ".claude/harness/tests/workflow-policy.test.mjs",
       "rule": "file-size",

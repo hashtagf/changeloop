@@ -11,6 +11,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- The fake Claude and Codex reviewer hosts of `configured-reviewer.test.mjs`
+  move byte-identical into `fixtures/configured-reviewer-hosts.mjs`; the test
+  drops under the 1000-line ceiling.
+
+### Changed
+
 - The benchmark runner `openspec-native/run.mjs` (1623 lines) is split into
   `host-stream.mjs` (host stream and run accounting), `run-boundaries.mjs`
   (decision and authority boundaries), `run-prompts.mjs` (arm prompts and
