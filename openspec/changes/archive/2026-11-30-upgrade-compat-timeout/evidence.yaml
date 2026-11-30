@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "upgrade-compat-timeout-upgrade-compatibility",
+      "requirementKey": "upgrade-compat-timeout",
+      "scenario": "upgrade compatibility",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "upgrade-compat-timeout-runtime-syntax",
+      "requirementKey": "upgrade-compat-timeout",
+      "scenario": "suite ทั่วไป",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test .claude/harness/tests/run-all-timeout.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

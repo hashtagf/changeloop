@@ -11,6 +11,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `upgrade compatibility` gets the 600-second suite limit of the other upgrade
+  suites: in a release-gate shard it passed 65/65 but was stopped at 300s.
+
 - `checks-outside-the-change.test.mjs` no longer passes the caller's
   `FOUNDATION_CHANGE_ID` to its child `quality-run`; inside a change's Prove
   (the coverage ratchet) it measured an unknown change and failed.
