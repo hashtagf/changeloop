@@ -16,6 +16,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   (decision and authority boundaries), `run-prompts.mjs` (arm prompts and
   authority text), and `project-processes.mjs`; `run.mjs` keeps the host
   driver and the CLI at 997 lines. Tests import from the defining module.
+- The evidence/proof contract fragment moves its shard c (browser,
+  telemetry, waiver) into `contracts/evidence-proof-c.sh`, sourced at its end
+  in the same order; one fewer file is over the 1000-line ceiling.
 
 ### Fixed
 

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "split-evidence-proof-evidence-proof-c-browser-c-telemetry-c-waiv",
+      "requirementKey": "split-evidence-proof",
+      "scenario": "shard c ผ่าน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "split-evidence-proof-file-size",
+      "requirementKey": "split-evidence-proof",
+      "scenario": "ไม่เกินเพดาน",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "node --test scripts/quality/test/evidence-proof-split.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

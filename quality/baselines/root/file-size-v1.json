@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "2f8f6b495a6666a5be975267bc6fd7f9da43f976",
-  "workspaceDigest": "sha256:c14e34228a282e8a7da7cedfb049e806ab04d43742ccafcbd9eab0d3a0cb71ec",
+  "repositoryCommit": "f606c8dc69eac783e0db9f643552910a180c42aa",
+  "workspaceDigest": "sha256:fa9d4475f782cb3524cfb9c17ea1fb70c242cba43773fe8fc83624c6c7d518d4",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -28,12 +28,6 @@
       "rule": "file-size",
       "message": "1368 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 1368
-    },
-    {
-      "path": ".claude/tests/harness/contracts/evidence-proof.sh",
-      "rule": "file-size",
-      "message": "1197 lines exceeds the 1000-line ceiling; split it into focused modules",
-      "value": 1197
     },
     {
       "path": ".claude/tests/harness/run-installer-tests.sh",

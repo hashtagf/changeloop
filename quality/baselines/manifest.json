@@ -713,6 +713,25 @@
           "repositoryCommit": "2f8f6b495a6666a5be975267bc6fd7f9da43f976"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-11-30T08:22:54.523Z",
+      "decisionRef": "user-debt-remaining",
+      "reason": "split evidence-proof.sh shard c under 1000 lines",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "file-size",
+          "target": "quality/baselines/root/file-size-v1.json",
+          "tool": {
+            "name": "generic-findings-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:bff417be9c24e2e51e387400f3cba9d21159aced94c2c4163c2870f409a01de3"
+          },
+          "repositoryCommit": "f606c8dc69eac783e0db9f643552910a180c42aa"
+        }
+      ]
     }
   ]
 }
