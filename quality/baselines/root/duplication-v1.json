@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "9f182d898432ff2e227b588ec5aeae1b6f222cbf",
-  "workspaceDigest": "sha256:8bfec69932e955cefd067a5bd0fc199f91062c2b573ebe0c6e04c8b77ced74f0",
+  "repositoryCommit": "145a2e285dc90d5c50457f36762feaa6f351131d",
+  "workspaceDigest": "sha256:f75c61a565550408afdb6b3b46e2f9620703b706b48a249edc4abb0f6468a218",
   "language": "any",
   "tool": {
     "name": "generic-findings-json",
@@ -20,14 +20,14 @@
     {
       "path": ".claude/harness/runtime/core/cli-router.mjs",
       "rule": "duplication/block",
-      "line": 479,
-      "message": "at least 8 lines repeat .claude/harness/runtime/core/cli-router.mjs:467; extract the shared code"
+      "line": 478,
+      "message": "at least 8 lines repeat .claude/harness/runtime/core/cli-router.mjs:466; extract the shared code"
     },
     {
       "path": ".claude/harness/runtime/core/cli-routes-evidence.mjs",
       "rule": "duplication/block",
       "line": 79,
-      "message": "at least 8 lines repeat .claude/harness/runtime/core/cli-router.mjs:648; extract the shared code"
+      "message": "at least 8 lines repeat .claude/harness/runtime/core/cli-router.mjs:647; extract the shared code"
     },
     {
       "path": ".claude/harness/runtime/core/cli-routes-evidence.mjs",
@@ -110,7 +110,7 @@
     {
       "path": ".claude/harness/runtime/evidence/proof-execution-steps.mjs",
       "rule": "duplication/block",
-      "line": 286,
+      "line": 290,
       "message": "at least 8 lines repeat .claude/harness/runtime/evidence/proof-execution-runtime.mjs:238; extract the shared code"
     },
     {
@@ -324,16 +324,16 @@
       "message": "at least 8 lines repeat .claude/harness/runtime/workflow/validation/work-type-labels.mjs:30; extract the shared code"
     },
     {
-      "path": ".claude/harness/tests/advance-runtime.test.mjs",
+      "path": ".claude/harness/tests/advance-runtime-2.test.mjs",
       "rule": "duplication/block",
-      "line": 208,
-      "message": "at least 8 lines repeat .claude/harness/tests/advance-runtime.test.mjs:158; extract the shared code"
+      "line": 56,
+      "message": "at least 8 lines repeat .claude/harness/tests/advance-runtime-2.test.mjs:31; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/advance-runtime.test.mjs",
       "rule": "duplication/block",
-      "line": 801,
-      "message": "at least 8 lines repeat .claude/harness/tests/advance-runtime.test.mjs:776; extract the shared code"
+      "line": 188,
+      "message": "at least 8 lines repeat .claude/harness/tests/advance-runtime.test.mjs:138; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/agent-dispatch.test.mjs",
@@ -590,8 +590,8 @@
     {
       "path": ".claude/harness/tests/pull-request-runtime.test.mjs",
       "rule": "duplication/block",
-      "line": 1005,
-      "message": "at least 8 lines repeat .claude/harness/tests/pull-request-runtime.test.mjs:322; extract the shared code"
+      "line": 257,
+      "message": "at least 8 lines repeat .claude/harness/tests/pull-request-runtime-2.test.mjs:229; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/rapid-fast-path-seam.test.mjs",
@@ -878,8 +878,8 @@
     {
       "path": ".claude/harness/tests/telemetry-append.test.mjs",
       "rule": "duplication/block",
-      "line": 357,
-      "message": "at least 8 lines repeat .claude/harness/tests/telemetry-append.test.mjs:344; extract the shared code"
+      "line": 372,
+      "message": "at least 8 lines repeat .claude/harness/tests/telemetry-append.test.mjs:359; extract the shared code"
     },
     {
       "path": ".claude/harness/tests/user-decisions.test.mjs",

@@ -9,6 +9,12 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- `pull-request-runtime.test.mjs` and `advance-runtime.test.mjs` are split in
+  two around a shared fixture; files over the 1000-line ceiling fall from 12
+  to 10.
+
 ### Added
 
 - `cloop outcomes` reports each change's `buildParallelism` (most tasks ready
