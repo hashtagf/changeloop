@@ -3,5 +3,5 @@
   "scope": "shipped runtime and hooks under the harness unit suites (.claude/harness/tests)",
   "lines": 92.41,
   "branches": 85.66,
-  "functions": 89.95
+  "functions": 90.28
 }
