@@ -64,6 +64,11 @@ test("the start template leads with the pre-allowed file-tool save route to a v5
   const change = template.minimalDraft["change.json"];
   assert.equal(change.version, 5);
   assert.deepEqual(change.workType, ["feature"]);
+  // The two rules paid first drafts broke most (one A/B run in three repaired
+  // the draft): one case per scenario, and covers once coverage is ambiguous.
+  assert.match(change.requirements[0].scenarios[0].then, /one case only/);
+  assert.doesNotMatch(change.requirements[0].scenarios[0].then, /;/, "a copied placeholder must not break the rule it states");
+  assert.match(change.tasks[0].outcome, /several tasks and requirements, give each requirement a key and each task covers/);
   assert.match(template.minimalDraft["proposal.md"], /^## Summary\n[\s\S]*\n## Why\n/);
   assert.match(template.minimalDraftWorkType, /workTypeExamples/);
   // The typed-field reference describes change.json.

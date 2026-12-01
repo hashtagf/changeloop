@@ -8,15 +8,20 @@ import { VISUAL_WIRING_EXAMPLE } from "../prototype/prototype-binding.mjs";
 // capability, operation, scenario names, covers, and rapid defaults. Optional
 // `decisions[{key, choice, reason?}]` records defaults the agent chose
 // without asking; the template leaves it out so it is never copied verbatim.
+// The two placeholders name the two rules paid runs most often broke on the
+// first draft (a repair round in about one run in three): one case per
+// scenario, and explicit `covers` once a draft has several tasks and several
+// requirements, where coverage cannot be inferred.
 export function minimalSemanticDraftTemplate() {
   return {
     intent: "Describe one observable outcome",
     requirements: [{
       description: "The system SHALL provide the observable behavior",
-      scenarios: [{ when: "One triggering input or event", then: "One observable result" }]
+      scenarios: [{ when: "One triggering input or event",
+        then: "One observable result (one case only: write another scenario for each further case)" }]
     }],
     tasks: [{
-      outcome: "Implement and verify the bounded outcome",
+      outcome: "Implement and verify the bounded outcome (with several tasks and requirements, give each requirement a key and each task covers: [keys])",
       verify: "npm test",
       paths: ["src/**", "test/**"]
     }]
