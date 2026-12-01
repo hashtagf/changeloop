@@ -9,6 +9,28 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- The package source moved from `.claude/` to `src/` in this repository. Every
+  installed copy keeps the `.claude/` layout (projects, Homebrew, Pi bundles),
+  so installed projects need no migration; runtime code finds its own files
+  through `packagePath()`, and `cli.sh`, the installers, the formula, and Pi
+  bundle staging map `src/` to `.claude/`.
+- Prove's affected test run no longer expands to every suite when a change
+  edits the composition root, the CLI router, the protocol pins, or the shared
+  test library: it runs the wiring, command-registry, seam, reliability, and
+  blocking-policy suites plus whatever names the file, and the full suite runs
+  once before Land (about 11-17 suites instead of about 300).
+- A failed consumer quality gate names the failing suites and lane
+  regressions in its stop message instead of only `consumer quality gate fail`.
+- `advance --through proven` waits (up to 30 minutes) for another process that
+  is proving the same change and continues from its result, instead of
+  returning `WORKING` for the agent to poll.
+- The minimal draft in `change start --template` states the two rules first
+  drafts broke most in paid runs: one case per scenario, and `covers` on each
+  task once a draft has several tasks and requirements.
+- `AGENT.md`: never run the full suite or sleep-poll during Prove.
+
 ### Added
 
 - When a change reaches `proven`, the full test gate Land needs (a test lane
@@ -28,6 +50,19 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `outcomes` reports user wait from authority answers and an ingested host
+  transcript (it was 0 for every change), and `null` when none was ingested.
+- The repository's own `lint` quality lane reports the lint ratchet's verdict
+  before Prove, so a grown tracked file or a new type error is a repair in
+  seconds rather than a failed test lane minutes into Prove.
+- `run-all.sh` retries a pooled suite once alone after a timeout (an
+  assertion failure is never retried) and runs suites with
+  `GIT_OPTIONAL_LOCKS=0`, so a commit made during the gate no longer fails on
+  `index.lock`.
+- Under Pi, the shell route guard no longer advises `git -C` for
+  `cd … && git`, which Pi runs without an approval prompt.
+- The `order-inventory` calibration answer uses `node:sqlite` in process; a
+  burst of concurrent reservations no longer times out on a loaded CI runner.
 - An edit to the Pi adapter (`pi-extension`) no longer selects the installer
   smoke in `run-all --affected`: it has no Pi case and took about 3.5 minutes
   of each such Prove round. Pi install files still select it.

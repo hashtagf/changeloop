@@ -21,12 +21,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const RESULTS_DIR = "docs/reports/benchmarks";
 export const MATRIX = "src/tests/bench/config/openspec-native-matrix.json";
+// Commits before the package moved to src/ keep the matrix under .claude/.
+const LEGACY_MATRIX = ".claude/tests/bench/config/openspec-native-matrix.json";
 const sha = (value) => `sha256:${createHash("sha256").update(String(value)).digest("hex")}`;
 
 // The matrix as of a commit (or the working tree for null).
 export function matrixAt(commit, root = ROOT) {
-  const text = commit ? execFileSync("git", ["-C", root, "show", `${commit}:${MATRIX}`], { encoding: "utf8" })
-    : readFileSync(join(root, MATRIX), "utf8");
+  const show = (path) => execFileSync("git", ["-C", root, "show", `${commit}:${path}`],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  let text;
+  if (!commit) text = readFileSync(join(root, MATRIX), "utf8");
+  else try { text = show(MATRIX); } catch { text = show(LEGACY_MATRIX); }
   return new Map(JSON.parse(text).scenarios.map((row) => [row.id, row]));
 }
 
