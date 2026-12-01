@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "claims": [
+    {
+      "id": "text-refs-delivery-wiring-mjs",
+      "requirementKey": "text-refs",
+      "scenario": "อ่านเป็นข้อความ",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "text-refs-delivery-wiring-mjs-2",
+      "requirementKey": "text-refs",
+      "scenario": "import อย่างเดียว",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "text-refs-suite",
+      "requirementKey": "text-refs",
+      "scenario": "อ่าน runner ไม่ได้",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-session-env-bash",
+      "requirementKey": "pi-session-env",
+      "scenario": "มีไฟล์ session",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    },
+    {
+      "id": "pi-session-env-bash-2",
+      "requirementKey": "pi-session-env",
+      "scenario": "ephemeral",
+      "impact": "low",
+      "capabilities": [
+        "test"
+      ]
+    }
+  ],
+  "providers": {
+    "test": {
+      "adapter": "test-discovery",
+      "command": [
+        "sh",
+        "-c",
+        "(node --test .claude/tests/harness/affected-suite-selector.test.mjs) && (FOUNDATION_UPDATE_CHECK=0 node --test .claude/harness/tests/pi-extension.test.mjs)"
+      ],
+      "segments": [
+        "node --test .claude/tests/harness/affected-suite-selector.test.mjs",
+        "FOUNDATION_UPDATE_CHECK=0 node --test .claude/harness/tests/pi-extension.test.mjs"
+      ],
+      "minimum": 1,
+      "reportFormat": "auto",
+      "claims": "declared"
+    }
+  }
+}

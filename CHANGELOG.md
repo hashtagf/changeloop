@@ -20,6 +20,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- `run-all --affected` (and so each Prove round) selects a suite whose
+  registered runner reads a changed file as text on a line that is not an
+  import, such as a wiring pin; such a test used to fail first at the full
+  gate before Land.
+- The Pi adapter's bash tool and `!` commands get `PI_SESSION_FILE`: the tool
+  dropped Pi's context, so telemetry sync never imported the Pi session and
+  changes run on Pi had no tokens, cost, or user-wait time.
 - `cloop quality readiness` counts a test-environment script with a trailing
   `:up` or `:start` (`test:env:up`) and a Supabase local stack
   (`supabase/config.toml`) as a reproducible test environment.

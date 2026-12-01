@@ -28,6 +28,12 @@ const SECRET_GUARD = "protect-secrets.sh";
 const AUTHORITY_RUN = /\b(?:cloop|foundation\.mjs)\s+authority(?:-|\s+)run\b/;
 const quote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
 const ID = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+// Telemetry sync at Land imports this session (tokens, cost, user waits); an
+// ephemeral session has no file.
+const sessionFileEnv = (ctx) => {
+  const file = ctx.sessionManager.getSessionFile?.();
+  return file ? { PI_SESSION_FILE: file } : {};
+};
 
 function execute(command, args, /** @type {{ cwd?: any, env?: any, input?: any, signal?: any, timeout?: number }} */ { cwd, env, input, signal, timeout = 10000 } = {}) {
   return new Promise((done, reject) => {
@@ -102,7 +108,7 @@ export default function install(pi, { createBashTool, createLocalBashOperations,
       // Guards advise by default; a user who wants refusals exports block.
       FOUNDATION_GUARDRAIL_MODE: base.FOUNDATION_GUARDRAIL_MODE || "auto",
       FOUNDATION_HOST_COMMAND: invocation?.command || "",
-      FOUNDATION_HOST_ARGUMENTS: invocation?.args || "" };
+      FOUNDATION_HOST_ARGUMENTS: invocation?.args || "", ...sessionFileEnv(ctx) };
     if (isSharedProject(root)) env.PATH = `${join(runtimeRoot, 'bin')}${process.platform === 'win32' ? ';' : ':'}${env.PATH || ''}`;
     // Do not inherit another coding host's session/transcript or phase override.
     for (const key of ["FOUNDATION_CLAUDE_SESSION_ID", "CLAUDE_SESSION_ID",
@@ -394,7 +400,7 @@ export default function install(pi, { createBashTool, createLocalBashOperations,
   pi.registerTool({ ...bash,
     async execute(id, args, signal, onUpdate, ctx) {
       return createBashTool(buildWorkspace(ctx) || ctx.cwd, { spawnHook: ({ command, cwd, env }) => ({ command, cwd,
-        env: environment(ctx, env) }) }).execute(id, args, signal, onUpdate);
+        env: environment(ctx, env) }) }).execute(id, args, signal, onUpdate, ctx);
     }
   });
   pi.on("user_bash", async (event, ctx) => {
@@ -405,7 +411,7 @@ export default function install(pi, { createBashTool, createLocalBashOperations,
       const local = createLocalBashOperations();
       return { operations: { exec(_command, cwd, options) {
         const exports = Object.entries(environment(ctx))
-          .filter(([key]) => key.startsWith("FOUNDATION_") || ["CLAUDE_PROJECT_DIR", "CLAUDE_FOUNDATION_PROJECT"].includes(key) || (isSharedProject(root) && key === 'PATH'))
+          .filter(([key]) => key.startsWith("FOUNDATION_") || ["CLAUDE_PROJECT_DIR", "CLAUDE_FOUNDATION_PROJECT", "PI_SESSION_FILE"].includes(key) || (isSharedProject(root) && key === 'PATH'))
           .map(([key, value]) => `export ${key}=${quote(value)}`).join("\n");
         const clear = "unset FOUNDATION_CLAUDE_SESSION_ID CLAUDE_SESSION_ID CODEX_THREAD_ID FOUNDATION_CLAUDE_TRANSCRIPT_PATH FOUNDATION_ACTIVE_PHASE FOUNDATION_WORKSPACE_ROOT FOUNDATION_ALLOWED_PATHS_JSON";
         return local.exec(`${clear}\n${exports}\n${input.command}`, cwd, options);

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ALWAYS = [
@@ -166,11 +167,32 @@ export function suiteRunnerLabels(registry = "") {
   return result;
 }
 
+// A runner that reads a changed file as text (a wiring pin, a doc check)
+// breaks when that file changes, yet no import or rule links them. The
+// file's folder and name on a line that is not an import or export select
+// the runner's suites; an unreadable runner is skipped.
+const IMPORT_LINE = /^\s*(?:import|export)\b|\bfrom\s+["']|\bimport\(/;
+
+function textReferences(changed, runnerLabels, readText) {
+  const tails = changed.map((file) => [file, file.split("/").slice(-2).join("/")])
+    .filter(([file, tail]) => tail.includes("/") && !runnerLabels.has(file));
+  const found = [];
+  if (!tails.length || !readText) return found;
+  for (const [runner, labels] of runnerLabels) {
+    let lines;
+    try { lines = String(readText(runner)).split("\n").filter((line) => !IMPORT_LINE.test(line)); }
+    catch { continue; }
+    for (const [file, tail] of tails)
+      if (lines.some((line) => line.includes(tail))) found.push({ file, runner, labels });
+  }
+  return found;
+}
+
 // `releaseOnly` names suites the full gate leaves out (run-all.sh RELEASE_ONLY)
 // and `slow` the slow tier the default gate leaves out (run-all.sh SLOW). A
 // cross-cutting edit selects the default gate, so it adds neither (CI runs the
 // slow tier on every push); a rule or runner that names one still does.
-export function selectAffectedSuites(files, suiteLabels, registry = "", { releaseOnly = [], slow = [] } = {}) {
+export function selectAffectedSuites(files, suiteLabels, registry = "", { releaseOnly = [], slow = [], readText = null } = {}) {
   const known = new Set(suiteLabels);
   const releaseOnlyLabels = new Set([...releaseOnly, ...slow]);
   const selected = new Set();
@@ -220,6 +242,12 @@ export function selectAffectedSuites(files, suiteLabels, registry = "", { releas
       }
     }
   }
+  for (const { file, runner, labels } of textReferences(changed, runnerLabels, readText))
+    for (const label of labels) {
+      if (!known.has(label)) continue;
+      selected.add(label);
+      reasons.set(label, [...(reasons.get(label) || []), `${runner} reads ${file} as text`]);
+    }
   return { selected: [...selected], reasons };
 }
 
@@ -262,7 +290,8 @@ if (invokedDirectly) {
     process.env.FOUNDATION_SUITE_REGISTRY || "", {
       releaseOnly: String(process.env.FOUNDATION_RELEASE_ONLY_SUITES || "")
         .split("\n").filter(Boolean),
-      slow: String(process.env.FOUNDATION_SLOW_SUITES || "").split("\n").filter(Boolean)
+      slow: String(process.env.FOUNDATION_SLOW_SUITES || "").split("\n").filter(Boolean),
+      readText: (path) => readFileSync(join(root, path), "utf8")
     });
   if (!files.length) console.error("affected tests: no changed files");
   else console.error(`affected tests: ${files.length} changed file(s) selected ${result.selected.length}/${labels.length} suite(s)`);

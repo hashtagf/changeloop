@@ -73,6 +73,31 @@ test("skill and command edits select the skill contract suite; unrelated edits d
   assert.equal(selectAffectedSuites(["dashboard/server.mjs"], known).selected.includes("skill contracts"), false);
 });
 
+test("a runner that reads a changed file as text selects its suite; an import alone does not", () => {
+  const registry = [
+    'pin suite|node --test "$ROOT/.claude/harness/tests/pin.test.mjs"',
+    'import suite|node --test "$ROOT/.claude/harness/tests/uses.test.mjs"',
+    'gone suite|node --test "$ROOT/.claude/harness/tests/missing.test.mjs"'
+  ].join("\n");
+  const texts = {
+    ".claude/harness/tests/pin.test.mjs":
+      'const wiring = readFileSync(new URL("../runtime/composition/delivery-wiring.mjs", import.meta.url));\n',
+    ".claude/harness/tests/uses.test.mjs":
+      'import { compose } from "../runtime/composition/delivery-wiring.mjs";\nconst m = await import("../runtime/composition/delivery-wiring.mjs");\n'
+  };
+  const readText = (path) => {
+    if (!(path in texts)) throw new Error(`ENOENT ${path}`);
+    return texts[path];
+  };
+  const known = ["pin suite", "import suite", "gone suite"];
+  const { selected, reasons } = selectAffectedSuites(
+    [".claude/harness/runtime/composition/delivery-wiring.mjs"], known, registry, { readText });
+  assert.deepEqual(selected.filter((label) => known.includes(label)), ["pin suite"]);
+  assert.match(reasons.get("pin suite").join(" "), /pin\.test\.mjs reads .*delivery-wiring\.mjs as text/);
+  const without = selectAffectedSuites([".claude/harness/runtime/composition/delivery-wiring.mjs"], known, registry);
+  assert.deepEqual(without.selected, [], "no reader: rules and runners only");
+});
+
 test("no changed files select no suites", () => {
   const { selected, reasons } = selectAffectedSuites([], labels);
   assert.deepEqual(selected, []);

@@ -502,3 +502,19 @@ Pi adapter SHALL รัน guard ในโหมด auto เว้นแต่�
 - **GIVEN** environment ของ Pi มี FOUNDATION_GUARDRAIL_MODE=block
 - **WHEN** เอเจนต์เรียก write src/main.js โดยไม่มีงาน
 - **THEN** การเรียกถูกบล็อกด้วยข้อความ phase guard
+
+### Requirement: pi-session-env
+
+bash tool และคำสั่ง ! ของ Pi adapter SHALL ได้ PI_SESSION_FILE เป็นไฟล์ session ปัจจุบันเมื่อ Pi มีไฟล์ session และไม่ตั้งเมื่อ session เป็นแบบ ephemeral
+
+#### Scenario: มีไฟล์ session
+
+- **GIVEN** ctx.sessionManager.getSessionFile() คืน /s.jsonl
+- **WHEN** รัน bash
+- **THEN** env.PI_SESSION_FILE เป็น /s.jsonl
+
+#### Scenario: ephemeral
+
+- **GIVEN** getSessionFile คืน undefined
+- **WHEN** รัน bash
+- **THEN** ไม่มี PI_SESSION_FILE จาก adapter

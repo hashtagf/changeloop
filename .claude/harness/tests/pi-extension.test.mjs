@@ -55,7 +55,7 @@ async function bridge(session = "pi-test", { parent = "" } = {}) {
     sendUserMessage: (message) => messages.push(message)
   };
   const ctx = { cwd: root, signal: undefined, model: { provider: "anthropic", id: "test-model" },
-    sessionManager: { getSessionId: () => session }, waitForIdle: async () => {},
+    sessionManager: { getSessionId: () => session, getSessionFile: () => "/sessions/pi-test.jsonl" }, waitForIdle: async () => {},
     ui: { notify: (text, kind) => notices.push({ text, kind }), setStatus: (_key, value) => statuses.push(value) } };
   let shell;
   install(pi, { projectRoot: root, hostExecutable: "bash", hostPrefixArgs: [join(source, "cli.sh")],
@@ -473,12 +473,16 @@ test("native bash gets live Pi identity without inheriting other hosts or phase 
   assert.equal(result.env.FOUNDATION_SESSION_ID, "pi-test");
   assert.equal(result.env.FOUNDATION_MODEL_ID, "test-model");
   assert.equal(result.env.FOUNDATION_HOST_COMMAND, "build");
+  assert.equal(result.env.PI_SESSION_FILE, "/sessions/pi-test.jsonl", "telemetry sync can import this session");
   assert.equal(result.env.FOUNDATION_CLAUDE_SESSION_ID, undefined);
   assert.equal(result.env.CODEX_THREAD_ID, undefined);
   b.ctx.model = { provider: "openai", id: "another-model" };
   const next = await b.bash().execute("t", { command: "true" }, undefined, undefined, b.ctx);
   assert.equal(next.env.FOUNDATION_MAIN_PROVIDER_FAMILY, "openai");
   assert.equal(next.env.FOUNDATION_MODEL_ID, "another-model");
+  b.ctx.sessionManager.getSessionFile = () => undefined;
+  const ephemeral = await b.bash().execute("t", { command: "true" }, undefined, undefined, b.ctx);
+  assert.equal(ephemeral.env.PI_SESSION_FILE, process.env.PI_SESSION_FILE, "an ephemeral session adds none");
 });
 
 test("block mode: !/!! use the same guards, session environment, and native shell backend", async (t) => {
