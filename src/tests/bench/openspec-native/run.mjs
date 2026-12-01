@@ -260,9 +260,15 @@ export function runBenchmarkOracle({ project, changeId, oraclePath, timeoutMs = 
       configured: true, measurement: "unavailable", verdict: null,
       score: null, max: null, results: {}, reason: "oracle-output-invalid", source
     };
+  // A failing case keeps the oracle's own message (bounded), so a failure seen
+  // only on CI names its cause instead of a bare "fail".
+  const diagnostics = Object.fromEntries(Object.entries(value.diagnostics || {})
+    .filter(([id, message]) => value.results[id] === "fail" && typeof message === "string")
+    .map(([id, message]) => [id, message.slice(0, 500)]));
   return {
     configured: true, measurement: "measured", verdict: value.verdict,
     score: value.score, max: value.max, results: value.results,
+    ...(Object.keys(diagnostics).length ? { diagnostics } : {}),
     reason: null, source
   };
 }

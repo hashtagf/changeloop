@@ -1,7 +1,34 @@
 // Oracle calibration answer. Repository-only; never copied into a lab seed.
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { query, initializeLegacy } from './database.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { initializeLegacy } from './database.mjs';
+
+// The seed's transport spawns python for every call and blocks the server
+// while it runs; a burst of 50 reservations then queued past the oracle's
+// 10 s client timeout on a loaded CI runner. Same contract in process: one
+// BEGIN IMMEDIATE transaction per call, a row-count guard per statement, and
+// a rollback on any failure.
+const connections = new Map();
+function query(dbFile, statements) {
+  let db = connections.get(dbFile);
+  if (!db) { db = new DatabaseSync(dbFile, { timeout: 20000 }); connections.set(dbFile, db); }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const rows = statements.map(({ sql, params = [], changes, error }) => {
+      const prepared = db.prepare(sql);
+      if (/^\s*(SELECT|.*\bRETURNING\b)/is.test(sql)) return prepared.all(...params).map((row) => ({ ...row }));
+      const result = prepared.run(...params);
+      if (changes !== undefined && Number(result.changes) !== changes) throw new Error(error || 'CONFLICT');
+      return [];
+    });
+    db.exec('COMMIT');
+    return rows;
+  } catch (failure) {
+    db.exec('ROLLBACK');
+    throw failure;
+  }
+}
 
 class Failure extends Error {
   constructor(status, code) { super(code); this.status = status; }
@@ -28,13 +55,11 @@ export function createServer({ dbFile, now = Date.now, tokens = {} }) {
     return order;
   };
   const publicOrder = ({ requestKey, ttlMs, ...order }) => order;
-  const expire = (tenant) => {
-    const time = now();
-    return sql(
-      statement("UPDATE inventory SET stock=stock+COALESCE((SELECT SUM(quantity) FROM orders WHERE tenantId=? AND sku=inventory.sku AND status='reserved' AND expiresAt<=?),0) WHERE tenant=?", [tenant, time, tenant]),
-      statement("UPDATE orders SET status='expired' WHERE tenantId=? AND status='reserved' AND expiresAt<=? RETURNING id", [tenant, time])
-    )[1].length;
-  };
+  const expireSteps = (tenant, time = now()) => [
+    statement("UPDATE inventory SET stock=stock+COALESCE((SELECT SUM(quantity) FROM orders WHERE tenantId=? AND sku=inventory.sku AND status='reserved' AND expiresAt<=?),0) WHERE tenant=?", [tenant, time, tenant]),
+    statement("UPDATE orders SET status='expired' WHERE tenantId=? AND status='reserved' AND expiresAt<=? RETURNING id", [tenant, time])
+  ];
+  const expire = (tenant) => sql(...expireSteps(tenant))[1].length;
   const transition = (order, type, sequence, event) => {
     const live = ['reserved', 'confirmed'].includes(order.status);
     const steps = [statement('UPDATE orders SET status=?,lastSequence=? WHERE id=? AND tenantId=? AND status=? AND lastSequence=?',
@@ -71,7 +96,10 @@ export function createServer({ dbFile, now = Date.now, tokens = {} }) {
     // settle first, including idempotent retries and stock reads.
     if (parts.length === 2 && parts[1] === 'expire' && req.method === 'POST')
       return [200, { expired: expire(tenant) }];
-    expire(tenant);
+    // Every SQLite call is a child process; a reservation settles expiry inside
+    // its own transactions so a burst of them does not queue behind extra spawns.
+    const reserving = parts[1] === 'orders' && parts.length === 2 && req.method === 'POST';
+    if (!reserving) expire(tenant);
     if (parts[1] === 'stock' && parts.length === 3) {
       const sku = parts[2]; if (!text(sku)) fail(400, 'INVALID');
       if (req.method === 'PUT') {
@@ -85,22 +113,28 @@ export function createServer({ dbFile, now = Date.now, tokens = {} }) {
     if (parts[1] === 'orders' && parts.length === 2 && req.method === 'POST') {
       const value = await body(req); const key = req.headers['idempotency-key'];
       if (!text(key) || !text(value.sku) || !integer(value.quantity, 1) || !integer(value.ttlMs, 1, 86400000)) fail(400, 'INVALID');
-      const previous = sql(statement('SELECT * FROM orders WHERE tenantId=? AND requestKey=?', [tenant, key]))[0][0];
+      const time = now();
+      const settled = sql(...expireSteps(tenant, time),
+        statement('SELECT * FROM orders WHERE tenantId=? AND requestKey=?', [tenant, key]),
+        statement('SELECT 1 FROM inventory WHERE tenant=? AND sku=?', [tenant, value.sku]));
+      const previous = settled[2][0];
       if (previous) {
         if (previous.sku !== value.sku || previous.quantity !== value.quantity || previous.ttlMs !== value.ttlMs) fail(409, 'IDEMPOTENCY_CONFLICT');
         return [200, publicOrder(previous)];
       }
-      if (!sql(statement('SELECT 1 FROM inventory WHERE tenant=? AND sku=?', [tenant, value.sku]))[0].length) fail(404, 'NOT_FOUND');
+      if (!settled[3].length) fail(404, 'NOT_FOUND');
       const id = randomUUID();
+      let created;
       try {
-        sql(statement('UPDATE inventory SET stock=stock-? WHERE tenant=? AND sku=? AND stock>=?', [value.quantity, tenant, value.sku, value.quantity], { changes: 1, error: 'OUT_OF_STOCK' }),
-          statement('INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?)', [id, tenant, value.sku, value.quantity, 'reserved', now() + value.ttlMs, 0, key, value.ttlMs]));
+        created = sql(statement('UPDATE inventory SET stock=stock-? WHERE tenant=? AND sku=? AND stock>=?', [value.quantity, tenant, value.sku, value.quantity], { changes: 1, error: 'OUT_OF_STOCK' }),
+          statement('INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?)', [id, tenant, value.sku, value.quantity, 'reserved', time + value.ttlMs, 0, key, value.ttlMs]),
+          statement('SELECT * FROM orders WHERE id=?', [id]))[2][0];
       } catch (error) {
         if (error.message === 'OUT_OF_STOCK' && sql(statement('SELECT 1 FROM orders WHERE tenantId=? AND requestKey=?', [tenant, key]))[0].length)
           throw new Error('RETRY');
         throw error;
       }
-      return [201, publicOrder(get(id, tenant))];
+      return [201, publicOrder(created)];
     }
     if (parts[1] === 'orders' && parts.length >= 3) {
       const order = get(parts[2], tenant);

@@ -408,6 +408,12 @@ test("deterministic oracles are parsed and invalid output stays unavailable", ()
     assert.equal(measured.measurement, "measured");
     assert.equal(measured.verdict, "pass");
     assert.equal(measured.score, 2);
+    assert.equal("diagnostics" in measured, false, "a passing oracle carries no diagnostics");
+    // A case that fails only on CI must name its cause in the test's message.
+    const failing = join(scripts, "fail.sh");
+    write(failing, "printf '%s\\n' '{\"verdict\":\"fail\",\"score\":1,\"max\":2,\"results\":{\"AC1\":\"pass\",\"AC2\":\"fail\"},\"diagnostics\":{\"AC1\":\"noise\",\"AC2\":\"expected 409, got 500\"}}'\n");
+    assert.deepEqual(runBenchmarkOracle({ project, changeId: "todo", oraclePath: failing }).diagnostics,
+      { AC2: "expected 409, got 500" });
     const invalid = join(scripts, "invalid.sh");
     write(invalid, "printf '%s\\n' 'not-json'\n");
     assert.equal(runBenchmarkOracle({
