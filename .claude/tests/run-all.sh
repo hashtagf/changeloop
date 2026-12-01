@@ -306,7 +306,7 @@ release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.m
 consumer quality protocols|node --test "$HERE/harness/run-quality-protocol-tests.mjs"
 consumer quality policy|node --test "$HERE/harness/run-quality-policy-tests.mjs"
 consumer quality discovery|node --test "$HERE/harness/run-quality-discovery-tests.mjs"
-consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtime.test.mjs" "$ROOT/.claude/harness/tests/quality-source-sandbox.test.mjs" "$ROOT/.claude/harness/tests/quality-preflight.test.mjs" "$ROOT/.claude/harness/tests/affected-prove-full-land.test.mjs" "$ROOT/.claude/harness/tests/quality-baseline.test.mjs" "$ROOT/.claude/harness/tests/declared-paths.test.mjs" "$ROOT/.claude/harness/tests/flaky-lanes.test.mjs" "$ROOT/.claude/harness/tests/lane-reuse.test.mjs"
+consumer quality runtime|node --test "$ROOT/.claude/harness/tests/quality-runtime.test.mjs" "$ROOT/.claude/harness/tests/quality-source-sandbox.test.mjs" "$ROOT/.claude/harness/tests/quality-preflight.test.mjs" "$ROOT/.claude/harness/tests/land-gate-prewarm.test.mjs" "$ROOT/.claude/harness/tests/affected-prove-full-land.test.mjs" "$ROOT/.claude/harness/tests/quality-baseline.test.mjs" "$ROOT/.claude/harness/tests/declared-paths.test.mjs" "$ROOT/.claude/harness/tests/flaky-lanes.test.mjs" "$ROOT/.claude/harness/tests/lane-reuse.test.mjs"
 consumer quality adapters|node --test "$ROOT/.claude/harness/tests/quality-adapters.test.mjs"
 consumer findings ratchet|node --test "$ROOT/.claude/harness/tests/findings-ratchet.test.mjs"
 pyramid readiness|node --test "$ROOT/.claude/harness/tests/pyramid-readiness.test.mjs" "$ROOT/.claude/harness/tests/readiness-truth.test.mjs"
@@ -650,7 +650,7 @@ suite_timeout_seconds() {
     # one through every lifecycle stage on real Git. Evidence binding mutation
     # reruns the evidence suites per fault: about 115s alone, over 300s when
     # it shares the pool with the rest of the full tier (upgrade compatibility too).
-    'evidence binding mutation'|'pull request delivery'|'proof loop end to end'|'apply conflict'|'concurrent repositories seam'|'installer smoke'|'harness contracts (topology siblings)'|'upgrade from 3.7.0'|'upgrade from 3.7.0 (legacy review)'|'upgrade compatibility'|'harness reliability gaps')
+    'evidence binding mutation'|'pull request delivery'|'proof loop end to end'|'apply conflict'|'concurrent repositories seam'|'installer smoke'|'harness contracts (topology siblings)'|'upgrade from 3.7.0'|'upgrade from 3.7.0 (legacy review)'|'upgrade compatibility'|'harness reliability gaps'|'quality tooling')
       echo "${FOUNDATION_SUITE_TIMEOUT_SECONDS:-600}" ;;
     *) echo "${FOUNDATION_SUITE_TIMEOUT_SECONDS:-300}" ;;
   esac

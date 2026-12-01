@@ -3,6 +3,8 @@ import { isProcessAlive } from "../../core/process-lock.mjs";
 import { shellDisplayArgument } from "../../core/shell-mutation-policy.mjs";
 import { automaticEvidenceWiring, automaticReviewRun } from "./advance-recovery.mjs";
 import { modelEscalation } from "../../core/model-tiers.mjs";
+import { advisoryVisualLine } from "../../evidence/visual-review.mjs";
+import { inconclusiveLine } from "../../evidence/test-discrimination.mjs";
 import {
   advanceFailureAction, command, compactPreflight, compactRepairGraph, envelope,
   repositoryWorkspace, resume, taskCheckCommand, taskVerification
@@ -34,6 +36,21 @@ export function reviewInfrastructureAlternatives(id) {
 // which starts a new review wave and can exhaust the bounded AI reviews.
 export const ADVISORY_HANDLING = "report-only: tell the user and stop at the reached target; do not edit code or " +
   "tests for an advisory, because any edit re-opens proof and review. Closing one is a semantic amendment the user decides.";
+
+// What a reached proven or archived target reports for the user: review spec
+// gaps, advisory evidence (never passing evidence), and behavior-changing tests
+// whose base run gave no verdict.
+export function doneReports(specGaps, advisory, inconclusive) {
+  return {
+    ...(specGaps.length ? { reviewAdvisories: { specGaps, handling: ADVISORY_HANDLING } } : {}),
+    ...(advisory.length ? { advisoryEvidence: {
+      passingEvidence: false, rows: advisory, summary: advisory.map(advisoryVisualLine)
+    } } : {}),
+    ...(inconclusive.length ? { testDiscrimination: {
+      verdict: "none", rows: inconclusive, summary: inconclusive.map(inconclusiveLine)
+    } } : {})
+  };
+}
 
 // A requested review no configured reviewer can start waits on a person; say
 // so, rather than look like a reviewer that is still working.

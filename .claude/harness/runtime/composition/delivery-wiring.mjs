@@ -18,7 +18,7 @@ import { createProjectFeaturesCommand } from "../workflow/validation/project-fea
 import { createContextQueryCommand } from "../quality/context-query.mjs";
 import { createProductProgressCommand } from "../workflow/validation/product-progress.mjs";
 import { createPyramidReadinessCommand } from "./pyramid-readiness-command.mjs";
-import { createQualityGates, landAfterFullGate, preflightRepairMessage } from "../quality/quality-preflight.mjs";
+import { createQualityGates, landAfterFullGate, landGateCommand, preflightRepairMessage } from "../quality/quality-preflight.mjs";
 import { createSessionLeaseRuntime, runTaskCheck } from "../workflow/authority/session-lease.mjs";
 import { currentDeliveryProof } from "../workflow/advance/advance-recovery.mjs";
 import { existsSync } from "node:fs";
@@ -157,7 +157,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
+    approvalPackageLink, onProven: landFullGate.prewarm, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({
@@ -346,7 +346,7 @@ export function composeDeliveryRuntimes({
   const [command, ...values] = process.argv.slice(2);
   return {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext,
+    pyramidReadinessCommand, runLandGate: landGateCommand(landFullGate, { fail: die }), sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext,
     showFeedback, showLessons, showOutcomes, showProductProgress, measureProduct, undoLand, values
   };
 }

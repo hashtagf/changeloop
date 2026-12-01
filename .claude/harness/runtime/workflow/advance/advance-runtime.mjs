@@ -2,8 +2,6 @@ import { currentWaivers } from "../../core/user-decisions.mjs";
 import { requireDeps } from "../../core/required-deps.mjs";
 import { grantVisualRepair } from "../../evidence/repair-runtime.mjs";
 import { recordVisualDriftWaiver } from "../change/gate-waivers.mjs";
-import { advisoryVisualLine } from "../../evidence/visual-review.mjs";
-import { inconclusiveLine } from "../../evidence/test-discrimination.mjs";
 import { changeWorkTypes } from "../change/task-change.mjs";
 import { proofCursorToken } from "../../evidence/proof-execution-steps.mjs";
 import { recordSignal } from "../../core/signals.mjs";
@@ -18,7 +16,7 @@ import {
   noProgressOutput, resume, testAdequacyInstruction, withSignals
 } from "./advance-envelope.mjs";
 import {
-  ADVISORY_HANDLING, coordinatorAction, landOperationAction, proofOperationAction, proofRunOperation
+  coordinatorAction, doneReports, landOperationAction, proofOperationAction, proofRunOperation
 } from "./advance-actions.mjs";
 
 const THROUGH_ORDER = ["build", "proven", "archived"];
@@ -33,7 +31,7 @@ export function createAdvanceRuntime({
   prepareBuild,
   // Harness-run operations. Without one, advance hands the agent the action
   // instead (inspection-only callers and focused tests).
-  runProof = null, runLand = null,
+  runProof = null, runLand = null, onProven = (/** @type {string} */ _id) => ({}), // early Land gate
   recoverReviewBindings,
   recoverWorkspace,
   recoverArchive,
@@ -262,20 +260,11 @@ export function createAdvanceRuntime({
     const specGaps = stage === "build" ? [] : reviewSpecGaps(id);
     const advisory = stage === "build" ? [] : advisoryEvidenceRows(id);
     const inconclusive = stage === "build" ? [] : inconclusiveDiscrimination(id);
+    if (stage === "proven") onProven(id);
     return envelope(id, "DONE", {
       legacyAction: stage === "archived" ? "ARCHIVED" : "TARGET_REACHED",
       reason: `${stage} target reached`, completed: true, reached: stage,
-      resumeCommand: null,
-      ...(specGaps.length ? { reviewAdvisories: { specGaps, handling: ADVISORY_HANDLING } } : {}),
-      // Reported for the user; advisory results never count as passing evidence.
-      ...(advisory.length ? { advisoryEvidence: {
-        passingEvidence: false, rows: advisory, summary: advisory.map(advisoryVisualLine)
-      } } : {}),
-      // Behavior-changing tests whose base run gave no verdict, named for the user.
-      ...(inconclusive.length ? { testDiscrimination: {
-        verdict: "none", rows: inconclusive, summary: inconclusive.map(inconclusiveLine)
-      } } : {}),
-      next
+      resumeCommand: null, ...doneReports(specGaps, advisory, inconclusive), next
     });
   }
 

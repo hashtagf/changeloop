@@ -352,7 +352,7 @@ export function composeLifecycleRuntimes({
   });
   const {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext, showProductProgress, measureProduct,
+    pyramidReadinessCommand, runLandGate, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext, showProductProgress, measureProduct,
     showFeedback, showLessons, showOutcomes, undoLand, values
   } = composeDeliveryRuntimes({
     ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS, foundationPolicy,
@@ -381,7 +381,7 @@ export function composeLifecycleRuntimes({
     guardedResetInfrastructureAuthority, guardedRunAuthorityReviewer, guardedRunProvider,
     landCheck, landGrantRuntime, proofAdvance, proofAudit, proofCollect, proofExecute,
     proofFinalize, proofRun, prove, pyramidReadinessCommand, recordTargetRestore, recoverLand,
-    resumeLand, sessionLeases, showAdvance, showChanges, showCurrent, showDeliveryAdvance,
+    resumeLand, runLandGate, sessionLeases, showAdvance, showChanges, showCurrent, showDeliveryAdvance,
     showFeatures, showContext, showFeedback, showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders,
     undoLand, usage, values
   };

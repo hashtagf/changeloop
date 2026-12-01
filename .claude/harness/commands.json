@@ -482,6 +482,14 @@
       "description": "Resume an interrupted or multi-repository Land saga."
     },
     {
+      "name": "land gate",
+      "usage": "land gate <change>",
+      "audience": "internal",
+      "kind": "write",
+      "idempotent": true,
+      "description": "Run the full test gate Land needs for the change's content once; advance starts it in the background when the change reaches proven."
+    },
+    {
       "name": "budget checkpoint",
       "usage": "budget checkpoint <change>",
       "audience": "internal",
@@ -891,6 +899,7 @@
     "land-recover",
     "land-plan",
     "land-resume",
+    "land-gate",
     "delivery-advance",
     "sandbox",
     "archive",

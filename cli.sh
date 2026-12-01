@@ -135,7 +135,7 @@ run_runtime() {
     new|start|resolve|amend|revise|validate|audit-change|abandon|waive|evidence-detect|evidence-init|evidence-doctor|quality-discover|quality-init|quality-doctor|quality-readiness|product-status|product-measure|preview) phase="change" ;;
     sandbox|agent-plan|agent-dispatch|agent-acquire|agent-release) phase="build" ;;
     proof-plan|proof-readiness|proof-advance|proof-run|proof-collect|proof-preflight|proof-execute|proof-audit|prove|receipt|run-provider|evidence-verify-ci|authority-request|authority-dispatch|authority-run|authority-abort|authority-status|authority-record|authority-reset-infra|authority-reset-base-move|authority-extend-review|quality-run|quality-report|quality-baseline|quality-debt) phase="prove" ;;
-    handoff-list|handoff-status|handoff-packet|handoff-record|land-check|land-advance|land-recover|land-plan|land-resume|archive) phase="land" ;;
+    handoff-list|handoff-status|handoff-packet|handoff-record|land-check|land-advance|land-recover|land-plan|land-resume|land-gate|archive) phase="land" ;;
     delivery-advance) phase="deliver" ;;
   esac
   telemetry=1
@@ -568,15 +568,16 @@ case "${1:-}" in
   land)
     shift
     sub="${1:-}"; [ "$#" -gt 0 ] && shift
-    need_arg "land ${sub:-<advance|check|recover|plan|resume|archive>}" "${1:-}"
+    need_arg "land ${sub:-<advance|check|recover|plan|resume|gate|archive>}" "${1:-}"
     case "$sub" in
       advance) run_runtime write land-advance "$@" ;;
       check) run_runtime read land-check "$@" ;;
       recover) run_runtime write land-recover "$@" ;;
       plan) run_runtime write land-plan "$@" ;;
       resume) run_runtime write land-resume "$@" ;;
+      gate) run_runtime write land-gate "$@" ;;
       archive) run_runtime write archive "$@" ;;
-      *) fail "land requires 'advance', 'check', 'recover', 'plan', 'resume', or 'archive'" ;;
+      *) fail "land requires 'advance', 'check', 'recover', 'plan', 'resume', 'gate', or 'archive'" ;;
     esac ;;
   deliver)
     shift

@@ -44,6 +44,12 @@ carries the same `surface`.
 When a quality test lane declares `affected`, Prove ran only those tests, so
 Land first runs the whole test lane in the workspace, once per content; a
 failure is a `REPAIR` naming the failing suites and nothing is applied.
+That run starts in the background as soon as the change reaches `proven`
+(`land gate <change>`, logged to `land-gate-prewarm.log`), so it runs while the
+user decides: Land reuses its pass, or waits for it (at most 30 minutes) rather
+than run the same content twice, and runs it itself when that run died, failed,
+or tested other content. `FOUNDATION_LAND_GATE_PREWARM=0` turns the early start
+off.
 Tests and checks run only inside the returned workspace, never in the main
 checkout. If Land's apply conflicts with target files that are regenerable
 artifacts (for example `__pycache__/*.pyc`) and were clean at isolation,

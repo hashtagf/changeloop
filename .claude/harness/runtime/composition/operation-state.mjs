@@ -17,7 +17,7 @@ const CHANGE_FIRST = new Set([
   "authority-run", "authority-abort", "authority-status", "authority-record", "authority-reset-infra",
   "authority-extend-review", "authority-reset-base-move", "receipt", "run-provider", "prove",
   "evidence-detect", "evidence-init", "evidence-doctor", "handoff-status", "handoff-packet", "handoff-record",
-  "land-check", "land-advance", "land-plan", "land-resume", "archive", "delivery-advance", "event",
+  "land-check", "land-advance", "land-plan", "land-resume", "land-gate", "archive", "delivery-advance", "event",
   "telemetry-sync", "telemetry-import"
 ]);
 

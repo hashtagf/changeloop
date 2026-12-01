@@ -85,6 +85,7 @@ export const PHASE_BY_COMMAND = {
   "land-recover": "land",
   "land-plan": "land",
   "land-resume": "land",
+  "land-gate": "land",
   archive: "land",
 
   "delivery-advance": "deliver",

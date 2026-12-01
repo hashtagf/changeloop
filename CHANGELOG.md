@@ -11,6 +11,14 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- When a change reaches `proven`, the full test gate Land needs (a test lane
+  that declares `affected`) starts in the background (`land gate <change>`).
+  Land reuses its pass or waits for that run of the same content instead of
+  starting a second one, and runs the gate itself when the background run
+  died, failed, or tested other content. `FOUNDATION_LAND_GATE_PREWARM=0`
+  turns it off. In this repository that removes about four minutes of
+  waiting from each Land.
+
 - EDIT and REPAIR envelopes list `invariantGaps`: at most three domain
   invariants of the task's files (`openspec/feature-map.json` domain `paths`)
   that no property-based test checks yet, with each statement, its current
@@ -23,6 +31,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - An edit to the Pi adapter (`pi-extension`) no longer selects the installer
   smoke in `run-all --affected`: it has no Pi case and took about 3.5 minutes
   of each such Prove round. Pi install files still select it.
+- `quality tooling` gets the 600-second suite limit: its installer-halves
+  check alone takes over two minutes, and under a loaded affected run the
+  suite crossed 300s and failed Prove as flaky.
 - `run-all --affected` (and so each Prove round) selects a suite whose
   registered runner reads a changed file as text on a line that is not an
   import, such as a wiring pin; such a test used to fail first at the full

@@ -12,7 +12,7 @@
     ".claude/harness/runtime/evidence/receipt-runtime.mjs": 792,
     ".claude/harness/runtime/evidence/review-attempt-store.mjs": 791,
     ".claude/harness/runtime/observability/telemetry-runtime.mjs": 792,
-    ".claude/harness/runtime/workflow/advance/advance-runtime.mjs": 718,
+    ".claude/harness/runtime/workflow/advance/advance-runtime.mjs": 707,
     ".claude/harness/runtime/workflow/authority/authority-runtime.mjs": 777,
     ".claude/harness/runtime/workflow/change/change-lifecycle.mjs": 763,
     ".claude/harness/runtime/workflow/change/change-validation.mjs": 724,

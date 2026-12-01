@@ -479,6 +479,7 @@
         "land recover",
         "land archive",
         "land resume",
+        "land gate",
         "land plan",
         "sandbox apply"
       ],

@@ -247,7 +247,7 @@ On the user's explicit instruction, apply the proven change to the target as an 
 | | |
 |---|---|
 | Slash commands | `/land` |
-| CLI commands | `land check`, `land advance`, `land recover`, `land archive`, `land resume`, `land plan`, `sandbox apply` |
+| CLI commands | `land check`, `land advance`, `land recover`, `land archive`, `land resume`, `land gate`, `land plan`, `sandbox apply` |
 | User states | — |
 | Runtime groups | `workflow/land`, `workflow/transaction` |
 | Code | `.claude/harness/runtime/workflow/land/land-runtime.mjs`, `.claude/harness/runtime/workflow/land/apply-runtime.mjs`, `.claude/harness/runtime/workflow/transaction/land-journal.mjs` |

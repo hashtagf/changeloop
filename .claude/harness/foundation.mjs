@@ -610,7 +610,7 @@ const {
   guardedRequestAuthority, guardedResetBaseMoveAuthority, guardedResetInfrastructureAuthority,
   guardedRunAuthorityReviewer, guardedRunProvider, landCheck, landGrantRuntime, proofAdvance,
   proofAudit, proofCollect, proofExecute, proofFinalize, proofRun, prove,
-  pyramidReadinessCommand, recordTargetRestore, recoverLand, resumeLand, sessionLeases,
+  pyramidReadinessCommand, recordTargetRestore, recoverLand, resumeLand, runLandGate, sessionLeases,
   showAdvance, showChanges, showCurrent, showDeliveryAdvance, showFeatures, showContext, showFeedback,
   showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders, undoLand, usage, values
 } = composeLifecycleRuntimes({
@@ -711,7 +711,7 @@ await routeRuntimeCommand(command, values, {
   showTraceabilityAudit, relevantHash, providerWorkspaceHash, proofPlan, proofReadiness,
   proofAdvance, proofRun, proofCollect, proofPreflight, proofExecute, proofAudit, proofFinalize,
   showEvidenceDetection, initializeEvidence, showEvidenceDoctor, showAuthorityStatus, prove,
-  landCheck, advanceLand, recoverLand, showLandPlan, resumeLand, showDeliveryAdvance,
+  landCheck, advanceLand, recoverLand, showLandPlan, resumeLand, runLandGate, showDeliveryAdvance,
   showHandoffStatus, showHandoffPacket, recordHandoff, createAttestationChallenge,
   showSandboxInspection, createSandbox, syncSandbox, applySandbox, archive, recordEvent,
   syncClaudeTelemetry, importTelemetry, importHostExecution, usage, describeCommand,

@@ -5,8 +5,11 @@
 // repeats it. A test lane that declares an `affected` command runs it inside
 // Prove (quality-runtime), and the whole suite runs once before Land
 // (createLandFullGate) instead of in every Prove round.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { retrySync } from "../core/timing.mjs";
 import { FINDINGS_CAPABILITIES } from "./findings-ratchet.mjs";
 import { lanesOf } from "./quality-lanes.mjs";
 import { QUALITY_CONFIG_FILE, qualitySourceRoot } from "./quality-source.mjs";
@@ -94,14 +97,97 @@ function createQualityPreflight({ root, loadRuntime, contentHash, run, markerPat
 // The whole test suite, once per content, before Land applies a change whose
 // Prove ran only the affected tests (a test lane that declares `affected`).
 // A failure is a repair before any target changes; CI still runs it on push.
+// When the change reaches proven, `prewarm` starts the same gate as a
+// detached `land-gate` process (marker `running`, its pid, the content
+// hash), so it runs while the user decides; Land then reuses its pass or
+// waits for it instead of starting a second run of the same content.
+const FULL_GATE = "full-test-gate";
+export const PREWARM_WAIT_MS = 30 * 60 * 1000;
+const PREWARM_POLL_MS = 2000;
+
+/** Whether a process still runs (EPERM: it runs under another user). */
+export function processAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (error) { return error?.code === "EPERM"; }
+}
+
+// Blocks until isDone() or ms pass, polling every two seconds.
+const waitUntilDone = (isDone, ms) => retrySync(() => ({ acquired: isDone() }), { deadlineMs: ms, intervalMs: PREWARM_POLL_MS });
+
+const gateDeclared = (gate, id) => declaresAffectedTests(readJson(join(
+  qualitySourceRoot({ root: gate.root, change: id, loadRuntime: gate.loadRuntime }), QUALITY_CONFIG_FILE)));
+
+// Another live process runs the gate on this content (never this process itself).
+const runningElsewhere = (gate, marker, hash) => marker?.kind === FULL_GATE && marker.status === "running" &&
+  marker.hash === hash && marker.pid !== process.pid && gate.isAlive(marker.pid);
+
+function fullGate(gate, id) {
+  if (!gateDeclared(gate, id)) return { status: "skipped" };
+  gate.waitUntil(() => !runningElsewhere(gate, readJson(gate.markerPath(id)), gate.contentHash(id)), gate.waitMs);
+  return rememberedRun(id, { contentHash: gate.contentHash, markerPath: gate.markerPath, kind: FULL_GATE, unrun: fullSuiteUnrun },
+    () => ({ summaries: [gate.run({ change: id, capability: "test", full: true, reportOnly: true })] }));
+}
+
+// Why the gate need not start now, or null when it should.
+function prewarmSkip(gate, id, hash, marker) {
+  if (gate.env.FOUNDATION_LAND_GATE_PREWARM === "0") return { status: "disabled" };
+  if (!gate.spawnGate) return { status: "unavailable" };
+  if (!gateDeclared(gate, id)) return { status: "skipped" };
+  if (marker?.kind === FULL_GATE && marker.hash === hash && marker.status === "pass") return { status: "current" };
+  if (runningElsewhere(gate, marker, hash)) return { status: "running", pid: marker.pid };
+  return null;
+}
+
+// Starts the gate in the background once per content. Never throws: a failure
+// only means Land runs the gate itself.
+function prewarmGate(gate, id) {
+  try {
+    const hash = gate.contentHash(id);
+    const marker = readJson(gate.markerPath(id));
+    const skip = prewarmSkip(gate, id, hash, marker);
+    if (skip) return skip;
+    mkdirSync(dirname(gate.markerPath(id)), { recursive: true });
+    const pid = gate.spawnGate(id, join(dirname(gate.markerPath(id)), "land-gate-prewarm.log"));
+    if (!pid) return { status: "unavailable" };
+    writeFileSync(gate.markerPath(id), `${JSON.stringify({ hash, kind: FULL_GATE, status: "running", pid,
+      at: new Date(gate.now()).toISOString() }, null, 2)}\n`);
+    return { status: "started", pid };
+  } catch (error) { return { status: "unavailable", reason: error.message }; }
+}
+
 /** @param {{ root: string, loadRuntime: (id: string) => any, contentHash: (id: string) => string,
- *   run: (options: any) => any, markerPath: (id: string) => string }} deps */
-function createLandFullGate({ root, loadRuntime, contentHash, run, markerPath }) {
-  return function landFullGate(id) {
-    const config = readJson(join(qualitySourceRoot({ root, change: id, loadRuntime }), QUALITY_CONFIG_FILE));
-    if (!declaresAffectedTests(config)) return { status: "skipped" };
-    return rememberedRun(id, { contentHash, markerPath, kind: "full-test-gate", unrun: fullSuiteUnrun }, () =>
-      ({ summaries: [run({ change: id, capability: "test", full: true, reportOnly: true })] }));
+ *   run: (options: any) => any, markerPath: (id: string) => string, spawnGate?: ((id: string, log: string) => number | null) | null,
+ *   isAlive?: (pid: number) => boolean, waitUntil?: (isDone: () => boolean, ms: number) => void, now?: () => number,
+ *   waitMs?: number, env?: Record<string, string | undefined> }} deps */
+export function createLandFullGate(deps) {
+  const gate = { spawnGate: null, isAlive: processAlive, waitUntil: waitUntilDone, now: Date.now,
+    waitMs: PREWARM_WAIT_MS, env: process.env, ...deps };
+  return Object.assign((/** @type {string} */ id) => fullGate(gate, id),
+    { prewarm: (/** @type {string} */ id) => prewarmGate(gate, id) });
+}
+
+/** Spawns `node <foundation> land-gate <id>` detached, output to log; its pid or null. */
+export function detachedGateSpawner(foundation, cwd) {
+  return (id, log) => {
+    const out = openSync(log, "a");
+    try {
+      const child = spawn(process.execPath, [foundation, "land-gate", id], { cwd, detached: true,
+        stdio: ["ignore", out, out], env: { ...process.env, FOUNDATION_LAND_GATE_PREWARM: "0" } });
+      // A failed start is reported asynchronously; Land then runs the gate itself.
+      child.on("error", (error) => writeFileSync(log, `land gate did not start: ${error.message}\n`, { flag: "a" }));
+      child.unref();
+      return child.pid || null;
+    } finally { closeSync(out); }
+  };
+}
+
+// `land gate <id>`: runs the gate (or reuses its pass) and prints the result.
+export function landGateCommand(landFullGate, { output = console.log, fail = (message) => { throw new Error(message); } } = {}) {
+  return (id) => {
+    if (!id) return fail("land gate requires a change id");
+    const result = landFullGate(id);
+    output(`LAND GATE ${id}: ${result.status}${result.failures?.length ? ` — ${result.failures.join(" | ")}` : ""}`);
+    if (result.status === "fail") process.exitCode = 1;
   };
 }
 
@@ -116,12 +202,13 @@ function fullSuiteUnrun(summaries) {
 
 // Both gates advance runs, each with its own per-change marker under logs.
 /** @param {{ root: string, loadRuntime: (id: string) => any, contentHash: (id: string) => string,
- *   run: (options: any) => any, logs: string }} deps */
-export function createQualityGates({ root, loadRuntime, contentHash, run, logs }) {
+ *   run: (options: any) => any, logs: string, spawnGate?: ((id: string, log: string) => number | null) | null }} deps */
+export function createQualityGates({ root, loadRuntime, contentHash, run, logs,
+  spawnGate = detachedGateSpawner(fileURLToPath(new URL("../../foundation.mjs", import.meta.url)), root) }) {
   return {
     qualityPreflight: createQualityPreflight({ root, loadRuntime, contentHash, run,
       markerPath: (id) => join(logs, id, "quality-preflight.json") }),
-    landFullGate: createLandFullGate({ root, loadRuntime, contentHash, run,
+    landFullGate: createLandFullGate({ root, loadRuntime, contentHash, run, spawnGate,
       markerPath: (id) => join(logs, id, "land-full-gate.json") })
   };
 }
@@ -133,10 +220,15 @@ function rememberedRun(id, { contentHash, markerPath, kind, unrun = (/** @type {
   const hash = contentHash(id);
   const marker = readJson(markerPath(id));
   if (marker?.hash === hash && marker.status === "pass" && marker.kind === kind) return { status: "reused" };
+  const startedAt = new Date().toISOString();
   const { summaries, extra = {} } = execute();
   const failures = [...preflightFailures(summaries), ...unrun(summaries)];
   const status = failures.length ? "fail" : "pass";
   mkdirSync(dirname(markerPath(id)), { recursive: true });
+  // A slow run of older content never replaces a newer content's marker.
+  const latest = readJson(markerPath(id));
+  if (latest?.hash && latest.hash !== hash && String(latest.at || "") > startedAt)
+    return failures.length ? { status, failures } : { status };
   writeFileSync(markerPath(id), `${JSON.stringify({ hash, kind, status, ...extra, failures,
     durationsMs: laneDurations(summaries), at: new Date().toISOString() }, null, 2)}\n`);
   return failures.length ? { status, failures } : { status };

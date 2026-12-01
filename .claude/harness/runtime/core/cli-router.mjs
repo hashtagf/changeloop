@@ -61,7 +61,7 @@ export async function routeRuntimeCommand(command, values, api) {
     advanceLand,
     recoverLand,
     showLandPlan,
-    resumeLand,
+    resumeLand, runLandGate,
     showDeliveryAdvance,
     createAttestationChallenge,
     showSandboxInspection,
@@ -687,9 +687,8 @@ export async function routeRuntimeCommand(command, values, api) {
     "land-plan": async () => {
       showLandPlan(values[0]);
     },
-    "land-resume": async () => {
-      resumeLand(values[0]);
-    },
+    "land-resume": async () => resumeLand(values[0]),
+    "land-gate": async () => runLandGate(values[0]),
     "delivery-advance": async () => {
       const { flags, rest } = parseStrictCommandFlags(values, "deliver advance");
       if (Object.keys(flags).length || rest.length !== 1)
