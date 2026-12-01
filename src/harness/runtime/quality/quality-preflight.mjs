@@ -52,10 +52,13 @@ export function preflightFailures(summaries) {
   return summaries.flatMap((summary) => (summary?.lanes || [])
     .filter((lane) => lane.status === "fail")
     .map((lane) => {
+      const failedFunctions = (lane.evaluation?.changedFunctions || []).filter((fn) => fn.status === "fail");
       const details = lane.evaluation?.regressions?.length
         ? lane.evaluation.regressions.slice(0, 5)
           .map((row) => `${row.path || "?"}${row.rule ? ` ${row.rule}` : ""}${row.value !== undefined ? ` (${row.value})` : ""}`)
-        : lane.capability === "test" ? failedSuites(lane) : [];
+        : failedFunctions.length
+          ? failedFunctions.slice(0, 5).map((fn) => `${fn.path}:${fn.line ?? "?"} ${fn.id} (${fn.reasons[0]})`)
+          : lane.capability === "test" ? failedSuites(lane) : [];
       return `${lane.repository}/${lane.capability}: ${lane.reason || "failed"}` +
         (details.length ? ` — ${details.join("; ")}` : "");
     }));

@@ -46,6 +46,10 @@ CRAP = complexity² × (1 − coverage/100)³ + complexity
 
 Change Loop คำนวณคะแนนใหม่เอง ไม่เชื่อค่าที่ provider ส่งมาโดยตรง ค่าเริ่มต้นกำหนด coverage ของ changed unit code ที่ 80%, integration 70% และ critical journey 50% Function ใหม่ fail เมื่อ CRAP ตั้งแต่ 30 ขึ้นไป Function เดิม fail เมื่อแย่กว่า compatible baseline และ changed complexity เกิน 30 จะ fail เช่นกัน
 
+ระหว่าง Change เกณฑ์ coverage และ complexity ใช้กับฟังก์ชันที่ Change แก้บรรทัดจริงและฟังก์ชันใหม่เท่านั้น ฟังก์ชันเดิมในไฟล์ที่แก้แต่ไม่ได้แตะ ซึ่งต่ำกว่าเกณฑ์อยู่แล้วและไม่แย่ลง จะแสดงใน `cloop quality debt` แทนที่จะทำให้ Change ตก agent จึงไม่ต้องไปเขียนเทสต์ให้โค้ดเก่าที่ไม่ได้แตะ ส่วนฟังก์ชันที่แย่ลงยังตกแม้ไม่ได้แตะ (เช่น เทสต์ถูกลบ) ถ้าใช้ `--full`, sandbox แบบ copy หรืออ่าน diff ไม่ได้ จะตรวจทุกฟังก์ชันของไฟล์ที่แก้
+
+ถือว่าแย่ลงเมื่อคะแนนเพิ่มเกิน `max(1 คะแนน, 10% ของ baseline)` หรือเพิ่มจนข้าม `policy.crap.warning` (20) การแกว่งเล็กน้อยอย่าง 1 → 1.02 จึงไม่ตก ปรับได้ที่ `policy.crap.regressionTolerance` (`{ "points": 1, "percent": 10 }`) ฟังก์ชันที่ชื่อมีเลขบรรทัด (`anonymous@83`) หรือชื่อซ้ำในไฟล์ (`map()`) จะจับคู่กับ baseline ตามลำดับในไฟล์ การย้ายโค้ดจึงไม่ทำให้ตกผิด และเมื่อ CRAP lane ตก ข้อความจะระบุชื่อฟังก์ชัน บรรทัด และเหตุผล
+
 **Automated mutation** ตรวจว่า test ปกติแยกแยะการเปลี่ยน code เล็ก ๆ ได้หรือไม่ เฉพาะ killed mutant ที่นับว่าผ่าน ส่วน survived, no-coverage, timeout, compile error, runtime error และ unavailable ไม่นับเป็น kill ระบบไม่สมมติว่า skipped mutant คือ equivalent การ suppress equivalent ต้องมีเหตุผลชัดเจนหรือ exception แคบที่ได้รับอนุมัติ
 
 **Semantic mutation** ใช้ fault ที่ตรง domain เช่น ลบ tenant filter, ข้าม transaction, ไม่จัดการ returned error หรือทำ keyboard focus พัง โดยมี kill-rate threshold แยกจาก automated mutation รวม

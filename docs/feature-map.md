@@ -370,7 +370,7 @@ Optional CRAP, mutation, lint, type-check, file-size, and module-boundary checks
 | CLI commands | `quality discover`, `quality init`, `quality doctor`, `quality run`, `quality report`, `quality baseline`, `quality debt` |
 | User states | — |
 | Runtime groups | `quality` |
-| Code | `src/harness/runtime/quality/quality-runtime.mjs`, `src/harness/runtime/quality/findings-ratchet.mjs`, `src/harness/runtime/quality/module-boundary-proposal.mjs`, `src/harness/runtime/quality/onboarding-candidates.mjs`, `src/harness/runtime/quality/verify-readiness.mjs` |
+| Code | `src/harness/runtime/quality/quality-runtime.mjs`, `src/harness/runtime/quality/findings-ratchet.mjs`, `src/harness/runtime/quality/quality-evaluator.mjs`, `src/harness/runtime/quality/changed-lines.mjs`, `src/harness/runtime/quality/module-boundary-proposal.mjs`, `src/harness/runtime/quality/onboarding-candidates.mjs`, `src/harness/runtime/quality/verify-readiness.mjs` |
 | Tests | `src/harness/tests/quality-runtime.test.mjs`, `src/harness/tests/quality-adapters.test.mjs`, `src/harness/tests/findings-ratchet.test.mjs` |
 | Docs | `src/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
 

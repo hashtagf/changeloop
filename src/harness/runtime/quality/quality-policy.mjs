@@ -89,6 +89,13 @@ export function validateConsumerQualityPolicy(policy) {
     failAt("complexity.maximumChanged must be >= 1");
   if (!Number.isFinite(policy.crap?.maximumNew) || policy.crap.maximumNew < 1)
     failAt("crap.maximumNew must be >= 1");
+  // Optional; the evaluator defaults to { points: 1, percent: 10 }.
+  const tolerance = policy.crap.regressionTolerance;
+  if (tolerance !== undefined && (!object(tolerance) ||
+      Object.keys(tolerance).some((key) => !["points", "percent"].includes(key)) ||
+      [tolerance.points, tolerance.percent].some((value) => value !== undefined &&
+        (!Number.isFinite(value) || value < 0))))
+    failAt("crap.regressionTolerance takes non-negative points and percent");
   if (policy.findings !== undefined && (!object(policy.findings) ||
       (policy.findings.fileSizeCeiling !== undefined &&
         (!Number.isInteger(policy.findings.fileSizeCeiling) || policy.findings.fileSizeCeiling < 1))))

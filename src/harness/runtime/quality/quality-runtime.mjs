@@ -22,6 +22,8 @@ import { createBaselineWriter } from "./quality-baseline.mjs";
 import { untouchedPathIssues } from "./declared-paths.mjs";
 import { flakyHistoryEntries, laneHistory, settleNondeterministic } from "./flaky-lanes.mjs";
 import { laneInputDigest, laneStatus, reusedLane } from "./lane-reuse.mjs";
+import { changedLineRanges } from "./changed-lines.mjs";
+import { repositoryBaseHead } from "../core/repository-binding.mjs";
 import { preflightFailures } from "./quality-preflight.mjs";
 import {
   FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
@@ -253,6 +255,7 @@ export function createQualityRuntime({
       targetPath: repository.path,
       relativePath: repository.relativePath || relative(root, repository.path) || ".",
       head: gitHead(workspacePath),
+      baseHead: state ? repositoryBaseHead(repository, state) : null,
       workspaceDigest: configDigest(workspaceManifest
         ? workspaceManifest(workspacePath, change || "consumer-quality", false)
         : { path: workspacePath, head: gitHead(workspacePath) }),
@@ -458,9 +461,13 @@ export function createQualityRuntime({
     writeJson(providerResultPath(root, repository.id, file), lane.result);
     const basePath = baselinePath(source, repository.id, file);
     const baseline = existsSync(basePath) ? readJsonFile(basePath) : null;
+    // Inside a change, only the functions whose lines the change edited must
+    // meet the floors; --full (or unresolvable lines) holds whole files.
     if (capability === "crap") lane.evaluation = evaluateCrapRatchet({
       current: lane.result, baseline, changedPaths: full
         ? new Set(lane.result.functions.map((fn) => fn.path)) : configuredChanged,
+      changedLines: full || !repository.isSandbox ? null : changedLineRanges({
+        git, cwd: repository.path, baseHead: repository.baseHead, paths: configuredChanged }),
       policy: config.policy, exceptions: config.exceptions
     });
     if (capability === "automated-mutation") {
@@ -618,10 +625,13 @@ export function createQualityRuntime({
     const summary = readJson(summaryPath);
     const changedFindings = summary.lanes.flatMap((lane) => {
       const functions = lane.evaluation?.changedFunctions || [];
-      return functions.filter((fn) => fn.status === "fail").map((fn) => ({
+      // An untouched function below a floor in an edited file is debt the
+      // change may pay down, not a stop.
+      return functions.filter((fn) => fn.status === "fail" || fn.status === "debt").map((fn) => ({
         id: `${lane.repository}:changed:${fn.path}:${fn.id}`,
         repository: lane.repository, capability: lane.capability,
-        target: `${fn.path}:${fn.id}`, reasons: fn.reasons, blocksCurrentChange: true
+        target: `${fn.path}:${fn.id}`, reasons: fn.status === "fail" ? fn.reasons : fn.debt,
+        blocksCurrentChange: fn.status === "fail"
       }));
     });
     const inventoryFindings = summary.lanes.flatMap((lane) => {

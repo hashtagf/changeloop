@@ -9,6 +9,22 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- The CRAP ratchet holds only the functions a change edited (lines from
+  `git diff -U0` against the sandbox base) and new functions to the coverage
+  and complexity floors. An untouched function of an edited file that is below
+  a floor and did not regress is reported as `debt` by `quality debt`
+  instead of failing Prove; a regressed function still fails. `--full`, a
+  copy sandbox, or an unreadable diff keeps whole-file checking. In replays of
+  real failed lanes, failing functions fell from 141 to 14 (spiffmeter).
+- A CRAP regression is a rise above `max(1 point, 10%)` or across
+  `policy.crap.warning`, instead of any rise above 0.01; configurable as
+  `policy.crap.regressionTolerance`.
+- Functions whose id carries a line (`anonymous@83`) or repeats in a file
+  (`map()`) pair with their baseline by order in the file, else nearest line.
+- A failing CRAP lane names each failing function, its line, and the reason.
+
 ## [3.7.13] - 2026-12-01
 
 ### Changed

@@ -355,6 +355,8 @@
       "paths": [
         "src/harness/runtime/quality/quality-runtime.mjs",
         "src/harness/runtime/quality/findings-ratchet.mjs",
+        "src/harness/runtime/quality/quality-evaluator.mjs",
+        "src/harness/runtime/quality/changed-lines.mjs",
         "src/harness/runtime/quality/module-boundary-proposal.mjs",
         "src/harness/runtime/quality/onboarding-candidates.mjs",
         "src/harness/runtime/quality/verify-readiness.mjs",

@@ -148,8 +148,17 @@ with incompatible identity fail rather than being silently reused.
 
 CRAP uses `complexity² × (1 − coverage/100)³ + complexity`. Change Loop owns the
 calculation. Missing coverage must be `unmapped`; providers cannot supply a fake
-score. New CRAP at or above 30, changed complexity above 30, coverage below its
-class floor, and baseline regression fail.
+score. New CRAP at or above 30 and baseline regression fail. Inside a change,
+the coverage floor of its class and the complexity ceiling of 30 hold the
+functions whose lines the change edited (`git diff -U0` against the sandbox
+base) and new functions; an untouched function of an edited file below a floor
+that did not regress is reported as `debt` (`cloop quality debt`) and does not
+fail. `--full`, a copy sandbox, or an unreadable diff holds every function of
+an edited file. A regression is a rise above
+`max(policy.crap.regressionTolerance.points, percent of the baseline)`
+(default 1 point, 10%) or any rise across `policy.crap.warning`. A function
+whose id carries its line (`anonymous@83`) or repeats in a file (`map()`) is
+paired with its baseline by order in the file, else by nearest line.
 
 Mutation scoring counts only killed mutants as kills. Skipped, timeout, compile
 error, runtime error, no coverage, and unavailable remain non-kills. Equivalent

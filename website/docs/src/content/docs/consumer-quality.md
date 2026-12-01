@@ -50,6 +50,10 @@ CRAP = complexity² × (1 − coverage/100)³ + complexity
 
 Change Loop recomputes the score rather than trusting a provider-supplied value. By default, changed unit code needs 80% coverage, changed integration code 70%, and a critical journey 50%. A new function fails at CRAP 30 or above; an existing function fails when it regresses from a compatible baseline. Changed complexity above 30 also fails.
 
+Inside a Change, the coverage floor and the complexity ceiling apply to the functions whose lines the Change edited and to new functions. An untouched function in an edited file that is already below a floor, and did not get worse, is listed by `cloop quality debt` instead of failing the Change, so an agent is not sent to write tests for legacy code it never touched. A function that got worse still fails even when untouched (for example, after a test was deleted). `--full`, a copy sandbox, or a diff that cannot be read checks every function of an edited file.
+
+A regression is a rise of more than `max(1 point, 10% of the baseline)`, or any rise that crosses `policy.crap.warning` (20). Small coverage noise such as 1 → 1.02 does not fail. Set `policy.crap.regressionTolerance` (`{ "points": 1, "percent": 10 }`) to tune it. Functions named by their line (`anonymous@83`) or repeated in a file (`map()`) are matched to the baseline by order in the file, so moving code does not create false regressions. A failing CRAP lane names each function, its line, and the reason.
+
 **Automated mutation** checks whether ordinary tests distinguish small code changes. Killed mutants count; survived, no-coverage, timeout, compile error, runtime error, and unavailable results do not. A skipped mutant is not assumed equivalent. Equivalent suppression needs an explicit reason or a narrow approved exception.
 
 **Semantic mutation** targets domain faults—removing a tenant filter, skipping a transaction, ignoring a returned error, or breaking keyboard focus. Its kill-rate threshold is independent of aggregate automated mutation.

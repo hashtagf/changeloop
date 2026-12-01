@@ -51,7 +51,7 @@ override อยู่ใน [`execution.yaml`](/docs/th/evidence/adapters/) แ�
 | `discovery` | พบเทสตามที่คาด และจำนวนที่เจอถึงเกณฑ์ขั้นต่ำ |
 | `browser` | พฤติกรรมที่เรนเดอร์ในเบราว์เซอร์จริง พร้อม input capability ที่ต้องการ |
 | `mutation` | ความผิดพลาดเชิงพฤติกรรมที่จงใจใส่เข้าไปถูกชุดหลักฐานจับได้ |
-| `changed-quality` | ฟังก์ชันที่เปลี่ยนผ่านนโยบาย complexity, coverage และ CRAP score โดยไม่แย่ลงกว่า baseline |
+| `changed-quality` | ฟังก์ชันที่แก้และฟังก์ชันใหม่ผ่านนโยบาย complexity, coverage และ CRAP score และไม่มีฟังก์ชันในไฟล์ที่แก้แย่ลงกว่า baseline เกินค่าที่ยอมให้คลาด |
 | `state-identity` | state ก่อน ระหว่าง หรือหลัง เป็นของ actor และ revision ที่ตั้งใจ |
 | `integration` | หลายคอมโพเนนต์หรือขอบเขตภายนอกทำงานร่วมกันได้ |
 | `compatibility` | สัญญาสาธารณะหรือที่ persist ไว้ยังเข้ากันได้ข้ามเวอร์ชันที่รองรับ |
