@@ -79,7 +79,29 @@ test("outcomes carries the proposals computed from archived changes' operations"
     changeWorkTypes: () => ["feature"], reviewAttemptRecords: () => []
   }).outcomesValue();
   assert.equal(value.changes[0].ttvoShares.prove, 0.6);
+  assert.equal(value.changes[0].ttvoShares["user-wait"], null, "no ingested transcript: user wait is unmeasured, not 0");
   assert.equal(value.changes[0].buildParallelism, null, "no scheduler events");
   assert.equal(value.proposals.proposals[0].area, "verification");
   assert.match(outcomesText(value), /Proposals:\n- verification \(6 changes\)/);
+});
+
+// Outcomes reported user-wait 0 for every change because it never read the
+// ingested host transcript; a person's wait after the agent's turn now counts.
+test("outcomes counts user wait from the ingested host transcript", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "user-wait-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const dir of ["runtime", "evidence", "logs/c0"]) mkdirSync(join(root, dir), { recursive: true });
+  writeFileSync(join(root, "runtime", "c0.json"), JSON.stringify({ id: "c0", status: "archived", impact: "low",
+    createdAt: "2026-11-30T00:00:00.000Z", archivedAt: "2026-11-30T00:10:00.000Z" }));
+  writeFileSync(join(root, "logs", "c0", "operations.jsonl"), `${JSON.stringify({ operation: "advance", phase: "meta",
+    startedAt: "2026-11-30T00:00:00.000Z", finishedAt: "2026-11-30T00:01:00.000Z" })}\n`);
+  writeFileSync(join(root, "logs", "c0", "events.jsonl"), `${JSON.stringify({ agentId: "orchestrator",
+    sessionId: "s", timestamp: "2026-11-30T00:02:00.000Z" })}\n`);
+  writeFileSync(join(root, "logs", "c0", "user-transitions.jsonl"), `${JSON.stringify({ kind: "human-message",
+    sessionId: "s", timestamp: "2026-11-30T00:07:00.000Z" })}\n`);
+  const value = createOutcomesRuntime({
+    runtimeDir: join(root, "runtime"), evidenceDir: join(root, "evidence"), logsDir: join(root, "logs"),
+    changeWorkTypes: () => ["feature"], reviewAttemptRecords: () => []
+  }).outcomesValue();
+  assert.equal(value.changes[0].ttvoShares["user-wait"], 0.5, "five of ten minutes waited on the person");
 });

@@ -38,6 +38,11 @@ for _host_var in $(env | sed -n 's/^\(FOUNDATION_[A-Z0-9_]*\)=.*/\1/p'); do
 done
 # PI_SESSION_FILE names the live Pi session, which telemetry sync would import.
 unset CLAUDE_FOUNDATION_PROJECT CLAUDE_PROJECT_DIR PI_SESSION_FILE _host_var
+# Read-only `git status` in the suites (the residue check, fixture snapshots)
+# otherwise takes the checkout's index.lock to refresh it, and a commit made
+# while the gate runs failed with "index.lock: File exists".
+GIT_OPTIONAL_LOCKS=0
+export GIT_OPTIONAL_LOCKS
 
 # Selection has two deterministic tiers. No flag runs the fast local gate:
 # every row except SLOW, exclusive, and RELEASE_ONLY rows (`--quick` is the

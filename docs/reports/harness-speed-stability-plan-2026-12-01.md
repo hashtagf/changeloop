@@ -60,7 +60,16 @@
 | P0.5 สาเหตุ Prove หลายรอบ | ทำแล้ว: ตัวเลข § 2.8 เดิมนับ preflight ราย lane เป็นรอบ (p90 9 → จริง 4, ≥6 รอบ 22 → 2 change); สาเหตุหลักที่เหลือคือ suite เฉพาะ (permission allowlist, repository onboarding, standalone contracts), scope และ lint ratchet | `scripts/quality/harness-time.mjs` นับเฉพาะรอบ ≥ 30 วินาที |
 | P3.5 state ค้าง | ทำแล้ว (ผู้ใช้เลือกปิด): abandon `phase-guard-invalid-mode-advisory` แบบ `--applied keep` และย้ายการ์ด 5 ใบที่ source หายเข้าถังขยะ (กู้คืนได้) | task board |
 | P2.2 suite-durations | ทำแล้ว (ผู้ใช้เลือกอัปเดตตอนเตรียม release): ขั้นตอนใน `RELEASING.md` ทั้งสองเส้นทาง และ refresh ตารางจาก CI run `46564128985` (`736d4286`) | `RELEASING.md`, `.claude/tests/suite-durations.tsv` |
-| งานที่เหลือ (ทำตรงตาม § 7.1) | ยังไม่เริ่ม: P0.2, P0.3, P1.5, P1.7, P1.8, P3.1–P3.4 | — |
+| ย้ายซอร์ส `.claude/` → `src/` | ทำแล้ว (`7148fe89`): ที่ติดตั้งยังเป็น `.claude/`; repo นี้ไม่ใช่โปรเจกต์ Change Loop แล้ว | — |
+| P1.7 / P1.12 advance ซ้ำตอน proof กำลังรัน | ทำแล้ว: advance รอ owner ที่ยังมีชีวิต (สูงสุด 30 นาที) แล้วอ่านผลต่อ แทนการตอบ `WORKING` ให้ agent poll | `advance-runtime.mjs`, `process-lock.mjs` |
+| P0.2 user-wait | ทำแล้ว: `outcomes` ไม่เคยอ่าน transcript ที่ import (ต้นเหตุ 0 ทุก change); ตอนนี้ใช้ `human-wait.mjs` ร่วมกับ `metrics` และเป็น `null` เมื่อไม่มี transcript; session เก่าไม่มี transcript เพราะ agent สั่ง `env -u PI_SESSION_FILE` | `outcomes-runtime.mjs`, `human-wait.mjs` |
+| P0.3 เวลาราย provider | มีอยู่แล้ว: `metrics` มี `providers` และ `ttvo.slowestProviders`; เวลาราย lane อยู่ใน quality summary | — |
+| P1.8 REPAIR รวมรอบเดียว | มีอยู่แล้ว: provider ที่ไม่พึ่งกันรันครบทุกตัว และ AI review รันขนานกับ provider; สาเหตุที่วนหลายรอบคือ R4 (แก้แล้วใน P1.10) | — |
+| P0.4 ส่วนที่เหลือ | ตรวจแล้ว: `build/exec` ล้ม 74 จาก 75 ครั้งเพราะ verify ของ task ยังไม่ผ่าน (exit 1) ซึ่งเป็นปกติตอนแก้งาน; หางเวลาของ edit/write เป็นการนับเวลาของ tool อื่นในข้อความเดียวกัน | — |
+| P1.5 Land approval | มีอยู่แล้ว: การปฏิเสธหลัง "land ได้เลย" เกิด 2026-11-15 ก่อน `5715d3c9` (natural Land consent); ที่เหลือเป็นคำที่ไม่ใช่การอนุมัติ Land ("ทำเลย") ตามสัญญา | — |
+| P3.1 / P3.4 | ไม่เกิดแล้ว: guard เห็น phase `unknown` ครั้งสุดท้าย 2026-11-16, ชื่อ tool ผิดครั้งสุดท้าย 2026-11-12 | — |
+| P3.3 git `index.lock` | ทำแล้ว: ทุกครั้งเป็น `git commit` ชนกับ `git status` ของ suite ที่รันอยู่; `run-all.sh` ตั้ง `GIT_OPTIONAL_LOCKS=0` | `src/tests/run-all.sh` |
+| ยังเหลือ | P2.3, P2.4, P3.2 (shell route `cd … && git`, พบประปราย), P3.6, Phase 4, Phase 5, วัด TTVO ก่อน/หลังจาก change จริง | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
 

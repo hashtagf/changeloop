@@ -3,6 +3,7 @@ import { executionProviders, firstProofFields, providerComparison, providerCompa
 import { join } from "node:path";
 import { measuredNumber } from "../core/measured-number.mjs";
 import { passingProofAt, ttvoBreakdown } from "./ttvo-breakdown.mjs";
+import { humanWaitSpansOf } from "./human-wait.mjs";
 import { buildParallelism, improvementProposals } from "./improvement-proposals.mjs";
 import { changeTier, tierOutcomes } from "../core/model-tiers.mjs";
 
@@ -184,22 +185,31 @@ function timingFields(state, receiptsDir, id, logsDir = null) {
     leadTimeHours: leadTimeHours(state),
     timeToProvenMs: elapsedMs(state.createdAt, passingProofAt(receiptsDir, id)),
     timeToArchivedMs: elapsedMs(state.createdAt, state.archivedAt),
-    ...operationFields(state, logsDir ? jsonLines(join(logsDir, id, "operations.jsonl")) : null)
+    ...operationFields(state, logsDir ? jsonLines(join(logsDir, id, "operations.jsonl")) : null,
+      logsDir ? { events: jsonLines(join(logsDir, id, "events.jsonl")),
+        transitions: jsonLines(join(logsDir, id, "user-transitions.jsonl")) } : null)
   };
 }
 
-function operationFields(state, operations) {
-  return { ttvoShares: operations ? ttvoShares(state, operations) : null,
+function operationFields(state, operations, host = null) {
+  return { ttvoShares: operations ? ttvoShares(state, operations, host) : null,
     buildParallelism: operations ? buildParallelism(operations) : null };
 }
 
 // Each TTVO category's share of the change's window, or null without operations.
-function ttvoShares(state, operations) {
+// User wait comes from authority answers and an ingested host transcript; with
+// no transcript a person's wait cannot be told from the agent's, so user-wait
+// is null (unmeasured) rather than 0 and that time stays in between-commands.
+function ttvoShares(state, operations, host = null) {
+  const events = host?.events || [];
+  const transitions = host?.transitions || [];
   const ttvo = ttvoBreakdown({ operations: operations || [], createdAt: state.createdAt || null,
-    archivedAt: state.archivedAt || null });
+    archivedAt: state.archivedAt || null, humanWaitSpans: humanWaitSpansOf(operations || [], events, transitions) });
   if (!ttvo.categories || !ttvo.windowMs) return null;
+  const transcript = transitions.some((row) => row?.kind === "human-message");
   return Object.fromEntries(Object.entries(ttvo.categories)
-    .map(([category, ms]) => [category, Number((ms / ttvo.windowMs).toFixed(4))]));
+    .map(([category, ms]) => [category, category === "user-wait" && !transcript && !ms
+      ? null : Number((ms / ttvo.windowMs).toFixed(4))]));
 }
 
 // Hours from a change's creation to its archive; null when either is missing.

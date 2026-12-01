@@ -735,3 +735,37 @@ test("a building change without a proof cursor is not Land-ready", () => {
   assert.notEqual(value.legacyAction, "LAND_READY");
   assert.notEqual(value.action, "ASK_USER");
 });
+
+// A second advance used to return WORKING while another process proved the
+// change, and agents re-ran advance every few seconds until it finished.
+test("advance waits for a live proof owner, then reads its result instead of returning WORKING", async () => {
+  const owner = process.ppid;
+  const build = ({ waits, finishes }) => {
+    const state = { status: "building" };
+    let proofRuns = 0;
+    const runProof = async () => {
+      proofRuns += 1;
+      if (proofRuns === 1) return { status: "IN_PROGRESS", owner: { pid: owner }, next: [] };
+      state.status = "proven";
+      return { completed: true };
+    };
+    const waiting = waits ? { waitForProofOwner: (pid, ms) => { waits.push([pid, ms > 0]); return finishes; } } : {};
+    const runtime = createAdvanceRuntime(advanceRuntimeDeps({ ...waiting, runProof, stableHash,
+      loadRuntime: () => state, agentDispatchValue: () => ({ action: "build-complete" }),
+      relevantHash: () => "workspace-a", deliveredAiAttempts: () => [], readJson: () => ({}),
+      authorityStatusValue: () => ({ requests: [] }), proofAdvancePath: () => "/proof.json" }));
+    return { runtime, runs: () => proofRuns };
+  };
+  const waits = [];
+  const waited = build({ waits, finishes: true });
+  const value = await waited.runtime.advanceThrough("change-a", "proven");
+  assert.equal(value.action, "DONE");
+  assert.equal(value.reached, "proven");
+  assert.deepEqual(waits, [[owner, true]]);
+  assert.equal(waited.runs(), 2, "the owner's result is read on the next pass");
+
+  const timedOut = build({ waits: [], finishes: false });
+  assert.equal((await timedOut.runtime.advanceThrough("change-a", "proven")).legacyAction, "PROOF_IN_PROGRESS");
+  const unwired = build({});
+  assert.equal((await unwired.runtime.advanceThrough("change-a", "proven")).legacyAction, "PROOF_IN_PROGRESS");
+});

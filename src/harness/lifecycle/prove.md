@@ -90,6 +90,9 @@ dependencies are captured in the same action envelope with their original
 reason and exact recovery route. User decisions
 ([blocking policy](../../../WORKFLOW.md#blocking-policy)), external waits, resource waits,
 conflicts, and repeated no-progress preserve state.
+When another process is already proving the change, `advance` waits for it
+(up to 30 minutes) and continues from its result instead of returning
+`WORKING`, so the agent never polls.
 `proof readiness`, `proof advance`, `proof run`, and `proof collect` are
 internal primitives behind `advance`; `advance <change> --inspect` reads the
 next action. Direct authority commands remain integration surfaces.

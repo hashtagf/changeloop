@@ -16,7 +16,7 @@ import {
   noProgressOutput, resume, testAdequacyInstruction, withSignals
 } from "./advance-envelope.mjs";
 import {
-  coordinatorAction, doneReports, landOperationAction, proofOperationAction, proofRunOperation
+  coordinatorAction, doneReports, landOperationAction, proofOperationAction, proofOwnerFinished, proofRunOperation
 } from "./advance-actions.mjs";
 
 const THROUGH_ORDER = ["build", "proven", "archived"];
@@ -32,9 +32,8 @@ export function createAdvanceRuntime({
   // Harness-run operations. Without one, advance hands the agent the action
   // instead (inspection-only callers and focused tests).
   runProof = null, runLand = null, onProven = (/** @type {string} */ _id) => ({}), // early Land gate
-  recoverReviewBindings,
-  recoverWorkspace,
-  recoverArchive,
+  waitForProofOwner = null, proofWaitMs = 30 * 60 * 1000, // (pid, ms) => exited; null returns WORKING
+  recoverReviewBindings, recoverWorkspace, recoverArchive,
   recoverSandbox = null, recoverApply = null, saveRuntime, proofIsCurrent = null,
   settleSessionLeases, issueSessionLease, reverifyCompletedTasks,
   // Resolves a change's packet directory; enables `contextFiles` on EDIT/REPAIR.
@@ -630,6 +629,7 @@ export function createAdvanceRuntime({
         const boundaryResult = harnessOwned ? null : stage === "land"
           ? landOperationAction(id, operationResult)
           : proofOperationAction(id, operationResult);
+        if (proofOwnerFinished(boundaryResult, waitForProofOwner, proofWaitMs)) continue;
         // A reviewer the harness can run is consumed by the next pass.
         const reviewNext = boundaryResult?.automaticReview && runReview;
         if (boundaryResult && boundaryResult.legacyAction !== "LAND_IN_PROGRESS" && !reviewNext)

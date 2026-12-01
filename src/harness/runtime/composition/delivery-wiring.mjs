@@ -10,6 +10,7 @@ import { createAdvanceRuntime, hasValidLandGrant, prepareAdvanceBuild, runAdvanc
 import { createFeedbackRuntime } from "../observability/feedback-runtime.mjs";
 import { createLandUndo } from "../workflow/land/land-undo.mjs";
 import { createLessonsRuntime } from "../observability/lessons-runtime.mjs";
+import { waitForProcessExit } from "../core/process-lock.mjs";
 import { createOutcomesRuntime, runtimeStates } from "../observability/outcomes-runtime.mjs";
 import { createCheckReuse } from "../core/check-reuse.mjs";
 import { noticeSlowTaskCheck } from "../core/node-test-exit.mjs";
@@ -157,7 +158,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, onProven: landFullGate.prewarm, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
+    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({

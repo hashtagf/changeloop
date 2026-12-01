@@ -129,3 +129,13 @@ test("the hidden forms refuse missing arguments instead of guessing", () => {
   for (const args of [["--timeout-seconds"], ["--timeout-note"], ["--timeout-note", "dir"], ["--suite-failed"]])
     assert.equal(run(args).status, 2, args.join(" "));
 });
+
+// A commit made while the gate ran failed on the checkout's index.lock, taken
+// by the suites' read-only `git status` refreshes.
+test("suites run without optional git locks", (t) => {
+  const marks = work(t, {});
+  const runner = runnerWith(t, [`lock probe|sh -c 'printf %s "$GIT_OPTIONAL_LOCKS" > ${marks}/locks'`]);
+  const result = spawnSync("sh", [runner, "--full"], { encoding: "utf8", env: { ...process.env, GIT_OPTIONAL_LOCKS: "" } });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(join(marks, "locks"), "utf8"), "0");
+});

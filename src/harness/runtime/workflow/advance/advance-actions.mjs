@@ -138,6 +138,14 @@ function configuredReviewWait(id, request) {
   });
 }
 
+// Another process is proving the change: wait for it (bounded) so advance reads
+// its result, instead of returning WORKING and having the agent poll advance.
+export function proofOwnerFinished(action, waitForOwner, remainingMs) {
+  const pid = Number(action?.wait?.owner?.pid);
+  return action?.legacyAction === "PROOF_IN_PROGRESS" && Boolean(waitForOwner) &&
+    Number.isInteger(pid) && pid !== process.pid && waitForOwner(pid, Math.max(0, remainingMs));
+}
+
 export function proofOperationAction(id, result) {
   if (!result || typeof result !== "object") return null;
   if (result.action) return result;

@@ -5,6 +5,7 @@ import {
 } from "node:fs";
 import { dirname } from "node:path";
 import { bestEffort } from "./best-effort.mjs";
+import { retrySync } from "./timing.mjs";
 
 function safeReadJson(path) {
   try { return JSON.parse(readFileSync(path, "utf8")); }
@@ -15,6 +16,11 @@ export function isProcessAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try { process.kill(pid, 0); return true; }
   catch (error) { return error?.code === "EPERM"; }
+}
+
+/** Blocks until the process exits or ms pass, polling every two seconds; true once it exited. */
+export function waitForProcessExit(pid, ms) {
+  return retrySync(() => ({ acquired: !isProcessAlive(pid) }), { deadlineMs: ms, intervalMs: 2000 }).acquired;
 }
 
 // Acquire one process-owned filesystem lock without stealing from a live

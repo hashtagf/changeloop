@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { acquireProcessLock } from "../runtime/core/process-lock.mjs";
+import { acquireProcessLock, waitForProcessExit } from "../runtime/core/process-lock.mjs";
 
 const descriptor = (pid, token) =>
   `${JSON.stringify({ version: 1, pid, token, acquiredAt: new Date().toISOString() })}\n`;
@@ -38,4 +38,11 @@ test("recovery never removes a descriptor acquired after the dead holder was rea
   });
   assert.equal(lock.acquired, false);
   assert.equal(JSON.parse(readFileSync(path, "utf8")).token, "live");
+});
+
+test("waiting for a process returns at once for an exited one and false when time runs out", () => {
+  assert.equal(waitForProcessExit(2 ** 30, 60_000), true, "a pid that is not running has exited");
+  const started = Date.now();
+  assert.equal(waitForProcessExit(process.pid, 0), false, "a live process with no time left");
+  assert.ok(Date.now() - started < 1000);
 });
