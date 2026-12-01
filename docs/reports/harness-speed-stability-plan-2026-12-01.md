@@ -69,7 +69,9 @@
 | P1.5 Land approval | มีอยู่แล้ว: การปฏิเสธหลัง "land ได้เลย" เกิด 2026-11-15 ก่อน `5715d3c9` (natural Land consent); ที่เหลือเป็นคำที่ไม่ใช่การอนุมัติ Land ("ทำเลย") ตามสัญญา | — |
 | P3.1 / P3.4 | ไม่เกิดแล้ว: guard เห็น phase `unknown` ครั้งสุดท้าย 2026-11-16, ชื่อ tool ผิดครั้งสุดท้าย 2026-11-12 | — |
 | P3.3 git `index.lock` | ทำแล้ว: ทุกครั้งเป็น `git commit` ชนกับ `git status` ของ suite ที่รันอยู่; `run-all.sh` ตั้ง `GIT_OPTIONAL_LOCKS=0` | `src/tests/run-all.sh` |
-| ยังเหลือ | P2.3, P2.4, P3.2 (shell route `cd … && git`, พบประปราย), P3.6, Phase 4, Phase 5, วัด TTVO ก่อน/หลังจาก change จริง | — |
+| P3.2 shell route `cd … && git` | ทำแล้ว: Pi รันคำสั่งนี้โดยไม่ถามอนุมัติ คำแนะนำจึงเป็นแค่ noise; guard ข้ามเมื่อ `FOUNDATION_HOST=pi` (Claude Code ยังแนะนำเหมือนเดิม) | `src/hooks/shell-route-guard.mjs` |
+| P3.6 flaky | ตรวจแล้ว ไม่พบ: ไม่มี `.foundation/quality/flaky.jsonl`; CI ที่ล้ม 8 ครั้งใน 40 run ล่าสุดเป็นบั๊กจริง (coverage floor, `agent evals`, `lifecycle safety mutation`) ที่ commit ถัดไปแก้ ไม่มี commit ไหนผ่านหลังรันซ้ำเฉยๆ | — |
+| ยังเหลือ | P2.3, P2.4, Phase 4, Phase 5, วัด TTVO ก่อน/หลังจาก change จริง | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
 

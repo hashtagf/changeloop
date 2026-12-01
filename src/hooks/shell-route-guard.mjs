@@ -130,7 +130,9 @@ export function deniedRoute(text) {
 
 // Pure decision. `context`: cwd, change ({ id, repositories: [{ id, path,
 // targetPath }] } | null), ambiguousChanges (ids when no single change
-// applies), allowed(segmentText) -> bool, denied(segmentText) -> bool.
+// applies), allowed(segmentText) -> bool, denied(segmentText) -> bool, and
+// host ("pi" runs shell commands without an approval prompt, so `cd … && git`
+// costs nothing there and is not routed).
 export function shellRoute(command, context) {
   const segments = topLevelSegments(command);
   if (!segments?.length) return null;
@@ -144,6 +146,7 @@ export function shellRoute(command, context) {
     const directory = resolve(context.cwd, first[1]);
     const rest = segments.slice(1);
     if (/^git(?:\s|$)/.test(rest[0].text)) {
+      if (context.host === "pi") return null;
       // The git command keeps its own pipeline (`| head`); later commands
       // become separate calls.
       let last = 0;
@@ -213,6 +216,7 @@ export function projectContext(event, projectRoot) {
     (building.length === 1 ? building[0] : null);
   return {
     cwd, change, ambiguousChanges: change ? [] : building.map((row) => row.id),
+    host: process.env.FOUNDATION_HOST || null,
     allowed: (text) => allowRules.some((rule) => bashRuleAllows(rule, text)),
     denied: (text) => denyRules.some((rule) => bashRuleAllows(rule, text))
   };

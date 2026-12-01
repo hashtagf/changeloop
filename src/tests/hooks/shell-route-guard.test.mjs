@@ -50,6 +50,8 @@ test("cd chained into git routes to git -C with the directory", () => {
   assert.equal(spaced, null, "an escaped directory is not guessed");
   // Without an active change the shape is still refused by the host.
   assert.equal(shellRoute(`cd ${sdk} && git log -1`, context({ change: null })).shape, "cd-git");
+  // Pi runs it without an approval prompt, so the route would only be noise.
+  assert.equal(shellRoute(`cd ${sdk} && git status`, context({ host: "pi" })), null);
 });
 
 test("a direct test run during Build routes through exec with the change and repository", () => {

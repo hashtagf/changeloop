@@ -41,7 +41,8 @@ the active transcript's prompt starts with `/dev`.
   a direct test run while a change is in Build → `cloop exec
   <change> [--repo <id>] -- <command>`. A matching Bash allow rule,
   `bypassPermissions`, or a command it cannot parse lets the call through.
-  `off` disables it.
+  Under Pi (`FOUNDATION_HOST=pi`), which runs `cd … && git` without a prompt,
+  that route is skipped. `off` disables it.
 - **Feed back after the tool ran**: exit 2 with diagnostics on stderr. The
   host must surface stderr to the model. Used by `lint.sh`.
 - Exit 0 with no output means allow. Hooks fail open when a toolchain is
