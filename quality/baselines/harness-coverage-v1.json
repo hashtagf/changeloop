@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "shipped runtime and hooks under the harness unit suites (src/harness/tests)",
-  "lines": 92.41,
+  "lines": 92.74,
   "branches": 85.66,
   "functions": 90.28
 }

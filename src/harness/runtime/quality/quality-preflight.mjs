@@ -61,14 +61,6 @@ export function preflightFailures(summaries) {
     }));
 }
 
-// An affected run that selected no test proved nothing: the selector saw no
-// changed file it maps (`0 suites`, `no tests ran`, `no changed files`).
-const NOTHING_RAN = /\b0 suites\b|\bno tests? (?:ran|to run|selected)\b|no changed files/i;
-export function affectedRanNothing(summary) {
-  return (summary?.lanes || []).some((lane) => lane.status === "pass" &&
-    NOTHING_RAN.test(`${lane.stdout || ""}\n${lane.stderr || ""}`));
-}
-
 // Milliseconds per lane of the runs, so the time the preflight costs is measured.
 function laneDurations(summaries) {
   return Object.fromEntries(summaries.flatMap((summary) => (summary?.lanes || [])

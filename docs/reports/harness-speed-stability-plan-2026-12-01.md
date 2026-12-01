@@ -72,7 +72,10 @@
 | P3.2 shell route `cd … && git` | ทำแล้ว: Pi รันคำสั่งนี้โดยไม่ถามอนุมัติ คำแนะนำจึงเป็นแค่ noise; guard ข้ามเมื่อ `FOUNDATION_HOST=pi` (Claude Code ยังแนะนำเหมือนเดิม) | `src/hooks/shell-route-guard.mjs` |
 | P3.6 flaky | พบ 1: `benchmark workload oracles` CASE_CONCURRENT_STOCK ล้มบน CI (`ec59176a`) แต่ผ่านบนเครื่อง 3 ครั้ง; น่าจะเป็น query ที่ spawn python ใต้ load (timeout 30s → 500) ยังไม่แก้เพราะ seed เป็น benchmark ที่ล็อก digest ไว้ ต้องจำลอง load ให้เกิดก่อนตาม lesson 2026-11-17. ก่อนหน้านี้: ไม่มี `.foundation/quality/flaky.jsonl`; CI ที่ล้ม 8 ครั้งใน 40 run ล่าสุดเป็นบั๊กจริง (coverage floor, `agent evals`, `lifecycle safety mutation`) ที่ commit ถัดไปแก้ ไม่มี commit ไหนผ่านหลังรันซ้ำเฉยๆ | — |
 | P4.1 วัด context | ทำแล้ว (40 session, tool output 25.6 MB): output ของ harness เล็ก (`cloop advance` เฉลี่ย 1.0 KB, `cloop` อื่น 1.1 KB, รวม 5%; digest ต่อ session 1.1 KB) ส่วนใหญ่มาจาก agent อ่านและค้นเอง (bash/sed/read/search/codemode 73%) และ system prompt ของ host ~72 KB ต่อ request; จึง**ไม่ทำ P4.2** (ตัด output harness ได้ไม่คุ้ม) | `/tmp/ctx.mjs` |
-| ยังเหลือ | P2.3, P2.4, P4.3, Phase 5, แก้ flaky `CASE_CONCURRENT_STOCK`, วัด TTVO ก่อน/หลังจาก change จริง | — |
+| P2.3 งบเวลาต่อ suite | ไม่ทำ: timeout ที่เกิดจากเครื่องหนักถูกรันซ้ำเดี่ยวแล้ว (P1.11) และ critical path ของ default gate ลดจาก 292s เหลือประมาณ 1 นาที; งบเพิ่มอีก gate หนึ่งชั้นโดยไม่มีปัญหาที่มันจะจับเพิ่ม (§ 7.1 ข้อ 1) | — |
+| P2.4 affected แม่นขึ้น | พอแล้วตอนนี้: ไฟล์กลางเลือก 11–17 suite (จาก ~300); จะปรับต่อเมื่อมีข้อมูล Land gate fail หลัง Prove ผ่าน | — |
+| Phase 5 ชุดแรก | ทำแล้ว: `human-wait.mjs` 100%, `process-lock.mjs` lines 85→98% branches 60→89%, test ของ `packagePath`; ลบ `affectedRanNothing` ที่ไม่มีใครใช้; baseline lines 92.41→92.74 ตาม CI | `ttvo-breakdown.test.mjs`, `process-lock.test.mjs` |
+| ยังเหลือ | P4.3, Phase 5 ชุดถัดไป, แก้ flaky `CASE_CONCURRENT_STOCK`, วัด TTVO ก่อน/หลังจาก change จริง (ต้องวัดในโปรเจกต์ consumer หรือ lab เพราะ repo นี้ไม่ใช่โปรเจกต์ Change Loop แล้ว) | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
 

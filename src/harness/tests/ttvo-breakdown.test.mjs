@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { createOutcomesRuntime } from "../runtime/observability/outcomes-runtime.mjs";
+import { authorityWaitSpans, humanWaitSpansOf, mergeWaitSpans, transcriptWaitSpans } from "../runtime/observability/human-wait.mjs";
+import { packageHome, packagePath } from "../runtime/core/project-installation.mjs";
 import {
   TTVO_CATEGORIES, operationIntervals, passingProofAt, ttvoBreakdown
 } from "../runtime/observability/ttvo-breakdown.mjs";
@@ -121,4 +123,57 @@ test("outcomes reports TTVO per change and a known-value mean per cohort", () =>
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+const minute = (value) => `2026-11-30T00:${String(value).padStart(2, "0")}:00.000Z`;
+
+test("an authority request waits until its next recorded answer; an unanswered one is not a wait", () => {
+  const spans = authorityWaitSpans([
+    { operation: "authority-request", finishedAt: minute(1) },
+    { operation: "advance", startedAt: minute(2), finishedAt: minute(3) },
+    { operation: "authority-record", startedAt: minute(5) },
+    { operation: "authority-request", finishedAt: minute(6) }
+  ]);
+  assert.deepEqual(spans, [{ from: minute(1), to: minute(5), ms: 240000, sources: ["authority"] }]);
+  assert.deepEqual(authorityWaitSpans([{ operation: "authority-request", finishedAt: "bad" },
+    { operation: "authority-record", startedAt: minute(2) }]), [], "an unreadable time is not measured");
+});
+
+test("only a human message after the agent's turn in the same session is a transcript wait", () => {
+  const events = [{ agentId: "orchestrator", sessionId: "s", timestamp: minute(1) },
+    { agentId: "orchestrator", sessionId: "s", timestamp: minute(3) },
+    { agentId: "worker", sessionId: "s", timestamp: minute(4) }];
+  const spans = transcriptWaitSpans(events, [
+    { kind: "human-message", sessionId: "s", timestamp: minute(6) },
+    { kind: "human-message", sessionId: "other", timestamp: minute(7) },
+    { kind: "tool-result", sessionId: "s", timestamp: minute(8) }
+  ]);
+  assert.deepEqual(spans, [{ from: minute(3), to: minute(6), ms: 180000, sources: ["transcript"] }]);
+});
+
+test("overlapping waits merge into one span with both sources; separate waits stay apart", () => {
+  const merged = mergeWaitSpans([
+    { from: minute(4), to: minute(9), ms: 0, sources: ["transcript"] },
+    { from: minute(1), to: minute(5), ms: 0, sources: ["authority"] },
+    { from: minute(6), to: minute(7), ms: 0, sources: ["authority"] },
+    { from: minute(20), to: minute(21), ms: 60000, sources: ["authority"] }
+  ]);
+  assert.deepEqual(merged.map(({ from, to, ms, sources }) => [from, to, ms, sources.sort()]), [
+    [minute(1), minute(9), 480000, ["authority", "transcript"]], [minute(20), minute(21), 60000, ["authority"]]]);
+  assert.deepEqual(humanWaitSpansOf([], [], []), []);
+});
+
+// The package's own files live in src/ in the source checkout and in .claude/
+// everywhere it is installed.
+test("packagePath names a package file in the source checkout and in an installed copy", (t) => {
+  const installed = mkdtempSync(join(tmpdir(), "package-home-"));
+  t.after(() => rmSync(installed, { recursive: true, force: true }));
+  assert.equal(packageHome(installed), ".claude");
+  assert.equal(packagePath(installed, ".claude/harness/AGENT.md"), join(installed, ".claude/harness/AGENT.md"));
+  mkdirSync(join(installed, "src/harness"), { recursive: true });
+  writeFileSync(join(installed, "src/harness/protocol.json"), "{}");
+  assert.equal(packageHome(installed), "src");
+  assert.equal(packagePath(installed, ".claude/hooks/x.sh"), join(installed, "src/hooks/x.sh"));
+  assert.equal(packagePath(installed, ".claudex/y"), join(installed, ".claudex/y"), "only the .claude segment maps");
+  assert.equal(packagePath(installed, "VERSION"), join(installed, "VERSION"));
 });
