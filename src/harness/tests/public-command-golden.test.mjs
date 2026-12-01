@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -11,6 +12,19 @@ const fixture = JSON.parse(readFileSync(resolve(root,
   "src/harness/fixtures/public-command-contract-v1.json"), "utf8"));
 const registry = JSON.parse(readFileSync(resolve(root,
   "src/harness/commands.json"), "utf8"));
+
+// The source checkout is not a Change Loop project; the CLI runs from this
+// checkout's cli.sh inside a minimal project.
+const project = mkdtempSync(resolve(tmpdir(), "foundation-golden-"));
+process.on("exit", () => rmSync(project, { recursive: true, force: true }));
+mkdirSync(resolve(project, "openspec"), { recursive: true });
+mkdirSync(resolve(project, ".claude"), { recursive: true });
+writeFileSync(resolve(project, "openspec", "config.yaml"), "schema: spec-driven\n");
+// The project's installed runtime is this checkout's, so cli.sh runs the code under test.
+symlinkSync(resolve(root, "src", "harness"), resolve(project, ".claude", "harness"));
+const cli = resolve(root, "cli.sh");
+const inProject = { cwd: project, encoding: /** @type {const} */ ("utf8"),
+  env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: project } };
 
 function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -25,10 +39,7 @@ function publicCliRows() {
 
 test("golden fixture freezes every public host and CLI command contract", () => {
   assert.equal(fixture.protocol, "foundation-public-command-golden-v1");
-  const described = JSON.parse(execFileSync("bash", ["./cli.sh", "describe", "--json"], {
-    cwd: root, encoding: "utf8",
-    env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: root }
-  }));
+  const described = JSON.parse(execFileSync("bash", [cli, "describe", "--json"], inProject));
   const hostRows = described.filter((row) => row.surface === "host-command");
   const cliRows = publicCliRows();
   assert.equal(hostRows.length, fixture.hostCommands.count);
@@ -73,9 +84,7 @@ test("runtime routes never name an internal primitive that advance performs", ()
 });
 
 test("describe lists only public commands but still describes an internal one by name", () => {
-  const run = (...args) => execFileSync("bash", ["./cli.sh", "describe", ...args], {
-    cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: root }
-  });
+  const run = (...args) => execFileSync("bash", [cli, "describe", ...args], inProject);
   const listed = JSON.parse(run("--json")).filter((row) => !row.surface).map((row) => row.name);
   assert.deepEqual(listed.sort(), publicCliRows().map((row) => row.name).sort());
   assert.equal(JSON.parse(run("proof run", "--json")).audience, "internal");
@@ -83,19 +92,14 @@ test("describe lists only public commands but still describes an internal one by
 
 test("every frozen public command retains a successful non-mutating help route", () => {
   for (const row of publicCliRows()) {
-    const result = spawnSync("bash", ["./cli.sh", ...row.name.split(" "), "--help"], {
-      cwd: root, encoding: "utf8",
-      env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: root }
-    });
+    const result = spawnSync("bash", [cli, ...row.name.split(" "), "--help"], inProject);
     assert.equal(result.status, 0, `${row.name}: ${result.stderr || result.stdout}`);
     assert.ok(result.stdout.trim(), `${row.name}: empty help response`);
   }
 });
 
 test("change amend --template prints the amendment template without a change", () => {
-  const run = (...args) => spawnSync("bash", ["./cli.sh", "change", "amend", ...args], {
-    cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: root }
-  });
+  const run = (...args) => spawnSync("bash", [cli, "change", "amend", ...args], inProject);
   const result = run("--template");
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout).verifyOnly.updateTasks,

@@ -392,7 +392,7 @@ export function findChangePacket(project, changeId) {
 export async function loadPacketOutline(project) {
   const sources = [
     ["consumer", project ? join(resolve(project), OUTLINE_MODULE) : null],
-    ["candidate", join(ROOT, OUTLINE_MODULE)]
+    ["candidate", join(ROOT, OUTLINE_MODULE.replace(/^\.claude\//, "src/"))]
   ];
   for (const [source, path] of sources) {
     if (!path || !existsSync(path)) continue;

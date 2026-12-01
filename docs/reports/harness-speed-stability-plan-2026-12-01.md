@@ -70,8 +70,9 @@
 | P3.1 / P3.4 | ไม่เกิดแล้ว: guard เห็น phase `unknown` ครั้งสุดท้าย 2026-11-16, ชื่อ tool ผิดครั้งสุดท้าย 2026-11-12 | — |
 | P3.3 git `index.lock` | ทำแล้ว: ทุกครั้งเป็น `git commit` ชนกับ `git status` ของ suite ที่รันอยู่; `run-all.sh` ตั้ง `GIT_OPTIONAL_LOCKS=0` | `src/tests/run-all.sh` |
 | P3.2 shell route `cd … && git` | ทำแล้ว: Pi รันคำสั่งนี้โดยไม่ถามอนุมัติ คำแนะนำจึงเป็นแค่ noise; guard ข้ามเมื่อ `FOUNDATION_HOST=pi` (Claude Code ยังแนะนำเหมือนเดิม) | `src/hooks/shell-route-guard.mjs` |
-| P3.6 flaky | ตรวจแล้ว ไม่พบ: ไม่มี `.foundation/quality/flaky.jsonl`; CI ที่ล้ม 8 ครั้งใน 40 run ล่าสุดเป็นบั๊กจริง (coverage floor, `agent evals`, `lifecycle safety mutation`) ที่ commit ถัดไปแก้ ไม่มี commit ไหนผ่านหลังรันซ้ำเฉยๆ | — |
-| ยังเหลือ | P2.3, P2.4, Phase 4, Phase 5, วัด TTVO ก่อน/หลังจาก change จริง | — |
+| P3.6 flaky | พบ 1: `benchmark workload oracles` CASE_CONCURRENT_STOCK ล้มบน CI (`ec59176a`) แต่ผ่านบนเครื่อง 3 ครั้ง; น่าจะเป็น query ที่ spawn python ใต้ load (timeout 30s → 500) ยังไม่แก้เพราะ seed เป็น benchmark ที่ล็อก digest ไว้ ต้องจำลอง load ให้เกิดก่อนตาม lesson 2026-11-17. ก่อนหน้านี้: ไม่มี `.foundation/quality/flaky.jsonl`; CI ที่ล้ม 8 ครั้งใน 40 run ล่าสุดเป็นบั๊กจริง (coverage floor, `agent evals`, `lifecycle safety mutation`) ที่ commit ถัดไปแก้ ไม่มี commit ไหนผ่านหลังรันซ้ำเฉยๆ | — |
+| P4.1 วัด context | ทำแล้ว (40 session, tool output 25.6 MB): output ของ harness เล็ก (`cloop advance` เฉลี่ย 1.0 KB, `cloop` อื่น 1.1 KB, รวม 5%; digest ต่อ session 1.1 KB) ส่วนใหญ่มาจาก agent อ่านและค้นเอง (bash/sed/read/search/codemode 73%) และ system prompt ของ host ~72 KB ต่อ request; จึง**ไม่ทำ P4.2** (ตัด output harness ได้ไม่คุ้ม) | `/tmp/ctx.mjs` |
+| ยังเหลือ | P2.3, P2.4, P4.3, Phase 5, แก้ flaky `CASE_CONCURRENT_STOCK`, วัด TTVO ก่อน/หลังจาก change จริง | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
 

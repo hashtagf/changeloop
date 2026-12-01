@@ -10,11 +10,11 @@
     "sha256": "d67310438e5cff7c42134af0de6259c738c4c76092070fb15cb46a633bd2ed4f"
   },
   "observableOutcomeCoverage": {
-    "invalidFlags": ".claude/tests/harness/contracts/change-policy.sh",
-    "blockedDecision": ".claude/tests/harness/run-changeloop-seam-tests.sh",
-    "resumableFailure": ".claude/harness/tests/budget-continuation.test.mjs",
-    "successAndRuntimeFiles": ".claude/tests/harness/run-harness-tests.sh",
-    "stdoutStderrAndExitStatus": ".claude/tests/harness/run-installer-tests.sh",
-    "recoveryCommand": ".claude/harness/tests/land-journal-recovery-helpers.test.mjs"
+    "invalidFlags": "src/tests/harness/contracts/change-policy.sh",
+    "blockedDecision": "src/tests/harness/run-changeloop-seam-tests.sh",
+    "resumableFailure": "src/harness/tests/budget-continuation.test.mjs",
+    "successAndRuntimeFiles": "src/tests/harness/run-harness-tests.sh",
+    "stdoutStderrAndExitStatus": "src/tests/harness/run-installer-tests.sh",
+    "recoveryCommand": "src/harness/tests/land-journal-recovery-helpers.test.mjs"
   }
 }
