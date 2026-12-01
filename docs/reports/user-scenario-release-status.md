@@ -18,6 +18,15 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.13 candidate — 2026-12-01 (eleven-lane paid smoke)
+
+Clean `4f376297` (CI full run green) ran the eleven lanes recorded for v3.7.12
+on Claude Code: 11/11 archived with a passing pre-Land oracle; 19.0 minutes and
+US$3.87 against 18.8 minutes and US$4.35 for 3.7.12 (within the noise the
+same-day three-round A/B measured). One run lost to a full disk was kept and
+repeated. See the [2026-12-01 smoke](scenario-smoke-candidate-4f376297-2026-12-01.md)
+and [`benchmarks/3.7.13.json`](benchmarks/3.7.13.json). Repeated assurance is not claimed.
+
 ### v3.7.12 candidate — 2026-11-30 (eleven-lane paid smoke)
 
 Clean `fed92466` (CI full run green) ran the ten lanes recorded for v3.7.11 and

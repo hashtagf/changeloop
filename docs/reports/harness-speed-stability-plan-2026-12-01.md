@@ -76,7 +76,7 @@
 | P2.4 affected แม่นขึ้น | พอแล้วตอนนี้: ไฟล์กลางเลือก 11–17 suite (จาก ~300); จะปรับต่อเมื่อมีข้อมูล Land gate fail หลัง Prove ผ่าน | — |
 | Phase 5 ชุดแรก | ทำแล้ว: `derived-coverage.mjs` 100% lines (มี test ตรงเป็นครั้งแรก), `human-wait.mjs` 100%, `process-lock.mjs` lines 85→98% branches 60→89%, test ของ `packagePath`; ลบ `affectedRanNothing` ที่ไม่มีใครใช้; baseline lines 92.41→92.74 ตาม CI | `ttvo-breakdown.test.mjs`, `process-lock.test.mjs` |
 | วัดผล (A/B แบบเสียเงิน) | ทำแล้ว: 48 run US$15.47 ผล inconclusive (wall 1.06, cost 0.90); ตัวแปรหลักคือร่าง change ถูกตีกลับ ~1/3 ของ run | `docs/reports/ab-speed-736d4286-0c5adc29-2026-12-01.md` |
-| P4.3 | เริ่มแล้ว: placeholder ของ minimal draft บอกกฎ one-case-per-scenario และ covers; ต้องวัดด้วย A/B รอบใหม่ | `semantic-draft-templates.mjs` |
+| P4.3 | วัดแล้ว: placeholder ไม่ลดร่างที่ถูกตีกลับ (เก่า 10/24, ใหม่ 9/24); ต้องหาทางอื่น | `semantic-draft-templates.mjs` |
 | ยังเหลือ | Phase 5 ชุดถัดไป, แก้ flaky `CASE_CONCURRENT_STOCK`, วัด TTVO ก่อน/หลังจาก change จริง (ต้องวัดในโปรเจกต์ consumer หรือ lab เพราะ repo นี้ไม่ใช่โปรเจกต์ Change Loop แล้ว) | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
