@@ -1,9 +1,9 @@
 name: workflow-tests
 
-# Runs the complete deterministic workflow test harness (.claude/tests/run-all.sh
+# Runs the complete deterministic workflow test harness (src/tests/run-all.sh
 # --full, slow tier included) on any change to the workflow product, split into
 # eight parallel `--shard K/8` jobs whose union is the whole --full set; run-all
-# deals suites by recorded time (.claude/tests/suite-durations.tsv). The
+# deals suites by recorded time (src/tests/suite-durations.tsv). The
 # default local gate skips the slow tier, so these jobs are where it always
 # runs. The release-only benchmark sentinel runs in release.yml (`--release`),
 # not on every push. A newer push to the same ref cancels the run it supersedes.
@@ -12,7 +12,7 @@ name: workflow-tests
 on:
   pull_request:
     paths:
-      - '.claude/**'
+      - 'src/**'
       - '.foundation/**'
       - 'openspec/**'
       - 'Formula/**'
@@ -51,7 +51,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.claude/**'
+      - 'src/**'
       - '.foundation/**'
       - 'openspec/**'
       - 'Formula/**'
@@ -114,7 +114,7 @@ jobs:
           node-version: '20.19.0'
       - name: Verify minimum supported runtime and installed consumer
         run: |
-          node --test .claude/harness/tests/land-grant.test.mjs .claude/harness/tests/execution-graph.test.mjs .claude/harness/tests/npm-lockfile-check.test.mjs
+          node --test src/harness/tests/land-grant.test.mjs src/harness/tests/execution-graph.test.mjs src/harness/tests/npm-lockfile-check.test.mjs
           consumer="$(mktemp -d)"
           trap 'rm -rf "$consumer"' EXIT
           bash install.sh "$consumer" --yes
@@ -150,7 +150,7 @@ jobs:
         # The coverage suite is measured by the coverage-part jobs below.
         env:
           FOUNDATION_COVERAGE_SPLIT: "1"
-        run: sh .claude/tests/run-all.sh --full --shard ${{ matrix.shard }}/8
+        run: sh src/tests/run-all.sh --full --shard ${{ matrix.shard }}/8
       - name: Report paid agent evals owed (informational, never runs them)
         if: matrix.shard == 1
         # Paid evals spend money and need a maintainer's authorization, so CI

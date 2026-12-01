@@ -69,8 +69,8 @@ test("every slice must be present exactly once before a merge", (t) => {
 test("merged V8 parts count a branch covered when any part ran it", (t) => {
   const root = mkdtempSync(join(tmpdir(), "coverage-merge-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const source = join(root, ".claude/harness/runtime/pick.mjs");
-  mkdirSync(join(root, ".claude/harness/runtime"), { recursive: true });
+  const source = join(root, "src/harness/runtime/pick.mjs");
+  mkdirSync(join(root, "src/harness/runtime"), { recursive: true });
   writeFileSync(source, "export function pick(flag) {\n  if (flag) return 1;\n  return 2;\n}\n");
   mkdirSync(join(root, "node_modules/.bin"), { recursive: true });
   symlinkSync(join(REPO_ROOT, "node_modules/.bin/c8"), join(root, "node_modules/.bin/c8"));
@@ -122,7 +122,7 @@ test("every CI job that runs harness tests sets up PATH and jq the same way", ()
 // suites, so a shard still measured coverage for 258s. Run the suite the way
 // a shard does, through run-all's own --suite entry and its env filter.
 test("run-all hands the coverage suite to the CI jobs when FOUNDATION_COVERAGE_SPLIT is set", (t) => {
-  const runAll = join(REPO_ROOT, ".claude/tests/run-all.sh");
+  const runAll = join(REPO_ROOT, "src/tests/run-all.sh");
   const table = readFileSync(runAll, "utf8").split("\n");
   const start = table.indexOf("suites() {") + 2;
   const index = table.slice(start).findIndex((line) => line.startsWith("harness coverage ratchet|")) + 1;

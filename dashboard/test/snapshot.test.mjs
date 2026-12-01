@@ -27,7 +27,7 @@ function fixture() {
 test("projects current runtime into the stable dashboard schema", () => {
   const snapshot = buildDashboardSnapshot(fixture(), { generatedAt: "2026-08-04T00:00:00.000Z" });
   assert.equal(snapshot.schemaVersion, 3);
-  const protocol = JSON.parse(readFileSync(new URL("../../.claude/harness/protocol.json", import.meta.url), "utf8"));
+  const protocol = JSON.parse(readFileSync(new URL("../../src/harness/protocol.json", import.meta.url), "utf8"));
   assert.equal(String(snapshot.schemaVersion), protocol.dashboardSnapshotSchema);
   assert.equal(snapshot.sourceSchema, "foundation-runtime-v2");
   assert.equal(snapshot.changes.length, 1);

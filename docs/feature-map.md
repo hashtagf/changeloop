@@ -50,9 +50,9 @@ Research a problem, a bug's mechanics, or bounded alternatives without editing p
 | CLI commands | `investigate` |
 | User states | — |
 | Runtime groups | `workflow/investigation` |
-| Code | `.claude/harness/runtime/workflow/investigation/investigation-runtime.mjs` |
-| Tests | `.claude/harness/tests/investigation-runtime.test.mjs` |
-| Docs | `.claude/harness/lifecycle/investigate.md`, `website/docs/src/content/docs/loop/investigate.md` |
+| Code | `src/harness/runtime/workflow/investigation/investigation-runtime.mjs` |
+| Tests | `src/harness/tests/investigation-runtime.test.mjs` |
+| Docs | `src/harness/lifecycle/investigate.md`, `website/docs/src/content/docs/loop/investigate.md` |
 
 <a id="agreement"></a>
 
@@ -70,9 +70,9 @@ Turn settled intent into an OpenSpec agreement: the agent writes a draft, the ha
 | CLI commands | `change start`, `change new`, `change revise`, `change resolve`, `providers` |
 | User states | — |
 | Runtime groups | `workflow/change`, `workflow/draft`, `workflow/validation` |
-| Code | `.claude/harness/runtime/workflow/change/change-lifecycle.mjs`, `.claude/harness/runtime/workflow/draft/semantic-draft.mjs`, `.claude/harness/runtime/workflow/draft/draft-folder.mjs` |
-| Tests | `.claude/harness/tests/change-atomic-start.test.mjs`, `.claude/harness/tests/semantic-draft.test.mjs`, `.claude/harness/tests/change-lifecycle-surface.test.mjs` |
-| Docs | `.claude/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md` |
+| Code | `src/harness/runtime/workflow/change/change-lifecycle.mjs`, `src/harness/runtime/workflow/draft/semantic-draft.mjs`, `src/harness/runtime/workflow/draft/draft-folder.mjs` |
+| Tests | `src/harness/tests/change-atomic-start.test.mjs`, `src/harness/tests/semantic-draft.test.mjs`, `src/harness/tests/change-lifecycle-surface.test.mjs` |
+| Docs | `src/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md` |
 
 <a id="approval-page"></a>
 
@@ -90,8 +90,8 @@ The decision-first page the user reads before approving: risk, decisions, open q
 | CLI commands | `package`, `preview`, `spec-review`, `spec-drift` |
 | User states | — |
 | Runtime groups | `workflow/prototype` |
-| Code | `.claude/harness/runtime/workflow/change/approval-package.mjs`, `.claude/harness/runtime/workflow/change/spec-review.mjs`, `.claude/harness/runtime/workflow/change/spec-drift.mjs`, `.claude/harness/runtime/workflow/prototype/preview-runtime.mjs`, `.claude/harness/runtime/workflow/prototype/prototype-binding.mjs` |
-| Tests | `.claude/harness/tests/approval-package.test.mjs`, `.claude/harness/tests/spec-review.test.mjs`, `.claude/harness/tests/spec-review-command.test.mjs`, `.claude/harness/tests/spec-drift.test.mjs`, `.claude/harness/tests/spec-drift-command.test.mjs`, `.claude/harness/tests/preview-runtime.test.mjs` |
+| Code | `src/harness/runtime/workflow/change/approval-package.mjs`, `src/harness/runtime/workflow/change/spec-review.mjs`, `src/harness/runtime/workflow/change/spec-drift.mjs`, `src/harness/runtime/workflow/prototype/preview-runtime.mjs`, `src/harness/runtime/workflow/prototype/prototype-binding.mjs` |
+| Tests | `src/harness/tests/approval-package.test.mjs`, `src/harness/tests/spec-review.test.mjs`, `src/harness/tests/spec-review-command.test.mjs`, `src/harness/tests/spec-drift.test.mjs`, `src/harness/tests/spec-drift-command.test.mjs`, `src/harness/tests/preview-runtime.test.mjs` |
 | Docs | `website/docs/src/content/docs/approval.md` |
 
 <a id="amendment"></a>
@@ -110,9 +110,9 @@ Change requirements or tasks mid-Build under the same change ID; only the affect
 | CLI commands | `change amend` |
 | User states | — |
 | Runtime groups | `workflow/draft` |
-| Code | `.claude/harness/runtime/workflow/change/change-amendment.mjs`, `.claude/harness/runtime/workflow/draft/semantic-amendment.mjs` |
-| Tests | `.claude/harness/tests/amendment-invalidation.test.mjs`, `.claude/harness/tests/amendment-record.test.mjs` |
-| Docs | `.claude/harness/lifecycle/change.md` |
+| Code | `src/harness/runtime/workflow/change/change-amendment.mjs`, `src/harness/runtime/workflow/draft/semantic-amendment.mjs` |
+| Tests | `src/harness/tests/amendment-invalidation.test.mjs`, `src/harness/tests/amendment-record.test.mjs` |
+| Docs | `src/harness/lifecycle/change.md` |
 
 <a id="validation"></a>
 
@@ -130,8 +130,8 @@ Check that every scenario, claim, task, and provider trace to each other, and re
 | CLI commands | `change validate`, `change audit`, `change waive` |
 | User states | — |
 | Runtime groups | `workflow/change` |
-| Code | `.claude/harness/runtime/workflow/change/change-validation.mjs`, `.claude/harness/runtime/workflow/change/grounding-validation.mjs`, `.claude/harness/runtime/workflow/change/gate-waivers.mjs` |
-| Tests | `.claude/harness/tests/change-validation-phases.test.mjs`, `.claude/harness/tests/traceability.test.mjs`, `.claude/harness/tests/waive-gate.test.mjs` |
+| Code | `src/harness/runtime/workflow/change/change-validation.mjs`, `src/harness/runtime/workflow/change/grounding-validation.mjs`, `src/harness/runtime/workflow/change/gate-waivers.mjs` |
+| Tests | `src/harness/tests/change-validation-phases.test.mjs`, `src/harness/tests/traceability.test.mjs`, `src/harness/tests/waive-gate.test.mjs` |
 | Docs | `website/docs/src/content/docs/evidence/claims.md` |
 
 <a id="advance"></a>
@@ -150,8 +150,8 @@ The one resumable command that moves a change toward a target, reuses valid work
 | CLI commands | `advance`, `current`, `packet`, `budget checkpoint`, `budget continue` |
 | User states | `WORKING`, `TARGET_REACHED`, `DELIVERED`, `NEEDS_DECISION`, `WAITING_EXTERNAL`, `PAUSED` |
 | Runtime groups | `workflow/advance` |
-| Code | `.claude/harness/runtime/workflow/advance/advance-runtime.mjs`, `.claude/harness/runtime/workflow/advance/advance-envelope.mjs`, `.claude/harness/runtime/core/lifecycle-outcome.mjs` |
-| Tests | `.claude/harness/tests/advance-runtime.test.mjs`, `.claude/harness/tests/lifecycle-user-projection-golden.test.mjs`, `.claude/harness/tests/budget-continuation.test.mjs` |
+| Code | `src/harness/runtime/workflow/advance/advance-runtime.mjs`, `src/harness/runtime/workflow/advance/advance-envelope.mjs`, `src/harness/runtime/core/lifecycle-outcome.mjs` |
+| Tests | `src/harness/tests/advance-runtime.test.mjs`, `src/harness/tests/lifecycle-user-projection-golden.test.mjs`, `src/harness/tests/budget-continuation.test.mjs` |
 | Docs | `WORKFLOW.md`, `website/docs/src/content/docs/cli.md` |
 
 <a id="build-sandbox"></a>
@@ -170,9 +170,9 @@ Implement the change in an isolated workspace so the main checkout stays untouch
 | CLI commands | `sandbox create`, `sandbox sync`, `sandbox inspect`, `sandbox challenge`, `exec`, `context` |
 | User states | — |
 | Runtime groups | `workflow/sandbox` |
-| Code | `.claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs`, `.claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs`, `.claude/harness/runtime/quality/context-query.mjs` |
-| Tests | `.claude/harness/tests/sandbox-create-phases.test.mjs`, `.claude/harness/tests/sandbox-runtime-sync.test.mjs`, `.claude/harness/tests/sandbox-data-loss.test.mjs`, `.claude/harness/tests/context-query.test.mjs` |
-| Docs | `.claude/harness/lifecycle/build.md`, `website/docs/src/content/docs/loop/build.md` |
+| Code | `src/harness/runtime/workflow/sandbox/sandbox-runtime.mjs`, `src/harness/runtime/workflow/sandbox/sandbox-sync.mjs`, `src/harness/runtime/quality/context-query.mjs` |
+| Tests | `src/harness/tests/sandbox-create-phases.test.mjs`, `src/harness/tests/sandbox-runtime-sync.test.mjs`, `src/harness/tests/sandbox-data-loss.test.mjs`, `src/harness/tests/context-query.test.mjs` |
+| Docs | `src/harness/lifecycle/build.md`, `website/docs/src/content/docs/loop/build.md` |
 
 <a id="parallel-agents"></a>
 
@@ -190,9 +190,9 @@ Plan independently verifiable tasks, hand each worker a bounded packet, and fenc
 | CLI commands | `agents plan`, `agents dispatch`, `agents acquire`, `agents release`, `agent-task` |
 | User states | — |
 | Runtime groups | `workflow/authority`, `workflow/packet` |
-| Code | `.claude/harness/runtime/workflow/authority/agent-planning.mjs`, `.claude/harness/runtime/workflow/authority/agent-dispatch.mjs`, `.claude/harness/runtime/workflow/authority/lease-runtime.mjs`, `.claude/harness/runtime/workflow/packet/packet-runtime.mjs` |
-| Tests | `.claude/harness/tests/agent-dispatch.test.mjs`, `.claude/harness/tests/lease-interleaving.test.mjs`, `.claude/harness/tests/packet-value.test.mjs` |
-| Docs | `.claude/harness/lifecycle/build.md` |
+| Code | `src/harness/runtime/workflow/authority/agent-planning.mjs`, `src/harness/runtime/workflow/authority/agent-dispatch.mjs`, `src/harness/runtime/workflow/authority/lease-runtime.mjs`, `src/harness/runtime/workflow/packet/packet-runtime.mjs` |
+| Tests | `src/harness/tests/agent-dispatch.test.mjs`, `src/harness/tests/lease-interleaving.test.mjs`, `src/harness/tests/packet-value.test.mjs` |
+| Docs | `src/harness/lifecycle/build.md` |
 
 <a id="prove"></a>
 
@@ -210,9 +210,9 @@ Run the project's own checks for every claim and bind each result to the exact c
 | CLI commands | `proof readiness`, `proof collect`, `proof advance`, `proof run`, `proof preflight`, `proof execute`, `proof finalize`, `proof audit`, `proof-plan`, `evidence detect`, `evidence init`, `evidence doctor`, `evidence run`, `evidence record`, `evidence verify-ci`, `hash` |
 | User states | — |
 | Runtime groups | `evidence` |
-| Code | `.claude/harness/runtime/evidence/proof-execution-runtime.mjs`, `.claude/harness/runtime/evidence/evidence-contract.mjs`, `.claude/harness/runtime/evidence/receipt-runtime.mjs`, `.claude/harness/runtime/evidence/app-smoke-check.mjs` |
-| Tests | `.claude/harness/tests/proof-advance.test.mjs`, `.claude/harness/tests/proof-audit.test.mjs`, `.claude/harness/tests/signed-ci.test.mjs`, `.claude/harness/tests/app-smoke.test.mjs` |
-| Docs | `.claude/harness/lifecycle/prove.md`, `.claude/harness/EVIDENCE.md`, `website/docs/src/content/docs/loop/prove.md`, `website/docs/src/content/docs/evidence/receipts.md` |
+| Code | `src/harness/runtime/evidence/proof-execution-runtime.mjs`, `src/harness/runtime/evidence/evidence-contract.mjs`, `src/harness/runtime/evidence/receipt-runtime.mjs`, `src/harness/runtime/evidence/app-smoke-check.mjs` |
+| Tests | `src/harness/tests/proof-advance.test.mjs`, `src/harness/tests/proof-audit.test.mjs`, `src/harness/tests/signed-ci.test.mjs`, `src/harness/tests/app-smoke.test.mjs` |
+| Docs | `src/harness/lifecycle/prove.md`, `src/harness/EVIDENCE.md`, `website/docs/src/content/docs/loop/prove.md`, `website/docs/src/content/docs/evidence/receipts.md` |
 
 <a id="review"></a>
 
@@ -230,9 +230,9 @@ Route AI or human review and acceptance, keep the attempt history, and record bo
 | CLI commands | `authority request`, `authority status`, `authority dispatch`, `authority abort`, `authority run`, `authority reset-infra`, `authority extend-review`, `authority reset-base-move`, `authority record` |
 | User states | — |
 | Runtime groups | `workflow/authority` |
-| Code | `.claude/harness/runtime/workflow/authority/authority-runtime.mjs`, `.claude/harness/runtime/workflow/authority/authority-reviewer-run.mjs`, `.claude/harness/runtime/evidence/configured-reviewer.mjs` |
-| Tests | `.claude/harness/tests/authority-continuity.test.mjs`, `.claude/harness/tests/configured-reviewer.test.mjs`, `.claude/harness/tests/review-repair-closure.test.mjs` |
-| Docs | `.claude/harness/EVIDENCE.md` |
+| Code | `src/harness/runtime/workflow/authority/authority-runtime.mjs`, `src/harness/runtime/workflow/authority/authority-reviewer-run.mjs`, `src/harness/runtime/evidence/configured-reviewer.mjs` |
+| Tests | `src/harness/tests/authority-continuity.test.mjs`, `src/harness/tests/configured-reviewer.test.mjs`, `src/harness/tests/review-repair-closure.test.mjs` |
+| Docs | `src/harness/EVIDENCE.md` |
 
 <a id="land"></a>
 
@@ -250,9 +250,9 @@ On the user's explicit instruction, apply the proven change to the target as an 
 | CLI commands | `land check`, `land advance`, `land recover`, `land archive`, `land resume`, `land gate`, `land plan`, `sandbox apply` |
 | User states | — |
 | Runtime groups | `workflow/land`, `workflow/transaction` |
-| Code | `.claude/harness/runtime/workflow/land/land-runtime.mjs`, `.claude/harness/runtime/workflow/land/apply-runtime.mjs`, `.claude/harness/runtime/workflow/transaction/land-journal.mjs` |
-| Tests | `.claude/harness/tests/apply-runtime-archive.test.mjs`, `.claude/harness/tests/land-grant.test.mjs`, `.claude/harness/tests/recover-pending-apply.test.mjs` |
-| Docs | `.claude/harness/lifecycle/land.md`, `website/docs/src/content/docs/loop/land.md` |
+| Code | `src/harness/runtime/workflow/land/land-runtime.mjs`, `src/harness/runtime/workflow/land/apply-runtime.mjs`, `src/harness/runtime/workflow/transaction/land-journal.mjs` |
+| Tests | `src/harness/tests/apply-runtime-archive.test.mjs`, `src/harness/tests/land-grant.test.mjs`, `src/harness/tests/recover-pending-apply.test.mjs` |
+| Docs | `src/harness/lifecycle/land.md`, `website/docs/src/content/docs/loop/land.md` |
 
 <a id="deliver"></a>
 
@@ -270,9 +270,9 @@ commit change ที่ archive แล้วบน branch ของตัวเ�
 | CLI commands | `deliver advance` |
 | User states | — |
 | Runtime groups | `workflow/delivery` |
-| Code | `.claude/harness/runtime/workflow/delivery/pull-request-runtime.mjs`, `.claude/harness/runtime/workflow/delivery/repository-delivery-saga.mjs` |
-| Tests | `.claude/harness/tests/pull-request-runtime.test.mjs`, `.claude/harness/tests/repository-delivery-saga.test.mjs` |
-| Docs | `.claude/harness/lifecycle/deliver.md` |
+| Code | `src/harness/runtime/workflow/delivery/pull-request-runtime.mjs`, `src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs` |
+| Tests | `src/harness/tests/pull-request-runtime.test.mjs`, `src/harness/tests/repository-delivery-saga.test.mjs` |
+| Docs | `src/harness/lifecycle/deliver.md` |
 
 <a id="multi-repository"></a>
 
@@ -290,8 +290,8 @@ Work across submodules and sibling repositories: select them, isolate each, and 
 | CLI commands | `repos` |
 | User states | — |
 | Runtime groups | `workflow/repository` |
-| Code | `.claude/harness/runtime/workflow/repository/repository-topology.mjs`, `.claude/harness/runtime/workflow/repository/repository-snapshot.mjs` |
-| Tests | `.claude/harness/tests/repository-topology.test.mjs`, `.claude/harness/tests/concurrent-repositories.test.mjs` |
+| Code | `src/harness/runtime/workflow/repository/repository-topology.mjs`, `src/harness/runtime/workflow/repository/repository-snapshot.mjs` |
+| Tests | `src/harness/tests/repository-topology.test.mjs`, `src/harness/tests/concurrent-repositories.test.mjs` |
 | Docs | `website/docs/src/content/docs/multi-repository.md` |
 
 <a id="status"></a>
@@ -310,8 +310,8 @@ See active changes and their next step, diagnose readiness, and read measured co
 | CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `describe`, `help`, `version`, `update check` |
 | User states | — |
 | Runtime groups | `observability` |
-| Code | `.claude/harness/runtime/core/diagnostics-runtime.mjs`, `.claude/harness/runtime/observability/metrics-runtime.mjs`, `.claude/harness/runtime/observability/outcomes-runtime.mjs` |
-| Tests | `.claude/harness/tests/diagnostics-changes.test.mjs`, `.claude/harness/tests/outcomes-lessons.test.mjs` |
+| Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs` |
+| Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs` |
 | Docs | `website/docs/src/content/docs/cli.md` |
 
 <a id="operations-handoff"></a>
@@ -330,8 +330,8 @@ Track permission-bound external operations (deploys, migrations, access) as obli
 | CLI commands | `handoff status`, `handoff list`, `handoff packet`, `handoff record` |
 | User states | — |
 | Runtime groups | `workflow/authority` |
-| Code | `.claude/harness/runtime/workflow/authority/handoff-runtime.mjs` |
-| Tests | `.claude/harness/tests/handoff-policy.test.mjs`, `.claude/harness/tests/handoff-operation-normalization.test.mjs` |
+| Code | `src/harness/runtime/workflow/authority/handoff-runtime.mjs` |
+| Tests | `src/harness/tests/handoff-policy.test.mjs`, `src/harness/tests/handoff-operation-normalization.test.mjs` |
 | Docs | `WORKFLOW.md` |
 
 <a id="abandon"></a>
@@ -350,8 +350,8 @@ Retire a change that cannot be proven after a recorded user decision, quarantini
 | CLI commands | `change abandon` |
 | User states | — |
 | Runtime groups | `workflow/change` |
-| Code | `.claude/harness/runtime/workflow/change/abandon-runtime.mjs` |
-| Tests | `.claude/harness/tests/abandon-runtime.test.mjs` |
+| Code | `src/harness/runtime/workflow/change/abandon-runtime.mjs` |
+| Tests | `src/harness/tests/abandon-runtime.test.mjs` |
 | Docs | `WORKFLOW.md` |
 
 <a id="consumer-quality"></a>
@@ -370,9 +370,9 @@ Optional CRAP, mutation, lint, type-check, file-size, and module-boundary checks
 | CLI commands | `quality discover`, `quality init`, `quality doctor`, `quality run`, `quality report`, `quality baseline`, `quality debt` |
 | User states | — |
 | Runtime groups | `quality` |
-| Code | `.claude/harness/runtime/quality/quality-runtime.mjs`, `.claude/harness/runtime/quality/findings-ratchet.mjs`, `.claude/harness/runtime/quality/module-boundary-proposal.mjs`, `.claude/harness/runtime/quality/onboarding-candidates.mjs`, `.claude/harness/runtime/quality/verify-readiness.mjs` |
-| Tests | `.claude/harness/tests/quality-runtime.test.mjs`, `.claude/harness/tests/quality-adapters.test.mjs`, `.claude/harness/tests/findings-ratchet.test.mjs` |
-| Docs | `.claude/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
+| Code | `src/harness/runtime/quality/quality-runtime.mjs`, `src/harness/runtime/quality/findings-ratchet.mjs`, `src/harness/runtime/quality/module-boundary-proposal.mjs`, `src/harness/runtime/quality/onboarding-candidates.mjs`, `src/harness/runtime/quality/verify-readiness.mjs` |
+| Tests | `src/harness/tests/quality-runtime.test.mjs`, `src/harness/tests/quality-adapters.test.mjs`, `src/harness/tests/findings-ratchet.test.mjs` |
+| Docs | `src/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
 
 <a id="pyramid-readiness"></a>
 
@@ -390,9 +390,9 @@ Per-layer readiness (codebase judged top down from data domains through architec
 | CLI commands | `quality readiness` |
 | User states | — |
 | Runtime groups | — |
-| Code | `.claude/harness/runtime/quality/pyramid-readiness.mjs`, `.claude/harness/runtime/quality/rule-registry.mjs`, `.claude/harness/runtime/quality/guide-rules.mjs`, `.claude/harness/runtime/quality/incident-records.mjs`, `.claude/harness/runtime/quality/ui-readiness.mjs`, `.claude/harness/runtime/composition/pyramid-readiness-command.mjs`, `.claude/harness/runtime/quality/import-graph.mjs`, `.claude/harness/runtime/quality/function-metrics.mjs`, `.claude/harness/runtime/quality/data-domains.mjs`, `.claude/harness/runtime/quality/domain-declarations.mjs`, `.claude/harness/runtime/quality/feature-ownership.mjs`, `.claude/harness/runtime/quality/dead-code.mjs`, `.claude/harness/runtime/quality/reference-implementations.mjs`, `.claude/harness/runtime/quality/shared-sdk.mjs`, `.claude/harness/runtime/quality/secret-scan.mjs`, `.claude/harness/runtime/quality/static-adapters.mjs`, `.claude/harness/runtime/quality/verification-readiness.mjs`, `.claude/harness/runtime/quality/prose-readiness.mjs`, `.claude/harness/runtime/quality/review-readiness.mjs`, `.claude/harness/runtime/quality/feedback-readiness.mjs` |
-| Tests | `.claude/harness/tests/pyramid-readiness.test.mjs`, `.claude/harness/tests/consumer-onboarding-path.test.mjs`, `.claude/harness/tests/repository-onboarding.test.mjs`, `.claude/harness/tests/checks-outside-the-change.test.mjs`, `.claude/harness/tests/codebase-floors.test.mjs`, `.claude/harness/tests/codebase-golden.test.mjs`, `.claude/harness/tests/data-domains.test.mjs`, `.claude/harness/tests/import-graph.test.mjs`, `.claude/harness/tests/function-metrics.test.mjs`, `.claude/harness/tests/dead-code.test.mjs`, `.claude/harness/tests/domain-declarations.test.mjs`, `.claude/harness/tests/reference-implementations.test.mjs`, `.claude/harness/tests/shared-sdk.test.mjs`, `.claude/harness/tests/feature-ownership.test.mjs`, `.claude/harness/tests/type2-duplication.test.mjs`, `.claude/harness/tests/codebase-discovery.test.mjs`, `.claude/harness/tests/secret-scan.test.mjs`, `.claude/harness/tests/static-adapters.test.mjs`, `.claude/harness/tests/static-readiness.test.mjs`, `.claude/harness/tests/verification-readiness.test.mjs`, `.claude/harness/tests/verification-properties.test.mjs`, `.claude/harness/tests/prose-readiness.test.mjs`, `.claude/harness/tests/review-readiness.test.mjs`, `.claude/harness/tests/feedback-readiness.test.mjs` |
-| Docs | `.claude/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
+| Code | `src/harness/runtime/quality/pyramid-readiness.mjs`, `src/harness/runtime/quality/rule-registry.mjs`, `src/harness/runtime/quality/guide-rules.mjs`, `src/harness/runtime/quality/incident-records.mjs`, `src/harness/runtime/quality/ui-readiness.mjs`, `src/harness/runtime/composition/pyramid-readiness-command.mjs`, `src/harness/runtime/quality/import-graph.mjs`, `src/harness/runtime/quality/function-metrics.mjs`, `src/harness/runtime/quality/data-domains.mjs`, `src/harness/runtime/quality/domain-declarations.mjs`, `src/harness/runtime/quality/feature-ownership.mjs`, `src/harness/runtime/quality/dead-code.mjs`, `src/harness/runtime/quality/reference-implementations.mjs`, `src/harness/runtime/quality/shared-sdk.mjs`, `src/harness/runtime/quality/secret-scan.mjs`, `src/harness/runtime/quality/static-adapters.mjs`, `src/harness/runtime/quality/verification-readiness.mjs`, `src/harness/runtime/quality/prose-readiness.mjs`, `src/harness/runtime/quality/review-readiness.mjs`, `src/harness/runtime/quality/feedback-readiness.mjs` |
+| Tests | `src/harness/tests/pyramid-readiness.test.mjs`, `src/harness/tests/consumer-onboarding-path.test.mjs`, `src/harness/tests/repository-onboarding.test.mjs`, `src/harness/tests/checks-outside-the-change.test.mjs`, `src/harness/tests/codebase-floors.test.mjs`, `src/harness/tests/codebase-golden.test.mjs`, `src/harness/tests/data-domains.test.mjs`, `src/harness/tests/import-graph.test.mjs`, `src/harness/tests/function-metrics.test.mjs`, `src/harness/tests/dead-code.test.mjs`, `src/harness/tests/domain-declarations.test.mjs`, `src/harness/tests/reference-implementations.test.mjs`, `src/harness/tests/shared-sdk.test.mjs`, `src/harness/tests/feature-ownership.test.mjs`, `src/harness/tests/type2-duplication.test.mjs`, `src/harness/tests/codebase-discovery.test.mjs`, `src/harness/tests/secret-scan.test.mjs`, `src/harness/tests/static-adapters.test.mjs`, `src/harness/tests/static-readiness.test.mjs`, `src/harness/tests/verification-readiness.test.mjs`, `src/harness/tests/verification-properties.test.mjs`, `src/harness/tests/prose-readiness.test.mjs`, `src/harness/tests/review-readiness.test.mjs`, `src/harness/tests/feedback-readiness.test.mjs` |
+| Docs | `src/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
 
 <a id="project-feature-map"></a>
 
@@ -410,8 +410,8 @@ The user project names its own features and the paths behind them in openspec/fe
 | CLI commands | `features` |
 | User states | — |
 | Runtime groups | — |
-| Code | `.claude/harness/runtime/workflow/validation/project-feature-map.mjs`, `.claude/harness/templates/feature-map.json` |
-| Tests | `.claude/harness/tests/project-feature-map.test.mjs` |
+| Code | `src/harness/runtime/workflow/validation/project-feature-map.mjs`, `src/harness/templates/feature-map.json` |
+| Tests | `src/harness/tests/project-feature-map.test.mjs` |
 | Docs | `website/docs/src/content/docs/artifacts.md`, `WORKFLOW.md` |
 
 <a id="product-handoff"></a>
@@ -430,9 +430,9 @@ PRD ของ PM และ uxui.md ของ designer ที่มี ID เข�
 | CLI commands | `product status`, `product measure` |
 | User states | — |
 | Runtime groups | — |
-| Code | `.claude/harness/runtime/workflow/validation/product-handoff.mjs`, `.claude/harness/runtime/workflow/validation/handoff-binding.mjs`, `.claude/harness/runtime/workflow/validation/product-progress.mjs`, `.claude/skills/prd/SKILL.md`, `.claude/skills/ux-design/SKILL.md`, `.claude/harness/runtime/workflow/validation/product-measures.mjs` |
-| Tests | `.claude/harness/tests/product-handoff.test.mjs`, `.claude/harness/tests/product-progress.test.mjs`, `.claude/tests/docs/pm-ux-skills.test.mjs` |
-| Docs | `.claude/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md`, `website/docs/src/content/docs/cli.md` |
+| Code | `src/harness/runtime/workflow/validation/product-handoff.mjs`, `src/harness/runtime/workflow/validation/handoff-binding.mjs`, `src/harness/runtime/workflow/validation/product-progress.mjs`, `src/skills/prd/SKILL.md`, `src/skills/ux-design/SKILL.md`, `src/harness/runtime/workflow/validation/product-measures.mjs` |
+| Tests | `src/harness/tests/product-handoff.test.mjs`, `src/harness/tests/product-progress.test.mjs`, `src/tests/docs/pm-ux-skills.test.mjs` |
+| Docs | `src/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md`, `website/docs/src/content/docs/cli.md` |
 
 <a id="install-and-hosts"></a>
 
@@ -450,9 +450,9 @@ Install or upgrade Change Loop, connect agent hosts, then onboard the project: d
 | CLI commands | `init`, `models`, `host agent-contract`, `host instruction`, `telemetry sync`, `telemetry import`, `telemetry host-import`, `event`, `api-version` |
 | User states | — |
 | Runtime groups | — |
-| Code | `.claude/harness/adapters/pi-extension.mjs`, `.claude/harness/runtime/core/host-instruction.mjs`, `.claude/harness/runtime/observability/telemetry-runtime.mjs`, `.claude/harness/runtime/quality/guide-readiness.mjs`, `.claude/skills/onboard/SKILL.md` |
-| Tests | `.claude/harness/tests/host-capability-matrix.test.mjs`, `.claude/harness/tests/telemetry-import-sync.test.mjs`, `.claude/harness/tests/setup-readiness.test.mjs` |
-| Docs | `website/docs/src/content/docs/install.md`, `.claude/harness/README.md` |
+| Code | `src/harness/adapters/pi-extension.mjs`, `src/harness/runtime/core/host-instruction.mjs`, `src/harness/runtime/observability/telemetry-runtime.mjs`, `src/harness/runtime/quality/guide-readiness.mjs`, `src/skills/onboard/SKILL.md` |
+| Tests | `src/harness/tests/host-capability-matrix.test.mjs`, `src/harness/tests/telemetry-import-sync.test.mjs`, `src/harness/tests/setup-readiness.test.mjs` |
+| Docs | `website/docs/src/content/docs/install.md`, `src/harness/README.md` |
 
 <a id="team-dashboard"></a>
 
@@ -479,8 +479,8 @@ Optional team presence and usage view fed by agent heartbeats.
 `node scripts/docs/feature-map.mjs` (run by the documentation suite in the
 default gate) fails when:
 
-- a CLI command in `.claude/harness/commands.json`, a slash command in
-  `.claude/commands/`, a user state from `lifecycleUserState`, or a runtime
+- a CLI command in `src/harness/commands.json`, a slash command in
+  `src/commands/`, a user state from `lifecycleUserState`, or a runtime
   group belongs to no feature, or a command belongs to two;
 - a feature names a command, state, group, or path that does not exist;
 - this page differs from what `--write` renders from the JSON.

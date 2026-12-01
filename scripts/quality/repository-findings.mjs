@@ -15,16 +15,16 @@
 // Prints `{ "findings": [...] }` for the generic-findings-json adapter.
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collect } from "../lint/ratchet.mjs";
+import { DEFAULT_BASELINE, collect, compare, loadBaseline } from "../lint/ratchet.mjs";
 import { CODEBASE, allCode, repositoryCodebaseFindings } from "./repository-codebase.mjs";
-import { secretScanFindings } from "../../.claude/harness/runtime/quality/secret-scan.mjs";
+import { secretScanFindings } from "../../src/harness/runtime/quality/secret-scan.mjs";
 import { repositoryCliFindings } from "./cli-compatibility.mjs";
 import {
   dependencyFindings, reexportFindings, undeclaredDomains, workflowLayerFindings
-} from "../../.claude/tests/harness/architecture-check.mjs";
+} from "../../src/tests/harness/architecture-check.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
-const RUNTIME = ".claude/harness/runtime";
+const RUNTIME = "src/harness/runtime";
 
 // Which lint-ratchet rules belong to which consumer capability. Nesting and
 // copies are the codebase layer's, measured over a wider scope.
@@ -39,6 +39,26 @@ function ratchetFindings(current, capability) {
   return Object.entries(current.details).flatMap(([path, rules]) => Object.entries(rules)
     .filter(([rule]) => owns(rule))
     .flatMap(([rule, rows]) => rows.map((row) => ({ path, rule, line: row.line, message: row.message }))));
+}
+
+// The lint ratchet's own verdict against quality/baselines/lint-ratchet-v1.json:
+// a tracked large file that grew, a lint or type count over its entry, or an
+// entry that dropped and needs --tighten. The lanes above count raw findings
+// against the consumer baseline and never saw these, so the ratchet failed
+// only inside the test lane, minutes into Prove (13 of 32 failed Prove test
+// lanes). Reported here, the preflight names them in seconds. A clean tree
+// yields none, so the lane still counts what the scorecard counts.
+export function ratchetVerdictFindings(current, baseline) {
+  const { regressions, improvements } = compare(baseline, current);
+  return [
+    ...regressions.map((entry) => entry.kind === "size"
+      ? { path: entry.path, rule: "lint-ratchet/size", value: entry.current,
+        message: `${entry.current} lines (allowed ${entry.baseline ?? "untracked"}): ${entry.message}` }
+      : { path: entry.path, rule: `lint-ratchet/${entry.rule}`, value: entry.current, line: entry.findings[0]?.line,
+        message: `${entry.rule} ${entry.current} (baseline ${entry.baseline})${entry.findings[0] ? `: ${entry.findings[0].message}` : ""}` }),
+    ...improvements.map((entry) => ({ path: entry.path, rule: "lint-ratchet/tighten",
+      message: `${entry.rule || "lines"} ${entry.baseline} -> ${entry.current ?? "removed"}: run \`node scripts/lint/ratchet.mjs --tighten\` and keep the lowered baseline` }))
+  ];
 }
 
 function architectureFindings() {
@@ -65,7 +85,9 @@ export async function repositoryFindings(capability) {
   // The CLI's commands and flags against HEAD (the change's base in a sandbox).
   if (capability === "api-compatibility") return repositoryCliFindings(ROOT);
   if (!RULES[capability]) throw new Error(`unknown capability '${capability}'`);
-  return ratchetFindings(await collect(ROOT), capability);
+  const current = await collect(ROOT);
+  const verdict = capability === "lint" ? ratchetVerdictFindings(current, loadBaseline(join(ROOT, DEFAULT_BASELINE))) : [];
+  return [...ratchetFindings(current, capability), ...verdict];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -61,14 +61,16 @@ else
   case "$TARGET_PATH" in /*) ;; *) TARGET_PATH="$PWD/$TARGET_PATH" ;; esac
 fi
 SOURCE_PATH="$(cd "$SOURCE_PATH" && pwd)"
+# Package files: src/ in the source checkout, .claude/ in an installed copy.
+if [ -f "$SOURCE_PATH/src/harness/protocol.json" ]; then SOURCE_HOME="$SOURCE_PATH/src"; else SOURCE_HOME="$SOURCE_PATH/.claude"; fi
 
 args=("$TARGET_PATH" "--source" "$SOURCE_PATH")
 [ "$ASSUME_YES" = no ] || args+=("--yes")
 [ "$DRY_RUN" = no ] || args+=("--dry-run")
 args+=(${INSTALL_FLAGS[@]+"${INSTALL_FLAGS[@]}"})
 
-# shellcheck source=.claude/harness/adapters/install-support.sh
-. "$SOURCE_PATH/.claude/harness/adapters/install-support.sh"
+# shellcheck source=src/harness/adapters/install-support.sh
+. "$SOURCE_HOME/harness/adapters/install-support.sh"
 CODEX_ROOT="${CODEX_HOME:-$HOME/.codex}"
 adapter_scope_root() {
   case "$1" in
@@ -127,7 +129,7 @@ if [ "$ADAPTER_MANIFEST_MIGRATING" = yes ]; then
     adapter_manifest_seed_prior codex-home "prompts/$(basename "$dst")"
   done
 fi
-for src in "$SOURCE_PATH/.claude/commands/"*.md; do
+for src in "$SOURCE_HOME/commands/"*.md; do
   name="$(basename "$src")"
   dst="$PROMPTS_DIR/$name"
   rel="prompts/$name"
@@ -152,7 +154,7 @@ printf '  rules/hooks:    %s (compatibility symlinks)\n' "$TARGET_PATH/.codex"
 printf '  guards:         Codex has no tool hooks; live guards are inert here.\n'
 printf '                  Land gates still enforce; opt in to no-direct-main-commit.sh for git.\n'
 adapter_capability_summary \
-  "$SOURCE_PATH/.claude/harness/adapters/host-capabilities.json" codex
+  "$SOURCE_HOME/harness/adapters/host-capabilities.json" codex
 printf '  telemetry:      cloop telemetry import --format codex\n'
 if ! command -v codex >/dev/null 2>&1; then
   printf '  reviewer setup: npm install -g @openai/codex && codex login\n'

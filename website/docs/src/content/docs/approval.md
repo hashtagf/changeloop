@@ -88,7 +88,7 @@ undone, what happens when it breaks, whose data is used). An answer may be
 `none: <reason>` or `unknown: <reason>`; nothing blocks on it, and a High or
 Critical change must say how to undo it or why it cannot be undone. A stale or
 edited page only adds a warning to the approval question. Full contract:
-[Approval page contract](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/lifecycle/change.md#approval-package-preview-and-role-lanes).
+[Approval page contract](https://github.com/hashtagf/changeloop/blob/main/src/harness/lifecycle/change.md#approval-package-preview-and-role-lanes).
 
 **Previews are optional.** Before Build the agent may run one declared provider
 against a throwaway copy to show early behavior. A preview is never proof and
@@ -137,7 +137,7 @@ review cap does not cap repair: the agent keeps fixing while the work makes
 progress. The reviewer also flags scope creep in the changed lines (unrequested
 abstraction, dead code, a guard that hides a symptom) as minor unless it leaves
 a promise false. Details:
-[EVIDENCE.md § Review](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#review-scope-discipline).
+[EVIDENCE.md § Review](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#review-scope-discipline).
 
 ### Project review rules (REVIEW.md)
 
@@ -145,7 +145,7 @@ Write your team's review expectations once in `REVIEW.md` at the project root.
 The AI reviewer reads it on every review as **advisory** guidance; it never
 turns a review into a pass or a fail by itself. Editing it expires earlier
 reviews; installing or upgrading adds a starter file only when you have none.
-Details: [project review rules](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#project-review-rules).
+Details: [project review rules](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#project-review-rules).
 
 ## Where decisions get recorded
 

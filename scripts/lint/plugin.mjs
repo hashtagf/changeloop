@@ -29,7 +29,7 @@ const noTimerWait = {
     messages: {
       timer: "{{name}} used as a wait hides the real dependency and races under load. " +
         "Wait for the actual event, promise, exit, or file condition instead; bound it with " +
-        "deadline/delay/terminateWithGrace/retrySync from .claude/harness/runtime/core/timing.mjs.",
+        "deadline/delay/terminateWithGrace/retrySync from src/harness/runtime/core/timing.mjs.",
       atomics: "Atomics.wait blocks the process to sleep. Wait for the real condition " +
         "(child exit, lock release, file event) instead.",
       sleep: "Spawning sleep is a timer wait. Poll the real condition or wait for the " +
@@ -102,7 +102,7 @@ const noSilentCatch = {
         "expect. Handle the error, rethrow it, or test a named condition " +
         "(for example error.code === \"ENOENT\") and rethrow everything else. An advisory, " +
         "cleanup, or optional-probe step uses bestEffort from " +
-        ".claude/harness/runtime/core/best-effort.mjs with a one-line reason."
+        "src/harness/runtime/core/best-effort.mjs with a one-line reason."
     }
   },
   create(context) {

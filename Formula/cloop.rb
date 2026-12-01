@@ -19,10 +19,17 @@ class Cloop < Formula
   # Add bottle metadata only after a bottle under the cloop name is published.
 
   def install
-    libexec.install ".claude", ".foundation", "openspec",
+    libexec.install ".foundation", "openspec",
                     "WORKFLOW.md", "CLAUDE.md", "package.json", "package-lock.json",
                     "foundation.json", "install.sh", "install-cursor.sh",
                     "install-opencode.sh", "install-codex.sh", "install-pi.sh", "cli.sh", "dashboard"
+    # The source tree keeps the package under src/; installed, it is .claude/.
+    # Tarballs before the move still ship .claude/ itself.
+    if File.directory?("src")
+      libexec.install "src" => ".claude"
+    else
+      libexec.install ".claude"
+    end
 
     # VERSION is cli.sh's source of truth for `cloop version`.
     # Ship the repo file when present (HEAD builds, and tags cut after it was

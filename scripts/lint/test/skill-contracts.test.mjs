@@ -26,10 +26,10 @@ function fixture(t, { baseline = { version: 1, withoutContract: [] } } = {}) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), typeof text === "string" ? text : JSON.stringify(text));
   };
-  for (const skill of ["alpha", "beta"]) write(`.claude/skills/${skill}/SKILL.md`, `# ${skill}\n`);
-  write(".claude/commands/deliver.md", "# deliver\n");
-  write(".claude/skills/alpha/contract.json", valid("alpha"));
-  write(".claude/skills/beta/contract.json", valid("beta", { handoff: [] }));
+  for (const skill of ["alpha", "beta"]) write(`src/skills/${skill}/SKILL.md`, `# ${skill}\n`);
+  write("src/commands/deliver.md", "# deliver\n");
+  write("src/skills/alpha/contract.json", valid("alpha"));
+  write("src/skills/beta/contract.json", valid("beta", { handoff: [] }));
   if (baseline) write(DEFAULT_BASELINE, baseline);
   return { root, write, baselinePath: join(root, DEFAULT_BASELINE) };
 }
@@ -68,7 +68,7 @@ test("an unknown output kind names the path and accepted kinds", (t) => {
 
 test("invalid JSON fails and names the file", (t) => {
   const { root, write } = fixture(t);
-  write(".claude/skills/alpha/contract.json", "{ nope");
+  write("src/skills/alpha/contract.json", "{ nope");
   const result = run(root);
   assert.equal(result.status, 1);
   assert.match(result.text, /alpha\/contract\.json contract\.json: is not valid JSON/);
@@ -83,7 +83,7 @@ test("a skill name that differs from its folder names both", (t) => {
 
 test("a handoff to a skill that does not exist is reported", (t) => {
   const { root, write } = fixture(t);
-  write(".claude/skills/alpha/contract.json",
+  write("src/skills/alpha/contract.json",
     valid("alpha", { handoff: [{ to: "skill:no-such-skill", when: "done" }] }));
   const result = run(root);
   assert.equal(result.status, 1);
@@ -130,22 +130,22 @@ test("a handoff to the user with nothing for the person to do or decide is rejec
 
 test("the repository fixture matching its baseline exits 0", (t) => {
   const { root, write } = fixture(t, { baseline: { version: 1, withoutContract: ["gamma"] } });
-  write(".claude/skills/gamma/SKILL.md", "# gamma\n");
+  write("src/skills/gamma/SKILL.md", "# gamma\n");
   assert.equal(run(root).status, 0);
 });
 
 test("a new skill without contract.json fails and asks for one", (t) => {
   const { root, write } = fixture(t);
-  write(".claude/skills/gamma/SKILL.md", "# gamma\n");
+  write("src/skills/gamma/SKILL.md", "# gamma\n");
   const result = run(root);
   assert.equal(result.status, 1);
-  assert.match(result.text, /gamma: add \.claude\/skills\/gamma\/contract\.json/);
+  assert.match(result.text, /gamma: add src\/skills\/gamma\/contract\.json/);
 });
 
 test("a baseline skill that gained a contract fails until --tighten removes it", (t) => {
   const { root, baselinePath } = fixture(t, { baseline: { version: 1, withoutContract: ["alpha", "gamma"] } });
-  mkdirSync(join(root, ".claude/skills/gamma"), { recursive: true });
-  writeFileSync(join(root, ".claude/skills/gamma/SKILL.md"), "# gamma\n");
+  mkdirSync(join(root, "src/skills/gamma"), { recursive: true });
+  writeFileSync(join(root, "src/skills/gamma/SKILL.md"), "# gamma\n");
   const before = run(root);
   assert.equal(before.status, 1);
   assert.match(before.text, /Run `node scripts\/lint\/skill-contracts\.mjs --tighten`/);

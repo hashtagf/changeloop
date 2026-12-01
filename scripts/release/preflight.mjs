@@ -12,13 +12,13 @@ function git(args) { return spawnSync("git", args, { cwd: ROOT, encoding: "utf8"
 function value(source, pattern) { return source.match(pattern)?.[1] || null; }
 
 export function classifyReleasePath(path) {
-  if (/^(?:\.claude\/harness\/runtime|\.claude\/harness\/foundation\.mjs|cli\.sh)/.test(path))
+  if (/^(?:src\/harness\/runtime|src\/harness\/foundation\.mjs|cli\.sh)/.test(path))
     return "runtime";
-  if (/^(?:\.claude\/(?:commands|skills|rules|hooks)|README|WORKFLOW)/.test(path))
+  if (/^(?:src\/(?:commands|skills|rules|hooks)|README|WORKFLOW)/.test(path))
     return "instruction";
   if (/^(?:install|Formula\/|\.github\/workflows\/|scripts\/release\/|VERSION|package(?:-lock)?\.json)/.test(path))
     return "shipping";
-  if (/^(?:\.claude\/tests|scripts\/quality|docs\/reports)/.test(path))
+  if (/^(?:src\/tests|scripts\/quality|docs\/reports)/.test(path))
     return "repository-only";
   return "release-review";
 }
@@ -93,7 +93,7 @@ export function structuralReleaseChecks({ version, protocol, foundationSource,
     workflow.includes("rehearsal-evidence.mjs verify") && workflow.includes("actions: read") &&
     workflow.includes('.head_branch == "main"') && workflow.includes("upgrade-matrix.mjs"),
   "release workflow verifies source-bound rehearsal evidence before reuse");
-  add("workflow-release-gate", workflow.includes("sh .claude/tests/run-all.sh --release"),
+  add("workflow-release-gate", workflow.includes("sh src/tests/run-all.sh --release"),
     "release workflow runs the deterministic gate with the release-only sentinel");
   add("workflow-node-supported", /node-version: "24"/.test(workflow) &&
     /^>=20\.19\.0$/.test(packageJson.engines?.node || ""),
@@ -119,7 +119,7 @@ export function publicationReadiness({ structuralReady, clean, evidenceReady }) 
 
 export function releasePreflight({ evidenceReady = false } = {}) {
   const version = read("VERSION").trim();
-  const protocol = JSON.parse(read(".claude/harness/protocol.json"));
+  const protocol = JSON.parse(read("src/harness/protocol.json"));
   const tracked = git(["diff", "--name-only", "HEAD"]);
   const untracked = git(["ls-files", "--others", "--exclude-standard"]);
   const paths = [...new Set(`${tracked.stdout || ""}\n${untracked.stdout || ""}`
@@ -130,7 +130,7 @@ export function releasePreflight({ evidenceReady = false } = {}) {
     return groups;
   }, {});
   const checks = structuralReleaseChecks({
-    version, protocol, foundationSource: read(".claude/harness/foundation.mjs"),
+    version, protocol, foundationSource: read("src/harness/foundation.mjs"),
     changelog: read("CHANGELOG.md"), formula: read("Formula/cloop.rb"),
     workflow: read(".github/workflows/release.yml"),
     packageJson: JSON.parse(read("package.json")),

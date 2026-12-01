@@ -48,8 +48,8 @@ During editing, run the nearest regression first. When a related batch of edits
 is complete, inspect and run the affected suites:
 
 ```sh
-rtk test bash .claude/tests/run-all.sh --affected --list
-rtk test bash .claude/tests/run-all.sh --affected
+rtk test bash src/tests/run-all.sh --affected --list
+rtk test bash src/tests/run-all.sh --affected
 ```
 
 The default `run-all.sh` gate is the local gate before commit. It runs every
@@ -58,7 +58,7 @@ topology suites) in about two minutes. You do not need to run it before and
 after every edit:
 
 ```sh
-rtk proxy env PATH="$PWD/node_modules/.bin:$PATH" bash .claude/tests/run-all.sh
+rtk proxy env PATH="$PWD/node_modules/.bin:$PATH" bash src/tests/run-all.sh
 rtk git diff --check
 ```
 
@@ -74,7 +74,7 @@ and the release workflow runs that form.
 
 Current-source tests and historical upgrade fixtures exercise different inputs;
 do not commit or stash unfinished work just to run a test. See the
-[test guide](.claude/tests/README.md) for suite ownership, branch-base selection,
+[test guide](src/tests/README.md) for suite ownership, branch-base selection,
 parallelism, and timeouts. Website documentation changes also require
 `rtk npm run build` from `website/docs`.
 
@@ -83,13 +83,13 @@ parallelism, and timeouts. Website documentation changes also require
 The product is the installable harness; much of the repository is
 repository-only tooling. Read [`CLAUDE.md`](CLAUDE.md) — particularly the
 **Repository map** and **Shipping boundary** sections — before touching anything under
-`.claude/`, `openspec/schemas/`, or `install.sh`. In short:
+`src/`, `openspec/schemas/`, or `install.sh`. In short:
 
 | Area | Nature |
 |---|---|
-| `.claude/orchestrator.md`, `.claude/commands/`, `.claude/harness/`, `.claude/skills/`, `.claude/rules/`, `.claude/hooks/`, `openspec/schemas/`, `WORKFLOW.md` | **Shipped product** — installed into consumer projects |
+| `src/orchestrator.md`, `src/commands/`, `src/harness/`, `src/skills/`, `src/rules/`, `src/hooks/`, `openspec/schemas/`, `WORKFLOW.md` | **Shipped product** — installed into consumer projects as `.claude/` |
 | `cli.sh`, `install*.sh` | Distribution surface |
-| `.claude/tests/`, `dashboard/`, `website/`, `examples/`, `docs/` | Repository-only |
+| `src/tests/`, `dashboard/`, `website/`, `examples/`, `docs/` | Repository-only |
 
 ## Making a change
 
@@ -103,9 +103,9 @@ Update the canonical source and affected English/Thai summaries together.
    request. Do not bundle unrelated cleanup.
 4. A change to a shipped rule or runtime behavior also updates its
    deterministic tests — and, when the change is evidence-driven, the
-   benchmark rationale in `.claude/tests/bench/rationale.md`. New agent-facing
-   commands need an entry in `.claude/harness/commands.json`. Wire-visible
-   contract changes bump the affected pin in `.claude/harness/protocol.json`.
+   benchmark rationale in `src/tests/bench/rationale.md`. New agent-facing
+   commands need an entry in `src/harness/commands.json`. Wire-visible
+   contract changes bump the affected pin in `src/harness/protocol.json`.
 5. Run the full test suite exactly as shown in
    [Choose checks for your change](#choose-checks-for-your-change) and
    make sure it is green.

@@ -22,7 +22,9 @@ test("a log without suite lines yields nothing", () => {
 // benchmark oracles were the longest suite there, and every row is one suite.
 test("the recorded table is the latest CI refresh", () => {
   const rows = readFileSync(DURATIONS_FILE, "utf8").trim().split("\n").map((row) => row.split("\t"));
-  assert.deepEqual(rows[0], ["298", "benchmark workload oracles"]);
+  // Refreshed from CI at release prep (RELEASING.md): longest first, every row timed.
+  assert.ok(rows.length > 100, "the table holds the measured suites");
+  assert.deepEqual(rows.map(([seconds]) => Number(seconds)), rows.map(([seconds]) => Number(seconds)).sort((a, b) => b - a));
   assert.equal(new Set(rows.map((row) => row[1])).size, rows.length);
   assert.ok(rows.every(([seconds]) => /^\d+$/.test(seconds)));
 });

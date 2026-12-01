@@ -28,12 +28,12 @@ export default [
   },
   {
     // The named timer primitives; every other module waits through them.
-    files: [".claude/harness/runtime/core/timing.mjs"],
+    files: ["src/harness/runtime/core/timing.mjs"],
     rules: { "changeloop/no-timer-wait": "off" }
   },
   {
     // The named ignore-on-failure primitive; every other catch handles the error.
-    files: [".claude/harness/runtime/core/best-effort.mjs"],
+    files: ["src/harness/runtime/core/best-effort.mjs"],
     rules: { "changeloop/no-silent-catch": "off" }
   }
 ];

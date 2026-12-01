@@ -416,7 +416,7 @@ Where and how the pull request is opened:
 | `review.lowRiskModel` | `"fast"` | `fast` or `configured`. Low-risk changes get one diff-only review on the fast model; `configured` uses the reviewer's configured model instead |
 | `review.modelByTier` | unset | Map `low` and/or `medium` to `fast`, `standard`, or `configured` to pick the review model per risk tier; `high` always uses the configured model and cannot be set |
 | `telemetry.requireUsage` | `true` in the shipped file | Boolean; Land requires a measured usage dimension |
-| `land.riskBasedCi` | `false` | Boolean; see the signed CI contract in [EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md) |
+| `land.riskBasedCi` | `false` | Boolean; see the signed CI contract in [EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md) |
 | `workflow.handoffDefaultOwner` | `"devops-team"` | Non-empty team name for permission-bound handoffs |
 
 ## Common mistakes

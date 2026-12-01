@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Skill contract check: every skill under .claude/skills states its trigger,
+// Skill contract check: every skill under src/skills states its trigger,
 // inputs, action, outputs, handoff, and who is responsible (AI does, human
 // does, human decides) in a contract.json beside SKILL.md. Skills without one
 // are listed in a baseline that may only shrink.
@@ -15,8 +15,8 @@ import { fileURLToPath } from "node:url";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../..");
 export const DEFAULT_BASELINE = "quality/baselines/skill-contracts-v1.json";
-export const SKILLS_DIR = ".claude/skills";
-export const COMMANDS_DIR = ".claude/commands";
+export const SKILLS_DIR = "src/skills";
+export const COMMANDS_DIR = "src/commands";
 export const OUTPUT_KINDS = [
   "agreement", "code", "evidence", "report", "decision-request", "document", "state", "git"
 ];

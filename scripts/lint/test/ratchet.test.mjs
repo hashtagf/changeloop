@@ -7,7 +7,7 @@ import {
   COMPOSITION_ROOT, DEFAULT_BASELINE, TYPE_CONFIG, collect, compare, initialBaseline, main, tighten
 } from "../ratchet.mjs";
 
-const RUNTIME = ".claude/harness/runtime/core/sample.mjs";
+const RUNTIME = "src/harness/runtime/core/sample.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "lint-ratchet-"));
@@ -41,7 +41,7 @@ test("type errors ratchet per file under types/TS<code> rules", async (t) => {
   write(TYPE_CONFIG, JSON.stringify({
     compilerOptions: { allowJs: true, checkJs: true, noEmit: true, module: "nodenext",
       moduleResolution: "nodenext", target: "esnext", types: [], pretty: false },
-    include: ["../../.claude/harness/runtime/**/*.mjs"]
+    include: ["../../src/harness/runtime/**/*.mjs"]
   }));
   write(RUNTIME, "export function run() {\n  const count = 1;\n  return count.length;\n}\n");
   await initialize(root);
@@ -65,7 +65,7 @@ test("a new violation in a tracked file or a new file fails with file, rule, cou
   const { root, write } = fixture(t);
   await initialize(root);
   write(RUNTIME, "export function run(load) {\n  try { return load(); } catch {}\n  try { return load(); } catch {}\n}\n");
-  write(".claude/hooks/new-hook.mjs", "// TODO: handle later\nexport const hook = 1;\n");
+  write("src/hooks/new-hook.mjs", "// TODO: handle later\nexport const hook = 1;\n");
   const log = capture();
   assert.equal(await main(["--root", root], log.out), 1);
   const text = log.text();
@@ -86,14 +86,14 @@ test("fewer violations than the baseline fails and asks for --tighten", async (t
 
 test("--tighten lowers improved entries, never raises regressions, and still fails on them", async (t) => {
   const { root, write, baselinePath } = fixture(t);
-  write(".claude/harness/runtime/core/other.mjs", "// HACK one\n// HACK two\nexport const x = 1;\n");
+  write("src/harness/runtime/core/other.mjs", "// HACK one\n// HACK two\nexport const x = 1;\n");
   await initialize(root);
-  write(".claude/harness/runtime/core/other.mjs", "// HACK one\nexport const x = 1;\n");
+  write("src/harness/runtime/core/other.mjs", "// HACK one\nexport const x = 1;\n");
   write(RUNTIME, "export function run(load) {\n  try { load(); } catch {}\n  try { load(); } catch {}\n}\n");
   const log = capture();
   assert.equal(await main(["--root", root, "--tighten"], log.out), 1);
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
-  assert.equal(baseline.violations[".claude/harness/runtime/core/other.mjs"]["changeloop/no-workaround-comment"], 1);
+  assert.equal(baseline.violations["src/harness/runtime/core/other.mjs"]["changeloop/no-workaround-comment"], 1);
   assert.equal(baseline.violations[RUNTIME]["changeloop/no-silent-catch"], 1);
   assert.match(log.text(), /lowered 1 baseline entry/);
 });
@@ -141,9 +141,9 @@ test("an untracked composition root is a regression", () => {
 test("a new file over the 1500-line ceiling fails; one at the ceiling passes", async (t) => {
   const { root, write } = fixture(t);
   await initialize(root);
-  write(".claude/harness/runtime/workflow/at-limit.mjs", lines(1500));
+  write("src/harness/runtime/workflow/at-limit.mjs", lines(1500));
   assert.equal(await main(["--root", root], capture().out), 0);
-  write(".claude/harness/runtime/workflow/huge.mjs", lines(1501));
+  write("src/harness/runtime/workflow/huge.mjs", lines(1501));
   const log = capture();
   assert.equal(await main(["--root", root], log.out), 1);
   assert.match(log.text(), /huge\.mjs: 1501 lines \(allowed 1500 lines\)\n\s+File exceeds 1500 lines\. Split it/);
@@ -151,24 +151,24 @@ test("a new file over the 1500-line ceiling fails; one at the ceiling passes", a
 
 test("a shrunk tracked large file fails until --tighten lowers its size", async (t) => {
   const { root, write, baselinePath } = fixture(t);
-  write(".claude/harness/runtime/workflow/big.mjs", lines(1600));
+  write("src/harness/runtime/workflow/big.mjs", lines(1600));
   await initialize(root);
-  write(".claude/harness/runtime/workflow/big.mjs", lines(1550));
+  write("src/harness/runtime/workflow/big.mjs", lines(1550));
   const before = capture();
   assert.equal(await main(["--root", root], before.out), 1);
   assert.match(before.text(), /big\.mjs lines: 1600 -> 1550/);
   assert.equal(await main(["--root", root, "--tighten"], capture().out), 0);
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
-  assert.equal(baseline.sizes[".claude/harness/runtime/workflow/big.mjs"], 1550);
+  assert.equal(baseline.sizes["src/harness/runtime/workflow/big.mjs"], 1550);
   assert.equal(await main(["--root", root], capture().out), 0);
 });
 
 test("initial baseline tracks the composition root and only files over the ceiling", async (t) => {
   const { root, write } = fixture(t);
-  write(".claude/harness/runtime/workflow/big.mjs", lines(1501));
+  write("src/harness/runtime/workflow/big.mjs", lines(1501));
   const baseline = initialBaseline(await collect(root));
   assert.deepEqual(Object.keys(baseline.sizes).sort(),
-    [COMPOSITION_ROOT, ".claude/harness/runtime/workflow/big.mjs"].sort());
+    [COMPOSITION_ROOT, "src/harness/runtime/workflow/big.mjs"].sort());
   assert.equal(await main(["--root", root, "--init"], capture().out), 0);
   const again = capture();
   assert.equal(await main(["--root", root, "--init"], again.out), 2);
@@ -182,17 +182,17 @@ test("nesting depth and copied blocks ratchet like lint findings", async (t) => 
   const nest = (depth) => [...Array(depth).keys()].map((level) => `${"  ".repeat(level)}if (x) {`)
     .concat([...Array(depth).keys()].reverse().map((level) => `${"  ".repeat(level)}}`)).join("\n");
   const block = Array.from({ length: 9 }, (_, index) => `  total += order.items[${index}].price * rate;`).join("\n");
-  write(".claude/harness/runtime/core/deep.mjs", `export function deep(x) {\n${nest(6)}\n}\n`);
-  write(".claude/harness/runtime/core/a.mjs", `export function a(order, rate) {\n  let total = 0;\n${block}\n  return total;\n}\n`);
+  write("src/harness/runtime/core/deep.mjs", `export function deep(x) {\n${nest(6)}\n}\n`);
+  write("src/harness/runtime/core/a.mjs", `export function a(order, rate) {\n  let total = 0;\n${block}\n  return total;\n}\n`);
   await initialize(root);
   const baseline = JSON.parse(readFileSync(join(root, DEFAULT_BASELINE), "utf8"));
-  assert.equal(baseline.violations[".claude/harness/runtime/core/deep.mjs"]["complexity/nesting"], 7);
-  write(".claude/harness/runtime/core/deep.mjs", `export function deep(x) {\n${nest(7)}\n}\n`);
-  write(".claude/harness/runtime/core/b.mjs", `export function b(order, rate) {\n  let total = 0;\n${block}\n  return total;\n}\n`);
+  assert.equal(baseline.violations["src/harness/runtime/core/deep.mjs"]["complexity/nesting"], 7);
+  write("src/harness/runtime/core/deep.mjs", `export function deep(x) {\n${nest(7)}\n}\n`);
+  write("src/harness/runtime/core/b.mjs", `export function b(order, rate) {\n  let total = 0;\n${block}\n  return total;\n}\n`);
   const output = capture();
   assert.equal(await main(["--root", root], output.out), 1);
   assert.match(output.text(), /deep\.mjs: complexity\/nesting 8 \(baseline 7\)[\s\S]*return early or extract/);
-  assert.match(output.text(), /b\.mjs: duplication\/block 1 \(baseline 0\)[\s\S]*repeat \.claude\/harness\/runtime\/core\/a\.mjs/);
+  assert.match(output.text(), /b\.mjs: duplication\/block 1 \(baseline 0\)[\s\S]*repeat src\/harness\/runtime\/core\/a\.mjs/);
 });
 
 test("the repository is at or below its committed baseline", async () => {

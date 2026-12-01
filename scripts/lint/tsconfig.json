@@ -16,10 +16,10 @@
     "pretty": false
   },
   "include": [
-    "../../.claude/harness/foundation.mjs",
-    "../../.claude/harness/runtime/**/*.mjs",
-    "../../.claude/harness/adapters/*.mjs",
-    "../../.claude/hooks/*.mjs"
+    "../../src/harness/foundation.mjs",
+    "../../src/harness/runtime/**/*.mjs",
+    "../../src/harness/adapters/*.mjs",
+    "../../src/hooks/*.mjs"
   ],
-  "exclude": ["../../.claude/harness/vendor/**", "../../**/node_modules/**"]
+  "exclude": ["../../src/harness/vendor/**", "../../**/node_modules/**"]
 }

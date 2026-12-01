@@ -80,7 +80,7 @@ harness คำนวณข้อเท็จจริงที่หน้าค
 อย่างไร ข้อมูลของใครถูกใช้) คำตอบเป็น `none: <เหตุผล>` หรือ `unknown: <เหตุผล>` ได้เสมอ
 และไม่บล็อก ส่วน change ระดับ High หรือ Critical ต้องบอกวิธีย้อนกลับ หรือบอกว่าทำไมย้อนไม่ได้
 หน้าที่เก่าหรือถูกแก้แค่เพิ่มคำเตือนในคำถามอนุมัติ รายละเอียดเต็ม:
-[Approval page contract](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/lifecycle/change.md#approval-package-preview-and-role-lanes)
+[Approval page contract](https://github.com/hashtagf/changeloop/blob/main/src/harness/lifecycle/change.md#approval-package-preview-and-role-lanes)
 
 **Preview เป็นทางเลือก** ก่อน Build agent อาจรัน provider ที่ประกาศไว้หนึ่งตัวกับสำเนาที่
 ทิ้งได้ เพื่อให้เห็นพฤติกรรมเบื้องต้น preview ไม่ใช่ proof และไม่บล็อก ส่วน provider ที่ระบุ
@@ -122,14 +122,14 @@ keyword, risk signal หรือ `--review` ซึ่งพิสูจน์�
 waive เพดานนี้ไม่ได้จำกัดการแก้: agent แก้ต่อได้ตราบใดที่งานคืบหน้า reviewer ยังชี้ scope
 ที่เกินมาในบรรทัดที่เปลี่ยน (abstraction ที่ไม่มีใครขอ, code ที่ตาย, guard ที่กลบอาการ) เป็น
 minor เว้นแต่ทำให้สิ่งที่สัญญาไว้ผิด รายละเอียด:
-[EVIDENCE.md § Review](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#review-scope-discipline)
+[EVIDENCE.md § Review](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#review-scope-discipline)
 
 ### เกณฑ์รีวิวของโปรเจกต์ (REVIEW.md)
 
 เขียนความคาดหวังในการรีวิวของทีมไว้ครั้งเดียวใน `REVIEW.md` ที่ root ของโปรเจกต์
 AI reviewer อ่านทุกครั้งในฐานะ **คำแนะนำ** และไม่เคยทำให้รีวิวผ่านหรือไม่ผ่านด้วยตัวเอง
 การแก้ไฟล์ทำให้รีวิวเดิมหมดอายุ และการติดตั้งหรืออัปเกรดจะใส่ไฟล์ตั้งต้นเฉพาะเมื่อยังไม่มี
-รายละเอียด: [เกณฑ์รีวิวของโปรเจกต์](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#project-review-rules)
+รายละเอียด: [เกณฑ์รีวิวของโปรเจกต์](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#project-review-rules)
 
 ## การตัดสินใจถูกบันทึกไว้ที่ไหน
 

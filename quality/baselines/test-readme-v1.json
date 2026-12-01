@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "purpose": "Registered suite files without a row in .claude/tests/README.md when the check began; may only shrink.",
+  "purpose": "Registered suite files without a row in src/tests/README.md when the check began; may only shrink.",
   "undocumented": []
 }

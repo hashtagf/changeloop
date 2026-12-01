@@ -23,16 +23,16 @@ function list(value) {
 
 // The surfaces a feature map must cover, read from their canonical sources.
 export function surfaces(root = REPO_ROOT) {
-  const registry = JSON.parse(readFileSync(join(root, ".claude/harness/commands.json"), "utf8"));
+  const registry = JSON.parse(readFileSync(join(root, "src/harness/commands.json"), "utf8"));
   const commands = registry.commands.map((command) => command.name);
-  const commandDir = join(root, ".claude/commands");
+  const commandDir = join(root, "src/commands");
   const slashCommands = readdirSync(commandDir).filter((name) => name.endsWith(".md"))
     .map((name) => `/${name.slice(0, -3)}`);
-  const outcome = readFileSync(join(root, ".claude/harness/runtime/core/lifecycle-outcome.mjs"), "utf8");
+  const outcome = readFileSync(join(root, "src/harness/runtime/core/lifecycle-outcome.mjs"), "utf8");
   const body = outcome.match(/export function lifecycleUserState[\s\S]*?\n}/)?.[0] || "";
   const states = [...new Set([...body.matchAll(/"([A-Z][A-Z_]+)"/g)].map((match) => match[1]))]
     .filter((state) => !["WAIT", "DONE", "ASK_USER"].includes(state));
-  const runtime = join(root, ".claude/harness/runtime");
+  const runtime = join(root, "src/harness/runtime");
   const groups = [];
   for (const entry of readdirSync(runtime, { withFileTypes: true })) {
     if (!entry.isDirectory() || SHARED_DOMAINS.has(entry.name)) continue;
@@ -132,8 +132,8 @@ export function renderFeatureMap(map) {
   lines.push("", "## How the map is kept current", "",
     "`node scripts/docs/feature-map.mjs` (run by the documentation suite in the",
     "default gate) fails when:", "",
-    "- a CLI command in `.claude/harness/commands.json`, a slash command in",
-    "  `.claude/commands/`, a user state from `lifecycleUserState`, or a runtime",
+    "- a CLI command in `src/harness/commands.json`, a slash command in",
+    "  `src/commands/`, a user state from `lifecycleUserState`, or a runtime",
     "  group belongs to no feature, or a command belongs to two;",
     "- a feature names a command, state, group, or path that does not exist;",
     "- this page differs from what `--write` renders from the JSON.", "",

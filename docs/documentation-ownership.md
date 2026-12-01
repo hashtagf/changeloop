@@ -18,11 +18,11 @@ the explicit contracts they test, not every claim's truth.
 | `CLAUDE.md` | Maintainer source map, shipping boundary, development and documentation rules | Repository structure, ownership, or development policy changes | Consumer tutorial and full runtime contract |
 | `CONTRIBUTING.md` | Contributor setup, check selection, contribution and DCO process | Dependencies, verification entrypoints, or contribution process change | Complete suite inventory and instructions to commit unfinished work to test it |
 | `WORKFLOW.md` | Canonical lifecycle overview, ownership, authority, blocking policy, recovery, invalidation, and cross-cutting contracts | Cross-cutting lifecycle semantics change | Release anecdotes, repository-only dependencies, and one phase's full rules |
-| `.claude/harness/lifecycle/<phase>.md` | One phase's full contract (`investigate`, `change`, `build`, `prove`, `land`, `deliver`), linked from WORKFLOW.md | That phase's semantics change | Rules shared by several phases (keep them in WORKFLOW.md) |
-| `.claude/harness/README.md` | Runtime structure, operator commands, state locations, troubleshooting | Operator surface or runtime layout changes | A second copy of provider semantics |
-| `.claude/harness/EVIDENCE.md` | Canonical provider, receipt, proof, and reviewer semantics | Evidence or review contracts change | Product onboarding and historical benchmark claims |
-| `.claude/harness/CONSUMER-QUALITY.md` | Installed consumer quality operation and policy | Quality discovery, enforcement, or reports change | Repository-only performance experiments |
-| `.claude/tests/README.md` | Check selection, suite ownership, fixtures, execution controls | Suite registration, ownership, or runner behavior changes | Another lifecycle specification |
+| `src/harness/lifecycle/<phase>.md` | One phase's full contract (`investigate`, `change`, `build`, `prove`, `land`, `deliver`), linked from WORKFLOW.md | That phase's semantics change | Rules shared by several phases (keep them in WORKFLOW.md) |
+| `src/harness/README.md` | Runtime structure, operator commands, state locations, troubleshooting | Operator surface or runtime layout changes | A second copy of provider semantics |
+| `src/harness/EVIDENCE.md` | Canonical provider, receipt, proof, and reviewer semantics | Evidence or review contracts change | Product onboarding and historical benchmark claims |
+| `src/harness/CONSUMER-QUALITY.md` | Installed consumer quality operation and policy | Quality discovery, enforcement, or reports change | Repository-only performance experiments |
+| `src/tests/README.md` | Check selection, suite ownership, fixtures, execution controls | Suite registration, ownership, or runner behavior changes | Another lifecycle specification |
 | `RELEASING.md` | Release preparation, verification, publication and recovery procedure | Release machinery or authority requirements change | A claim that an old candidate proves the current source |
 | `CHANGELOG.md`, `docs/changelog-history.md` | Release notes from 3.6.0 on (`[Unreleased]` is the release workflow's input); notes for 3.5.30 and earlier, unchanged | Every user-visible change adds to `[Unreleased]`; the history file changes only to fix a link | Design rationale and investigation detail |
 | `docs/feature-map.json`, `docs/feature-map.md` | User-facing features tied to their commands, user states, runtime groups, code, tests, and docs; the page is rendered from the JSON | A user-facing command, slash command, user state, or runtime group is added, renamed, moved, or removed | Lifecycle semantics (keep them in `WORKFLOW.md`) and user term definitions (keep them in the glossary) |
@@ -52,16 +52,16 @@ Website page responsibilities below apply to both the English path under
 | Page | Reader's question | Source to check when updating |
 |---|---|---|
 | `install.md` | How do I install, prepare a host, or upgrade? | Installer/CLI behavior and host adapters |
-| `loop.md`, `loop/*.md` | What happens in each lifecycle step? | The matching `.claude/harness/lifecycle/<phase>.md` |
+| `loop.md`, `loop/*.md` | What happens in each lifecycle step? | The matching `src/harness/lifecycle/<phase>.md` |
 | `artifacts.md` | What files appear, who owns them, and what may I edit? | `install.sh` ownership and the harness README's state inventory |
 | `foundation-config.md` | What policy can I configure? | Runtime config validation/defaults and `foundation.json` |
 | `multi-repository.md` | How do I scope and deliver across repositories? | `WORKFLOW.md` repository safety and harness repository execution |
 | `approval.md` | Which decisions and permissions are mine? | `WORKFLOW.md` authority, review, acceptance, and external-operation contracts |
-| `consumer-quality.md` | How do I enable and operate optional quality checks? | `.claude/harness/CONSUMER-QUALITY.md` |
-| `evidence/claims.md` | How does a promised behavior become a check? | `.claude/harness/EVIDENCE.md` claim/capability contracts |
-| `evidence/adapters.md` | How do I connect project tools? | `.claude/harness/EVIDENCE.md` and the runtime provider catalog |
-| `evidence/receipts.md` | What does a result mean and when is it stale? | `.claude/harness/EVIDENCE.md` receipt and freshness contracts |
-| `cli.md` | Which commands and protocol versions are supported? | `.claude/harness/commands.json`, `protocol.json`, and operator reference |
+| `consumer-quality.md` | How do I enable and operate optional quality checks? | `src/harness/CONSUMER-QUALITY.md` |
+| `evidence/claims.md` | How does a promised behavior become a check? | `src/harness/EVIDENCE.md` claim/capability contracts |
+| `evidence/adapters.md` | How do I connect project tools? | `src/harness/EVIDENCE.md` and the runtime provider catalog |
+| `evidence/receipts.md` | What does a result mean and when is it stale? | `src/harness/EVIDENCE.md` receipt and freshness contracts |
+| `cli.md` | Which commands and protocol versions are supported? | `src/harness/commands.json`, `protocol.json`, and operator reference |
 
 ### Editing and review rules
 
@@ -93,7 +93,7 @@ Website page responsibilities below apply to both the English path under
    records as disposable or project-owned packets as freely hand-editable.
 
 The documentation guardrails run inside
-`.claude/tests/docs/run-doc-consistency.sh`, which is already in the default gate.
+`src/tests/docs/run-doc-consistency.sh`, which is already in the default gate.
 They check reading budgets, bilingual page presence, and local links in the
 repository entry guides. Existing checks cover protocol pins, public commands,
 selected lifecycle semantics, and sidebar locales. Use focused checks while

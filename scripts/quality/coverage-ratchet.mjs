@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Harness coverage ratchet: line, branch, and function coverage of the shipped
-// runtime and hooks under the harness unit suites (.claude/harness/tests).
+// runtime and hooks under the harness unit suites (src/harness/tests).
 // Coverage may only rise: a drop below the baseline fails, and a rise of more
 // than the slack fails until `--tighten` raises the floor, so gains are kept.
 // Shell and multi-process runners are outside this measurement; the slow tier
@@ -29,11 +29,11 @@ export const METRICS = Object.freeze(["lines", "branches", "functions"]);
 // Parallel suites shift a few branch counts between runs; a drop within this
 // many points is noise, a larger rise must be kept with --tighten.
 export const TOLERANCE = 0.3;
-const INCLUDE = [".claude/harness/runtime/**", ".claude/harness/foundation.mjs", ".claude/hooks/*.mjs"];
+const INCLUDE = ["src/harness/runtime/**", "src/harness/foundation.mjs", "src/hooks/*.mjs"];
 
 export function testFiles(root = REPO_ROOT) {
-  return readdirSync(join(root, ".claude/harness/tests")).filter((name) => name.endsWith(".test.mjs"))
-    .sort().map((name) => join(".claude/harness/tests", name));
+  return readdirSync(join(root, "src/harness/tests")).filter((name) => name.endsWith(".test.mjs"))
+    .sort().map((name) => join("src/harness/tests", name));
 }
 
 // The Kth of N disjoint slices (round robin over the sorted files); together they are every file.
@@ -67,7 +67,7 @@ const PART_PROTOCOL = "harness-coverage-part-v2";
 // Raw V8 coverage, cut to the measured sources. Istanbul maps from separate
 // processes cannot be merged (V8 numbers branches per process), so parts keep
 // V8 data and the merge lets c8 combine it exactly as it combines processes.
-const MEASURED = /\/\.claude\/(?:harness\/(?:runtime\/|foundation\.mjs$)|hooks\/[^/]+\.mjs$)/;
+const MEASURED = /\/src\/(?:harness\/(?:runtime\/|foundation\.mjs$)|hooks\/[^/]+\.mjs$)/;
 
 export function measurePart(part, out, root = REPO_ROOT) {
   const tempDir = mkdtempSync(join(tmpdir(), "harness-coverage-part-"));

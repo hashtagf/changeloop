@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const REQUIRED_ARCHIVE_PATHS = ["VERSION", "install.sh", "cli.sh", "foundation.json",
-  ".claude/harness/foundation.mjs", ".claude/harness/commands.json",
+  "src/harness/foundation.mjs", "src/harness/commands.json",
   "Formula/cloop.rb", "website/docs/package.json"];
 
 function run(command, args, cwd = ROOT) {

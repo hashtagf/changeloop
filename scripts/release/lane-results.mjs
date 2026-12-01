@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const RESULTS_DIR = "docs/reports/benchmarks";
-export const MATRIX = ".claude/tests/bench/config/openspec-native-matrix.json";
+export const MATRIX = "src/tests/bench/config/openspec-native-matrix.json";
 const sha = (value) => `sha256:${createHash("sha256").update(String(value)).digest("hex")}`;
 
 // The matrix as of a commit (or the working tree for null).

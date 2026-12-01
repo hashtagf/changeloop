@@ -1,5 +1,5 @@
 // The CLI's public surface is its command names and their flags, recorded in
-// .claude/harness/commands.json. Removing a command or a flag breaks users'
+// src/harness/commands.json. Removing a command or a flag breaks users'
 // scripts and the agent contract, which the repository rules forbid without an
 // explicit compatibility break. This compares the working tree's registry
 // with the one at HEAD: inside a change sandbox HEAD is the change's base, so
@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const REGISTRY = ".claude/harness/commands.json";
+export const REGISTRY = "src/harness/commands.json";
 
 // Every command, CLI and runtime, by name with the union of the flags its
 // rows name. Runtime commands are bare names (no usage), and many share a name

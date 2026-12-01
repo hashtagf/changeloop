@@ -15,6 +15,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The package's own files: src/ in the source checkout, .claude/ once installed.
+if [ -f "$SCRIPT_DIR/src/harness/protocol.json" ]; then SCRIPT_HOME="$SCRIPT_DIR/src"; else SCRIPT_HOME="$SCRIPT_DIR/.claude"; fi
 EXPECTED_RUNTIME_API=42
 PROJECT_START="${CLAUDE_FOUNDATION_PROJECT:-$PWD}"
 PROJECT_EXPLICIT=""
@@ -94,14 +96,14 @@ STANDALONE_COMMANDS=" quality-discover quality-init quality-doctor quality-run q
 run_standalone() {
   local root
   root="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || pwd -P)"
-  [ -f "$SCRIPT_DIR/.claude/harness/foundation.mjs" ] ||
+  [ -f "$SCRIPT_HOME/harness/foundation.mjs" ] ||
     fail "this cloop has no bundled runtime for standalone onboarding; run 'cloop init <path>' first"
   command -v node >/dev/null 2>&1 || fail "Node.js is required to run the harness"
   cd "$root"
   FOUNDATION_STANDALONE=1 CLAUDE_FOUNDATION_PROJECT="$root" FOUNDATION_TELEMETRY=0 \
     FOUNDATION_PUBLIC_OPERATION="" FOUNDATION_CALLER_CWD="$root" \
     FOUNDATION_INSTALLED_CLI_VERSION="$(installed_version)" \
-    exec node "$SCRIPT_DIR/.claude/harness/foundation.mjs" "$@"
+    exec node "$SCRIPT_HOME/harness/foundation.mjs" "$@"
 }
 
 run_runtime() {
@@ -117,7 +119,7 @@ run_runtime() {
   [ -z "${CLAUDE_FOUNDATION_PROJECT:-}" ] || export CLAUDE_FOUNDATION_PROJECT="$root"
   runtime="$root/.claude/harness/foundation.mjs"
   if [ -f "$root/.changeloop.json" ]; then
-    runtime="$(node "$SCRIPT_DIR/.claude/harness/runtime/core/project-installation.mjs" resolve "$root")/.claude/harness/foundation.mjs" || return 1
+    runtime="$(node "$SCRIPT_HOME/harness/runtime/core/project-installation.mjs" resolve "$root")/.claude/harness/foundation.mjs" || return 1
   fi
   command -v node >/dev/null 2>&1 || fail "Node.js is required to run the project harness"
   cd "$root"
@@ -181,7 +183,7 @@ print_version() {
 }
 
 usage() {
-  local registry="$SCRIPT_DIR/.claude/harness/commands.json"
+  local registry="$SCRIPT_HOME/harness/commands.json"
   [ -f "$registry" ] || fail "command registry not found: $registry"
   node - "$registry" "${1:-}" <<'NODE'
 const fs = require("fs");
@@ -262,7 +264,7 @@ case "${1:-}" in
             'Return the package-owned Foundation agent contract as protocol-1 JSON.'
           exit 0
         fi
-        exec node "$SCRIPT_DIR/.claude/harness/runtime/core/host-agent-contract.mjs" "$@" ;;
+        exec node "$SCRIPT_HOME/harness/runtime/core/host-agent-contract.mjs" "$@" ;;
       instruction)
         command -v node >/dev/null 2>&1 || fail "Node.js is required to resolve host instructions"
         if [ "${1:-}" = "--help" ] && [ "$#" -eq 1 ]; then
@@ -271,7 +273,7 @@ case "${1:-}" in
             'Return a package-owned Foundation workflow instruction as protocol-1 JSON.'
           exit 0
         fi
-        exec node "$SCRIPT_DIR/.claude/harness/runtime/core/host-instruction.mjs" "$@" ;;
+        exec node "$SCRIPT_HOME/harness/runtime/core/host-instruction.mjs" "$@" ;;
       pi-runtime)
         command -v node >/dev/null 2>&1 || fail "Node.js is required to install the Pi runtime bundle"
         if [ "${1:-}" = "--help" ] && [ "$#" -eq 1 ]; then
@@ -280,7 +282,7 @@ case "${1:-}" in
             "Install this CLI's runtime as Pi's current shared Change Loop bundle and print protocol-1 JSON."
           exit 0
         fi
-        exec node "$SCRIPT_DIR/.claude/harness/adapters/pi-runtime.mjs" "$@" ;;
+        exec node "$SCRIPT_HOME/harness/adapters/pi-runtime.mjs" "$@" ;;
       *) fail "host requires 'agent-contract', 'instruction', or 'pi-runtime'" ;;
     esac ;;
   init)
@@ -319,7 +321,7 @@ case "${1:-}" in
       exit 0
     fi
     command -v node >/dev/null 2>&1 || fail "Node.js is required to check for updates"
-    exec node "$SCRIPT_DIR/.claude/harness/runtime/core/update-advisory.mjs" "$@" ;;
+    exec node "$SCRIPT_HOME/harness/runtime/core/update-advisory.mjs" "$@" ;;
   providers)
     shift; [ "$#" -eq 0 ] || fail "providers takes no arguments"
     run_runtime read providers ;;

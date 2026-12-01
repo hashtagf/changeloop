@@ -35,8 +35,8 @@ Upstream development instructions are linked separately below.
 | Use Change Loop in my project | [Install](#install), then [Your first change](#your-first-change) |
 | Follow a guided example | [Quickstart](https://changeloop.ai/docs/quickstart/) |
 | Understand a command or decision | [Workflow overview](https://changeloop.ai/docs/loop/) and [human approval](https://changeloop.ai/docs/approval/) |
-| Develop Change Loop itself | [Contributing](CONTRIBUTING.md) → [maintainer guide](CLAUDE.md) → [test guide](.claude/tests/README.md) |
-| Integrate tools or debug the harness | [Operator guide](.claude/harness/README.md) and [evidence reference](.claude/harness/EVIDENCE.md) |
+| Develop Change Loop itself | [Contributing](CONTRIBUTING.md) → [maintainer guide](CLAUDE.md) → [test guide](src/tests/README.md) |
+| Integrate tools or debug the harness | [Operator guide](src/harness/README.md) and [evidence reference](src/harness/EVIDENCE.md) |
 | Prepare a release or read past findings | [Release procedure](RELEASING.md) and [report index](docs/reports/README.md) |
 
 ## Install
@@ -121,7 +121,7 @@ or production verification.
 Land is the single hard gate: it lands only a passing proof of the current
 workspace, and proves again first when that proof is stale. Before Land, the
 harness stops only for your decisions. Target conflicts must be resolved.
-See the [Land contract](.claude/harness/lifecycle/land.md) for exact behavior.
+See the [Land contract](src/harness/lifecycle/land.md) for exact behavior.
 
 ### 5. Optionally deliver a pull request
 
@@ -132,7 +132,7 @@ See the [Land contract](.claude/harness/lifecycle/land.md) for exact behavior.
 This separately authorizes the delivery workflow for an isolated commit, branch
 push, and PR. Land alone never authorizes these actions. Deliver never deploys,
 and merges only when `foundation.json` sets `deliver.merge` to `after-checks`
-(after every PR check passed). See [Deliver](.claude/harness/lifecycle/deliver.md).
+(after every PR check passed). See [Deliver](src/harness/lifecycle/deliver.md).
 
 ## Which command should I use?
 
@@ -184,7 +184,7 @@ For exact semantics, use [WORKFLOW.md](WORKFLOW.md).
 The agent owns routine recovery. If the target changed or Land was interrupted,
 resume the same change; do not create a new change to recover it.
 For diagnostics, use the
-[operator guide](.claude/harness/README.md#troubleshooting).
+[operator guide](src/harness/README.md#troubleshooting).
 Do not manually repair `.foundation/` records.
 
 <!-- Preserve existing section links; detailed topics are indexed below. -->
@@ -214,8 +214,8 @@ Do not manually repair `.foundation/` records.
 | Files created, ownership, and sources of truth | [Artifacts](https://changeloop.ai/docs/artifacts/) |
 | Review policy and execution limits | [foundation.json](https://changeloop.ai/docs/foundation-config/) |
 | Multiple repositories | [Multi-repository workflow](https://changeloop.ai/docs/multi-repository/) |
-| Providers, receipts, and proof freshness | [Evidence reference](.claude/harness/EVIDENCE.md) |
-| Agent skills and runtime integration | [Harness guide](.claude/harness/README.md) |
+| Providers, receipts, and proof freshness | [Evidence reference](src/harness/EVIDENCE.md) |
+| Agent skills and runtime integration | [Harness guide](src/harness/README.md) |
 | Current release evidence versus historical reports | [Report index](docs/reports/README.md) |
 
 ## Contributing

@@ -405,7 +405,7 @@ wait แบบ `delivery-policy`
 | `review.lowRiskModel` | `"fast"` | `fast` หรือ `configured` change ความเสี่ยงต่ำได้ review เฉพาะ diff หนึ่งรอบด้วย model ระดับ fast ส่วน `configured` ใช้ model ที่ตั้งไว้ให้ reviewer แทน |
 | `review.modelByTier` | ไม่ได้ตั้ง | map `low` และ/หรือ `medium` ไปที่ `fast`, `standard` หรือ `configured` เพื่อเลือก model ที่ใช้ review ตามระดับความเสี่ยง ส่วน `high` ใช้ model ที่ตั้งไว้เสมอและตั้งไม่ได้ |
 | `telemetry.requireUsage` | `true` ในไฟล์ที่ติดตั้ง | Boolean; Land ต้องมี usage dimension ที่วัดได้จริง |
-| `land.riskBasedCi` | `false` | Boolean ดู contract ของ signed CI ใน [EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md) |
+| `land.riskBasedCi` | `false` | Boolean ดู contract ของ signed CI ใน [EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md) |
 | `workflow.handoffDefaultOwner` | `"devops-team"` | ชื่อทีมที่ไม่ว่างสำหรับ handoff ที่ต้องมีสิทธิ์ |
 
 ## จุดที่พลาดบ่อย

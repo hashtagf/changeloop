@@ -40,14 +40,16 @@ else
   case "$TARGET_PATH" in /*) ;; *) TARGET_PATH="$PWD/$TARGET_PATH" ;; esac
 fi
 SOURCE_PATH="$(cd "$SOURCE_PATH" && pwd)"
+# Package files: src/ in the source checkout, .claude/ in an installed copy.
+if [ -f "$SOURCE_PATH/src/harness/protocol.json" ]; then SOURCE_HOME="$SOURCE_PATH/src"; else SOURCE_HOME="$SOURCE_PATH/.claude"; fi
 
 args=("$TARGET_PATH" "--source" "$SOURCE_PATH")
 [ "$ASSUME_YES" = no ] || args+=("--yes")
 [ "$DRY_RUN" = no ] || args+=("--dry-run")
 args+=(${INSTALL_FLAGS[@]+"${INSTALL_FLAGS[@]}"})
 
-# shellcheck source=.claude/harness/adapters/install-support.sh
-. "$SOURCE_PATH/.claude/harness/adapters/install-support.sh"
+# shellcheck source=src/harness/adapters/install-support.sh
+. "$SOURCE_HOME/harness/adapters/install-support.sh"
 adapter_scope_root() {
   [ "$1" = project ] || return 1
   printf '%s\n' "$TARGET_PATH"
@@ -90,8 +92,8 @@ install_adapter_file() {
 }
 
 mkdir -p "$TARGET_PATH/.cursor/commands" "$TARGET_PATH/.cursor/rules"
-install_adapter_file "$SOURCE_PATH/.claude/orchestrator.md" ".cursor/orchestrator.md"
-for src in "$SOURCE_PATH/.claude/commands/"*.md; do
+install_adapter_file "$SOURCE_HOME/orchestrator.md" ".cursor/orchestrator.md"
+for src in "$SOURCE_HOME/commands/"*.md; do
   install_adapter_file "$src" ".cursor/commands/$(basename "$src")"
 done
 # Cursor only applies a rule on every request when its MDC frontmatter says
@@ -102,17 +104,17 @@ if adapter_manifest_may_write project "$fundamentals_rel" "$fundamentals_dst"; t
   adapter_manifest_prepare_file "$fundamentals_dst"
   {
     printf -- '---\ndescription: Foundation always-on skill router\nalwaysApply: true\n---\n\n'
-    cat "$SOURCE_PATH/.claude/rules/fundamentals.md"
+    cat "$SOURCE_HOME/rules/fundamentals.md"
   } > "$fundamentals_dst"
   adapter_manifest_record project "$fundamentals_rel"
 else
   printf '⚠ keeping existing user-owned Cursor artifact: %s\n' "$fundamentals_dst" >&2
 fi
-install_adapter_file "$SOURCE_PATH/.claude/harness/adapters/cursor-human-guidance.mdc" \
+install_adapter_file "$SOURCE_HOME/harness/adapters/cursor-human-guidance.mdc" \
   ".cursor/rules/foundation-human-guidance.mdc"
 adapter_manifest_finish
 
 printf '✓ Cursor adapter installed at %s\n' "$TARGET_PATH"
 adapter_capability_summary \
-  "$SOURCE_PATH/.claude/harness/adapters/host-capabilities.json" cursor
+  "$SOURCE_HOME/harness/adapters/host-capabilities.json" cursor
 printf 'Next: describe the outcome with /change <intent>; the agent handles the workflow details.\n'

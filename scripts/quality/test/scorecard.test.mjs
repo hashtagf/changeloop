@@ -48,7 +48,7 @@ test("the test lane's recorded runs time it; without them a green build's pass h
   const root = fixture(t, { ".foundation/quality/results/root/test.status.json": { status: "pass", durationMs: 128000, history } });
   const facts = testLaneFacts(root);
   assert.deepEqual(facts.histories.test, history);
-  const { pyramidReadiness } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
+  const { pyramidReadiness } = await import("../../../src/harness/runtime/quality/pyramid-readiness.mjs");
   const row = pyramidReadiness({ configured: true, lanes: { test: "configured" }, ...facts })
     .criteria.find((criterion) => criterion.id === "tests-fast");
   assert.equal(row.status, "unmet", "a 128-second run is over the 120-second target, as readiness reports");
@@ -61,8 +61,8 @@ test("the test lane's recorded runs time it; without them a green build's pass h
 // which is not a comparison of the same facts, so the test is skipped there.
 const laneResults = existsSync(join(REPO_ROOT, ".foundation/quality/results/root/lint.status.json"));
 test("every scorecard row matches cloop quality readiness on this repository", { skip: !laneResults && "no recorded quality lane results" }, () => {
-  const run = spawnSync(process.execPath, [join(REPO_ROOT, ".claude/harness/foundation.mjs"), "quality-readiness"],
-    { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: REPO_ROOT } });
+  const run = spawnSync(process.execPath, [join(REPO_ROOT, "src/harness/foundation.mjs"), "quality-readiness"],
+    { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: REPO_ROOT, FOUNDATION_STANDALONE: "1" } });
   assert.equal(run.status, 0, run.stderr);
   const readiness = JSON.parse(run.stdout.slice(run.stdout.indexOf("{")));
   const byId = new Map(readiness.criteria.map((row) => [row.id, row.status]));
@@ -80,8 +80,8 @@ const CARD = { code: { lintFindings: 0, typeFindings: 0, workaroundComments: 0 }
   pyramid: { rules: 0, proseOnly: [], registryIssues: [], unregistered: [] } };
 test("the scorecard and readiness give lessons, tests-fast, and coverage the same status from one fixture", async (t) => {
   const { repositoryReadiness } = await import("../scorecard.mjs");
-  const { createPyramidReadinessCommand } = await import("../../../.claude/harness/runtime/composition/pyramid-readiness-command.mjs");
-  const { createLessonsRuntime } = await import("../../../.claude/harness/runtime/observability/lessons-runtime.mjs");
+  const { createPyramidReadinessCommand } = await import("../../../src/harness/runtime/composition/pyramid-readiness-command.mjs");
+  const { createLessonsRuntime } = await import("../../../src/harness/runtime/observability/lessons-runtime.mjs");
   const history = [{ status: "pass", durationMs: 128000, workspaceDigest: "a", at: "2026-11-29T00:00:00.000Z" }];
   const files = {
     "quality/foundation-quality.json": { version: 1, repositories: [{ id: "root", providers: {
@@ -161,7 +161,7 @@ test("the markdown summary lists every layer and the prose-only rules", () => {
 });
 
 test("the repository scorecard shows every codebase criterion with its sublayer", async () => {
-  const { CRITERIA } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
+  const { CRITERIA } = await import("../../../src/harness/runtime/quality/pyramid-readiness.mjs");
   const card = repositoryScorecard();
   const codebase = card.readiness.criteria.filter((row) => row.layer === "codebase");
   const expected = CRITERIA.filter((row) => row.layer === "codebase" && row.id !== "ui-tokens").map((row) => row.id);
@@ -176,8 +176,8 @@ test("the repository scorecard shows every codebase criterion with its sublayer"
 
 test("a configured secret-scan lane with a matching baseline makes the row met", async (t) => {
   const { codebaseFacts } = await import("../scorecard.mjs");
-  const { pyramidReadiness } = await import("../../../.claude/harness/runtime/quality/pyramid-readiness.mjs");
-  const { FINDINGS_ADAPTERS } = await import("../../../.claude/harness/runtime/quality/findings-ratchet.mjs");
+  const { pyramidReadiness } = await import("../../../src/harness/runtime/quality/pyramid-readiness.mjs");
+  const { FINDINGS_ADAPTERS } = await import("../../../src/harness/runtime/quality/findings-ratchet.mjs");
   const provider = { kind: "builtin", adapter: "generic-findings-json", isolation: "read-only",
     command: ["node", "scripts/quality/repository-findings.mjs", "secret-scan"], inputs: { report: "-" } };
   const baseline = FINDINGS_ADAPTERS["generic-findings-json"].run({ repository: { id: "root", path: "/r" }, provider,

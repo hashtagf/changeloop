@@ -71,7 +71,7 @@
         "**/vendor/**",
         "**/.git/**",
         "**/.foundation/**",
-        "**/.claude/**",
+        "**/src/**",
         "**/dist/**",
         "**/build/**"
       ],
@@ -358,7 +358,7 @@
             "--exclude",
             "pi-extensions/team-webui/web",
             "--exclude",
-            ".claude/harness/tests/fixtures",
+            "src/harness/tests/fixtures",
             "."
           ],
           "inputs": {
@@ -383,13 +383,14 @@
           "isolation": "read-only",
           "command": [
             "sh",
-            ".claude/tests/run-all.sh",
+            "src/tests/run-all.sh",
             "--skip-mutation"
           ],
           "affected": [
             "sh",
-            ".claude/tests/run-all.sh",
+            "src/tests/run-all.sh",
             "--affected",
+            "--defer-cross-cutting",
             "--skip-mutation"
           ]
         },

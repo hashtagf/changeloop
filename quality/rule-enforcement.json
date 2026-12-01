@@ -18,8 +18,8 @@
       "quote": "Preserve public command names and arguments",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/public-command-golden.test.mjs",
-        ".claude/harness/tests/command-registry.test.mjs"
+        "src/harness/tests/public-command-golden.test.mjs",
+        "src/harness/tests/command-registry.test.mjs"
       ]
     },
     {
@@ -28,7 +28,7 @@
       "quote": "Build writes only inside the declared isolated workspace.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/hooks/run-phase-mutation-guard-tests.sh"
+        "src/tests/hooks/run-phase-mutation-guard-tests.sh"
       ]
     },
     {
@@ -37,7 +37,7 @@
       "quote": "Gates aggregate independent findings, repair one dependency-ordered batch,",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/convergent-gate.test.mjs"
+        "src/harness/tests/convergent-gate.test.mjs"
       ]
     },
     {
@@ -46,7 +46,7 @@
       "quote": "Product repair has no fixed retry count while progress changes.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/convergent-gate.test.mjs"
+        "src/harness/tests/convergent-gate.test.mjs"
       ]
     },
     {
@@ -55,8 +55,8 @@
       "quote": "Live guards advise rather than refuse; only secret redaction is enforced by default.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/hooks/run-hook-tests.sh",
-        ".claude/tests/docs/advisory-guards-docs.test.mjs"
+        "src/tests/hooks/run-hook-tests.sh",
+        "src/tests/docs/advisory-guards-docs.test.mjs"
       ]
     },
     {
@@ -65,8 +65,8 @@
       "quote": "A delivery flow is complete only at `archived`.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/delivery-convergence.test.mjs",
-        ".claude/harness/tests/lifecycle-user-projection-golden.test.mjs"
+        "src/harness/tests/delivery-convergence.test.mjs",
+        "src/harness/tests/lifecycle-user-projection-golden.test.mjs"
       ]
     },
     {
@@ -75,7 +75,7 @@
       "quote": "Never fabricate evidence, convert unavailable measurements to zero/pass,",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-quality-policy-tests.mjs"
+        "src/tests/harness/run-quality-policy-tests.mjs"
       ]
     },
     {
@@ -84,7 +84,7 @@
       "quote": "Land never implies permission to commit, push, publish, or open a PR.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/land-grant.test.mjs"
+        "src/harness/tests/land-grant.test.mjs"
       ]
     },
     {
@@ -93,8 +93,8 @@
       "quote": "must leave every Git HEAD and index unchanged.",
       "layer": "mutation",
       "enforcedBy": [
-        ".claude/harness/tests/repository-head.test.mjs",
-        ".claude/tests/harness/run-land-surface-mutation.sh"
+        "src/harness/tests/repository-head.test.mjs",
+        "src/tests/harness/run-land-surface-mutation.sh"
       ]
     },
     {
@@ -103,7 +103,7 @@
       "quote": "Read-only repositories are never Land targets.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/land-repository-plan.test.mjs"
+        "src/harness/tests/land-repository-plan.test.mjs"
       ]
     },
     {
@@ -112,7 +112,7 @@
       "quote": "Do not commit generated `.foundation` state, benchmark results,",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -121,7 +121,7 @@
       "quote": "Never make shipped files depend on repository-only tests, reports, or release tooling;",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -130,7 +130,7 @@
       "quote": "Keep English and Thai public documentation aligned.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/docs/run-doc-consistency.sh"
+        "src/tests/docs/run-doc-consistency.sh"
       ]
     },
     {
@@ -153,7 +153,7 @@
       "quote": "keep `foundation.mjs` as the composition root.",
       "layer": "architecture",
       "enforcedBy": [
-        ".claude/tests/harness/architecture-check.mjs",
+        "src/tests/harness/architecture-check.mjs",
         "scripts/lint/ratchet.mjs"
       ]
     },
@@ -180,7 +180,7 @@
     {
       "id": "skill-contracts",
       "source": "CLAUDE.md",
-      "quote": "A new or changed skill needs `.claude/skills/<name>/contract.json`",
+      "quote": "A new or changed skill needs `src/skills/<name>/contract.json`",
       "layer": "lint",
       "enforcedBy": [
         "scripts/lint/skill-contracts.mjs"
@@ -199,12 +199,12 @@
       "quote": "Guidance that restates a validation rule (templates, repair hints) is",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/semantic-draft.test.mjs",
-        ".claude/harness/tests/semantic-draft-2.test.mjs",
-        ".claude/harness/tests/semantic-draft-3.test.mjs",
-        ".claude/harness/tests/semantic-draft-4.test.mjs",
-        ".claude/harness/tests/change-atomic-start.test.mjs",
-        ".claude/harness/tests/change-atomic-start-2.test.mjs"
+        "src/harness/tests/semantic-draft.test.mjs",
+        "src/harness/tests/semantic-draft-2.test.mjs",
+        "src/harness/tests/semantic-draft-3.test.mjs",
+        "src/harness/tests/semantic-draft-4.test.mjs",
+        "src/harness/tests/change-atomic-start.test.mjs",
+        "src/harness/tests/change-atomic-start-2.test.mjs"
       ],
       "scope": "each guidance text that restates a rule today: the scratch and undo rule, risk-signal coverage rows, and the amendment evidence repair; a new restatement needs its own test"
     },
@@ -214,11 +214,11 @@
       "quote": "A required free-text field accepts `none: <reason>` rather than",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/required-sections.test.mjs",
-        ".claude/harness/tests/semantic-draft.test.mjs",
-        ".claude/harness/tests/semantic-draft-2.test.mjs",
-        ".claude/harness/tests/semantic-draft-3.test.mjs",
-        ".claude/harness/tests/semantic-draft-4.test.mjs"
+        "src/harness/tests/required-sections.test.mjs",
+        "src/harness/tests/semantic-draft.test.mjs",
+        "src/harness/tests/semantic-draft-2.test.mjs",
+        "src/harness/tests/semantic-draft-3.test.mjs",
+        "src/harness/tests/semantic-draft-4.test.mjs"
       ],
       "scope": "every string field of every work-type example and scratch.undo; fixed classifications (enums) are exempt by name"
     },
@@ -232,11 +232,11 @@
     {
       "id": "suite-registration",
       "source": "CLAUDE.md",
-      "quote": "A new suite requires its script, registration in `.claude/tests/run-all.sh`, and a",
+      "quote": "A new suite requires its script, registration in `src/tests/run-all.sh`, and a",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/test-registration.test.mjs",
-        ".claude/tests/harness/test-readme-coverage.test.mjs",
+        "src/tests/harness/test-registration.test.mjs",
+        "src/tests/harness/test-readme-coverage.test.mjs",
         "quality/baselines/test-readme-v1.json"
       ],
       "scope": "registration and README rows are both complete; the README baseline is empty and may only stay empty"
@@ -247,7 +247,7 @@
       "quote": "A new user-facing command, user state, or runtime group needs its feature in `docs/feature-map.json`;",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/docs/feature-map.test.mjs"
+        "src/tests/docs/feature-map.test.mjs"
       ]
     },
     {
@@ -263,18 +263,18 @@
       "quote": "The default gate also runs",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/affected-suite-selector.mjs",
-        ".claude/tests/harness/run-run-all-control-tests.sh",
-        ".claude/tests/harness/affected-suite-selector.test.mjs"
+        "src/tests/affected-suite-selector.mjs",
+        "src/tests/harness/run-run-all-control-tests.sh",
+        "src/tests/harness/affected-suite-selector.test.mjs"
       ]
     },
     {
       "id": "protocol-pin",
       "source": "CLAUDE.md",
-      "quote": "Change `.claude/harness/protocol.json` only for a wire-visible contract.",
+      "quote": "Change `src/harness/protocol.json` only for a wire-visible contract.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-single-source-tests.mjs"
+        "src/tests/harness/run-single-source-tests.mjs"
       ]
     },
     {
@@ -290,10 +290,10 @@
       "quote": "New changes use semantic draft v4: the harness owns risk-derived discovery coverage and",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/semantic-draft.test.mjs",
-        ".claude/harness/tests/semantic-draft-2.test.mjs",
-        ".claude/harness/tests/semantic-draft-3.test.mjs",
-        ".claude/harness/tests/semantic-draft-4.test.mjs"
+        "src/harness/tests/semantic-draft.test.mjs",
+        "src/harness/tests/semantic-draft-2.test.mjs",
+        "src/harness/tests/semantic-draft-3.test.mjs",
+        "src/harness/tests/semantic-draft-4.test.mjs"
       ]
     },
     {
@@ -302,7 +302,7 @@
       "quote": "Gates evaluate independent findings once, repair one ordered batch, and rerun only invalidated",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/convergent-gate.test.mjs"
+        "src/harness/tests/convergent-gate.test.mjs"
       ]
     },
     {
@@ -311,8 +311,8 @@
       "quote": "The harness prepares required tools and retries failed repository setup before execution; host",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/tool-preparation.test.mjs",
-        ".claude/tests/harness/run-user-guidance-tests.sh"
+        "src/harness/tests/tool-preparation.test.mjs",
+        "src/tests/harness/run-user-guidance-tests.sh"
       ]
     },
     {
@@ -321,7 +321,7 @@
       "quote": "The normal code-delivery flow succeeds at `archived`, never merely `proven`.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/delivery-convergence.test.mjs"
+        "src/harness/tests/delivery-convergence.test.mjs"
       ]
     },
     {
@@ -330,8 +330,8 @@
       "quote": "Land leaves an uncommitted target diff and never commits, pushes, or opens a pull request; only the",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/land-grant.test.mjs",
-        ".claude/harness/tests/repository-head.test.mjs"
+        "src/harness/tests/land-grant.test.mjs",
+        "src/harness/tests/repository-head.test.mjs"
       ]
     },
     {
@@ -410,17 +410,17 @@
       "quote": "Installers may seed or merge them only through their documented ownership rules.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-installer-tests.sh"
+        "src/tests/harness/run-installer-tests.sh"
       ]
     },
     {
       "id": "unshipped-tests",
       "source": "docs/shipping-boundary.md",
-      "quote": "`install.sh` copies `.claude/harness` except its `tests/` and `fixtures/` (`UNSHIPPED`); those stay",
+      "quote": "`install.sh` copies `src/harness` except its `tests/` and `fixtures/` (`UNSHIPPED`); those stay",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-installer-tests.sh",
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/run-installer-tests.sh",
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -429,7 +429,7 @@
       "quote": "Do not edit it in place: update it by copying a newer upstream release, record the release, commit,",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/docs/skill-catalog.test.mjs"
+        "src/tests/docs/skill-catalog.test.mjs"
       ]
     },
     {
@@ -445,7 +445,7 @@
       "quote": "Never make a shipped file depend on repository-only tests, reports, or release paths.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -458,7 +458,7 @@
     {
       "id": "classify-change",
       "source": "CLAUDE.md",
-      "quote": "Classify the change before editing: runtime, instruction, shipping, repository-only, or release.",
+      "quote": "Classify the change: runtime, instruction, shipping, repository-only, or release.",
       "layer": "judgment",
       "judgment": "classification is the maintainer's first decision; nothing observes it"
     },
@@ -477,7 +477,7 @@
       "quote": "Review `git diff --check` and the final status; do not commit generated benchmark output or",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -486,8 +486,8 @@
       "quote": "Paid scenario runs are separate release evidence: they require explicit spend authority, must use",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/evals/evals.test.mjs",
-        ".claude/tests/bench/tests/openspec-native-lab.test.mjs"
+        "src/tests/evals/evals.test.mjs",
+        "src/tests/bench/tests/openspec-native-lab.test.mjs"
       ]
     },
     {
@@ -524,7 +524,7 @@
       "quote": "Before Land, only user decisions stop the flow;",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-blocking-policy-tests.mjs"
+        "src/tests/harness/run-blocking-policy-tests.mjs"
       ]
     },
     {
@@ -533,8 +533,8 @@
       "quote": "Live guards advise rather than refuse; only secret redaction is enforced by default.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/hooks/run-hook-tests.sh",
-        ".claude/tests/docs/advisory-guards-docs.test.mjs"
+        "src/tests/hooks/run-hook-tests.sh",
+        "src/tests/docs/advisory-guards-docs.test.mjs"
       ]
     },
     {
@@ -543,7 +543,7 @@
       "quote": "Optimize for delivery: reuse identity-valid work and run only dependency- invalidated Build,",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/selective-proof-plan.test.mjs"
+        "src/harness/tests/selective-proof-plan.test.mjs"
       ]
     },
     {
@@ -552,8 +552,8 @@
       "quote": "Do not weaken evidence, silently widen scope, infer user authority, or report `proven` as",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-quality-policy-tests.mjs",
-        ".claude/harness/tests/delivery-convergence.test.mjs"
+        "src/tests/harness/run-quality-policy-tests.mjs",
+        "src/harness/tests/delivery-convergence.test.mjs"
       ]
     },
     {
@@ -562,8 +562,8 @@
       "quote": "Do not commit, push, publish, or start paid execution without the corresponding user authority.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/land-grant.test.mjs",
-        ".claude/tests/evals/evals.test.mjs"
+        "src/harness/tests/land-grant.test.mjs",
+        "src/tests/evals/evals.test.mjs"
       ]
     },
     {
@@ -572,7 +572,7 @@
       "quote": "Never ask the user to run a harness command that the active workflow can execute.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-user-guidance-tests.sh"
+        "src/tests/harness/run-user-guidance-tests.sh"
       ]
     },
     {
@@ -581,7 +581,7 @@
       "quote": "Before Land, stop only for a user decision;",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-blocking-policy-tests.mjs"
+        "src/tests/harness/run-blocking-policy-tests.mjs"
       ]
     },
     {
@@ -597,7 +597,7 @@
       "quote": "These repository maintenance rules must not become dependencies of installed consumer files.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/repository-hygiene.test.mjs"
+        "src/tests/harness/repository-hygiene.test.mjs"
       ]
     },
     {
@@ -613,8 +613,8 @@
       "quote": "Reuse valid work and do not run unrelated Review, Prove, setup, or repository branches.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/selective-proof-plan.test.mjs",
-        ".claude/tests/harness/affected-suite-selector.test.mjs"
+        "src/harness/tests/selective-proof-plan.test.mjs",
+        "src/tests/harness/affected-suite-selector.test.mjs"
       ]
     },
     {
@@ -630,7 +630,7 @@
       "quote": "Do not overwrite files through shell redirection.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/hooks/shell-route-guard.test.mjs"
+        "src/tests/hooks/shell-route-guard.test.mjs"
       ]
     },
     {
@@ -639,8 +639,8 @@
       "quote": "Do not commit, push, publish, or run paid scenarios without explicit user authority.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/harness/tests/land-grant.test.mjs",
-        ".claude/tests/evals/evals.test.mjs"
+        "src/harness/tests/land-grant.test.mjs",
+        "src/tests/evals/evals.test.mjs"
       ]
     },
     {
@@ -649,7 +649,7 @@
       "quote": "`run-all.sh --full` adds the slow tier, runs in CI on every push and pull request, and must pass",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-run-all-control-tests.sh"
+        "src/tests/harness/run-run-all-control-tests.sh"
       ]
     },
     {
@@ -672,7 +672,7 @@
       "quote": "Wire-visible changes require the matching protocol pin and upgrade coverage.",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-single-source-tests.mjs"
+        "src/tests/harness/run-single-source-tests.mjs"
       ]
     },
     {
@@ -681,7 +681,7 @@
       "quote": "Use disposable consumer labs, require `archived`, run the hidden oracle before Land, and retain",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/bench/tests/openspec-native-lab.test.mjs"
+        "src/tests/bench/tests/openspec-native-lab.test.mjs"
       ]
     },
     {
@@ -690,7 +690,7 @@
       "quote": "Consumer configuration, `CLAUDE.md`, `AGENTS.md`, OpenSpec changes, and `.foundation` state are",
       "layer": "test",
       "enforcedBy": [
-        ".claude/tests/harness/run-installer-tests.sh"
+        "src/tests/harness/run-installer-tests.sh"
       ]
     },
     {
@@ -720,6 +720,37 @@
       "quote": "Change Loop must never slow the work down.",
       "layer": "judgment",
       "judgment": "measured from operation logs (stage spans, command durations) per change rather than by a static check; regressions are found by comparing real runs"
+    },
+    {
+      "id": "principle-no-duplicate-work",
+      "source": "AGENTS.md",
+      "quote": "Change Loop helps the user build software; it never does duplicate work",
+      "layer": "judgment",
+      "judgment": "a review criterion for new checks: whether a check repeats one another layer already ran on the same content is shown by operation logs per change (scripts/quality/harness-time.mjs), not by a static check"
+    },
+    {
+      "id": "develop-directly",
+      "source": "AGENTS.md",
+      "quote": "Develop Change Loop directly in this repository, never through a Change",
+      "layer": "judgment",
+      "judgment": "maintainer workflow in this checkout; it is not a Change Loop project (no .claude/harness), so no lifecycle command can run here by accident"
+    },
+    {
+      "id": "package-source-layout",
+      "source": "CLAUDE.md",
+      "quote": "The package source lives in `src/` and installs as `.claude/`",
+      "layer": "test",
+      "enforcedBy": [
+        "src/tests/harness/run-installer-tests.sh",
+        "src/tests/harness/repository-hygiene.test.mjs"
+      ]
+    },
+    {
+      "id": "pi-dev-loader-opt-in",
+      "source": "CLAUDE.md",
+      "quote": "The Pi development loader (`.pi/extensions/changeloop.ts`) loads the harness only with",
+      "layer": "judgment",
+      "judgment": "a maintainer-session setting read only by Pi at load time in this checkout; no repository suite runs Pi itself"
     }
   ],
   "unregisteredRuleCeiling": 0

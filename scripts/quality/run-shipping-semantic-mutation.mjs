@@ -5,9 +5,9 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, isMain, repoPath, writeJson } from "./lib.mjs";
 
-const SINGLE_SOURCE = ["node", ".claude/tests/harness/run-single-source-tests.mjs"];
+const SINGLE_SOURCE = ["node", "src/tests/harness/run-single-source-tests.mjs"];
 const RUNTIME_API = JSON.parse(readFileSync(
-  join(ROOT, ".claude/harness/protocol.json"), "utf8")).runtimeApi;
+  join(ROOT, "src/harness/protocol.json"), "utf8")).runtimeApi;
 const CASES = [
   {
     id: "MUT-CLI-RUNTIME-API-DRIFT", sourcePath: "cli.sh",
@@ -22,19 +22,19 @@ const CASES = [
     compile: ["bash", "-n", "install.sh"]
   },
   {
-    id: "MUT-PROTOCOL-RUNTIME-API-DRIFT", sourcePath: ".claude/harness/protocol.json",
+    id: "MUT-PROTOCOL-RUNTIME-API-DRIFT", sourcePath: "src/harness/protocol.json",
     expectedKiller: "CASE-SINGLE-SOURCE-PROTOCOL", detector: SINGLE_SOURCE,
     before: `"runtimeApi": "${RUNTIME_API}"`, after: "\"runtimeApi\": \"999\"",
-    compile: ["node", "-e", "JSON.parse(require('node:fs').readFileSync('.claude/harness/protocol.json'))"]
+    compile: ["node", "-e", "JSON.parse(require('node:fs').readFileSync('src/harness/protocol.json'))"]
   },
   {
     id: "MUT-REVIEW-SCHEMA-REQUIRED-WIDENED",
-    sourcePath: ".claude/harness/runtime/evidence/review-result-validation.mjs",
+    sourcePath: "src/harness/runtime/evidence/review-result-validation.mjs",
     expectedKiller: "CASE-REVIEW-SCHEMA-REQUIRED",
-    detector: ["node", ".claude/tests/harness/run-v33-policy-tests.mjs"],
+    detector: ["node", "src/tests/harness/run-v33-policy-tests.mjs"],
     before: "required: [\"status\", \"summary\", \"findings\", \"verifiedFindingIds\", \"scenarioCoverage\", \"specGaps\"]",
     after: "required: [\"status\", \"summary\", \"findings\", \"scenarioCoverage\", \"specGaps\"]",
-    compile: ["node", "--check", ".claude/harness/runtime/evidence/review-result-validation.mjs"]
+    compile: ["node", "--check", "src/harness/runtime/evidence/review-result-validation.mjs"]
   }
 ];
 

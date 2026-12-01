@@ -61,8 +61,16 @@ else
   case "$TARGET_PATH" in /*) ;; *) TARGET_PATH="$PWD/$TARGET_PATH" ;; esac
 fi
 SOURCE_PATH="$(cd "$SOURCE_PATH" && pwd -P)"
-# shellcheck source=.claude/harness/adapters/install-paths.sh
-. "$SOURCE_PATH/.claude/harness/adapters/install-paths.sh"
+# The package's own files sit under src/ in the source checkout and under
+# .claude/ in an installed copy (Homebrew libexec, a Pi bundle); the target
+# always receives them under .claude/.
+if [ -f "$SOURCE_PATH/src/harness/protocol.json" ]; then SOURCE_HOME="$SOURCE_PATH/src"; else SOURCE_HOME="$SOURCE_PATH/.claude"; fi
+# The source file for an installed path, and the installed path of a source file.
+source_of() { case "$1" in .claude) printf '%s' "$SOURCE_HOME" ;; .claude/*) printf '%s/%s' "$SOURCE_HOME" "${1#.claude/}" ;; *) printf '%s/%s' "$SOURCE_PATH" "$1" ;; esac; }
+# Sets file_rel without a subshell: an install copies hundreds of files.
+set_file_rel() { case "$1" in "$SOURCE_HOME"/*) file_rel=".claude/${1#"$SOURCE_HOME/"}" ;; *) file_rel="${1#"$SOURCE_PATH/"}" ;; esac; }
+# shellcheck source=src/harness/adapters/install-paths.sh
+. "$SOURCE_HOME/harness/adapters/install-paths.sh"
 [ "$TARGET_PATH" != "$SOURCE_PATH" ] || fail "target cannot be the Change Loop source"
 
 for required in \
@@ -75,7 +83,7 @@ for required in \
   .claude/skills .claude/rules .claude/hooks .claude/settings.json \
   openspec/config.yaml openspec/repositories.yaml openspec/schemas \
   foundation.json .foundation/.gitignore .foundation/README.md WORKFLOW.md; do
-  [ -e "$SOURCE_PATH/$required" ] || fail "source is missing $required"
+  [ -e "$(source_of "$required")" ] || fail "source is missing $required"
 done
 
 # Managed product files. Project-owned specs, changes, runtime, and local settings
@@ -212,10 +220,11 @@ for rel in "${MUTATION_PATHS[@]}"; do
   install_assert_destination "$TARGET_PATH" "$rel"
 done
 for rel in "${MANAGED[@]}"; do
-  [ -d "$SOURCE_PATH/$rel" ] || continue
+  [ -d "$(source_of "$rel")" ] || continue
   while IFS= read -r -d '' file; do
-    install_assert_destination "$TARGET_PATH" "${file#"$SOURCE_PATH/"}"
-  done < <(find "$SOURCE_PATH/$rel" -mindepth 1 -print0)
+    set_file_rel "$file"
+    install_assert_destination "$TARGET_PATH" "$file_rel"
+  done < <(find "$(source_of "$rel")" -mindepth 1 -print0)
 done
 NEW_MANIFEST="$(mktemp)"
 BACKUP_DIR="$(mktemp -d)"
@@ -258,10 +267,11 @@ cleanup_install() {
 }
 trap cleanup_install EXIT
 for rel in "${MANAGED[@]}"; do
-  src="$SOURCE_PATH/$rel"
+  src="$(source_of "$rel")"
   if [ -d "$src" ]; then
     find "$src" -type f -print | while IFS= read -r file; do
-      is_unshipped "${file#"$SOURCE_PATH/"}" || printf '%s\n' "${file#"$SOURCE_PATH/"}"
+      set_file_rel "$file"
+      is_unshipped "$file_rel" || printf '%s\n' "$file_rel"
     done
   else
     printf '%s\n' "$rel"
@@ -278,7 +288,7 @@ if [ -f "$TARGET_PATH/.claude/harness/protocol.json" ] &&
 fi
 CURRENT_RUNTIME_VERSION=unknown
 if command -v jq >/dev/null 2>&1; then
-  CURRENT_RUNTIME_VERSION="$(jq -r '.runtime // "unknown"' "$SOURCE_PATH/.claude/harness/protocol.json")"
+  CURRENT_RUNTIME_VERSION="$(jq -r '.runtime // "unknown"' "$SOURCE_HOME/harness/protocol.json")"
 fi
 
 # Remove only files previously recorded as Foundation-owned and no longer
@@ -304,7 +314,7 @@ if [ -f "$MANIFEST_PATH" ]; then
 fi
 
 for rel in "${MANAGED[@]}"; do
-  src="$SOURCE_PATH/$rel"; dst="$TARGET_PATH/$rel"
+  src="$(source_of "$rel")"; dst="$TARGET_PATH/$rel"
   mkdir -p "$(dirname "$dst")"
   if [ -d "$src" ]; then
     mkdir -p "$dst"
@@ -314,7 +324,7 @@ for rel in "${MANAGED[@]}"; do
     batch_dir=""
     batch=()
     while IFS= read -r -d '' file; do
-      file_rel="${file#"$SOURCE_PATH/"}"
+      set_file_rel "$file"
       if is_unshipped "$file_rel"; then continue; fi
       file_dir="$TARGET_PATH/${file_rel%/*}"
       if [ "$file_dir" != "$batch_dir" ]; then
@@ -345,7 +355,7 @@ fi
 # install or upgrade), never rewritten. A symlink counts as present.
 REVIEW_SEEDED=no
 if [ ! -e "$TARGET_PATH/REVIEW.md" ] && [ ! -L "$TARGET_PATH/REVIEW.md" ]; then
-  cp "$SOURCE_PATH/.claude/harness/templates/REVIEW.md" "$TARGET_PATH/REVIEW.md"
+  cp "$SOURCE_HOME/harness/templates/REVIEW.md" "$TARGET_PATH/REVIEW.md"
   REVIEW_SEEDED=yes
 fi
 RECORDS_SEEDED=()
@@ -353,7 +363,7 @@ for seed in "${RECORD_SEEDS[@]}"; do
   rel="${seed%%|*}"
   if [ ! -e "$TARGET_PATH/$rel" ] && [ ! -L "$TARGET_PATH/$rel" ]; then
     mkdir -p "$(dirname "$TARGET_PATH/$rel")"
-    cp "$SOURCE_PATH/.claude/harness/templates/${seed#*|}" "$TARGET_PATH/$rel"
+    cp "$SOURCE_HOME/harness/templates/${seed#*|}" "$TARGET_PATH/$rel"
     RECORDS_SEEDED+=("$rel")
   fi
 done
@@ -429,14 +439,14 @@ else
 fi
 
 if command -v node >/dev/null 2>&1; then
-  node "$SOURCE_PATH/.claude/harness/runtime/core/update-advisory.mjs" upgrade-diagnostics --root "$TARGET_PATH" --previous-version "$PREVIOUS_RUNTIME_VERSION" --current-version "$CURRENT_RUNTIME_VERSION"
+  node "$SOURCE_HOME/harness/runtime/core/update-advisory.mjs" upgrade-diagnostics --root "$TARGET_PATH" --previous-version "$PREVIOUS_RUNTIME_VERSION" --current-version "$CURRENT_RUNTIME_VERSION"
 fi
 
 for rel in "${LEGACY[@]}"; do
   [ ! -e "$TARGET_PATH/$rel" ] || rm -rf "$TARGET_PATH/$rel"
 done
 
-SETTINGS_SRC="$SOURCE_PATH/.claude/settings.json"
+SETTINGS_SRC="$SOURCE_HOME/settings.json"
 SETTINGS_DST="$TARGET_PATH/.claude/settings.json"
 # The shipped permissions.allow rules cover only the harness CLI, edits under
 # the isolated Build workspaces, the Change draft directory, and Investigate's

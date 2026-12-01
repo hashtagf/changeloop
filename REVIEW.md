@@ -3,7 +3,7 @@
 **Audience:** reviewers of changes to `claude-foundation` itself, human or AI.
 These rules are **advisory**: they guide what a reviewer looks for and how it
 reports findings. They do not change whether a review passes; the harness's
-review contract in [EVIDENCE.md](.claude/harness/EVIDENCE.md) remains the only
+review contract in [EVIDENCE.md](src/harness/EVIDENCE.md) remains the only
 pass/fail authority. The harness does not read this file yet.
 
 Owner: tech lead (see [.github/CODEOWNERS](.github/CODEOWNERS)). Change this
@@ -21,7 +21,7 @@ agreement, not against the reviewer's preferences.
    assurance was relaxed to make proof pass. Proof is never produced by the
    runtime under change.
 3. **Shipping boundary.** No shipped file (`install.sh` `MANAGED`) references a
-   repository-only path such as `.claude/tests/`, `docs/`, or `dashboard/`.
+   repository-only path such as `src/tests/`, `docs/`, or `dashboard/`.
    Project-owned files stay project-owned.
 4. **Security and authority.** Secrets stay redacted, workspace isolation stays
    fail-closed, and no path commits, pushes, publishes, or spends without the
@@ -40,9 +40,9 @@ a person as well. `cloop quality readiness` checks each path matches files.
 | Level | Paths | Approval |
 |---|---|---|
 | low | `docs/**`, `website/**` | AI review; the maintainer reads the final diff at Land |
-| medium | `.claude/skills/**`, `.claude/harness/runtime/quality/**`, `scripts/**` | AI review + maintainer review of evidence |
-| high | `.claude/harness/runtime/evidence/**`, `.claude/harness/runtime/workflow/authority/**`, `install.sh` | AI review at the high tier + maintainer review before Land |
-| critical | `.claude/harness/runtime/workflow/land/**`, `.claude/harness/runtime/workflow/transaction/**` | @hashtagf approves; rollback: Land undo restores the target, or revert the release tag |
+| medium | `src/skills/**`, `src/harness/runtime/quality/**`, `scripts/**` | AI review + maintainer review of evidence |
+| high | `src/harness/runtime/evidence/**`, `src/harness/runtime/workflow/authority/**`, `install.sh` | AI review at the high tier + maintainer review before Land |
+| critical | `src/harness/runtime/workflow/land/**`, `src/harness/runtime/workflow/transaction/**` | @hashtagf approves; rollback: Land undo restores the target, or revert the release tag |
 
 ## Severity
 

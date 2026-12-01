@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, isMain } from "./lib.mjs";
 
-export const DURATIONS_FILE = join(ROOT, ".claude/tests/suite-durations.tsv");
+export const DURATIONS_FILE = join(ROOT, "src/tests/suite-durations.tsv");
 const SUITE_LINE = /▶ (.+) \((\d+)s\)\s*$/;
 
 /** @param {string} log @returns {Array<[number, string]>} seconds and label, longest first */

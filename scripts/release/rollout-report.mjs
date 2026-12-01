@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const POLICY = JSON.parse(readFileSync(
-  resolve(ROOT, ".claude/tests/bench/config/rollout-policy.json"), "utf8"));
+  resolve(ROOT, "src/tests/bench/config/rollout-policy.json"), "utf8"));
 const FORBIDDEN_KEYS = /(?:prompt|transcript|secret|credential|product.?content|file.?content)/i;
 const OBSERVATION_FIELDS = new Set(["protocol", "stage", "release", "startedAt", "endedAt",
   "consumers", "baselineDigest", "rollbackRehearsed", "metrics", "stopConditions",

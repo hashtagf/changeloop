@@ -38,9 +38,9 @@
   },
   "javascript": {
     "include": [
-      ".claude/harness/foundation.mjs",
-      ".claude/harness/runtime/**/*.mjs",
-      ".claude/hooks/**/*.mjs",
+      "src/harness/foundation.mjs",
+      "src/harness/runtime/**/*.mjs",
+      "src/hooks/**/*.mjs",
       "dashboard/*.js",
       "dashboard/*.mjs",
       "dashboard/public/*.js",

@@ -36,6 +36,9 @@ Judge every change to Change Loop against these owner principles:
 - Change Loop must never slow the work down. Measure harness time from real
   logs and remove waste such as idle test runs, repeated runs, and avoidable
   user stops.
+- Change Loop helps the user build software; it never does duplicate work
+  without need. A check that another layer already ran on the same content is
+  reused, not repeated.
 
 ## Non-negotiable invariants
 
@@ -70,11 +73,11 @@ Use the smallest relevant canonical source:
 
 - `README.md` / `README.th.md` — user entrypoints and first-change summaries.
 - `WORKFLOW.md` — lifecycle overview and cross-cutting contract;
-  `.claude/harness/lifecycle/<phase>.md` — one phase's full contract.
-- `.claude/harness/README.md` — runtime structure and operator surface.
-- `.claude/harness/EVIDENCE.md` — provider and receipt semantics.
-- `.claude/harness/protocol.json` — wire-visible version pins.
-- `.claude/tests/README.md` — suite ownership and regression placement.
+  `src/harness/lifecycle/<phase>.md` — one phase's full contract.
+- `src/harness/README.md` — runtime structure and operator surface.
+- `src/harness/EVIDENCE.md` — provider and receipt semantics.
+- `src/harness/protocol.json` — wire-visible version pins.
+- `src/tests/README.md` — suite ownership and regression placement.
 - `CLAUDE.md` — maintainer workflow, shipping boundary, and source map.
 - `docs/reports/README.md` — current versus historical reports.
 - `docs/feature-map.md` — user-facing features and the code, tests, and docs
@@ -96,11 +99,13 @@ rules must not become dependencies of installed consumer files.
 3. Read the nearest implementation and tests before changing code.
 4. Keep edits surgical and focused on complete delivery. Reuse valid work and
    do not run unrelated Review, Prove, setup, or repository branches. Put new runtime behavior in its domain under
-   `.claude/harness/runtime/`; keep `foundation.mjs` a composition root.
+   `src/harness/runtime/`; keep `foundation.mjs` a composition root.
 5. Add a deterministic regression at the lowest boundary that catches the bug.
 6. Update command registry, protocol pins, installer ownership, and canonical
    docs only when their actual contracts change.
-7. Run focused tests while iterating and the default gate before commit.
+7. Develop Change Loop directly in this repository, never through a Change
+   Loop change. Finish the whole batch of edits first, then test once: the
+   default gate (plus the docs checks when docs changed) before commit.
 
 ## Shell and file rules
 
@@ -118,17 +123,17 @@ rules must not become dependencies of installed consumer files.
 ## Verification
 
 ```bash
-rtk test bash .claude/tests/run-all.sh --affected
-rtk test bash .claude/tests/run-all.sh
-rtk test bash .claude/tests/run-all.sh --full   # CI runs this on every push
-rtk test bash .claude/tests/docs/run-doc-consistency.sh
+rtk test bash src/tests/run-all.sh --affected
+rtk test bash src/tests/run-all.sh
+rtk test bash src/tests/run-all.sh --full   # CI runs this on every push
+rtk test bash src/tests/docs/run-doc-consistency.sh
 rtk npm run build                         # run from website/docs
 rtk npm run bench:openspec-native:sentinel
 rtk npm run release:preflight
 rtk git diff --check
 ```
 
-The deterministic gate has two tiers. The default `.claude/tests/run-all.sh`
+The deterministic gate has two tiers. The default `src/tests/run-all.sh`
 run (about two minutes) is the local gate before commit; `run-all.sh --full`
 adds the slow tier, runs in CI on every push and pull request, and must pass
 before release. A passing Prove `static-analysis` receipt for a landed change

@@ -59,7 +59,7 @@ provider ต่อ การ retry ไม่ได้ให้อำนาจ wa
 แต่ไม่มีใน workspace หรือ repository ที่โค้ด product เปลี่ยนแต่ไม่มี provider `test` เป็น
 `REPAIR` ส่วนการตรวจบนโค้ดเดิมที่ timeout หรือรันไม่ได้ไม่ผ่านไปเงียบ ๆ: ระบบระบุไว้ใน
 outcome `DONE` และในรายงาน Land ว่า "test discrimination (no verdict)" รายละเอียด:
-[EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#tests-that-fail-without-the-change)
+[EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#tests-that-fail-without-the-change)
 
 ใน lane rapid ถ้า test รันผ่านแต่นับจำนวนไม่ได้ จะผ่านได้เมื่อ output แสดงว่ามี test รันจริง
 receipt จะบันทึก `countMeasurement: "exit-code"` แทนตัวเลข ส่วน lane standard ยังต้อง

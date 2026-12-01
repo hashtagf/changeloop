@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The repository's automated-mutation quality lane. Runs the semantic mutation
-// suites that `.claude/tests/run-all.sh --mutation-commands` names, all at
+// suites that `src/tests/run-all.sh --mutation-commands` names, all at
 // once, and prints one mutant report the `generic-mutation-json` adapter reads.
 // The test lane runs `run-all.sh --skip-mutation`, so each suite runs once.
 //
@@ -41,7 +41,7 @@ function runSuite({ label, command }, report, root) {
   return new Promise((done) => {
     const child = spawn("sh", ["-c", command], {
       cwd: root, stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, HERE: join(root, ".claude/tests"), ROOT: root, FOUNDATION_RESULT_REPORT: report }
+      env: { ...process.env, HERE: join(root, "src/tests"), ROOT: root, FOUNDATION_RESULT_REPORT: report }
     });
     let output = "";
     child.stdout.on("data", (chunk) => { output = (output + chunk).slice(-4000); });
@@ -69,7 +69,7 @@ export async function repositoryMutation(rows, root = ROOT) {
 }
 
 async function main() {
-  const listed = spawnSync("sh", [join(ROOT, ".claude/tests/run-all.sh"), "--mutation-commands"],
+  const listed = spawnSync("sh", [join(ROOT, "src/tests/run-all.sh"), "--mutation-commands"],
     { cwd: ROOT, encoding: "utf8" });
   const rows = suiteRows(listed.stdout);
   if (listed.status !== 0 || !rows.length) {

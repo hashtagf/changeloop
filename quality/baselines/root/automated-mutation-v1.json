@@ -13,7 +13,7 @@
   "mutants": [
     {
       "id": "land surface mutation:MUT-UNDECLARED-SURFACE-ALLOWED",
-      "path": ".claude/harness/runtime/core/state-runtime.mjs",
+      "path": "src/harness/runtime/core/state-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -24,7 +24,7 @@
     },
     {
       "id": "land surface mutation:MUT-UNDECLARED-DELETION-ALLOWED",
-      "path": ".claude/harness/runtime/workflow/transaction/apply-recovery.mjs",
+      "path": "src/harness/runtime/workflow/transaction/apply-recovery.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -35,7 +35,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-LAND-GRANT-READINESS-SKIPPED",
-      "path": ".claude/harness/runtime/core/land-grant.mjs",
+      "path": "src/harness/runtime/core/land-grant.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -46,7 +46,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-LAND-DELIVERY-AUTHORITY-INFERRED",
-      "path": ".claude/harness/runtime/core/shell-mutation-policy.mjs",
+      "path": "src/harness/runtime/core/shell-mutation-policy.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -57,7 +57,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-BUILD-ABSOLUTE-OPERAND-ALLOWED",
-      "path": ".claude/harness/runtime/core/shell-mutation-policy.mjs",
+      "path": "src/harness/runtime/core/shell-mutation-policy.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -68,7 +68,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-EXEC-WORKSPACE-CWD-REMOVED",
-      "path": ".claude/harness/runtime/observability/exec-runtime.mjs",
+      "path": "src/harness/runtime/observability/exec-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -79,7 +79,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-AMENDMENT-TASK-CONTRACT-REPLACED",
-      "path": ".claude/harness/runtime/workflow/draft/semantic-amendment.mjs",
+      "path": "src/harness/runtime/workflow/draft/semantic-amendment.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -90,7 +90,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-SEMANTIC-REFERENCE-REALPATH-DROPPED",
-      "path": ".claude/harness/runtime/workflow/change/semantic-references.mjs",
+      "path": "src/harness/runtime/workflow/change/semantic-references.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -101,7 +101,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-SEMANTIC-REFERENCE-HTTPS-DROPPED",
-      "path": ".claude/harness/runtime/workflow/change/semantic-references.mjs",
+      "path": "src/harness/runtime/workflow/change/semantic-references.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -112,7 +112,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-ISOLATED-REPOSITORY-TARGET-FALLBACK",
-      "path": ".claude/harness/runtime/workflow/repository/repository-topology.mjs",
+      "path": "src/harness/runtime/workflow/repository/repository-topology.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -123,7 +123,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-MULTI-REPOSITORY-SNAPSHOT-COLLAPSED",
-      "path": ".claude/harness/runtime/workflow/repository/repository-snapshot.mjs",
+      "path": "src/harness/runtime/workflow/repository/repository-snapshot.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -134,7 +134,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-PROOF-REPOSITORY-INFRASTRUCTURE-SKIPPED",
-      "path": ".claude/harness/runtime/evidence/evidence-recovery.mjs",
+      "path": "src/harness/runtime/evidence/evidence-recovery.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -145,7 +145,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-REPOSITORY-WORKTREE-OWNER-INVERTED",
-      "path": ".claude/harness/runtime/core/repository-binding.mjs",
+      "path": "src/harness/runtime/core/repository-binding.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -156,7 +156,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-PROOF-INCOMPLETE-REPOSITORY-BINDING-ALLOWED",
-      "path": ".claude/harness/runtime/evidence/evidence-recovery.mjs",
+      "path": "src/harness/runtime/evidence/evidence-recovery.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -167,7 +167,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-PROOF-PRIMARY-BINDING-RESULT-OVERWRITTEN",
-      "path": ".claude/harness/runtime/evidence/evidence-recovery.mjs",
+      "path": "src/harness/runtime/evidence/evidence-recovery.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -178,7 +178,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-PROOF-PREHASH-INFRASTRUCTURE-RECOVERY-DROPPED",
-      "path": ".claude/harness/runtime/evidence/proof-readiness.mjs",
+      "path": "src/harness/runtime/evidence/proof-readiness.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -189,7 +189,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-ADVANCE-FAILURE-ENVELOPE-GENERIC",
-      "path": ".claude/harness/runtime/workflow/advance/advance-runtime.mjs",
+      "path": "src/harness/runtime/workflow/advance/advance-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -200,7 +200,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-ADVANCE-PREFLIGHT-HASH-REPEATED",
-      "path": ".claude/harness/runtime/workflow/advance/advance-runtime.mjs",
+      "path": "src/harness/runtime/workflow/advance/advance-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -211,7 +211,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-ADVANCE-FIXED-CYCLE-LIMIT",
-      "path": ".claude/harness/runtime/workflow/advance/advance-runtime.mjs",
+      "path": "src/harness/runtime/workflow/advance/advance-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -222,7 +222,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-PARTIAL-SANDBOX-RECOVERY-SKIPPED",
-      "path": ".claude/harness/runtime/workflow/sandbox/sandbox-repositories.mjs",
+      "path": "src/harness/runtime/workflow/sandbox/sandbox-repositories.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -233,7 +233,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-REVIEW-PACKET-BASE-DIVERGED",
-      "path": ".claude/harness/runtime/workflow/packet/packet-runtime.mjs",
+      "path": "src/harness/runtime/workflow/packet/packet-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -244,7 +244,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-SINGLE-CHILD-LAND-DOWNGRADED",
-      "path": ".claude/harness/runtime/workflow/land/land-runtime.mjs",
+      "path": "src/harness/runtime/workflow/land/land-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -255,7 +255,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-SINGLE-CHILD-LOCAL-APPLY-ALLOWED",
-      "path": ".claude/harness/runtime/workflow/land/apply-journal.mjs",
+      "path": "src/harness/runtime/workflow/land/apply-journal.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -266,7 +266,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-REPOSITORY-INSPECTION-OMITS-MISSING",
-      "path": ".claude/harness/runtime/workflow/sandbox/sandbox-inspection.mjs",
+      "path": "src/harness/runtime/workflow/sandbox/sandbox-inspection.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -277,7 +277,7 @@
     },
     {
       "id": "lifecycle safety mutation:MUT-EXTERNAL-NON-GIT-DIAGNOSTIC-PASSES",
-      "path": ".claude/harness/runtime/core/diagnostics-runtime.mjs",
+      "path": "src/harness/runtime/core/diagnostics-runtime.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -310,7 +310,7 @@
     },
     {
       "id": "shipping boundary mutation:MUT-PROTOCOL-RUNTIME-API-DRIFT",
-      "path": ".claude/harness/protocol.json",
+      "path": "src/harness/protocol.json",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",
@@ -321,7 +321,7 @@
     },
     {
       "id": "shipping boundary mutation:MUT-REVIEW-SCHEMA-REQUIRED-WIDENED",
-      "path": ".claude/harness/runtime/evidence/review-result-validation.mjs",
+      "path": "src/harness/runtime/evidence/review-result-validation.mjs",
       "line": 1,
       "operator": "semantic-fault",
       "status": "killed",

@@ -72,7 +72,7 @@ code. A bound test file missing from the workspace, or a repository whose
 product code changed with no `test` provider, is a `REPAIR`. A base check that
 times out or cannot run is not silent: it is named in the `DONE` outcome and in
 the Land report as "test discrimination (no verdict)". Details:
-[EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/.claude/harness/EVIDENCE.md#tests-that-fail-without-the-change).
+[EVIDENCE.md](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#tests-that-fail-without-the-change).
 
 On the rapid lane, a clean test run whose count cannot be parsed passes when its
 output shows an executed test; the receipt records `countMeasurement:

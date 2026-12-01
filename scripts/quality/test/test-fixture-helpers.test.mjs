@@ -1,4 +1,4 @@
-// The shared contract fixtures in .claude/tests/lib/harness-fixture.sh, and the
+// The shared contract fixtures in src/tests/lib/harness-fixture.sh, and the
 // duplication ratchet that keeps the copies they replaced from coming back.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -8,10 +8,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { repositoryFindings } from "../repository-findings.mjs";
-import { evaluateFindingsRatchet, normalizeFindingsReport } from "../../../.claude/harness/runtime/quality/findings-ratchet.mjs";
+import { evaluateFindingsRatchet, normalizeFindingsReport } from "../../../src/harness/runtime/quality/findings-ratchet.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
-const FIXTURE = join(ROOT, ".claude/tests/lib/harness-fixture.sh");
+const FIXTURE = join(ROOT, "src/tests/lib/harness-fixture.sh");
 
 test("counting_provider counts every run and prints the report it was given", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "counting-provider-"));

@@ -31,7 +31,7 @@ shrink through `--tighten`; raising an entry is a reviewed manual edit.
 `contract.json` (`node scripts/lint/skill-contracts.mjs`) under the same rule.
 
 Semantic mutation of shipped boundaries is not run here: the registered suites
-in `.claude/tests/run-all.sh` own it, including
+in `src/tests/run-all.sh` own it, including
 `scripts/quality/run-shipping-semantic-mutation.mjs`.
 
 `foundation-quality.json` is this repository's own consumer quality config.

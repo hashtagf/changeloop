@@ -29,13 +29,13 @@ awk -v new="$NEW" -v prev="$PREV" -v repo="$REPO" '
 printf '%s\n' "$NEW" > VERSION
 
 perl -pi -e "s/const VERSION = \"\Q${PREV}\E\"/const VERSION = \"${NEW}\"/" \
-  .claude/harness/foundation.mjs
+  src/harness/foundation.mjs
 perl -pi -e "s/\"runtime\": \"\Q${PREV}\E\"/\"runtime\": \"${NEW}\"/" \
-  .claude/harness/protocol.json
+  src/harness/protocol.json
 perl -pi -e "s/Change Loop \Q${PREV}\E/Change Loop ${NEW}/" \
-  .claude/harness/AGENT.md
+  src/harness/AGENT.md
 perl -pi -e "s/\Q${PREV}\E/${NEW}/g" \
-  .claude/harness/DEVELOPER-SETUP.md
+  src/harness/DEVELOPER-SETUP.md
 
 # Every surface that states the release has to move with it. The
 # documentation suite derives its expectations from VERSION, so a
@@ -54,21 +54,21 @@ perl -pi -e "s/\| runtime \| \Q${PREV}\E \|/| runtime | ${NEW} |/" \
   website/docs/src/content/docs/cli.md \
   website/docs/src/content/docs/th/cli.md
 
-grep -q "const VERSION = \"$NEW\"" .claude/harness/foundation.mjs ||
-  { echo "::error::.claude/harness/foundation.mjs version not updated"; exit 1; }
+grep -q "const VERSION = \"$NEW\"" src/harness/foundation.mjs ||
+  { echo "::error::src/harness/foundation.mjs version not updated"; exit 1; }
 jq -e --arg version "$NEW" '.runtime == $version' \
-  .claude/harness/protocol.json >/dev/null ||
-  { echo "::error::.claude/harness/protocol.json runtime not updated"; exit 1; }
-grep -q "Change Loop $NEW" .claude/harness/AGENT.md ||
-  { echo "::error::.claude/harness/AGENT.md version not updated"; exit 1; }
-grep -q "Change Loop v$NEW" .claude/harness/DEVELOPER-SETUP.md ||
-  { echo "::error::.claude/harness/DEVELOPER-SETUP.md version not updated"; exit 1; }
-grep -q 'version` is `'$NEW'`' .claude/harness/DEVELOPER-SETUP.md ||
-  { echo "::error::.claude/harness/DEVELOPER-SETUP.md CLI pin not updated"; exit 1; }
-grep -q 'clone tag `v'$NEW'`' .claude/harness/DEVELOPER-SETUP.md ||
-  { echo "::error::.claude/harness/DEVELOPER-SETUP.md clone tag not updated"; exit 1; }
-grep -q "claude-foundation/$NEW" .claude/harness/DEVELOPER-SETUP.md ||
-  { echo "::error::.claude/harness/DEVELOPER-SETUP.md install path not updated"; exit 1; }
+  src/harness/protocol.json >/dev/null ||
+  { echo "::error::src/harness/protocol.json runtime not updated"; exit 1; }
+grep -q "Change Loop $NEW" src/harness/AGENT.md ||
+  { echo "::error::src/harness/AGENT.md version not updated"; exit 1; }
+grep -q "Change Loop v$NEW" src/harness/DEVELOPER-SETUP.md ||
+  { echo "::error::src/harness/DEVELOPER-SETUP.md version not updated"; exit 1; }
+grep -q 'version` is `'$NEW'`' src/harness/DEVELOPER-SETUP.md ||
+  { echo "::error::src/harness/DEVELOPER-SETUP.md CLI pin not updated"; exit 1; }
+grep -q 'clone tag `v'$NEW'`' src/harness/DEVELOPER-SETUP.md ||
+  { echo "::error::src/harness/DEVELOPER-SETUP.md clone tag not updated"; exit 1; }
+grep -q "claude-foundation/$NEW" src/harness/DEVELOPER-SETUP.md ||
+  { echo "::error::src/harness/DEVELOPER-SETUP.md install path not updated"; exit 1; }
 
 for f in WORKFLOW.md README.md README.th.md; do
   grep -q "\*\*Version $NEW\*\*" "$f" ||

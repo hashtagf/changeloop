@@ -18,28 +18,28 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "./eslint.config.mjs";
-import { duplicatesIn, nestingIn } from "../../.claude/harness/runtime/quality/code-health-findings.mjs";
+import { duplicatesIn, nestingIn } from "../../src/harness/runtime/quality/code-health-findings.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../..");
 export const DEFAULT_BASELINE = "quality/baselines/lint-ratchet-v1.json";
-export const COMPOSITION_ROOT = ".claude/harness/foundation.mjs";
+export const COMPOSITION_ROOT = "src/harness/foundation.mjs";
 export const SIZE_CEILING = 1500;
 
 // Scope: harness runtime, composition root, host adapters, and hooks. Tests,
 // vendored code, and TypeScript host shims are outside the ratchet.
 const SCOPE = [
-  { dir: ".claude/harness", recursive: false },
-  { dir: ".claude/harness/runtime", recursive: true },
-  { dir: ".claude/harness/adapters", recursive: false },
-  { dir: ".claude/hooks", recursive: false }
+  { dir: "src/harness", recursive: false },
+  { dir: "src/harness/runtime", recursive: true },
+  { dir: "src/harness/adapters", recursive: false },
+  { dir: "src/hooks", recursive: false }
 ];
 const SKIP_DIRS = new Set(["node_modules", "tests", "test", "fixtures", "vendor"]);
 
 const SIZE_GROWTH = "Tracked large file grew. Move the new logic into a focused module " +
   "instead of extending this file.";
 const ROOT_GROWTH = "foundation.mjs is the composition root: it wires domains and holds no " +
-  "behavior. Put the new logic in its domain under .claude/harness/runtime/ and inject it.";
+  "behavior. Put the new logic in its domain under src/harness/runtime/ and inject it.";
 const newLarge = (ceiling) => `File exceeds ${ceiling} lines. Split it into focused modules ` +
   "before adding it.";
 const ROOT_UNTRACKED = "The composition root must stay tracked in the size baseline.";

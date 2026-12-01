@@ -10,9 +10,9 @@ import test from "node:test";
 import { REPO_ROOT } from "../coverage-ratchet.mjs";
 
 const SOURCES = [
-  ".claude/tests/harness/run-lifecycle-safety-mutation.mjs",
+  "src/tests/harness/run-lifecycle-safety-mutation.mjs",
   "quality/rule-enforcement.json",
-  ...readdirSync(join(REPO_ROOT, ".claude/tests/evals/cases")).map((name) => `.claude/tests/evals/cases/${name}`)
+  ...readdirSync(join(REPO_ROOT, "src/tests/evals/cases")).map((name) => `src/tests/evals/cases/${name}`)
 ];
 
 // Each first file that has split siblings, and those siblings.

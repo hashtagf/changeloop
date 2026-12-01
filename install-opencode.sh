@@ -48,14 +48,16 @@ else
   case "$TARGET_PATH" in /*) ;; *) TARGET_PATH="$PWD/$TARGET_PATH" ;; esac
 fi
 SOURCE_PATH="$(cd "$SOURCE_PATH" && pwd)"
+# Package files: src/ in the source checkout, .claude/ in an installed copy.
+if [ -f "$SOURCE_PATH/src/harness/protocol.json" ]; then SOURCE_HOME="$SOURCE_PATH/src"; else SOURCE_HOME="$SOURCE_PATH/.claude"; fi
 
 args=("$TARGET_PATH" "--source" "$SOURCE_PATH")
 [ "$ASSUME_YES" = no ] || args+=("--yes")
 [ "$DRY_RUN" = no ] || args+=("--dry-run")
 args+=(${INSTALL_FLAGS[@]+"${INSTALL_FLAGS[@]}"})
 
-# shellcheck source=.claude/harness/adapters/install-support.sh
-. "$SOURCE_PATH/.claude/harness/adapters/install-support.sh"
+# shellcheck source=src/harness/adapters/install-support.sh
+. "$SOURCE_HOME/harness/adapters/install-support.sh"
 adapter_scope_root() {
   [ "$1" = project ] || return 1
   printf '%s\n' "$TARGET_PATH"
@@ -87,10 +89,10 @@ install_adapter_file() {
 }
 
 mkdir -p "$TARGET_PATH/.opencode/commands" "$TARGET_PATH/.opencode/plugins"
-for src in "$SOURCE_PATH/.claude/commands/"*.md; do
+for src in "$SOURCE_HOME/commands/"*.md; do
   install_adapter_file "$src" ".opencode/commands/$(basename "$src")"
 done
-install_adapter_file "$SOURCE_PATH/.claude/harness/adapters/opencode-plugin.js" \
+install_adapter_file "$SOURCE_HOME/harness/adapters/opencode-plugin.js" \
   ".opencode/plugins/foundation.js"
 adapter_manifest_finish
 
@@ -99,5 +101,5 @@ printf '  commands: .opencode/commands/ (from .claude/commands/)\n'
 printf '  guards:   .opencode/plugins/foundation.js replays .claude/hooks/\n'
 printf '  skills + agent contract: read natively from .claude/skills/ and AGENTS.md\n'
 adapter_capability_summary \
-  "$SOURCE_PATH/.claude/harness/adapters/host-capabilities.json" opencode
+  "$SOURCE_HOME/harness/adapters/host-capabilities.json" opencode
 printf 'Next: describe the outcome with /change <intent>; the agent handles the workflow details.\n'

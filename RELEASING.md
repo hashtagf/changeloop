@@ -67,13 +67,14 @@ This is a maintainer checkpoint before the publication workflow, not a scheduled
 paid CI job. Execute paid runs only within explicit user-authorized scope and
 budget; a release request alone does not supply an unlimited spending allowance.
 Operator commands and assurance semantics remain in the
-[benchmark protocol](.claude/tests/bench/openspec-native/README.md).
+[benchmark protocol](src/tests/bench/openspec-native/README.md).
 
 ## One-action release (recommended)
 
 After the required scenario checkpoint, `.github/workflows/release.yml` does the mechanical release on a current-Xcode macOS runner. Complete the release notes and dispatch it:
 
 1. **Write the changelog.** Add the release's entries under `## [Unreleased]` in `CHANGELOG.md` and push to `main`. (This is the only hand-written part; everything below is automated.)
+   In the same commit, refresh the suite schedule from the latest green CI run on `main`: `gh run view <run-id> --log | node scripts/quality/suite-durations.mjs --write`. The table only orders suites (longest first, and how `--shard K/N` spreads them); a stale one makes the pool and the release shards finish later, never changes what runs.
 2. **Trigger the release.** Actions tab → **Release** → *Run workflow* → enter the new version (e.g. `2.5.11`). Or: `gh workflow run release.yml -f version=2.5.11`.
 
 The workflow pins the dispatched `main` commit and validates it in a fast first job. The expensive evidence then runs in parallel: the pull-request CI suites, the `run-all.sh --release` gate in four Ubuntu shards, dashboard mutation, and the upgrade matrix in four shards against the candidate rewritten by `scripts/release/rewrite-version.sh`. The release job on macOS starts only after all of them pass. It then rewrites the version and changelog with that same script, verifies upgrades to that version, and checks that the release can merge into the latest `main` before it tags anything. It then tags the release commit, publishes GitHub and Homebrew artifacts from that tag, and merges the release and formula commits into `main`. Later `main` commits are preserved but are not part of the release. A conflict found before tagging stops the release; if `main` changes after publication, the workflow retries the merge and, if needed, reports the exact commit to merge.
@@ -142,6 +143,7 @@ Use this if the workflow is unavailable or you're releasing by hand. Replace `X.
      - `| Pin | vX.Y.Z |` in `website/docs/src/content/docs/cli.md` and its `th/` mirror
 
      The runtime and protocol-API numbers alongside them come from `protocol.json` and only move when a wire contract does.
+   - Refresh `src/tests/suite-durations.tsv` from the latest green CI run on `main`: `gh run view <run-id> --log | node scripts/quality/suite-durations.mjs --write` (scheduling order only).
    - In `CHANGELOG.md`, rename the `## [Unreleased]` heading to `## [X.Y.Z] - YYYY-MM-DD`, add a fresh empty `## [Unreleased]` above it, and update the link-reference block at the bottom:
      ```
      [Unreleased]: https://github.com/hashtagf/changeloop/compare/vX.Y.Z...HEAD

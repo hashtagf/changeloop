@@ -8,7 +8,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { REPO_ROOT } from "../coverage-ratchet.mjs";
 
-const CONTRACTS = join(REPO_ROOT, ".claude/tests/harness/contracts");
+const CONTRACTS = join(REPO_ROOT, "src/tests/harness/contracts");
 const read = (name) => readFileSync(join(CONTRACTS, name), "utf8");
 
 test("evidence-proof.sh sources its shard c last, and each file is under the ceiling", () => {
@@ -36,7 +36,7 @@ function hostFreeEnv() {
 const BEFORE = { "c-browser": 24, "c-telemetry": 58, "c-waive": 31 };
 for (const [shard, before] of Object.entries(BEFORE)) {
   test(`shard ${shard} runs from evidence-proof-c.sh with every assertion it had`, () => {
-    const run = spawnSync("sh", [join(REPO_ROOT, ".claude/tests/harness/run-harness-tests.sh"), `evidence-proof-${shard}`],
+    const run = spawnSync("sh", [join(REPO_ROOT, "src/tests/harness/run-harness-tests.sh"), `evidence-proof-${shard}`],
       { cwd: REPO_ROOT, encoding: "utf8", env: hostFreeEnv(), maxBuffer: 64 * 1024 * 1024 });
     const output = `${run.stdout}\n${run.stderr}`;
     assert.equal(run.status, 0, output.slice(-2000));

@@ -35,8 +35,8 @@ README นี้สำหรับผู้ใช้ Change Loop ส่วน [�
 | ใช้ Change Loop ในโปรเจกต์ | [ติดตั้ง](#ติดตั้ง) แล้วตาม [ตัวอย่าง change แรก](#สอนทำ-change-แรก) |
 | ทำตามตัวอย่างทีละขั้น | [เริ่มใช้งาน](https://changeloop.ai/docs/th/quickstart/) |
 | เข้าใจคำสั่งและจุดตัดสินใจ | [ภาพรวม workflow](https://changeloop.ai/docs/th/loop/) และ [การอนุมัติ](https://changeloop.ai/docs/th/approval/) |
-| พัฒนา Change Loop เอง | [Contributing](CONTRIBUTING.md) → [คู่มือ maintainer](CLAUDE.md) → [คู่มือทดสอบ](.claude/tests/README.md) |
-| เชื่อมต่อเครื่องมือหรือวิเคราะห์ปัญหา harness | [คู่มือ operator](.claude/harness/README.md) และ [เอกสารหลักฐาน](.claude/harness/EVIDENCE.md) |
+| พัฒนา Change Loop เอง | [Contributing](CONTRIBUTING.md) → [คู่มือ maintainer](CLAUDE.md) → [คู่มือทดสอบ](src/tests/README.md) |
+| เชื่อมต่อเครื่องมือหรือวิเคราะห์ปัญหา harness | [คู่มือ operator](src/harness/README.md) และ [เอกสารหลักฐาน](src/harness/EVIDENCE.md) |
 | เตรียม release หรืออ่านผลการตรวจที่ผ่านมา | [ขั้นตอน release](RELEASING.md) และ [ดัชนีรายงาน](docs/reports/README.md) |
 
 ## ติดตั้ง
@@ -120,7 +120,7 @@ Land นำงานปัจจุบันจากพื้นที่แย
 Land เป็นด่านบังคับเพียงด่านเดียว: จะ Land เฉพาะเมื่อ proof ของ workspace ปัจจุบันผ่าน
 และจะ prove ใหม่ก่อนถ้า proof นั้นเก่าแล้ว ก่อนถึง Land harness จะหยุดเฉพาะเรื่องที่คุณต้องตัดสินใจ
 และต้องแก้ conflict ของไฟล์ปลายทางก่อน
-อ่านพฤติกรรมละเอียดใน [สัญญา Land](.claude/harness/lifecycle/land.md)
+อ่านพฤติกรรมละเอียดใน [สัญญา Land](src/harness/lifecycle/land.md)
 
 ### 5. เลือก Deliver เป็น pull request (ไม่บังคับ)
 
@@ -131,7 +131,7 @@ Land เป็นด่านบังคับเพียงด่านเด
 คำสั่งนี้ให้อำนาจแยกสำหรับ workflow ที่ commit ในพื้นที่แยก, push branch
 และเปิด PR การอนุญาต Land อย่างเดียวไม่ครอบคลุมการกระทำเหล่านี้
 Deliver ไม่ deploy และจะ merge เฉพาะเมื่อ `foundation.json` ตั้ง `deliver.merge`
-เป็น `after-checks` (หลัง check ของ PR ผ่านครบ) ดู [Deliver](.claude/harness/lifecycle/deliver.md)
+เป็น `after-checks` (หลัง check ของ PR ผ่านครบ) ดู [Deliver](src/harness/lifecycle/deliver.md)
 
 ## ควรใช้ Command ไหน
 
@@ -182,7 +182,7 @@ Deliver ไม่ deploy และจะ merge เฉพาะเมื่อ `f
 
 Agent ดูแลการกู้คืนตามปกติ ถ้า target เปลี่ยนหรือ Land หยุดกลางทาง
 ให้ทำ change เดิมต่อ ไม่ต้องเปิด Change ใหม่ รายละเอียดวิเคราะห์ปัญหาอยู่ใน
-[คู่มือ operator](.claude/harness/README.md#troubleshooting)
+[คู่มือ operator](src/harness/README.md#troubleshooting)
 อย่าแก้บันทึกใน `.foundation/` ด้วยตนเอง
 
 <!-- Preserve existing section links; detailed topics are indexed below. -->
@@ -225,8 +225,8 @@ Agent ดูแลการกู้คืนตามปกติ ถ้า tar
 | ไฟล์ที่สร้าง เจ้าของข้อมูล และแหล่งอ้างอิงหลัก | [Artifacts](https://changeloop.ai/docs/th/artifacts/) |
 | นโยบาย review และขีดจำกัดการทำงาน | [foundation.json](https://changeloop.ai/docs/th/foundation-config/) |
 | หลาย repository | [Workflow หลาย Repository](https://changeloop.ai/docs/th/multi-repository/) |
-| Provider, receipt และความสดของ proof | [เอกสารหลักฐาน](.claude/harness/EVIDENCE.md) |
-| Skill ของ agent และการเชื่อมต่อ runtime | [คู่มือ harness](.claude/harness/README.md) |
+| Provider, receipt และความสดของ proof | [เอกสารหลักฐาน](src/harness/EVIDENCE.md) |
+| Skill ของ agent และการเชื่อมต่อ runtime | [คู่มือ harness](src/harness/README.md) |
 | หลักฐาน release ปัจจุบันและรายงานย้อนหลัง | [ดัชนีรายงาน](docs/reports/README.md) |
 
 ## การมีส่วนร่วม

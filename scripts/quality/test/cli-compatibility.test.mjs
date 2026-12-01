@@ -34,7 +34,7 @@ test("a bare runtime entry never erases a same-named CLI command's flags", () =>
   const both = { ...base, runtimeCommands: ["advance"] };
   const dropped = { ...both, commands: [{ name: "advance", usage: "advance <change> --through build|proven" }, base.commands[1]] };
   assert.deepEqual(cliCompatibilityFindings(both, dropped).map((row) => row.rule), ["cli/removed-flag/advance/--approve-spec"]);
-  const registry = JSON.parse(readFileSync(new URL("../../../.claude/harness/commands.json", import.meta.url), "utf8"));
+  const registry = JSON.parse(readFileSync(new URL("../../../src/harness/commands.json", import.meta.url), "utf8"));
   const advance = registry.commands.find((row) => row.name === "advance");
   assert.ok(registry.runtimeCommands.includes("advance") && /--approve-spec/.test(advance.usage), "the real registry has this shape");
   const real = { ...registry, commands: registry.commands.map((row) => row.name === "advance"
@@ -43,7 +43,7 @@ test("a bare runtime entry never erases a same-named CLI command's flags", () =>
 });
 
 test("the repository's registry has runtime commands the lane reads", () => {
-  const registry = JSON.parse(readFileSync(new URL("../../../.claude/harness/commands.json", import.meta.url), "utf8"));
+  const registry = JSON.parse(readFileSync(new URL("../../../src/harness/commands.json", import.meta.url), "utf8"));
   // A name only the runtime list holds (some names are both CLI and runtime commands).
   const cli = new Set(registry.commands.map((row) => row.name));
   const runtimeOnly = registry.runtimeCommands.find((name) => !cli.has(name));

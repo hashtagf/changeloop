@@ -6,14 +6,14 @@
       "name": "Investigate",
       "summary": "Research a problem, a bug's mechanics, or bounded alternatives without editing product code; hands grounded findings to Change.",
       "paths": [
-        ".claude/harness/runtime/workflow/investigation/investigation-runtime.mjs",
-        ".claude/harness/runtime/workflow/investigation/**"
+        "src/harness/runtime/workflow/investigation/investigation-runtime.mjs",
+        "src/harness/runtime/workflow/investigation/**"
       ],
       "tests": [
-        ".claude/harness/tests/investigation-runtime.test.mjs"
+        "src/harness/tests/investigation-runtime.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/investigate.md",
+        "src/harness/lifecycle/investigate.md",
         "website/docs/src/content/docs/loop/investigate.md"
       ],
       "domain": "workflow"
@@ -23,19 +23,19 @@
       "name": "Write the agreement",
       "summary": "Turn settled intent into an OpenSpec agreement: the agent writes a draft, the harness compiles proposal, design, specs, tasks, and evidence, and the user approves it.",
       "paths": [
-        ".claude/harness/runtime/workflow/change/change-lifecycle.mjs",
-        ".claude/harness/runtime/workflow/draft/semantic-draft.mjs",
-        ".claude/harness/runtime/workflow/draft/draft-folder.mjs",
-        ".claude/harness/runtime/workflow/draft/**",
-        ".claude/harness/runtime/workflow/change/**"
+        "src/harness/runtime/workflow/change/change-lifecycle.mjs",
+        "src/harness/runtime/workflow/draft/semantic-draft.mjs",
+        "src/harness/runtime/workflow/draft/draft-folder.mjs",
+        "src/harness/runtime/workflow/draft/**",
+        "src/harness/runtime/workflow/change/**"
       ],
       "tests": [
-        ".claude/harness/tests/change-atomic-start.test.mjs",
-        ".claude/harness/tests/semantic-draft.test.mjs",
-        ".claude/harness/tests/change-lifecycle-surface.test.mjs"
+        "src/harness/tests/change-atomic-start.test.mjs",
+        "src/harness/tests/semantic-draft.test.mjs",
+        "src/harness/tests/change-lifecycle-surface.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/change.md",
+        "src/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md"
       ],
       "domain": "workflow"
@@ -45,20 +45,20 @@
       "name": "Approval page",
       "summary": "The decision-first page the user reads before approving: risk, decisions, open questions, scope, optional prototype previews, an optional fresh-eyes spec review, and a read-only drift report of living specs.",
       "paths": [
-        ".claude/harness/runtime/workflow/change/approval-package.mjs",
-        ".claude/harness/runtime/workflow/change/spec-review.mjs",
-        ".claude/harness/runtime/workflow/change/spec-drift.mjs",
-        ".claude/harness/runtime/workflow/prototype/preview-runtime.mjs",
-        ".claude/harness/runtime/workflow/prototype/prototype-binding.mjs",
-        ".claude/harness/runtime/workflow/prototype/**"
+        "src/harness/runtime/workflow/change/approval-package.mjs",
+        "src/harness/runtime/workflow/change/spec-review.mjs",
+        "src/harness/runtime/workflow/change/spec-drift.mjs",
+        "src/harness/runtime/workflow/prototype/preview-runtime.mjs",
+        "src/harness/runtime/workflow/prototype/prototype-binding.mjs",
+        "src/harness/runtime/workflow/prototype/**"
       ],
       "tests": [
-        ".claude/harness/tests/approval-package.test.mjs",
-        ".claude/harness/tests/spec-review.test.mjs",
-        ".claude/harness/tests/spec-review-command.test.mjs",
-        ".claude/harness/tests/spec-drift.test.mjs",
-        ".claude/harness/tests/spec-drift-command.test.mjs",
-        ".claude/harness/tests/preview-runtime.test.mjs"
+        "src/harness/tests/approval-package.test.mjs",
+        "src/harness/tests/spec-review.test.mjs",
+        "src/harness/tests/spec-review-command.test.mjs",
+        "src/harness/tests/spec-drift.test.mjs",
+        "src/harness/tests/spec-drift-command.test.mjs",
+        "src/harness/tests/preview-runtime.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/approval.md"
@@ -70,15 +70,15 @@
       "name": "Amend during Build",
       "summary": "Change requirements or tasks mid-Build under the same change ID; only the affected proof is redone.",
       "paths": [
-        ".claude/harness/runtime/workflow/change/change-amendment.mjs",
-        ".claude/harness/runtime/workflow/draft/semantic-amendment.mjs"
+        "src/harness/runtime/workflow/change/change-amendment.mjs",
+        "src/harness/runtime/workflow/draft/semantic-amendment.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/amendment-invalidation.test.mjs",
-        ".claude/harness/tests/amendment-record.test.mjs"
+        "src/harness/tests/amendment-invalidation.test.mjs",
+        "src/harness/tests/amendment-record.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/change.md"
+        "src/harness/lifecycle/change.md"
       ],
       "domain": "workflow"
     },
@@ -87,15 +87,15 @@
       "name": "Validate and trace",
       "summary": "Check that every scenario, claim, task, and provider trace to each other, and record a user-approved waiver of one failing gate.",
       "paths": [
-        ".claude/harness/runtime/workflow/change/change-validation.mjs",
-        ".claude/harness/runtime/workflow/change/grounding-validation.mjs",
-        ".claude/harness/runtime/workflow/change/gate-waivers.mjs",
-        ".claude/harness/runtime/workflow/validation/**"
+        "src/harness/runtime/workflow/change/change-validation.mjs",
+        "src/harness/runtime/workflow/change/grounding-validation.mjs",
+        "src/harness/runtime/workflow/change/gate-waivers.mjs",
+        "src/harness/runtime/workflow/validation/**"
       ],
       "tests": [
-        ".claude/harness/tests/change-validation-phases.test.mjs",
-        ".claude/harness/tests/traceability.test.mjs",
-        ".claude/harness/tests/waive-gate.test.mjs"
+        "src/harness/tests/change-validation-phases.test.mjs",
+        "src/harness/tests/traceability.test.mjs",
+        "src/harness/tests/waive-gate.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/evidence/claims.md"
@@ -107,15 +107,15 @@
       "name": "Advance and what the user sees",
       "summary": "The one resumable command that moves a change toward a target, reuses valid work, and stops only at a real decision; every stop becomes one of the user-facing states.",
       "paths": [
-        ".claude/harness/runtime/workflow/advance/advance-runtime.mjs",
-        ".claude/harness/runtime/workflow/advance/advance-envelope.mjs",
-        ".claude/harness/runtime/core/lifecycle-outcome.mjs",
-        ".claude/harness/runtime/workflow/advance/**"
+        "src/harness/runtime/workflow/advance/advance-runtime.mjs",
+        "src/harness/runtime/workflow/advance/advance-envelope.mjs",
+        "src/harness/runtime/core/lifecycle-outcome.mjs",
+        "src/harness/runtime/workflow/advance/**"
       ],
       "tests": [
-        ".claude/harness/tests/advance-runtime.test.mjs",
-        ".claude/harness/tests/lifecycle-user-projection-golden.test.mjs",
-        ".claude/harness/tests/budget-continuation.test.mjs"
+        "src/harness/tests/advance-runtime.test.mjs",
+        "src/harness/tests/lifecycle-user-projection-golden.test.mjs",
+        "src/harness/tests/budget-continuation.test.mjs"
       ],
       "docs": [
         "WORKFLOW.md",
@@ -133,8 +133,8 @@
           "a report written inside the workspace never voids its own proof"
         ],
         "e2e": [
-          ".claude/harness/tests/polyglot-lifecycle-seam.test.mjs",
-          ".claude/tests/harness/run-proof-loop-tests.sh"
+          "src/harness/tests/polyglot-lifecycle-seam.test.mjs",
+          "src/tests/harness/run-proof-loop-tests.sh"
         ]
       }
     },
@@ -143,19 +143,19 @@
       "name": "Build in a sandbox",
       "summary": "Implement the change in an isolated workspace so the main checkout stays untouched until Land; keep it in sync with agreement revisions and target moves.",
       "paths": [
-        ".claude/harness/runtime/workflow/sandbox/sandbox-runtime.mjs",
-        ".claude/harness/runtime/workflow/sandbox/sandbox-sync.mjs",
-        ".claude/harness/runtime/quality/context-query.mjs",
-        ".claude/harness/runtime/workflow/sandbox/**"
+        "src/harness/runtime/workflow/sandbox/sandbox-runtime.mjs",
+        "src/harness/runtime/workflow/sandbox/sandbox-sync.mjs",
+        "src/harness/runtime/quality/context-query.mjs",
+        "src/harness/runtime/workflow/sandbox/**"
       ],
       "tests": [
-        ".claude/harness/tests/sandbox-create-phases.test.mjs",
-        ".claude/harness/tests/sandbox-runtime-sync.test.mjs",
-        ".claude/harness/tests/sandbox-data-loss.test.mjs",
-        ".claude/harness/tests/context-query.test.mjs"
+        "src/harness/tests/sandbox-create-phases.test.mjs",
+        "src/harness/tests/sandbox-runtime-sync.test.mjs",
+        "src/harness/tests/sandbox-data-loss.test.mjs",
+        "src/harness/tests/context-query.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/build.md",
+        "src/harness/lifecycle/build.md",
         "website/docs/src/content/docs/loop/build.md"
       ],
       "domain": "workflow"
@@ -165,20 +165,20 @@
       "name": "Parallel agents and task packets",
       "summary": "Plan independently verifiable tasks, hand each worker a bounded packet, and fence shared resources with leases.",
       "paths": [
-        ".claude/harness/runtime/workflow/authority/agent-planning.mjs",
-        ".claude/harness/runtime/workflow/authority/agent-dispatch.mjs",
-        ".claude/harness/runtime/workflow/authority/lease-runtime.mjs",
-        ".claude/harness/runtime/workflow/packet/packet-runtime.mjs",
-        ".claude/harness/runtime/workflow/authority/**",
-        ".claude/harness/runtime/workflow/packet/**"
+        "src/harness/runtime/workflow/authority/agent-planning.mjs",
+        "src/harness/runtime/workflow/authority/agent-dispatch.mjs",
+        "src/harness/runtime/workflow/authority/lease-runtime.mjs",
+        "src/harness/runtime/workflow/packet/packet-runtime.mjs",
+        "src/harness/runtime/workflow/authority/**",
+        "src/harness/runtime/workflow/packet/**"
       ],
       "tests": [
-        ".claude/harness/tests/agent-dispatch.test.mjs",
-        ".claude/harness/tests/lease-interleaving.test.mjs",
-        ".claude/harness/tests/packet-value.test.mjs"
+        "src/harness/tests/agent-dispatch.test.mjs",
+        "src/harness/tests/lease-interleaving.test.mjs",
+        "src/harness/tests/packet-value.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/build.md"
+        "src/harness/lifecycle/build.md"
       ],
       "domain": "workflow"
     },
@@ -187,21 +187,21 @@
       "name": "Prove with evidence",
       "summary": "Run the project's own checks for every claim and bind each result to the exact code; detect and wire providers, and accept signed CI or external evidence.",
       "paths": [
-        ".claude/harness/runtime/evidence/proof-execution-runtime.mjs",
-        ".claude/harness/runtime/evidence/evidence-contract.mjs",
-        ".claude/harness/runtime/evidence/receipt-runtime.mjs",
-        ".claude/harness/runtime/evidence/app-smoke-check.mjs",
-        ".claude/harness/runtime/evidence/**"
+        "src/harness/runtime/evidence/proof-execution-runtime.mjs",
+        "src/harness/runtime/evidence/evidence-contract.mjs",
+        "src/harness/runtime/evidence/receipt-runtime.mjs",
+        "src/harness/runtime/evidence/app-smoke-check.mjs",
+        "src/harness/runtime/evidence/**"
       ],
       "tests": [
-        ".claude/harness/tests/proof-advance.test.mjs",
-        ".claude/harness/tests/proof-audit.test.mjs",
-        ".claude/harness/tests/signed-ci.test.mjs",
-        ".claude/harness/tests/app-smoke.test.mjs"
+        "src/harness/tests/proof-advance.test.mjs",
+        "src/harness/tests/proof-audit.test.mjs",
+        "src/harness/tests/signed-ci.test.mjs",
+        "src/harness/tests/app-smoke.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/prove.md",
-        ".claude/harness/EVIDENCE.md",
+        "src/harness/lifecycle/prove.md",
+        "src/harness/EVIDENCE.md",
         "website/docs/src/content/docs/loop/prove.md",
         "website/docs/src/content/docs/evidence/receipts.md"
       ],
@@ -212,17 +212,17 @@
       "name": "Review and external authority",
       "summary": "Route AI or human review and acceptance, keep the attempt history, and record bound responses; retries and extra waves need a recorded user decision.",
       "paths": [
-        ".claude/harness/runtime/workflow/authority/authority-runtime.mjs",
-        ".claude/harness/runtime/workflow/authority/authority-reviewer-run.mjs",
-        ".claude/harness/runtime/evidence/configured-reviewer.mjs"
+        "src/harness/runtime/workflow/authority/authority-runtime.mjs",
+        "src/harness/runtime/workflow/authority/authority-reviewer-run.mjs",
+        "src/harness/runtime/evidence/configured-reviewer.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/authority-continuity.test.mjs",
-        ".claude/harness/tests/configured-reviewer.test.mjs",
-        ".claude/harness/tests/review-repair-closure.test.mjs"
+        "src/harness/tests/authority-continuity.test.mjs",
+        "src/harness/tests/configured-reviewer.test.mjs",
+        "src/harness/tests/review-repair-closure.test.mjs"
       ],
       "docs": [
-        ".claude/harness/EVIDENCE.md"
+        "src/harness/EVIDENCE.md"
       ],
       "domain": "workflow"
     },
@@ -231,19 +231,19 @@
       "name": "Land and archive",
       "summary": "On the user's explicit instruction, apply the proven change to the target as an uncommitted diff with HEAD and index unchanged, then archive the agreement; interrupted Land resumes the same transaction.",
       "paths": [
-        ".claude/harness/runtime/workflow/land/land-runtime.mjs",
-        ".claude/harness/runtime/workflow/land/apply-runtime.mjs",
-        ".claude/harness/runtime/workflow/transaction/land-journal.mjs",
-        ".claude/harness/runtime/workflow/land/**",
-        ".claude/harness/runtime/workflow/transaction/**"
+        "src/harness/runtime/workflow/land/land-runtime.mjs",
+        "src/harness/runtime/workflow/land/apply-runtime.mjs",
+        "src/harness/runtime/workflow/transaction/land-journal.mjs",
+        "src/harness/runtime/workflow/land/**",
+        "src/harness/runtime/workflow/transaction/**"
       ],
       "tests": [
-        ".claude/harness/tests/apply-runtime-archive.test.mjs",
-        ".claude/harness/tests/land-grant.test.mjs",
-        ".claude/harness/tests/recover-pending-apply.test.mjs"
+        "src/harness/tests/apply-runtime-archive.test.mjs",
+        "src/harness/tests/land-grant.test.mjs",
+        "src/harness/tests/recover-pending-apply.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/land.md",
+        "src/harness/lifecycle/land.md",
         "website/docs/src/content/docs/loop/land.md"
       ],
       "domain": "workflow",
@@ -258,7 +258,7 @@
           "an interrupted Land resumes the same transaction"
         ],
         "e2e": [
-          ".claude/tests/harness/run-installed-recovery-tests.sh"
+          "src/tests/harness/run-installed-recovery-tests.sh"
         ]
       }
     },
@@ -267,16 +267,16 @@
       "name": "Deliver as a pull request",
       "summary": "Optionally commit an archived change on its own branch and open a pull request; needs separate delivery authority.",
       "paths": [
-        ".claude/harness/runtime/workflow/delivery/pull-request-runtime.mjs",
-        ".claude/harness/runtime/workflow/delivery/repository-delivery-saga.mjs",
-        ".claude/harness/runtime/workflow/delivery/**"
+        "src/harness/runtime/workflow/delivery/pull-request-runtime.mjs",
+        "src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs",
+        "src/harness/runtime/workflow/delivery/**"
       ],
       "tests": [
-        ".claude/harness/tests/pull-request-runtime.test.mjs",
-        ".claude/harness/tests/repository-delivery-saga.test.mjs"
+        "src/harness/tests/pull-request-runtime.test.mjs",
+        "src/harness/tests/repository-delivery-saga.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/deliver.md"
+        "src/harness/lifecycle/deliver.md"
       ],
       "domain": "workflow"
     },
@@ -285,13 +285,13 @@
       "name": "Multiple repositories",
       "summary": "Work across submodules and sibling repositories: select them, isolate each, and land them in dependency order.",
       "paths": [
-        ".claude/harness/runtime/workflow/repository/repository-topology.mjs",
-        ".claude/harness/runtime/workflow/repository/repository-snapshot.mjs",
-        ".claude/harness/runtime/workflow/repository/**"
+        "src/harness/runtime/workflow/repository/repository-topology.mjs",
+        "src/harness/runtime/workflow/repository/repository-snapshot.mjs",
+        "src/harness/runtime/workflow/repository/**"
       ],
       "tests": [
-        ".claude/harness/tests/repository-topology.test.mjs",
-        ".claude/harness/tests/concurrent-repositories.test.mjs"
+        "src/harness/tests/repository-topology.test.mjs",
+        "src/harness/tests/concurrent-repositories.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/multi-repository.md"
@@ -303,14 +303,14 @@
       "name": "Status, history, and diagnosis",
       "summary": "See active changes and their next step, diagnose readiness, and read measured cost, timing, outcomes, and recurring findings.",
       "paths": [
-        ".claude/harness/runtime/core/diagnostics-runtime.mjs",
-        ".claude/harness/runtime/observability/metrics-runtime.mjs",
-        ".claude/harness/runtime/observability/outcomes-runtime.mjs",
-        ".claude/harness/runtime/observability/**"
+        "src/harness/runtime/core/diagnostics-runtime.mjs",
+        "src/harness/runtime/observability/metrics-runtime.mjs",
+        "src/harness/runtime/observability/outcomes-runtime.mjs",
+        "src/harness/runtime/observability/**"
       ],
       "tests": [
-        ".claude/harness/tests/diagnostics-changes.test.mjs",
-        ".claude/harness/tests/outcomes-lessons.test.mjs"
+        "src/harness/tests/diagnostics-changes.test.mjs",
+        "src/harness/tests/outcomes-lessons.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/cli.md"
@@ -322,11 +322,11 @@
       "name": "Operations handoff",
       "summary": "Track permission-bound external operations (deploys, migrations, access) as obligations for a named operator, not developer tasks.",
       "paths": [
-        ".claude/harness/runtime/workflow/authority/handoff-runtime.mjs"
+        "src/harness/runtime/workflow/authority/handoff-runtime.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/handoff-policy.test.mjs",
-        ".claude/harness/tests/handoff-operation-normalization.test.mjs"
+        "src/harness/tests/handoff-policy.test.mjs",
+        "src/harness/tests/handoff-operation-normalization.test.mjs"
       ],
       "docs": [
         "WORKFLOW.md"
@@ -338,10 +338,10 @@
       "name": "Abandon a change",
       "summary": "Retire a change that cannot be proven after a recorded user decision, quarantining its record instead of deleting it.",
       "paths": [
-        ".claude/harness/runtime/workflow/change/abandon-runtime.mjs"
+        "src/harness/runtime/workflow/change/abandon-runtime.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/abandon-runtime.test.mjs"
+        "src/harness/tests/abandon-runtime.test.mjs"
       ],
       "docs": [
         "WORKFLOW.md"
@@ -353,20 +353,20 @@
       "name": "Consumer quality gates",
       "summary": "Optional CRAP, mutation, lint, type-check, file-size, and module-boundary checks on the user project; every one ratchets against a baseline that may only shrink.",
       "paths": [
-        ".claude/harness/runtime/quality/quality-runtime.mjs",
-        ".claude/harness/runtime/quality/findings-ratchet.mjs",
-        ".claude/harness/runtime/quality/module-boundary-proposal.mjs",
-        ".claude/harness/runtime/quality/onboarding-candidates.mjs",
-        ".claude/harness/runtime/quality/verify-readiness.mjs",
-        ".claude/harness/runtime/quality/**"
+        "src/harness/runtime/quality/quality-runtime.mjs",
+        "src/harness/runtime/quality/findings-ratchet.mjs",
+        "src/harness/runtime/quality/module-boundary-proposal.mjs",
+        "src/harness/runtime/quality/onboarding-candidates.mjs",
+        "src/harness/runtime/quality/verify-readiness.mjs",
+        "src/harness/runtime/quality/**"
       ],
       "tests": [
-        ".claude/harness/tests/quality-runtime.test.mjs",
-        ".claude/harness/tests/quality-adapters.test.mjs",
-        ".claude/harness/tests/findings-ratchet.test.mjs"
+        "src/harness/tests/quality-runtime.test.mjs",
+        "src/harness/tests/quality-adapters.test.mjs",
+        "src/harness/tests/findings-ratchet.test.mjs"
       ],
       "docs": [
-        ".claude/harness/CONSUMER-QUALITY.md",
+        "src/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
       ],
       "domain": "quality"
@@ -376,55 +376,55 @@
       "name": "Pyramid readiness",
       "summary": "Per-layer readiness (codebase judged top down from data domains through architecture and code architecture to functions under fixed floors, static checks, verification, prose, review, feedback loop) of the user project, the same criteria Change Loop's own scorecard uses, with the next step for the weakest layer; a project with a user interface also gets UI rows (tokens, accessibility lint, rendered and accessibility checks, DESIGN.md).",
       "paths": [
-        ".claude/harness/runtime/quality/pyramid-readiness.mjs",
-        ".claude/harness/runtime/quality/rule-registry.mjs",
-        ".claude/harness/runtime/quality/guide-rules.mjs",
-        ".claude/harness/runtime/quality/incident-records.mjs",
-        ".claude/harness/runtime/quality/ui-readiness.mjs",
-        ".claude/harness/runtime/composition/pyramid-readiness-command.mjs",
-        ".claude/harness/runtime/quality/import-graph.mjs",
-        ".claude/harness/runtime/quality/function-metrics.mjs",
-        ".claude/harness/runtime/quality/data-domains.mjs",
-        ".claude/harness/runtime/quality/domain-declarations.mjs",
-        ".claude/harness/runtime/quality/feature-ownership.mjs",
-        ".claude/harness/runtime/quality/dead-code.mjs",
-        ".claude/harness/runtime/quality/reference-implementations.mjs",
-        ".claude/harness/runtime/quality/shared-sdk.mjs",
-        ".claude/harness/runtime/quality/secret-scan.mjs",
-        ".claude/harness/runtime/quality/static-adapters.mjs",
-        ".claude/harness/runtime/quality/verification-readiness.mjs",
-        ".claude/harness/runtime/quality/prose-readiness.mjs",
-        ".claude/harness/runtime/quality/review-readiness.mjs",
-        ".claude/harness/runtime/quality/feedback-readiness.mjs"
+        "src/harness/runtime/quality/pyramid-readiness.mjs",
+        "src/harness/runtime/quality/rule-registry.mjs",
+        "src/harness/runtime/quality/guide-rules.mjs",
+        "src/harness/runtime/quality/incident-records.mjs",
+        "src/harness/runtime/quality/ui-readiness.mjs",
+        "src/harness/runtime/composition/pyramid-readiness-command.mjs",
+        "src/harness/runtime/quality/import-graph.mjs",
+        "src/harness/runtime/quality/function-metrics.mjs",
+        "src/harness/runtime/quality/data-domains.mjs",
+        "src/harness/runtime/quality/domain-declarations.mjs",
+        "src/harness/runtime/quality/feature-ownership.mjs",
+        "src/harness/runtime/quality/dead-code.mjs",
+        "src/harness/runtime/quality/reference-implementations.mjs",
+        "src/harness/runtime/quality/shared-sdk.mjs",
+        "src/harness/runtime/quality/secret-scan.mjs",
+        "src/harness/runtime/quality/static-adapters.mjs",
+        "src/harness/runtime/quality/verification-readiness.mjs",
+        "src/harness/runtime/quality/prose-readiness.mjs",
+        "src/harness/runtime/quality/review-readiness.mjs",
+        "src/harness/runtime/quality/feedback-readiness.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/pyramid-readiness.test.mjs",
-        ".claude/harness/tests/consumer-onboarding-path.test.mjs",
-        ".claude/harness/tests/repository-onboarding.test.mjs",
-        ".claude/harness/tests/checks-outside-the-change.test.mjs",
-        ".claude/harness/tests/codebase-floors.test.mjs",
-        ".claude/harness/tests/codebase-golden.test.mjs",
-        ".claude/harness/tests/data-domains.test.mjs",
-        ".claude/harness/tests/import-graph.test.mjs",
-        ".claude/harness/tests/function-metrics.test.mjs",
-        ".claude/harness/tests/dead-code.test.mjs",
-        ".claude/harness/tests/domain-declarations.test.mjs",
-        ".claude/harness/tests/reference-implementations.test.mjs",
-        ".claude/harness/tests/shared-sdk.test.mjs",
-        ".claude/harness/tests/feature-ownership.test.mjs",
-        ".claude/harness/tests/type2-duplication.test.mjs",
-        ".claude/harness/tests/codebase-discovery.test.mjs",
-        ".claude/harness/tests/secret-scan.test.mjs",
-        ".claude/harness/tests/static-adapters.test.mjs",
-        ".claude/harness/tests/static-readiness.test.mjs",
-        ".claude/harness/tests/verification-readiness.test.mjs",
-        ".claude/harness/tests/verification-properties.test.mjs",
-        ".claude/harness/tests/prose-readiness.test.mjs",
-        ".claude/harness/tests/review-readiness.test.mjs",
-        ".claude/harness/tests/feedback-readiness.test.mjs"
+        "src/harness/tests/pyramid-readiness.test.mjs",
+        "src/harness/tests/consumer-onboarding-path.test.mjs",
+        "src/harness/tests/repository-onboarding.test.mjs",
+        "src/harness/tests/checks-outside-the-change.test.mjs",
+        "src/harness/tests/codebase-floors.test.mjs",
+        "src/harness/tests/codebase-golden.test.mjs",
+        "src/harness/tests/data-domains.test.mjs",
+        "src/harness/tests/import-graph.test.mjs",
+        "src/harness/tests/function-metrics.test.mjs",
+        "src/harness/tests/dead-code.test.mjs",
+        "src/harness/tests/domain-declarations.test.mjs",
+        "src/harness/tests/reference-implementations.test.mjs",
+        "src/harness/tests/shared-sdk.test.mjs",
+        "src/harness/tests/feature-ownership.test.mjs",
+        "src/harness/tests/type2-duplication.test.mjs",
+        "src/harness/tests/codebase-discovery.test.mjs",
+        "src/harness/tests/secret-scan.test.mjs",
+        "src/harness/tests/static-adapters.test.mjs",
+        "src/harness/tests/static-readiness.test.mjs",
+        "src/harness/tests/verification-readiness.test.mjs",
+        "src/harness/tests/verification-properties.test.mjs",
+        "src/harness/tests/prose-readiness.test.mjs",
+        "src/harness/tests/review-readiness.test.mjs",
+        "src/harness/tests/feedback-readiness.test.mjs"
       ],
       "docs": [
-        ".claude/harness/CONSUMER-QUALITY.md",
+        "src/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
       ],
       "domain": "quality"
@@ -434,11 +434,11 @@
       "name": "Project feature map",
       "summary": "The user project names its own features and the paths behind them in openspec/feature-map.json; intake reads it, the features command checks it and names the features a change touches, and the approval page lists them.",
       "paths": [
-        ".claude/harness/runtime/workflow/validation/project-feature-map.mjs",
-        ".claude/harness/templates/feature-map.json"
+        "src/harness/runtime/workflow/validation/project-feature-map.mjs",
+        "src/harness/templates/feature-map.json"
       ],
       "tests": [
-        ".claude/harness/tests/project-feature-map.test.mjs"
+        "src/harness/tests/project-feature-map.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/artifacts.md",
@@ -451,20 +451,20 @@
       "name": "Product documents (PRD and UX/UI)",
       "summary": "A PM's PRD and a designer's uxui.md, in any layout with IDs, are found in the project; every change names the documents it comes from and must cover each owed item or exclude it with a reason, validation stops when a document changes after approval or an amendment drops an item, and product status shows every item across all changes. After release, product measure records each success metric's value and source.",
       "paths": [
-        ".claude/harness/runtime/workflow/validation/product-handoff.mjs",
-        ".claude/harness/runtime/workflow/validation/handoff-binding.mjs",
-        ".claude/harness/runtime/workflow/validation/product-progress.mjs",
-        ".claude/skills/prd/SKILL.md",
-        ".claude/skills/ux-design/SKILL.md",
-        ".claude/harness/runtime/workflow/validation/product-measures.mjs"
+        "src/harness/runtime/workflow/validation/product-handoff.mjs",
+        "src/harness/runtime/workflow/validation/handoff-binding.mjs",
+        "src/harness/runtime/workflow/validation/product-progress.mjs",
+        "src/skills/prd/SKILL.md",
+        "src/skills/ux-design/SKILL.md",
+        "src/harness/runtime/workflow/validation/product-measures.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/product-handoff.test.mjs",
-        ".claude/harness/tests/product-progress.test.mjs",
-        ".claude/tests/docs/pm-ux-skills.test.mjs"
+        "src/harness/tests/product-handoff.test.mjs",
+        "src/harness/tests/product-progress.test.mjs",
+        "src/tests/docs/pm-ux-skills.test.mjs"
       ],
       "docs": [
-        ".claude/harness/lifecycle/change.md",
+        "src/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md",
         "website/docs/src/content/docs/cli.md"
       ],
@@ -475,25 +475,25 @@
       "name": "Install, hosts, and onboarding",
       "summary": "Install or upgrade Change Loop, connect agent hosts, then onboard the project: doctor lists setup rows and the onboard skill drafts the quality baselines and feature map for the user to confirm.",
       "paths": [
-        ".claude/harness/adapters/pi-extension.mjs",
-        ".claude/harness/runtime/core/host-instruction.mjs",
-        ".claude/harness/runtime/observability/telemetry-runtime.mjs",
-        ".claude/harness/runtime/quality/guide-readiness.mjs",
-        ".claude/skills/onboard/SKILL.md",
-        ".claude/harness/adapters/**",
-        ".claude/hooks/**",
-        ".claude/harness/*.mjs",
-        ".claude/harness/runtime/core/host-*.mjs",
-        ".claude/harness/runtime/version.mjs"
+        "src/harness/adapters/pi-extension.mjs",
+        "src/harness/runtime/core/host-instruction.mjs",
+        "src/harness/runtime/observability/telemetry-runtime.mjs",
+        "src/harness/runtime/quality/guide-readiness.mjs",
+        "src/skills/onboard/SKILL.md",
+        "src/harness/adapters/**",
+        "src/hooks/**",
+        "src/harness/*.mjs",
+        "src/harness/runtime/core/host-*.mjs",
+        "src/harness/runtime/version.mjs"
       ],
       "tests": [
-        ".claude/harness/tests/host-capability-matrix.test.mjs",
-        ".claude/harness/tests/telemetry-import-sync.test.mjs",
-        ".claude/harness/tests/setup-readiness.test.mjs"
+        "src/harness/tests/host-capability-matrix.test.mjs",
+        "src/harness/tests/telemetry-import-sync.test.mjs",
+        "src/harness/tests/setup-readiness.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/install.md",
-        ".claude/harness/README.md"
+        "src/harness/README.md"
       ],
       "journey": {
         "critical": true,
@@ -506,7 +506,7 @@
           "an installed CLI routes to the installed runtime"
         ],
         "e2e": [
-          ".claude/tests/harness/run-installer-tests.sh"
+          "src/tests/harness/run-installer-tests.sh"
         ]
       }
     },
@@ -532,12 +532,12 @@
       "name": "Contracts",
       "summary": "Wire-visible shapes and catalogs every other domain reads",
       "paths": [
-        ".claude/harness/runtime/contracts/**"
+        "src/harness/runtime/contracts/**"
       ],
       "references": [
         {
           "pattern": "a small catalog of named values",
-          "path": ".claude/harness/runtime/contracts/lesson-enforcement.mjs"
+          "path": "src/harness/runtime/contracts/lesson-enforcement.mjs"
         }
       ]
     },
@@ -546,12 +546,12 @@
       "name": "Core",
       "summary": "Process, file, Git, and CLI primitives shared by every domain",
       "paths": [
-        ".claude/harness/runtime/core/**"
+        "src/harness/runtime/core/**"
       ],
       "references": [
         {
           "pattern": "a pure helper module with focused functions",
-          "path": ".claude/harness/runtime/core/node-test-exit.mjs"
+          "path": "src/harness/runtime/core/node-test-exit.mjs"
         }
       ]
     },
@@ -560,7 +560,7 @@
       "name": "Evidence",
       "summary": "Providers, receipts, and proof that a change works",
       "paths": [
-        ".claude/harness/runtime/evidence/**"
+        "src/harness/runtime/evidence/**"
       ],
       "data": [
         {
@@ -573,15 +573,15 @@
           "id": "receipt-valid-for-proven-content",
           "statement": "A receipt counts only while it is valid for the content it proved",
           "tests": [
-            ".claude/harness/tests/receipt-validity.test.mjs",
-            ".claude/harness/tests/invariant-properties.test.mjs"
+            "src/harness/tests/receipt-validity.test.mjs",
+            "src/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],
       "references": [
         {
           "pattern": "parsing a tool's output into results",
-          "path": ".claude/harness/runtime/evidence/adapter-results.mjs"
+          "path": "src/harness/runtime/evidence/adapter-results.mjs"
         }
       ]
     },
@@ -590,12 +590,12 @@
       "name": "Observability",
       "summary": "Telemetry, metrics, outcomes, and lessons read from past runs",
       "paths": [
-        ".claude/harness/runtime/observability/**"
+        "src/harness/runtime/observability/**"
       ],
       "references": [
         {
           "pattern": "summarizing recorded runs",
-          "path": ".claude/harness/runtime/observability/model-drift.mjs"
+          "path": "src/harness/runtime/observability/model-drift.mjs"
         }
       ]
     },
@@ -604,7 +604,7 @@
       "name": "Quality",
       "summary": "Quality lanes, ratchets, and pyramid readiness for installed projects",
       "paths": [
-        ".claude/harness/runtime/quality/**"
+        "src/harness/runtime/quality/**"
       ],
       "data": [
         {
@@ -617,24 +617,24 @@
           "id": "unmeasured-is-not-pass",
           "statement": "Readiness never scores an unmeasured criterion as met or as zero",
           "tests": [
-            ".claude/harness/tests/pyramid-readiness.test.mjs",
-            ".claude/harness/tests/invariant-properties.test.mjs"
+            "src/harness/tests/pyramid-readiness.test.mjs",
+            "src/harness/tests/invariant-properties.test.mjs"
           ]
         },
         {
           "id": "floor-cannot-be-loosened",
           "statement": "A codebase lane set looser than its floor is never met",
           "tests": [
-            ".claude/harness/tests/codebase-floors.test.mjs",
-            ".claude/harness/tests/codebase-golden.test.mjs",
-            ".claude/harness/tests/invariant-properties.test.mjs"
+            "src/harness/tests/codebase-floors.test.mjs",
+            "src/harness/tests/codebase-golden.test.mjs",
+            "src/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],
       "references": [
         {
           "pattern": "a readiness fact read from project files",
-          "path": ".claude/harness/runtime/quality/ui-readiness.mjs"
+          "path": "src/harness/runtime/quality/ui-readiness.mjs"
         }
       ]
     },
@@ -643,7 +643,7 @@
       "name": "Workflow",
       "summary": "Change, Build, Prove orchestration, Land, and Deliver",
       "paths": [
-        ".claude/harness/runtime/workflow/**"
+        "src/harness/runtime/workflow/**"
       ],
       "data": [
         {
@@ -656,15 +656,15 @@
           "id": "land-never-overwrites-drift",
           "statement": "Land never overwrites a target that changed after Prove",
           "tests": [
-            ".claude/harness/tests/land-journal-apply-entry.test.mjs",
-            ".claude/harness/tests/invariant-properties.test.mjs"
+            "src/harness/tests/land-journal-apply-entry.test.mjs",
+            "src/harness/tests/invariant-properties.test.mjs"
           ]
         }
       ],
       "references": [
         {
           "pattern": "a workflow step over files with a projection",
-          "path": ".claude/harness/runtime/workflow/sandbox/sandbox-copy.mjs"
+          "path": "src/harness/runtime/workflow/sandbox/sandbox-copy.mjs"
         }
       ]
     },
@@ -673,20 +673,20 @@
       "name": "Composition",
       "summary": "Wires the domains into commands; holds no behavior of its own",
       "paths": [
-        ".claude/harness/runtime/composition/**"
+        "src/harness/runtime/composition/**"
       ],
       "references": [
         {
           "pattern": "wiring a command from injected runtimes",
-          "path": ".claude/harness/runtime/composition/operation-state.mjs"
+          "path": "src/harness/runtime/composition/operation-state.mjs"
         }
       ]
     }
   ],
   "ignore": [
-    ".claude/harness/runtime/core/**",
-    ".claude/harness/runtime/contracts/**",
-    ".claude/harness/runtime/composition/**",
-    ".claude/harness/adapters/*.sh"
+    "src/harness/runtime/core/**",
+    "src/harness/runtime/contracts/**",
+    "src/harness/runtime/composition/**",
+    "src/harness/adapters/*.sh"
   ]
 }

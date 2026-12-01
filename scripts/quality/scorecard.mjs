@@ -12,25 +12,25 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RULE_LAYERS, ruleRegistrySummary } from "../../.claude/harness/runtime/quality/rule-registry.mjs";
-import { pyramidReadiness } from "../../.claude/harness/runtime/quality/pyramid-readiness.mjs";
-import { incidentSummary } from "../../.claude/harness/runtime/quality/incident-records.mjs";
-import { createOutcomesRuntime } from "../../.claude/harness/runtime/observability/outcomes-runtime.mjs";
-import { uiReadinessFacts } from "../../.claude/harness/runtime/quality/ui-readiness.mjs";
-import { createLessonsRuntime } from "../../.claude/harness/runtime/observability/lessons-runtime.mjs";
-import { laneStatusRecord } from "../../.claude/harness/runtime/quality/quality-lanes.mjs";
-import { lessonFacts } from "../../.claude/harness/runtime/composition/pyramid-readiness-command.mjs";
+import { RULE_LAYERS, ruleRegistrySummary } from "../../src/harness/runtime/quality/rule-registry.mjs";
+import { pyramidReadiness } from "../../src/harness/runtime/quality/pyramid-readiness.mjs";
+import { incidentSummary } from "../../src/harness/runtime/quality/incident-records.mjs";
+import { createOutcomesRuntime } from "../../src/harness/runtime/observability/outcomes-runtime.mjs";
+import { uiReadinessFacts } from "../../src/harness/runtime/quality/ui-readiness.mjs";
+import { createLessonsRuntime } from "../../src/harness/runtime/observability/lessons-runtime.mjs";
+import { laneStatusRecord } from "../../src/harness/runtime/quality/quality-lanes.mjs";
+import { lessonFacts } from "../../src/harness/runtime/composition/pyramid-readiness-command.mjs";
 import { CODEBASE, allCode } from "./repository-codebase.mjs";
-import { secretScanFindings } from "../../.claude/harness/runtime/quality/secret-scan.mjs";
-import { journeyFacts, propertyFacts, testEnvironment } from "../../.claude/harness/runtime/quality/verification-readiness.mjs";
+import { secretScanFindings } from "../../src/harness/runtime/quality/secret-scan.mjs";
+import { journeyFacts, propertyFacts, testEnvironment } from "../../src/harness/runtime/quality/verification-readiness.mjs";
 import {
   decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide
-} from "../../.claude/harness/runtime/quality/prose-readiness.mjs";
-import { reviewPolicyFacts } from "../../.claude/harness/runtime/quality/review-readiness.mjs";
-import { lessonEnforcementFacts, repeatMistakeFacts } from "../../.claude/harness/runtime/quality/feedback-readiness.mjs";
-import { FINDINGS_ADAPTERS } from "../../.claude/harness/runtime/quality/findings-ratchet.mjs";
-import { laneThreshold } from "../../.claude/harness/runtime/quality/quality-policy.mjs";
-import { validateProjectFeatureMap } from "../../.claude/harness/runtime/workflow/validation/project-feature-map.mjs";
+} from "../../src/harness/runtime/quality/prose-readiness.mjs";
+import { reviewPolicyFacts } from "../../src/harness/runtime/quality/review-readiness.mjs";
+import { lessonEnforcementFacts, repeatMistakeFacts } from "../../src/harness/runtime/quality/feedback-readiness.mjs";
+import { FINDINGS_ADAPTERS } from "../../src/harness/runtime/quality/findings-ratchet.mjs";
+import { laneThreshold } from "../../src/harness/runtime/quality/quality-policy.mjs";
+import { validateProjectFeatureMap } from "../../src/harness/runtime/workflow/validation/project-feature-map.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../..");
@@ -38,7 +38,7 @@ export const RULES = "quality/rule-enforcement.json";
 const LINT_BASELINE = "quality/baselines/lint-ratchet-v1.json";
 const SKILL_BASELINE = "quality/baselines/skill-contracts-v1.json";
 const LAYERS = RULE_LAYERS;
-const TEST_ROOTS = [".claude", "scripts", "dashboard"];
+const TEST_ROOTS = ["src", "scripts", "dashboard"];
 
 const readJson = (root, path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const sum = (values) => values.reduce((total, value) => total + value, 0);
@@ -72,7 +72,7 @@ export function codeHealth(root) {
     }
   const sizes = Object.entries(baseline.sizes).sort(([, a], [, b]) => b - a);
   const ceiling = baseline.sizeCeiling;
-  const runtime = walk(root, ".claude/harness/runtime", (path) => path.endsWith(".mjs"));
+  const runtime = walk(root, "src/harness/runtime", (path) => path.endsWith(".mjs"));
   return {
     lintFindings: totals.lint,
     typeFindings: totals.types,
@@ -89,7 +89,7 @@ export function codeHealth(root) {
 }
 
 export function testInventory(root) {
-  const suites = readFileSync(join(root, ".claude/tests/run-all.sh"), "utf8").split("\n")
+  const suites = readFileSync(join(root, "src/tests/run-all.sh"), "utf8").split("\n")
     .map((line) => line.match(/^([a-z][a-z0-9 ().,'/-]*)\|/i)?.[1]).filter(Boolean);
   const files = TEST_ROOTS.flatMap((dir) => walk(root, dir, (path) => /\.test\.m?js$/.test(path)));
   const cases = sum(files.map((path) => (readFileSync(join(root, path), "utf8").match(/^test\(/gm) || []).length));
@@ -103,7 +103,7 @@ export function testInventory(root) {
   };
 }
 
-export { registryIssues } from "../../.claude/harness/runtime/quality/rule-registry.mjs";
+export { registryIssues } from "../../src/harness/runtime/quality/rule-registry.mjs";
 
 export function pyramid(root) {
   return ruleRegistrySummary(root, readJson(root, RULES));
@@ -232,7 +232,7 @@ export function repositoryReadiness(root, card) {
     // runs (a maintainer checkout) time it as readiness does.
     ...testLane,
     // Change Loop verifies itself end to end in disposable consumer projects.
-    verify: existsSync(join(root, ".claude/tests/e2e")) ? { source: ".claude/tests/e2e", kind: "directory" } : null,
+    verify: existsSync(join(root, "src/tests/e2e")) ? { source: "src/tests/e2e", kind: "directory" } : null,
     journeys: journeyFacts(root, projectMap),
     environment: testEnvironment(root),
     properties: propertyFacts(root, projectMap),

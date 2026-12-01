@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { enforcementKind } from "../../../.claude/harness/runtime/contracts/lesson-enforcement.mjs";
+import { enforcementKind } from "../../../src/harness/runtime/contracts/lesson-enforcement.mjs";
 import { REPO_ROOT } from "../coverage-ratchet.mjs";
 
 const rows = readFileSync(join(REPO_ROOT, "openspec/lessons.md"), "utf8").split("\n")

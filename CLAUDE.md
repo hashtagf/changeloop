@@ -5,7 +5,7 @@
 **Audience:** agents and maintainers developing Change Loop itself. This file
 is the upstream repository's instruction manual, not a template that replaces
 a consumer project's `CLAUDE.md`. Installed file ownership and writer rules
-live in [the harness reference](.claude/harness/README.md#file-ownership-and-writers).
+live in [the harness reference](src/harness/README.md#file-ownership-and-writers).
 
 This is the upstream source of Change Loop (`cloop`), an installable,
 OpenSpec-native control plane for AI-assisted changes
@@ -40,7 +40,7 @@ Change Loop makes completion content-bound and resumable:
 - The normal code-delivery flow succeeds at `archived`, never merely `proven`.
 - Land leaves an uncommitted target diff and never commits, pushes, or opens a
   pull request; only the optional `/deliver` command may, under its own explicit
-  authority. `.claude/harness/lifecycle/land.md` and `deliver.md` own the full
+  authority. `src/harness/lifecycle/land.md` and `deliver.md` own the full
   Land and Deliver contracts.
 
 ## Sources of truth
@@ -49,13 +49,13 @@ Change Loop makes completion content-bound and resumable:
 |---|---|
 | User entrypoints and first-change summaries | `README.md`, `README.th.md` |
 | Detailed lifecycle contract | `WORKFLOW.md` |
-| Runtime structure and operator commands | `.claude/harness/README.md` |
-| Providers, receipts, and proof semantics | `.claude/harness/EVIDENCE.md` |
-| Public CLI registry | `.claude/harness/commands.json` |
-| Wire-visible versions | `.claude/harness/protocol.json` |
+| Runtime structure and operator commands | `src/harness/README.md` |
+| Providers, receipts, and proof semantics | `src/harness/EVIDENCE.md` |
+| Public CLI registry | `src/harness/commands.json` |
+| Wire-visible versions | `src/harness/protocol.json` |
 | Installed-file ownership | `install.sh` `MANAGED` array |
-| Skill routing and skill catalog rules | `.claude/rules/fundamentals.md`, `openspec/specs/skill-guidance/spec.md` |
-| Deterministic suite ownership | `.claude/tests/README.md` |
+| Skill routing and skill catalog rules | `src/rules/fundamentals.md`, `openspec/specs/skill-guidance/spec.md` |
+| Deterministic suite ownership | `src/tests/README.md` |
 | Current scenario/release status | `docs/reports/user-scenario-release-status.md` |
 | Scenario acceptance portfolio | `docs/reports/user-scenario-test-plan.md` |
 | Release procedure | `RELEASING.md` |
@@ -76,7 +76,7 @@ The author changing a contract updates its documentation in the same change;
 a reviewer checks meaning and English/Thai parity. File responsibilities,
 website page owners, and the editing and review rules live in
 [docs/documentation-ownership.md](docs/documentation-ownership.md). The
-guardrails run in `.claude/tests/docs/run-doc-consistency.sh`.
+guardrails run in `src/tests/docs/run-doc-consistency.sh`.
 
 ## Repository map
 
@@ -93,14 +93,15 @@ unshipped harness tests, and repository-only dependencies are covered in
 
 ## Development workflow
 
-1. Classify the change before editing: runtime, instruction, shipping,
-   repository-only, or release.
+1. Classify the change: runtime, instruction, shipping, repository-only, or release.
 2. Read the smallest canonical source and nearest tests. Preserve unrelated
    dirty-worktree changes.
-3. For ordinary product work, dogfood the same Change → Build → Prove → Land
-   loop. For bootstrap-breaking runtime pins, installer ownership, or release
-   mechanics, edit at root and use deterministic verification directly.
-4. Put runtime code in the appropriate `.claude/harness/runtime/` domain and
+3. Develop Change Loop directly here, not through a Change Loop change; test
+   once per batch before commit. The package source lives in `src/` and installs as `.claude/`
+   ([shipping boundary](docs/shipping-boundary.md)); runtime code names its own
+   files through `packagePath()`. The Pi development loader (`.pi/extensions/changeloop.ts`) loads the harness only with
+   `CHANGELOOP_DOGFOOD=1`.
+4. Put runtime code in the appropriate `src/harness/runtime/` domain and
    keep `foundation.mjs` as the composition root.
 5. When an agent repeats a mistake, encode the fix as a lint rule in
    `scripts/lint/plugin.mjs` (message names the root-cause fix), a test, or an
@@ -118,18 +119,18 @@ unshipped harness tests, and repository-only dependencies are covered in
    `quality/rule-enforcement.json` naming the check that enforces it, or a
    judgment call; `scripts/quality/scorecard.mjs --check` fails on a stale
    quote and when prose-only rules exceed their ceiling.
-   A new or changed skill needs `.claude/skills/<name>/contract.json`
+   A new or changed skill needs `src/skills/<name>/contract.json`
    (trigger, inputs, action, outputs, handoff, and who does or decides
    what); `scripts/lint/skill-contracts.mjs` checks it.
 6. Add the lowest-level regression that would have caught the defect. A new
-   suite requires its script, registration in `.claude/tests/run-all.sh`, and a
-   row in `.claude/tests/README.md`. A new user-facing command, user state, or
+   suite requires its script, registration in `src/tests/run-all.sh`, and a
+   row in `src/tests/README.md`. A new user-facing command, user state, or
    runtime group needs its feature in `docs/feature-map.json`; regenerate the
    page with `node scripts/docs/feature-map.mjs --write`. A test that fails
    only under machine load is a timing defect: fix its window or seam, never
    rerun it until green.
 7. Update canonical documentation and English/Thai public mirrors together.
-   Change `.claude/harness/protocol.json` only for a wire-visible contract.
+   Change `src/harness/protocol.json` only for a wire-visible contract.
 8. Run affected checks while iterating, then the default gate before commit;
    a passing Prove `static-analysis` receipt for the landed change counts as the
    default gate, but if files were edited after Land, run the default gate again.
@@ -143,10 +144,10 @@ unshipped harness tests, and repository-only dependencies are covered in
 Prefix shell commands with `rtk`; in a command chain, prefix every segment.
 
 ```bash
-rtk test bash .claude/tests/run-all.sh --affected
-rtk test bash .claude/tests/run-all.sh
-rtk test bash .claude/tests/run-all.sh --full   # CI runs this on every push
-rtk test bash .claude/tests/docs/run-doc-consistency.sh
+rtk test bash src/tests/run-all.sh --affected
+rtk test bash src/tests/run-all.sh
+rtk test bash src/tests/run-all.sh --full   # CI runs this on every push
+rtk test bash src/tests/docs/run-doc-consistency.sh
 rtk npm run build                         # from website/docs
 rtk npm run bench:openspec-native:sentinel
 rtk npm run release:preflight
@@ -173,9 +174,9 @@ candidate's checkpoint; paid execution remains explicitly budget-authorized.
 
 Focused checks per kind of change: [docs/repository-map.md](docs/repository-map.md#change-specific-gates).
 The runtime API has four pins and all must agree: `cli.sh
-EXPECTED_RUNTIME_API`, `.claude/harness/foundation.mjs RUNTIME_API_VERSION`,
-`.claude/harness/runtime/version.mjs RUNTIME_MODULE_API`, and
-`.claude/harness/protocol.json runtimeApi`.
+EXPECTED_RUNTIME_API`, `src/harness/foundation.mjs RUNTIME_API_VERSION`,
+`src/harness/runtime/version.mjs RUNTIME_MODULE_API`, and
+`src/harness/protocol.json runtimeApi`.
 
 ## Working rules
 

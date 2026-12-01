@@ -141,7 +141,7 @@ jobs:
           # --release adds the zero-cost benchmark sentinel the default gate skips;
           # the four shards together are the whole --release set.
           command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
-          sh .claude/tests/run-all.sh --release --shard ${{ matrix.shard }}/4
+          sh src/tests/run-all.sh --release --shard ${{ matrix.shard }}/4
 
   mutation:
     needs: validate
@@ -274,8 +274,8 @@ jobs:
       - name: Validate rewritten release
         run: |
           set -euo pipefail
-          node .claude/tests/harness/run-single-source-tests.mjs
-          sh .claude/tests/docs/run-doc-consistency.sh
+          node src/tests/harness/run-single-source-tests.mjs
+          sh src/tests/docs/run-doc-consistency.sh
           npm ci --prefix website/docs
           npm run build --prefix website/docs
 
@@ -286,10 +286,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add VERSION WORKFLOW.md CHANGELOG.md README.md README.th.md \
-            .claude/harness/foundation.mjs \
-            .claude/harness/protocol.json \
-            .claude/harness/AGENT.md \
-            .claude/harness/DEVELOPER-SETUP.md \
+            src/harness/foundation.mjs \
+            src/harness/protocol.json \
+            src/harness/AGENT.md \
+            src/harness/DEVELOPER-SETUP.md \
             website/index.html \
             website/docs/src/content/docs/index.md \
             website/docs/src/content/docs/th/index.md \

@@ -12,7 +12,7 @@
   },
   "findings": [
     {
-      "path": ".claude/harness/tests/workflow-policy.test.mjs",
+      "path": "src/harness/tests/workflow-policy.test.mjs",
       "rule": "file-size",
       "message": "2281 lines exceeds the 1000-line ceiling; split it into focused modules",
       "value": 2281
