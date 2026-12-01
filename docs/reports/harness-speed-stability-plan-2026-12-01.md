@@ -74,7 +74,7 @@
 | P4.1 วัด context | ทำแล้ว (40 session, tool output 25.6 MB): output ของ harness เล็ก (`cloop advance` เฉลี่ย 1.0 KB, `cloop` อื่น 1.1 KB, รวม 5%; digest ต่อ session 1.1 KB) ส่วนใหญ่มาจาก agent อ่านและค้นเอง (bash/sed/read/search/codemode 73%) และ system prompt ของ host ~72 KB ต่อ request; จึง**ไม่ทำ P4.2** (ตัด output harness ได้ไม่คุ้ม) | `/tmp/ctx.mjs` |
 | P2.3 งบเวลาต่อ suite | ไม่ทำ: timeout ที่เกิดจากเครื่องหนักถูกรันซ้ำเดี่ยวแล้ว (P1.11) และ critical path ของ default gate ลดจาก 292s เหลือประมาณ 1 นาที; งบเพิ่มอีก gate หนึ่งชั้นโดยไม่มีปัญหาที่มันจะจับเพิ่ม (§ 7.1 ข้อ 1) | — |
 | P2.4 affected แม่นขึ้น | พอแล้วตอนนี้: ไฟล์กลางเลือก 11–17 suite (จาก ~300); จะปรับต่อเมื่อมีข้อมูล Land gate fail หลัง Prove ผ่าน | — |
-| Phase 5 ชุดแรก | ทำแล้ว: `human-wait.mjs` 100%, `process-lock.mjs` lines 85→98% branches 60→89%, test ของ `packagePath`; ลบ `affectedRanNothing` ที่ไม่มีใครใช้; baseline lines 92.41→92.74 ตาม CI | `ttvo-breakdown.test.mjs`, `process-lock.test.mjs` |
+| Phase 5 ชุดแรก | ทำแล้ว: `derived-coverage.mjs` 100% lines (มี test ตรงเป็นครั้งแรก), `human-wait.mjs` 100%, `process-lock.mjs` lines 85→98% branches 60→89%, test ของ `packagePath`; ลบ `affectedRanNothing` ที่ไม่มีใครใช้; baseline lines 92.41→92.74 ตาม CI | `ttvo-breakdown.test.mjs`, `process-lock.test.mjs` |
 | ยังเหลือ | P4.3, Phase 5 ชุดถัดไป, แก้ flaky `CASE_CONCURRENT_STOCK`, วัด TTVO ก่อน/หลังจาก change จริง (ต้องวัดในโปรเจกต์ consumer หรือ lab เพราะ repo นี้ไม่ใช่โปรเจกต์ Change Loop แล้ว) | — |
 
 ## 1. แหล่งข้อมูลและข้อจำกัด
