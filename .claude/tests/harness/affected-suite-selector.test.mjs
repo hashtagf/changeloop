@@ -98,6 +98,14 @@ test("a runner that reads a changed file as text selects its suite; an import al
   assert.deepEqual(without.selected, [], "no reader: rules and runners only");
 });
 
+test("a Pi adapter edit selects the Pi suites without the installer smoke; Pi install edits keep it", () => {
+  const known = ["Pi host adapter", "installer smoke", "host capability matrix"];
+  const adapter = selectAffectedSuites([".claude/harness/adapters/pi-extension.mjs"], known).selected;
+  assert.deepEqual(adapter.filter((label) => known.includes(label)).sort(), ["Pi host adapter", "host capability matrix"]);
+  for (const file of [".claude/harness/adapters/install-support.sh", ".claude/harness/adapters/install-pi.sh"])
+    assert.ok(selectAffectedSuites([file], known).selected.includes("installer smoke"), file);
+});
+
 test("no changed files select no suites", () => {
   const { selected, reasons } = selectAffectedSuites([], labels);
   assert.deepEqual(selected, []);

@@ -45,7 +45,9 @@ const LAND = [
 ];
 
 const RULES = [
-  [/pi-extension|install-pi|adapters\/install-support|host-capabilities/, ["Pi host adapter", "installer smoke", "host capability matrix"]],
+  // The installer smoke has no Pi case: an adapter edit runs the Pi suites only.
+  [/pi-extension/, ["Pi host adapter", "host capability matrix"]],
+  [/install-pi|adapters\/install-support|host-capabilities/, ["Pi host adapter", "installer smoke", "host capability matrix"]],
   [/^README(?:\.th)?\.md$/, ["user guidance contracts"]],
   [/^(?:(?:README(?:\.th)?|AGENTS|CLAUDE|CONTRIBUTING|WORKFLOW|RELEASING)\.md$|docs\/.*\.md$|website\/docs\/|\.claude\/harness\/(?:README|EVIDENCE|CONSUMER-QUALITY)\.md$|\.claude\/harness\/lifecycle\/[^/]+\.md$|\.claude\/tests\/README\.md$)/,
     ["workflow documentation contracts"]],

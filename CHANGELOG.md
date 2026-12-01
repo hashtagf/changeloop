@@ -20,6 +20,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- An edit to the Pi adapter (`pi-extension`) no longer selects the installer
+  smoke in `run-all --affected`: it has no Pi case and took about 3.5 minutes
+  of each such Prove round. Pi install files still select it.
 - `run-all --affected` (and so each Prove round) selects a suite whose
   registered runner reads a changed file as text on a line that is not an
   import, such as a wiring pin; such a test used to fail first at the full
