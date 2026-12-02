@@ -61,6 +61,26 @@ else
   case "$TARGET_PATH" in /*) ;; *) TARGET_PATH="$PWD/$TARGET_PATH" ;; esac
 fi
 SOURCE_PATH="$(cd "$SOURCE_PATH" && pwd -P)"
+# <prefix>/Cellar/<formula>/<version>/<rest> -> <prefix>/opt/<formula>/<rest>
+# when that link resolves to the same file; any other path is returned as is.
+stable_cli_source() {
+  local path="$1" prefix rest formula stable
+  case "$path" in
+    */Cellar/*/*/*) ;;
+    *) printf '%s' "$path"; return ;;
+  esac
+  prefix="${path%%/Cellar/*}"
+  rest="${path#"$prefix"/Cellar/}"
+  formula="${rest%%/*}"
+  rest="${rest#*/}"
+  rest="${rest#*/}"
+  stable="$prefix/opt/$formula/$rest"
+  if [ -f "$stable" ] && [ "$(cd "$(dirname "$stable")" && pwd -P)/$(basename "$stable")" = "$path" ]; then
+    printf '%s' "$stable"
+  else
+    printf '%s' "$path"
+  fi
+}
 # The package's own files sit under src/ in the source checkout and under
 # .claude/ in an installed copy (Homebrew libexec, a Pi bundle); the target
 # always receives them under .claude/.
@@ -688,15 +708,26 @@ INSTALL_COMMITTED=yes
 # this install; the SessionStart hook adds it to PATH only when no other `cloop`
 # resolves.
 cli_shim="$TARGET_PATH/.foundation/bin/cloop"
-cli_quoted="'$(printf '%s' "$SOURCE_PATH/cli.sh" | sed "s/'/'\\\\''/g")'"
+# A Homebrew install runs from a versioned Cellar path that `brew upgrade`
+# deletes; the shim records the formula's stable `opt` link instead, and
+# falls back to another `cloop` on PATH when the recorded source is gone.
+cli_source="$(stable_cli_source "$SOURCE_PATH/cli.sh")"
+cli_quoted="'$(printf '%s' "$cli_source" | sed "s/'/'\\\\''/g")'"
 mkdir -p "$(dirname "$cli_shim")"
 {
   printf '#!/usr/bin/env sh\n'
   printf '# Written by cloop init; rerun init if the CLI source moves.\n'
   printf 'cli=%s\n' "$cli_quoted"
-  printf '[ -f "$cli" ] || { printf %s "$cli" >&2; exit 127; }\n' \
-    "'cloop: CLI source %s is gone; rerun cloop init\\n'"
-  printf 'exec bash "$cli" "$@"\n'
+  printf '[ -f "$cli" ] && exec bash "$cli" "$@"\n'
+  printf 'self=$(cd "$(dirname "$0")" && pwd -P)\n'
+  printf 'IFS=:\n'
+  printf 'for dir in $PATH; do\n'
+  printf '  [ -n "$dir" ] && [ -x "$dir/cloop" ] || continue\n'
+  printf '  [ "$(cd "$dir" 2>/dev/null && pwd -P)" = "$self" ] && continue\n'
+  printf '  exec "$dir/cloop" "$@"\n'
+  printf 'done\n'
+  printf 'printf %s "$cli" >&2\n' "'cloop: CLI source %s is gone and no other cloop is on PATH; rerun cloop init\\n'"
+  printf 'exit 127\n'
 } > "$cli_shim"
 chmod +x "$cli_shim"
 ok "Change Loop installed at $TARGET_PATH"

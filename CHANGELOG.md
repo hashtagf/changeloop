@@ -25,6 +25,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   (`map()`) pair with their baseline by order in the file, else nearest line.
 - A failing CRAP lane names each failing function, its line, and the reason.
 
+### Fixed
+
+- The project-local `.foundation/bin/cloop` shim no longer breaks after
+  `brew upgrade`: a Homebrew install records the formula's stable `opt` link
+  instead of the versioned Cellar path, and a shim whose recorded source is
+  gone runs another `cloop` on PATH (never itself) before exiting 127.
+
 ## [3.7.13] - 2026-12-01
 
 ### Changed

@@ -153,6 +153,35 @@ assert_file_exists "consumer UX skill survives managed upgrade" "$TARGET/.claude
 # still give the session that command, from a path with a space.
 assert_contains "installer writes a working project-local CLI shim" \
   "$(cd "$TARGET" && "$TARGET/.foundation/bin/cloop" version)" "cloop "
+# `brew upgrade` deletes the Cellar version a shim pointed at (a consumer's
+# shim still named cloop/3.7.10_1 under 3.7.13). The shim then runs another
+# `cloop` on PATH instead of exiting 127, and never re-runs itself.
+SHIM_FALLBACK="$(mktemp -d)"
+mkdir -p "$SHIM_FALLBACK/bin" "$SHIM_FALLBACK/project/.foundation/bin"
+sed "s|^cli=.*|cli='$SHIM_FALLBACK/gone/cli.sh'|" "$TARGET/.foundation/bin/cloop" \
+  > "$SHIM_FALLBACK/project/.foundation/bin/cloop"
+chmod +x "$SHIM_FALLBACK/project/.foundation/bin/cloop"
+printf '#!/bin/sh\necho "fallback cloop $*"\n' > "$SHIM_FALLBACK/bin/cloop"
+chmod +x "$SHIM_FALLBACK/bin/cloop"
+assert_eq "a shim whose CLI source is gone runs another cloop on PATH" "fallback cloop version" \
+  "$(PATH="$SHIM_FALLBACK/project/.foundation/bin:$SHIM_FALLBACK/bin:/usr/bin:/bin" \
+    "$SHIM_FALLBACK/project/.foundation/bin/cloop" version)"
+shim_status=0
+shim_error="$(PATH="$SHIM_FALLBACK/project/.foundation/bin:/usr/bin:/bin" \
+  "$SHIM_FALLBACK/project/.foundation/bin/cloop" version 2>&1)" || shim_status=$?
+assert_eq "a shim with no other cloop exits 127 without recursing" "127" "$shim_status"
+assert_contains "the shim names the missing source" "$shim_error" "rerun cloop init"
+# A Cellar source is recorded as the formula's stable opt link.
+mkdir -p "$SHIM_FALLBACK/brew/Cellar/cloop/1.0_1/libexec" "$SHIM_FALLBACK/brew/opt"
+touch "$SHIM_FALLBACK/brew/Cellar/cloop/1.0_1/libexec/cli.sh"
+ln -s ../Cellar/cloop/1.0_1 "$SHIM_FALLBACK/brew/opt/cloop"
+CELLAR_CLI="$(cd "$SHIM_FALLBACK/brew/Cellar/cloop/1.0_1/libexec" && pwd -P)/cli.sh"
+BREW_PREFIX="${CELLAR_CLI%%/Cellar/*}"
+stable_source="$(eval "$(sed -n '/^stable_cli_source() {/,/^}/p' "$ROOT/install.sh")"; stable_cli_source "$CELLAR_CLI")"
+assert_eq "a Cellar CLI source is recorded as its opt link" "$BREW_PREFIX/opt/cloop/libexec/cli.sh" "$stable_source"
+assert_eq "a non-Cellar source is kept" "/src/cli.sh" \
+  "$(eval "$(sed -n '/^stable_cli_source() {/,/^}/p' "$ROOT/install.sh")"; stable_cli_source /src/cli.sh)"
+rm -rf "$SHIM_FALLBACK"
 assert_file_exists "change command installed" "$TARGET/.claude/commands/change.md"
 assert_file_contains "installed change command accepts explicit prototype handoff" \
   "$TARGET/.claude/commands/change.md" "--prototype-selection <path>"
