@@ -118,8 +118,9 @@ those contracts into a report; link to them instead.
   evidence or an approved implementation plan.
 
 Files with a date in their name are point-in-time evidence or investigations.
-Plans and audits such as `bug-audit-*`, `*-plan.md`, `*-assessment-*`, and
-`changeloop-review-*` record the reasoning that led to later implementation.
+Plans and audits such as `bug-audit-*`, `*-plan.md`, and `changeloop-review-*`
+record the reasoning that led to later implementation. Older plans and reports
+that no current document linked were removed on 2026-12-02; Git history keeps them.
 Generated `harness-report-*.html` files are preserved renderings.
 
 Use historical material to reproduce an old finding, not to decide whether the
