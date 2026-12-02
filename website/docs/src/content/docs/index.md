@@ -67,12 +67,13 @@ owners. Reviewer independence is a separate policy choice; see
 
 Read in this order. You do not need the whole site before your first change.
 
-1. [One change, start to finish](/docs/journey/) — a picture and a worked example; where you appear
-2. [Install](/docs/install/) — requirements and the two supported install paths
-3. [Quickstart](/docs/quickstart/) — take one change end to end
-4. [The change loop](/docs/loop/) — why the steps are separate and how work moves backward
-5. [Your decisions](/docs/approval/) — what only you approve
-6. [Files and ownership](/docs/artifacts/) — what is yours and what the harness manages
+1. [What you get](/docs/what-you-get/) — what Change Loop does for you and your agent, in plain terms
+2. [One change, start to finish](/docs/journey/) — a picture and a worked example; where you appear
+3. [Install](/docs/install/) — requirements and the two supported install paths
+4. [Quickstart](/docs/quickstart/) — take one change end to end
+5. [The change loop](/docs/loop/) — why the steps are separate and how work moves backward
+6. [Your decisions](/docs/approval/) — what only you approve
+7. [Files and ownership](/docs/artifacts/) — what is yours and what the harness manages
 
 Later, as needed: [configure `foundation.json`](/docs/foundation-config/),
 [work across repositories](/docs/multi-repository/),

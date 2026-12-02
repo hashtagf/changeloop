@@ -63,6 +63,7 @@ export default defineConfig({
           translations: { th: "1 · ทำความเข้าใจ" },
           items: [
             { slug: "index", label: "What is Change Loop?", translations: { th: "Change Loop คืออะไร" } },
+            { slug: "what-you-get", label: "What you get", translations: { th: "คุณได้อะไรจาก Change Loop" } },
             { slug: "principles", label: "Principles", translations: { th: "หลักการ" } },
             { slug: "journey", label: "One change, start to finish", translations: { th: "หนึ่ง change ตั้งแต่ต้นจนจบ" } },
             { slug: "glossary", label: "Glossary", translations: { th: "อภิธานศัพท์" } },
