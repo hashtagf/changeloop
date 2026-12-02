@@ -75,14 +75,54 @@ capability (ตามที่ระบุใน `capability` ไม่เช่
 
 ## Semantic draft แบบเต็ม
 
-แกนใช้ `version: 4` (หรือ 5), `intent`, `requirements`, `tasks` ที่ระบุ `covers` และ
-`evidence` ที่ใช้ requirement key เดียวกัน `discovery.coverage` เป็น optional สำหรับ change
-ทั่วไป ส่วน `impact: high` และ typed risk (`riskSignals`, security trigger, integration,
+แกนแบบเต็มยังเล็ก:
+
+```json
+{
+  "version": 4,
+  "intent": "Prevent orphaned rows from blocking mutations",
+  "impact": "medium",
+  "coupling": "isolated",
+  "requirements": [{
+    "key": "orphan-row-does-not-lock",
+    "capability": "mutation-control",
+    "operation": "added",
+    "description": "The mutation guard SHALL ignore phase rows of inactive changes.",
+    "outcome": "Unrelated mutations remain available",
+    "scenarios": [{
+      "name": "Orphaned row",
+      "kind": "success",
+      "given": "a phase row belongs to an archived change",
+      "when": "another change edits a product file",
+      "then": "the edit is allowed"
+    }]
+  }],
+  "tasks": [{
+    "key": "filter-orphan-rows",
+    "outcome": "Exclude orphaned rows from active locks",
+    "covers": ["orphan-row-does-not-lock"],
+    "paths": ["src/**"],
+    "verify": "npm test"
+  }],
+  "evidence": {
+    "orphan-row-does-not-lock": { "capabilities": ["test"] }
+  },
+  "discovery": {
+    "coverage": [
+      { "dimension": "current-behavior", "status": "covered", "sources": ["src/mutations.js"] },
+      { "dimension": "compatibility", "status": "not-applicable", "rationale": "No public contract changes." }
+    ],
+    "decisions": []
+  }
+}
+```
+
+`discovery.coverage` เป็น optional สำหรับ change ทั่วไป ส่วน `impact: high` และ typed risk (`riskSignals`, security trigger, integration,
 external operation) เพิ่มมิติที่บังคับ มิติที่ draft เขียนไว้แล้ว (สถานะปัจจุบัน, scenario ตาม
 `kind`, compatibility, contract, data model, UI state เป็นต้น) จะ derive เป็น covered ให้
 และ row ที่ agent เขียนเองชนะเสมอ ใช้ `riskSignals` แทน keyword ใน prose เมื่อมี
 `access-control` ให้ติด `access: allow` และ `access: deny` ใน scenario อย่างละหนึ่ง
-ตัวอย่างโครงสร้างเต็มดูได้จาก `cloop change start --template`
+ดู template เต็มได้ด้วย `cloop change start --template`
 
 แต่ละ scenario คือหนึ่งกรณี มี `name` สั้น ๆ, `given` (ไม่บังคับ), `when` หนึ่งเหตุการณ์,
 `then` หนึ่งผลลัพธ์ และ `and` (ไม่บังคับ) `when` หรือ `then` ที่รวมหลายกรณีด้วย `;` จะถูก
@@ -95,11 +135,6 @@ task ถ้ายังไม่ครบจะคืนงานซ่อมข
 ครึ่งชุด `--inspect` ตรวจอย่างเดียว `--consume-draft` ลบ draft หลังเริ่ม บันทึกการอนุมัติ spec
 ด้วย `advance <change> --approve-spec --decision-ref <ref>` หรือ flag เดียวกันบน
 `change start`, `revise` หรือ `amend` กฎ intake ฉบับเต็มอยู่ใน `.claude/harness/lifecycle/change.md`
-
-```bash
-cloop change start .foundation/drafts/<id>.json
-cloop change start .foundation/drafts/<id>   # folder ของ draft v5
-```
 
 ## Folder ของ draft v5
 

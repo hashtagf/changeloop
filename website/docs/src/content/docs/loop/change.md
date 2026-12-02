@@ -127,7 +127,8 @@ operations) add required dimensions; a dimension the draft already states
 (current state, scenarios by `kind`, compatibility, contracts, data model, UI
 states, and similar) is derived as covered, and an authored row always wins.
 Use `riskSignals` rather than prose keywords; with `access-control`, tag one
-scenario `access: allow` and one `access: deny`.
+scenario `access: allow` and one `access: deny`. The full template is
+`cloop change start --template`.
 
 Each scenario is one case: a short `name`, optional `given`, one `when`, one
 `then`, optional `and`. A `when` or `then` joined with `;` is refused, and long

@@ -44,6 +44,11 @@ user state, and runtime group belongs to exactly one feature in
 `docs/feature-map.json`, every named path exists, and `docs/feature-map.md`
 matches what `scripts/docs/feature-map.mjs --write` renders.
 
+It also runs `docs/website-check.test.mjs`: website counts and defaults equal
+the values read from the code, every `cloop` command and flag exists, JSON
+examples parse, links and anchors resolve, and English and Thai pages share
+structure ([documentation policy](../../docs/documentation-ownership.md)).
+
 ## Setup and execution
 
 The entrypoint is also run by `.github/workflows/workflow-tests.yml` as

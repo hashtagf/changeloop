@@ -12,6 +12,9 @@ assert_cmd_zero "documentation ownership, reading budgets, bilingual pages, and 
 assert_cmd_zero "feature map covers every command, state, and runtime group with real paths" \
   node --test "$HERE/feature-map.test.mjs"
 
+assert_cmd_zero "website facts, commands, JSON examples, links, and English/Thai parity match the source" \
+  node --test "$HERE/website-check.test.mjs"
+
 assert_cmd_zero "skill catalog metadata, references, and routing-case contracts" \
   node --test "$HERE/skill-catalog.test.mjs"
 assert_cmd_zero "skill evaluation helpers preserve measurements and held-out independence" \

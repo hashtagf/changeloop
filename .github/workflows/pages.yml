@@ -17,6 +17,11 @@ on:
       - "website/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  # GitHub does not always fire the push trigger. Every hour, compare the live
+  # site's version.json with the latest commit that changed the site and deploy
+  # only when that commit is missing (scripts/docs/site-freshness.mjs).
+  schedule:
+    - cron: "23 * * * *"
   # A push made with the default GITHUB_TOKEN deliberately fires no `push`
   # event, so the release workflow — which bumps every version-bearing surface
   # on the site — cannot reach the trigger above by pushing. It calls this
@@ -43,7 +48,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  freshness:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.check.outputs.stale }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.13.0"
+      - id: check
+        run: |
+          set +e
+          node scripts/docs/site-freshness.mjs
+          code=$?
+          echo "stale=$([ "$code" = 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: freshness
+    if: always() && (github.event_name != 'schedule' || needs.freshness.outputs.stale == 'true')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -89,12 +115,15 @@ jobs:
           mkdir -p _site
           rsync -a --exclude '/docs/' website/ _site/
           cp -R website/docs/dist/. _site/docs/
+          # The commit this site is built from, for site-freshness.mjs.
+          printf '{ "commit": "%s" }\n' "$(git rev-parse HEAD)" > _site/version.json
 
           # Fail loudly here rather than deploying a half-assembled site.
           test -f _site/index.html
           test -f _site/styles.css
           test -f _site/app.js
           test -f _site/.nojekyll
+          test -f _site/version.json
           test -f _site/demo/index.html
           test -f _site/docs/index.html
           test -f _site/docs/th/index.html
@@ -129,3 +158,8 @@ jobs:
       - name: Deploy to GitHub Pages (retry)
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
+
+      # A deploy is done when the live site serves this commit, not when the
+      # upload succeeds.
+      - name: Verify the live site serves this commit
+        run: node scripts/docs/site-freshness.mjs --expect "$(git rev-parse HEAD)"

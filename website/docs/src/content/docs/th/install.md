@@ -89,7 +89,7 @@ cloop init /path/to/your-project --host cursor    # หรือ opencode, codex
 | **Pi ≥1.5.2** | extension ต่อโปรเจกต์ที่ `.pi/extensions/changeloop.ts` ลงทะเบียนคำสั่งจากต้นฉบับ โหลด agent contract จากแพ็กเกจ และเชื่อม guard ของ built-in tools, lint feedback, session identity และ shell `!`/`!!` ต้องใช้ `@earendil-works/pi-coding-agent`, Change Loop CLI รุ่นตรงกับโปรเจกต์, Node.js และ jq |
 | **Cursor** | เจ็ด lifecycle prompt หลักรวม `/deliver` แบบ optional พร้อม `/changes` และ alias `/feature` ใน `.cursor/commands/` และ skill router แบบ always-on เป็น rule `.mdc` ที่ตั้ง `alwaysApply: true` |
 | **OpenCode** | prompt หลักเจ็ดตัวรวม `/deliver` แบบ optional พร้อม utility/alias สองตัวใน `.opencode/commands/` และ guard plugin ที่ `.opencode/plugins/foundation.js` ซึ่ง replay hook ที่ ship มา — secrets guard กับ phase-mutation guard บล็อกแบบ live ส่วน lint ให้ feedback ตอนแก้ไฟล์ ส่วน skill กับ agent contract ไม่ต้องมี adapterเลย เพราะ OpenCode อ่าน `.claude/skills/` และ `AGENTS.md` ได้เอง |
-| **Codex CLI** | prompt หลักเจ็ดตัวรวม `/deliver` แบบ optional พร้อม utility/alias สองตัวใน `$CODEX_HOME/prompts` (Codex ไม่มีไดเรกทอรี prompt ต่อโปรเจกต์) พร้อม ownership marker เพื่อให้การติดตั้งซ้ำรีเฟรชเฉพาะ prompt ของ Change Loop โดยไม่ทับ prompt ชื่อซ้ำของผู้ใช้ |
+| **Codex CLI** | prompt ทั้งเก้าตัวใน `$CODEX_HOME/prompts` (Codex ไม่มีไดเรกทอรี prompt ต่อโปรเจกต์) พร้อม ownership marker เพื่อให้การติดตั้งซ้ำรีเฟรชเฉพาะ prompt ของ Change Loop โดยไม่ทับ prompt ชื่อซ้ำของผู้ใช้ |
 
 เมื่อ Pi ถาม ให้ยืนยันความเชื่อถือโปรเจกต์ แล้วเปิด session ใหม่หรือใช้ `/reload`
 หากต้องการให้ runtime อยู่นอก repo ของโปรเจกต์ Pi ให้เพิ่ม `--shared-runtime` ใน

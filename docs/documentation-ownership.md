@@ -96,5 +96,12 @@ The documentation guardrails run inside
 `src/tests/docs/run-doc-consistency.sh`, which is already in the default gate.
 They check reading budgets, bilingual page presence, and local links in the
 repository entry guides. Existing checks cover protocol pins, public commands,
-selected lifecycle semantics, and sidebar locales. Use focused checks while
+selected lifecycle semantics, and sidebar locales. The website check
+(`scripts/docs/website-check.mjs`) compares every website page and the landing
+page with the source: counts and defaults stated in a known wording or marked
+`<!-- fact:<name> -->value<!-- /fact -->` (landing: `data-fact`) must equal the
+value `scripts/docs/website-facts.mjs` reads from the code; every `cloop`
+command and flag must exist; JSON examples must parse; every `/docs/` link and
+`#anchor` must resolve; and an English page and its Thai counterpart must share
+sections, commands, linked pages, JSON keys, and facts. Use focused checks while
 editing; the full-suite policy under Verification commands remains unchanged.
