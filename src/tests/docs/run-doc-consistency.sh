@@ -12,8 +12,13 @@ assert_cmd_zero "documentation ownership, reading budgets, bilingual pages, and 
 assert_cmd_zero "feature map covers every command, state, and runtime group with real paths" \
   node --test "$HERE/feature-map.test.mjs"
 
-assert_cmd_zero "website facts, commands, JSON examples, links, and English/Thai parity match the source" \
+assert_cmd_zero "website facts, commands, JSON examples, links, names, and English/Thai parity match the source" \
   node --test "$HERE/website-check.test.mjs"
+assert_cmd_zero "a built site's links, anchors, accessibility lint, and lang are checked before deploy" \
+  node --test "$HERE/built-site-check.test.mjs"
+
+# Advice, never a failure: features whose code changed without their docs.
+node "$ROOT/scripts/docs/doc-drift.mjs" || true
 
 assert_cmd_zero "skill catalog metadata, references, and routing-case contracts" \
   node --test "$HERE/skill-catalog.test.mjs"

@@ -559,8 +559,20 @@ starlight-toc a[aria-current="true"] {
   }
 
   /* Reference tables carry long identifiers; let them scroll rather than
-     wrapping a command name mid-token. */
+     wrapping a command name mid-token. Head.astro makes a table that scrolls
+     a focusable, named region. */
   .sl-markdown-content th {
     white-space: normal;
   }
+}
+
+.sl-markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sl-markdown-content table:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
 }

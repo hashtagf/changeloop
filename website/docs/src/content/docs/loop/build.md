@@ -53,7 +53,8 @@ findings that failed here before), and `qualityContext`, which states for
 those files the CRAP debt and coverage floor, the findings already in the
 baseline and the size and complexity ceilings, lessons enforced on those
 paths, review findings that keep recurring in the folder, the architecture
-layer and what it may import, and the advisory risk level, within 1.5 KiB. To
+layer and what it may import, the docs of the features those files belong to,
+and the advisory risk level, within 1.5 KiB. To
 check its own files before Prove, the agent runs
 `cloop quality run --change <id> --touched`; Prove reuses a lane that passed
 there on the same inputs. See [consumer quality](/docs/consumer-quality/).

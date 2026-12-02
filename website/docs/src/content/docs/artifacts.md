@@ -112,6 +112,9 @@ which groups recurring blocker and review codes.
 each with the paths that implement it, so you and the agent use the same names.
 Investigation and change intake read it as grounding, `cloop features` checks
 it and names the features a change touches, and the approval page lists them.
+When a feature lists `docs`, Build tells the agent which docs belong to the
+files it edits, and `cloop features --change <id>` lists under `docsToReview`
+every feature whose code changed while its docs did not. This is advice only.
 It starts empty; add one entry per feature:
 
 ```json

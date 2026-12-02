@@ -10,3 +10,28 @@ const head = route.head.filter(({ tag, attrs }) => !isNotFound || !(
 ---
 
 {head.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+
+<script>
+  // A table wider than the content column scrolls inside itself (brand.css);
+  // a scroll container must be reachable and named for keyboard and screen
+  // reader users (axe: scrollable-region-focusable), so each such table
+  // becomes a focusable region named by its column headings.
+  const name = (table: HTMLTableElement) =>
+    [...table.querySelectorAll("thead th")].map((cell) => cell.textContent?.trim()).filter(Boolean).join(", ");
+  const mark = () => {
+    for (const table of document.querySelectorAll<HTMLTableElement>(".sl-markdown-content table")) {
+      const scrolls = table.scrollWidth > table.clientWidth;
+      if (scrolls && !table.hasAttribute("tabindex")) {
+        table.tabIndex = 0;
+        table.setAttribute("role", "region");
+        table.setAttribute("aria-label", name(table) || document.title);
+      } else if (!scrolls && table.getAttribute("role") === "region") {
+        table.removeAttribute("tabindex");
+        table.removeAttribute("role");
+        table.removeAttribute("aria-label");
+      }
+    }
+  };
+  mark();
+  addEventListener("resize", mark);
+</script>

@@ -208,7 +208,8 @@ judge, most failing first (CRAP functions below the coverage floor or near the
 new-function maximum, baselined findings counted by rule, files near the size
 ceiling, lessons enforced on the path, review findings recurring in the folder
 that `priorFailures` does not show, the architecture layer or module imports
-with the domain's reference implementation, and the advisory L1–L5 level). It
+with the domain's reference implementation, the declared `docs` of the features
+the file belongs to, and the advisory L1–L5 level). It
 fits 1.5 KiB and 300 ms; later, or on error, it is a status only, and a source
 that could not be read is named in `unavailable`, never shown as clean. Files a
 task creates get the project's limits only. It is read-only guidance: no new

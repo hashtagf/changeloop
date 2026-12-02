@@ -11,6 +11,22 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- A feature in `openspec/feature-map.json` that lists `docs` gets doc-drift
+  advice: `qualityContext` names those docs beside each file of the feature
+  the agent edits, and `cloop features --change <id>` lists in `docsToReview`
+  each feature whose code changed while its docs did not. Advice only; a map
+  without `docs` changes nothing.
+- The website is checked against the source (maintainers): counts and
+  defaults equal the code, every `cloop` command and flag, slash command,
+  installed path, and variable exists, JSON examples parse, links and anchors
+  resolve, and English and Thai pages share structure. Before each deploy the
+  built site's links, accessibility lint, `lang`, and rendered pages (axe,
+  phone width) are checked; the deploy waits until the live site serves its
+  commit, and an hourly run redeploys a missed push. Fixed what it found: the
+  landing page's slash-command count (9, not 8), two Thai pages that differed
+  from English, unlabeled scrolling code blocks and tables, the search and
+  brand link names, and tables that made five pages scroll sideways on phones.
+
 - Quality lanes take `"schedule": "land"`: an expensive lane is deferred in
   every Prove round and runs once in the Land gate on the proven content
   (in one consumer the mutation lane was 66% of quality time, 151 s per round).

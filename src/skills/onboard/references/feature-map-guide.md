@@ -45,7 +45,8 @@ not an architecture diagram and not a module list.
 
 `cloop features --strict` fails on duplicate ids, missing names or summaries,
 and paths that do not exist. `cloop features --change <id>` names the features
-a change touches; the approval page lists them.
+a change touches (the approval page lists them) and, in `docsToReview`, those
+whose code changed without their `docs`; Build names those docs beside a file.
 
 ## Keep it current
 

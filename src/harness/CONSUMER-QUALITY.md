@@ -211,7 +211,8 @@ Before the agent edits, each EDIT and REPAIR envelope carries
 `qualityContext` for the files it hands over: the lanes this project
 configures (CRAP debt and coverage floor, baselined findings and ceilings),
 lessons enforced on those paths, recurring review findings, the architecture
-layer, and the advisory risk level, cut to 1.5 KiB and 300 ms. A file the task
+layer, the declared `docs` of the features the file belongs to, and the
+advisory risk level, cut to 1.5 KiB and 300 ms. A file the task
 creates gets only the project's limits; a source that cannot be read is listed
 as `unavailable`.
 

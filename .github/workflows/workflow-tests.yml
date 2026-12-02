@@ -146,6 +146,12 @@ jobs:
           echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Ensure jq (harness dependency)
         run: command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
+      # Advice only: features whose code changed in this push without their
+      # declared docs (scripts/docs/doc-drift.mjs); never fails the job.
+      - name: Doc drift advice
+        if: matrix.shard == 1 && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        continue-on-error: true
+        run: node scripts/docs/doc-drift.mjs --base "${{ github.event.before }}" --github
       - name: Run workflow test harness
         # The coverage suite is measured by the coverage-part jobs below.
         env:

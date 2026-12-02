@@ -32,6 +32,7 @@ export default defineConfig({
         LanguageSelect: "./src/components/LanguageSelect.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
         ThemeProvider: "./src/components/ThemeProvider.astro",
+        Search: "./src/components/Search.astro",
       },
       social: [
         {

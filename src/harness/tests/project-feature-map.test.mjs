@@ -10,7 +10,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  PROJECT_FEATURE_MAP_PATH, createProjectFeaturesCommand, featuresForPaths, projectFeaturesForDraft,
+  PROJECT_FEATURE_MAP_PATH, createProjectFeaturesCommand, featureDocsToReview, featuresForPaths, projectFeaturesForDraft,
   validateProjectFeatureMap
 } from "../runtime/workflow/validation/project-feature-map.mjs";
 import { PROJECT_GROUNDING_PATHS } from "../runtime/workflow/validation/repository-intelligence.mjs";
@@ -55,6 +55,19 @@ test("task scopes and changed files map to the features whose paths they overlap
   assert.deepEqual(featuresForPaths(MAP, ["src/shared/avatar.js", "README.md"]).map((row) => row.id), ["profile"]);
   assert.deepEqual(featuresForPaths(MAP, ["src/**"]).map((row) => row.id), ["checkout", "profile"]);
   assert.deepEqual(featuresForPaths(MAP, ["docs/**"]), []);
+});
+
+test("a feature whose code changed without its declared docs is named for review", () => {
+  const map = { version: 1, features: [
+    { ...MAP.features[0], docs: ["docs/checkout.md"] },
+    MAP.features[1]
+  ] };
+  assert.deepEqual(featureDocsToReview(map, ["src/checkout/pay.js", "src/profile/name.js"]), [
+    { id: "checkout", name: "Checkout", changed: ["src/checkout/pay.js"], docs: ["docs/checkout.md"] }
+  ]);
+  assert.deepEqual(featureDocsToReview(map, ["src/checkout/pay.js", "docs/checkout.md"]), []);
+  assert.deepEqual(featureDocsToReview(map, ["test/checkout.test.js"]), []);
+  assert.deepEqual(featureDocsToReview(null, ["src/checkout/pay.js"]), []);
 });
 
 test("the approval data lists touched features, and says when the project has no map", (t) => {

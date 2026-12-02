@@ -1,8 +1,9 @@
 // What Prove will judge about the files an EDIT or REPAIR hands the agent,
 // told before it writes code: CRAP debt and the coverage floor, baselined
 // findings and the size/complexity ceilings, lessons enforced on the path,
-// review findings that keep recurring in the folder, the architecture layer
-// and the domain's reference implementation, and the advisory risk level.
+// review findings that keep recurring in the folder, the architecture layer,
+// the domain's reference implementation, the docs of the features the file
+// belongs to (so the same change updates them), and the advisory risk level.
 // Lines are ordered "would fail Prove" > debt > advice and cut to a byte
 // budget; a source that is missing or unreadable is named in `unavailable`
 // and never reads as clean. Built within a time budget: later than that, or on
@@ -189,6 +190,18 @@ function referenceFor(path, map) {
   return { domain: domain.id, reference: reference?.path || null };
 }
 
+// The declared docs of the features whose paths hold this file; a doc or
+// test file itself gets none.
+function featureDocsOf(path, map) {
+  const docs = [];
+  for (const feature of Array.isArray(map?.features) ? map.features : []) {
+    const own = Array.isArray(feature?.docs) ? feature.docs.filter((doc) => typeof doc === "string" && doc) : [];
+    if (!own.length || pathIn(path, own) || pathIn(path, feature.tests) || !pathIn(path, feature.paths)) continue;
+    for (const doc of own) if (!docs.includes(doc)) docs.push(doc);
+  }
+  return docs;
+}
+
 function architectureLines({ root, workspace, paths, layers, boundaries }) {
   let map = null;
   try { map = readFeatureMapFile(existsSync(join(workspace, "openspec", "feature-map.json")) ? workspace : root); }
@@ -198,12 +211,14 @@ function architectureLines({ root, workspace, paths, layers, boundaries }) {
     const layer = layers ? layerOf(path, layers) : null;
     const ref = map ? referenceFor(path, map) : null;
     const module = !layer && boundaries ? boundaries.modules.find((row) => pathMatches(path, Array.isArray(row?.paths) ? row.paths : [])) : null;
-    if (!layer && !module && !ref?.reference) continue;
+    const docs = map ? featureDocsOf(path, map) : [];
+    if (!layer && !module && !ref?.reference && !docs.length) continue;
     const parts = [];
     if (module && Array.isArray(boundaries.allow[module.name]))
       parts.push(`module ${module.name} may import ${boundaries.allow[module.name].join(", ") || "nothing"}`);
     if (layer) parts.push(`layer ${layer.layer} (${layer.module}) may import ${layer.mayImport.join(", ")}`);
     if (ref?.reference) parts.push(`${ref.domain} reference: ${ref.reference}`);
+    if (docs.length) parts.push(`feature docs to keep current: ${docs.slice(0, 3).join(", ")}${docs.length > 3 ? ` (+${docs.length - 3})` : ""}`);
     lines.push({ path, priority: 2, text: parts.join("; ") });
   }
   return lines;

@@ -1,0 +1,21 @@
+---
+/**
+ * Starlight's search button with an accessible name that contains its visible
+ * text. The default names the button "Search" while it shows "Search Ctrl K"
+ * (axe: label-content-name-mismatch, WCAG 2.5.3), which speech-input users
+ * cannot target. The inline script runs after Starlight's, which sets the
+ * platform key, and names the button with exactly what it shows.
+ */
+import Default from "@astrojs/starlight/components/Search.astro";
+---
+
+<Default {...Astro.props}><slot /></Default>
+
+<script is:inline>
+  (() => {
+    const button = document.querySelector("button[data-open-modal]");
+    if (!button) return;
+    const visible = button.innerText.replace(/\s+/g, " ").trim();
+    if (visible) button.setAttribute("aria-label", visible);
+  })();
+</script>

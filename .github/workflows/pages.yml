@@ -91,7 +91,9 @@ jobs:
         with:
           node-version: "22.13.0"
           cache: npm
-          cache-dependency-path: website/docs/package-lock.json
+          cache-dependency-path: |
+            website/docs/package-lock.json
+            package-lock.json
 
       - name: Install docs dependencies
         run: npm ci
@@ -133,6 +135,17 @@ jobs:
           test ! -e _site/docs/astro.config.mjs
           test ! -e _site/docs/node_modules
           echo "Assembled $(find _site -type f | wc -l) files."
+
+      # The served site, before it ships: every link and anchor resolves, every
+      # page passes the accessibility lint and lang check, and every docs page
+      # renders in Chrome without serious axe findings or sideways scroll at
+      # phone width (scripts/docs/built-site-check.mjs). The lint and browser
+      # tooling are the repository's pinned dev dependencies.
+      - name: Install site check dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check the assembled site
+        run: node scripts/docs/built-site-check.mjs --site _site --rendered
 
       - name: Upload the assembled site as the Pages artifact
         uses: actions/upload-pages-artifact@v5

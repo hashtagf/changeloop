@@ -59,6 +59,15 @@ const BASE = {
 const run = (root, extra = {}) => qualityContext({ workspace: root, root, files: [join(root, SRC)],
   recurring: recurringReviewFindings, ...extra });
 
+test("a file of a feature with declared docs names those docs; a doc file itself does not", (t) => {
+  const root = project(t, { [SRC]: "package application\n", "docs/orders.md": "# Orders\n",
+    "openspec/feature-map.json": { version: 1, features: [{ id: "orders", name: "Orders", summary: "s",
+      paths: ["src/modules/orders/**", "docs/orders.md"], docs: ["docs/orders.md"] }] } });
+  const files = qualityContext({ workspace: root, root, files: [join(root, SRC), join(root, "docs/orders.md")] }).qualityContext.files;
+  assert.deepEqual(files[SRC], ["feature docs to keep current: docs/orders.md"]);
+  assert.equal(files["docs/orders.md"], undefined);
+});
+
 test("names every source for one file, failing rules first", (t) => {
   const root = project(t, BASE);
   const { qualityContext: value } = run(root);

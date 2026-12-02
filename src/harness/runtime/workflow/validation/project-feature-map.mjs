@@ -136,6 +136,23 @@ export function featuresForPaths(map, paths) {
     .map((feature) => ({ id: feature.id, name: feature.name }));
 }
 
+// Features whose code the changed files touch while none of the feature's
+// declared `docs` changed: the docs a person should check before Land. Advice
+// only; a feature without `docs` is never listed, and docs or tests changes
+// alone do not count as code.
+export function featureDocsToReview(map, changedPaths) {
+  if (!map || !Array.isArray(map.features)) return [];
+  const changed = [...new Set(list(changedPaths).map((path) => String(path).replace(/^\.\//, "")).filter(Boolean))];
+  const within = (path, globs) => list(globs).some((glob) => path === glob || leasePathIsAllowed(path, [glob]));
+  return map.features.flatMap((feature) => {
+    const docs = list(feature?.docs).filter((path) => text(path));
+    if (!docs.length) return [];
+    const code = changed.filter((path) => within(path, feature.paths) && !within(path, docs) && !within(path, feature.tests));
+    if (!code.length || changed.some((path) => within(path, docs))) return [];
+    return [{ id: feature.id, name: feature.name, changed: code.slice(0, 3), docs }];
+  });
+}
+
 export function projectFeaturesForDraft(root, draft) {
   let map = null;
   try { map = readProjectFeatureMap(root); }
@@ -173,6 +190,8 @@ export function createProjectFeaturesCommand({
       const scopes = [...taskScopes(activeChangePath(flags.change, state)), ...changedPaths(flags.change, state)];
       value.change = flags.change;
       value.touched = featuresForPaths(map, scopes);
+      const docsToReview = featureDocsToReview(map, changedPaths(flags.change, state));
+      if (docsToReview.length) value.docsToReview = docsToReview;
     }
     return value;
   }
@@ -185,6 +204,8 @@ export function createProjectFeaturesCommand({
       for (const feature of value.features) lines.push(`- ${feature.id}: ${feature.name}`);
       for (const issue of value.issues) lines.push(`! ${issue}`);
       if (value.change) lines.push(`Touched by ${value.change}: ${value.touched.map((row) => row.id).join(", ") || "none"}`);
+      for (const row of value.docsToReview || [])
+        lines.push(`? ${row.id}: code changed (${row.changed.join(", ")}) but not its docs: ${row.docs.join(", ")}`);
       log(lines.join("\n"));
     }
     if (value.issues.length && flags.strict) fail(`${PROJECT_FEATURE_MAP_PATH} has ${value.issues.length} issue(s)`);

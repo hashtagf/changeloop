@@ -55,9 +55,11 @@ export async function checkPages({ pages = PAGES, viewports = VIEWPORTS, root = 
     for (const page of pages) for (const viewport of viewports) {
       const tab = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
       // Pages may fetch APIs that only exist behind their servers; the rendered
-      // markup and styles are what is judged.
-      await tab.route(/^https?:/, (route) => route.abort());
-      await tab.goto(pathToFileURL(join(root, page.path)).href, { waitUntil: "load" });
+      // markup and styles are what is judged. A page given by `url` comes from
+      // a local server (the built docs), whose own requests are allowed.
+      const local = page.url ? new URL(page.url).origin : null;
+      await tab.route(/^https?:/, (route) => local && route.request().url().startsWith(local) ? route.continue() : route.abort());
+      await tab.goto(page.url || pathToFileURL(join(root, page.path)).href, { waitUntil: "load" });
       await tab.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
       await tab.addScriptTag({ content: AXE });
       const result = await tab.evaluate(() => globalThis.axe.run(document,
@@ -73,7 +75,8 @@ export async function checkPages({ pages = PAGES, viewports = VIEWPORTS, root = 
         if (overflow > 1) findings.push({ page: page.name, viewport: viewport.name, rule: "horizontal-overflow",
           impact: "serious", detail: `the page scrolls ${overflow}px sideways at ${viewport.width}px` });
       }
-      await tab.screenshot({ path: join(out, `${page.name}-${viewport.name}.png`), fullPage: true });
+      if (page.screenshot !== false)
+        await tab.screenshot({ path: join(out, `${page.name}-${viewport.name}.png`), fullPage: true });
       await tab.close();
     }
   } finally { await browser.close(); }

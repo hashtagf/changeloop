@@ -603,7 +603,8 @@ while one lacks a check. Adopting one is an ordinary Change whose `enforces`
 requires a task that changes a file that can fail. A project's
 `openspec/feature-map.json` names its features and the paths behind them:
 intake reads it as grounding beside `openspec/lessons.md`, `features --change`
-names the features a change touches, and the approval page lists them.
+names the features a change touches (and, as advice, those whose code changed
+without their declared `docs`), and the approval page lists them.
 
 ## Sandbox and repository safety
 

@@ -102,6 +102,17 @@ page with the source: counts and defaults stated in a known wording or marked
 `<!-- fact:<name> -->value<!-- /fact -->` (landing: `data-fact`) must equal the
 value `scripts/docs/website-facts.mjs` reads from the code; every `cloop`
 command and flag must exist; JSON examples must parse; every `/docs/` link and
-`#anchor` must resolve; and an English page and its Thai counterpart must share
-sections, commands, linked pages, JSON keys, and facts. Use focused checks while
-editing; the full-suite policy under Verification commands remains unchanged.
+`#anchor` must resolve; every `/slash` command, installed `.claude/` path, and
+`FOUNDATION_`/`CLOOP_` variable must exist in the shipped source, and a former
+product name may appear only under a heading that names it; and an English page
+and its Thai counterpart must share sections, commands, linked pages, JSON keys,
+and facts. After a docs build, `scripts/docs/built-site-check.mjs --rendered`
+checks the served site: every link and anchor in the built HTML, the
+accessibility lint and `lang` of every page, and every docs page rendered in
+Chrome at desktop and phone widths (axe, sideways scroll). The Pages workflow
+runs it before every deploy, verifies that the live site serves the deployed
+commit, and redeploys hourly when a push trigger was missed.
+`scripts/docs/doc-drift.mjs` (run by the docs suite and on every CI push)
+names features whose code changed without their docs; it is advice and never
+fails. Use focused checks while editing; the full-suite policy under
+Verification commands remains unchanged.

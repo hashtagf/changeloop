@@ -6,8 +6,9 @@ import test from "node:test";
 
 import {
   anchorsOf, cliSurface, commandFindings, factFindings, jsonFindings, landingStripFindings,
-  linkFindings, main, parityFindings, slugify, statedFacts
+  linkFindings, main, nameFindings, parityFindings, shippedNames, slugify, statedFacts
 } from "../../../scripts/docs/website-check.mjs";
+import { main as docDrift } from "../../../scripts/docs/doc-drift.mjs";
 import { numberText, websiteFacts } from "../../../scripts/docs/website-facts.mjs";
 import { freshness, liveCommit } from "../../../scripts/docs/site-freshness.mjs";
 
@@ -88,6 +89,26 @@ test("English and Thai pages differ only in translated text", () => {
     "sections only in the Thai page: 1"
   ]);
   assert.equal(statedFacts("8 agent slash commands")[0].name, "hostCommands");
+});
+
+test("slash commands, installed paths, and variables must exist; former names stay in their section", () => {
+  const names = shippedNames();
+  assert.ok(names.commands.has("/change") && names.commands.has("/changeloop") && names.commands.has("/reload"));
+  const details = (text) => nameFindings("p", text, names).map((row) => row.detail);
+  assert.deepEqual(details("`/change` `.claude/harness/lifecycle/change.md` `.claude/skills/<name>/` FOUNDATION_GUARDRAIL_MODE"), []);
+  assert.deepEqual(details("`/nope` `.claude/harness/gone.md` FOUNDATION_NOPE"), [
+    "no slash command /nope", ".claude/harness/gone.md is not installed (no src/ counterpart)",
+    "FOUNDATION_NOPE is not read by the shipped source"
+  ]);
+  assert.deepEqual(details("## Upgrade from claude-foundation\nrun it in claude-foundation\n"), []);
+  assert.deepEqual(details("## Install\nformerly claude-foundation\n"), ["former name 'claude-foundation' outside a section about it"]);
+  assert.deepEqual(details('"alternateName": ["claude-foundation"]'), []);
+});
+
+test("doc drift is advice: it lists features and never fails", () => {
+  const lines = [];
+  assert.equal(docDrift(["--base", "HEAD"], undefined, { log: (line) => lines.push(line), error() {} }), 0);
+  assert.match(lines.at(-1), /^doc drift: 0 changed file\(s\), 0 feature\(s\)/);
 });
 
 test("the live site is stale until it serves the latest commit that changed it", async () => {

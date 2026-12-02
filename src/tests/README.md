@@ -45,9 +45,12 @@ user state, and runtime group belongs to exactly one feature in
 matches what `scripts/docs/feature-map.mjs --write` renders.
 
 It also runs `docs/website-check.test.mjs`: website counts and defaults equal
-the values read from the code, every `cloop` command and flag exists, JSON
-examples parse, links and anchors resolve, and English and Thai pages share
-structure ([documentation policy](../../docs/documentation-ownership.md)).
+the values read from the code, every `cloop` command and flag, slash command,
+installed path, and variable exists, JSON examples parse, links and anchors
+resolve, and English and Thai pages share structure; and
+`docs/built-site-check.test.mjs`: on a built site every link and anchor
+resolves, the accessibility lint passes, and `lang` matches the locale
+([documentation policy](../../docs/documentation-ownership.md)).
 
 ## Setup and execution
 

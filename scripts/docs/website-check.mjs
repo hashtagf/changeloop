@@ -7,11 +7,14 @@
 //   links     every /docs/ link and #anchor resolves to a page and a heading
 //   parity    an English page and its Thai counterpart share code blocks, commands, link
 //             targets, facts, and their number of sections
+//   names     every /slash command, installed .claude/ path, and FOUNDATION_/CLOOP_
+//             variable exists in the shipped source; former product names appear
+//             only under a heading that names them (the upgrade section)
 //
 // Any finding fails; fix the page or the wording rather than recording it.
 // Repository-only; never shipped. Run: node scripts/docs/website-check.mjs
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { REPO_ROOT } from "./feature-map.mjs";
 import { FACT_PHRASES, numberText, websiteFacts } from "./website-facts.mjs";
@@ -285,6 +288,72 @@ export function parityFindings(pages) {
   return findings;
 }
 
+// --- names -----------------------------------------------------------------
+
+// Former product names; a page may use one only under a heading naming it.
+export const LEGACY_NAMES = [/claude-foundation/gi, /\bclaude foundation\b/gi, /\bfoundation harness\b/gi];
+const ENV_PREFIX = /\b(?:FOUNDATION|CLOOP|CHANGELOOP)_[A-Z0-9_]*[A-Z0-9]\b/g;
+// Commands of the host itself that pages tell users to run.
+export const HOST_NATIVE_COMMANDS = new Set(["/reload"]); // Pi reloads its extensions
+
+/** What the shipped source defines: slash commands, a path test, and variable names. */
+export function shippedNames(root = REPO_ROOT) {
+  const commands = new Set([...HOST_NATIVE_COMMANDS, ...readdirSync(join(root, "src/commands"))
+    .filter((name) => name.endsWith(".md")).map((name) => `/${name.replace(/\.md$/, "")}`)]);
+  const variables = new Set();
+  const scan = (path) => {
+    for (const name of readdirSync(path)) {
+      const child = join(path, name);
+      if (statSync(child).isDirectory()) { if (name !== "node_modules" && name !== "tests") scan(child); continue; }
+      if (!/\.(mjs|js|ts|sh|json|md)$/.test(name)) continue;
+      const source = readFileSync(child, "utf8");
+      for (const match of source.matchAll(ENV_PREFIX)) variables.add(match[0]);
+      // Host extensions register their own commands (Pi: `/changeloop`).
+      for (const match of source.matchAll(/registerCommand\(\s*['"]([a-z][\w-]*)['"]/g)) commands.add(`/${match[1]}`);
+    }
+  };
+  scan(join(root, "src"));
+  for (const file of ["cli.sh", "install.sh"]) for (const match of readFileSync(join(root, file), "utf8").matchAll(ENV_PREFIX)) variables.add(match[0]);
+  // `.claude/<x>` is installed from `src/<x>`; a path naming a glob or a
+  // placeholder is checked up to its first variable part.
+  const installed = (path) => {
+    const fixed = path.replace(/^\.claude\//, "").split(/[*<{]/)[0].replace(/\/+$/, "");
+    return existsSync(join(root, "src", fixed));
+  };
+  return { commands, variables, installed };
+}
+
+const inlineSpans = (text) => {
+  const spans = [];
+  prose(text).split("\n").forEach((line, index) => {
+    for (const span of line.matchAll(/`([^`]+)`/g)) spans.push({ text: span[1], line: index + 1 });
+  });
+  return spans;
+};
+
+export function nameFindings(file, text, names) {
+  const findings = [];
+  for (const span of inlineSpans(text)) {
+    const slash = /^(\/[a-z][a-z-]*)(?:\s|$)/.exec(span.text);
+    if (slash && !span.text.slice(1).split(/\s/)[0].includes("/") && !names.commands.has(slash[1]))
+      findings.push({ check: "names", file, line: span.line, detail: `no slash command ${slash[1]}` });
+  }
+  const lines = text.split("\n");
+  let heading = "";
+  lines.forEach((line, index) => {
+    if (/^#{1,6}\s/.test(line)) heading = line;
+    for (const match of line.matchAll(/(?<![\w/~])\.claude\/(?:harness|skills|commands|hooks|rules)\/[^\s`)'",;|]*[^\s`)'",;|.:]/g))
+      if (!names.installed(match[0])) findings.push({ check: "names", file, line: index + 1, detail: `${match[0]} is not installed (no src/ counterpart)` });
+    for (const match of line.matchAll(ENV_PREFIX))
+      if (!names.variables.has(match[0])) findings.push({ check: "names", file, line: index + 1, detail: `${match[0]} is not read by the shipped source` });
+    for (const pattern of LEGACY_NAMES)
+      for (const match of line.matchAll(pattern))
+        if (!heading.toLowerCase().includes(match[0].toLowerCase()) && !/"alternateName"/.test(line))
+          findings.push({ check: "names", file, line: index + 1, detail: `former name '${match[0]}' outside a section about it` });
+  });
+  return findings;
+}
+
 // --- run -------------------------------------------------------------------
 
 export async function websiteFindings(root = REPO_ROOT) {
@@ -292,12 +361,14 @@ export async function websiteFindings(root = REPO_ROOT) {
   const landing = readFileSync(join(root, LANDING), "utf8");
   const facts = await websiteFacts(root);
   const surface = cliSurface(root);
+  const names = shippedNames(root);
   const findings = [];
   for (const page of pages) {
     findings.push(...factFindings(page.file, page.text, facts), ...commandFindings(page.file, page.text, surface),
-      ...await jsonFindings(page.file, page.text, root));
+      ...await jsonFindings(page.file, page.text, root), ...nameFindings(page.file, page.text, names));
   }
-  findings.push(...factFindings(LANDING, landing, facts), ...landingStripFindings(landing));
+  findings.push(...factFindings(LANDING, landing, facts), ...landingStripFindings(landing),
+    ...nameFindings(LANDING, landing.replace(/<code>([^<]*)<\/code>/g, "`$1`"), names));
   for (const match of landing.matchAll(/<code>(cloop [^<]*)<\/code>/g))
     findings.push(...commandFindings(LANDING, `\`${match[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">")}\``, surface));
   findings.push(...linkFindings(pages, landing), ...parityFindings(pages));

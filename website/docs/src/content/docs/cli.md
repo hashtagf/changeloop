@@ -10,7 +10,7 @@ description: The commands your agent runs, grouped by what they do and what auth
 
 Your agent runs these; you rarely need to. They are documented so you can read what the agent is doing, and drive it yourself when you want to.
 
-Every command answers `--help`, and `cloop describe [command] [--json]` describes the surface — including the optional `/deliver` command, `/changes`, and the `/feature` compatibility alias, resolvable by bare word or `/slash` spelling, read from the shipped command files so there is no second copy to drift.
+Every command answers `--help`, and `cloop describe [command] [--json]` describes the surface — including the optional `/deliver` command, `/changes`, and the `/feature` compatibility alias, resolvable by bare word (`feature`) or slash spelling (`/feature`), read from the shipped command files so there is no second copy to drift.
 
 ## Primary agent surface
 
