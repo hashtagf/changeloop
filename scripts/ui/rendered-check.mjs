@@ -54,6 +54,9 @@ export async function checkPages({ pages = PAGES, viewports = VIEWPORTS, root = 
   try {
     for (const page of pages) for (const viewport of viewports) {
       const tab = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+      // CI renders on Linux; a page that adapts to the platform (keyboard
+      // shortcut hints) is judged the same way on any machine.
+      await tab.addInitScript(() => Object.defineProperty(Navigator.prototype, "platform", { get: () => "Linux x86_64" }));
       // Pages may fetch APIs that only exist behind their servers; the rendered
       // markup and styles are what is judged. A page given by `url` comes from
       // a local server (the built docs), whose own requests are allowed.

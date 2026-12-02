@@ -4,7 +4,10 @@
  * text. The default names the button "Search" while it shows "Search Ctrl K"
  * (axe: label-content-name-mismatch, WCAG 2.5.3), which speech-input users
  * cannot target. The inline script runs after Starlight's, which sets the
- * platform key, and names the button with exactly what it shows.
+ * platform key. The markup has no spaces between "Search", "Ctrl", and "K", so
+ * their text reads as one word ("SearchCtrlK"); a space before each key keeps
+ * them separate words (a flex container does not render it), and the button is
+ * named with exactly what it shows.
  */
 import Default from "@astrojs/starlight/components/Search.astro";
 ---
@@ -15,6 +18,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
   (() => {
     const button = document.querySelector("button[data-open-modal]");
     if (!button) return;
+    for (const key of button.querySelectorAll("kbd")) key.before(" ");
     const visible = button.innerText.replace(/\s+/g, " ").trim();
     if (visible) button.setAttribute("aria-label", visible);
   })();
