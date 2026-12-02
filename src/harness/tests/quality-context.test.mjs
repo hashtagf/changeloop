@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { envelopeContextFiles } from "../runtime/workflow/advance/advance-envelope.mjs";
 import { QUALITY_CONTEXT_BYTES, qualityContext, withQualityContext } from "../runtime/quality/quality-context.mjs";
+import { recurringReviewFindings } from "../runtime/observability/lessons-runtime.mjs";
 
 function project(t, files) {
   const root = mkdtempSync(join(tmpdir(), "quality-context-"));
@@ -55,7 +56,8 @@ const BASE = {
   "REVIEW.md": "# Review\n\n## Risk levels\n\n| Level | Definition | Paths | Approval | Controls |\n|---|---|---|---|---|\n" +
     "| L4 High Risk | orders | `src/modules/orders/**` | expert | security review |\n"
 };
-const run = (root, extra = {}) => qualityContext({ workspace: root, root, files: [join(root, SRC)], ...extra });
+const run = (root, extra = {}) => qualityContext({ workspace: root, root, files: [join(root, SRC)],
+  recurring: recurringReviewFindings, ...extra });
 
 test("names every source for one file, failing rules first", (t) => {
   const root = project(t, BASE);
@@ -168,4 +170,11 @@ test("the EDIT envelope carries qualityContext for its existing task files only"
   });
   assert.deepEqual(Object.keys(value.qualityContext.files).filter((key) => key !== "*"), [SRC]);
   assert.equal("qualityContext" in envelopeContextFiles({ packetDir: join(root, "openspec", "changes", "c") }), false);
+});
+
+test("without an injected recurring reader there are no recurring lines and nothing unavailable", (t) => {
+  const root = project(t, BASE);
+  const { qualityContext: value } = run(root, { recurring: null });
+  assert.ok(!(value.unavailable || []).includes("recurring"));
+  assert.ok(!Object.values(value.files).flat().some((line) => /^recurring/.test(line)));
 });

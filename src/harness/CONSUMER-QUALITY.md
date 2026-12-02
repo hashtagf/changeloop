@@ -239,6 +239,21 @@ its own lane key (`test:affected`), never as the full test lane's status or
 history. A project that declares no `affected` keeps the full suite in every
 Prove and has no extra gate.
 
+A lane with `"schedule": "land"` (an expensive mutation or integration run)
+is not run in Prove rounds: inside a change it reports assurance `deferred`,
+and the same Land gate runs it once on the proven content, with the change's
+scope, before anything is applied. Its failure, or a lane that could not run,
+is a repair before Land. Without a change and with `--full` it runs as usual.
+
+A lane with `"after": "<lane>"` and `"standalone": [argv]` reads what that
+lane produced in the same run (a CRAP lane reading the coverage the test lane
+just wrote) and runs its own `command`; when that lane did not run its full
+command in this run and pass (reused, skipped, deferred, its affected
+variant, or failed), the `standalone` command produces the input instead, so
+an old artifact is never read. `quality doctor` suggests `schedule: land` for
+a lane that is costly and rarely catches anything, and `after` for a CRAP
+lane that takes at least half as long as the test lane.
+
 Built-in adapters: `eslint-json`, `tsc-text`, `ruff-json` (`ruff check
 --output-format json`), `mypy-text`, `golangci-json` (golangci-lint v1 or v2
 JSON), `go-vet-text` (`go vet ./... 2>&1`), `generic-findings-json` (read a

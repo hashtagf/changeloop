@@ -24,6 +24,7 @@ import { createBaselineWriter } from "./quality-baseline.mjs";
 import { untouchedPathIssues } from "./declared-paths.mjs";
 import { flakyHistoryEntries, historyWithEntry, laneHistory, settleNondeterministic } from "./flaky-lanes.mjs";
 import { touchedLane } from "./touched-lanes.mjs";
+import { deferredLane, landScheduled, orderLanes, scheduledProvider } from "./lane-schedule.mjs";
 import { laneSkip } from "./lane-skip.mjs";
 import { changedLineRanges } from "./changed-lines.mjs";
 import { repositoryBaseHead } from "../core/repository-binding.mjs";
@@ -519,11 +520,19 @@ export function createQualityRuntime({
       const configuredChanged = new Set([...(changed.get(repository.id) || [])].filter((path) =>
         (!repositoryConfig.include?.length || pathMatches(path, repositoryConfig.include)) &&
         !pathMatches(path, repositoryConfig.exclude || [])));
-      for (const { key, capability, provider } of runnableLanes(repositoryConfig, { ...options, preferAffected: Boolean(activeChange) && !options.full })) {
+      // Lanes that ran their own full command and passed in this run, for `after`.
+      const freshLanes = new Set();
+      for (const { key, capability, provider: configuredProvider } of orderLanes(runnableLanes(repositoryConfig,
+        { ...options, preferAffected: Boolean(activeChange) && !options.full && !options.landGate }))) {
         // The test lane runs inside a change too: a passing full test lane is the
         // compensating evidence for unsupported reduced capabilities below.
         if (!selectedLane(repository.id, key)) continue;
-        if (options.touched && !touchedLane(capability, provider)) continue;
+        if (options.landGate && !landScheduled(configuredProvider)) continue;
+        const deferred = deferredLane({ activeChange, full: options.full, landGate: options.landGate,
+          repository: repository.id, provider: configuredProvider });
+        if (deferred) { lanes.push({ ...deferred, capability, ...laneLabel(key, capability) }); continue; }
+        if (options.touched && !touchedLane(capability, configuredProvider)) continue;
+        const provider = scheduledProvider(configuredProvider, freshLanes);
         const statusPath = laneStatusPath(root, repository.id, laneFile(key));
         // A lane that declares its paths measures only those: a change that
         // touches none of them does not wait for it (a 4.5-minute backend
@@ -545,6 +554,7 @@ export function createQualityRuntime({
         if (lane.result)
           evaluateLane(lane, { repository, capability, key, full: options.full, configuredChanged, config, source });
         lane.durationMs = performance.now() - laneStarted;
+        if (lane.status === "pass" && provider.command === configuredProvider.command) freshLanes.add(key);
         lanes.push(lane);
         // The latest verdict plus a short history: readiness counts a test lane only while it passes,
         // and judges whether it is fast enough to run every turn and stable on unchanged code.

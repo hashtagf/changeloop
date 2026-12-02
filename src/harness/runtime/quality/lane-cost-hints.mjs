@@ -27,12 +27,34 @@ export function laneCostHints(repository, lanes) {
     const catchRate = facts.runs ? facts.caught / facts.runs : null;
     if (facts.timedRuns < COST_MINIMUM_RUNS || share <= COST_SHARE_LIMIT || catchRate === null || catchRate >= CATCH_RATE_FLOOR) continue;
     const options = [...(provider?.paths ? [] : ["declare \"paths\" narrower than the repository so unrelated changes skip it"]),
-      "move it to the Land gate", "run it only for L4+ changes (the advisory risk level)"];
+      ...(provider?.schedule === "land" ? [] : ["set \"schedule\": \"land\" so it runs once in the Land gate instead of every Prove round"]),
+      "run it only for L4+ changes (the advisory risk level)"];
     hints.push({ level: "info", code: "provider-costly", repository, capability, lane: key,
       share: Math.round(share * 100) / 100, catchRate: Math.round(catchRate * 1000) / 1000,
       meanMs: Math.round(facts.meanMs), runs: facts.runs, caught: facts.caught,
       message: `the ${key} lane is ${Math.round(share * 100)}% of ${repository}'s static-analysis time ` +
         `(mean ${Math.round(facts.meanMs / 1000)}s) and caught ${facts.caught} of ${facts.runs} runs; ${options.join(", or ")}` });
   }
-  return hints;
+  return [...hints, ...coverageReuseHints(repository, lanes)];
+}
+
+// A coverage-based lane (crap) that takes at least half as long as the test
+// lane most likely runs the tests again to collect coverage. Reading the test
+// lane's coverage (`after`) runs them once per round.
+export const COVERAGE_RERUN_SHARE = 0.5;
+
+/** @param {string} repository @param {Array<{ key: string, capability: string, provider?: any, record: any }>} lanes */
+export function coverageReuseHints(repository, lanes) {
+  const test = lanes.find((lane) => lane.key === "test");
+  const testFacts = test && laneCostFacts(test.record?.history);
+  if (!testFacts || testFacts.timedRuns < COST_MINIMUM_RUNS || !testFacts.meanMs) return [];
+  return lanes.filter((lane) => lane.capability === "crap" && lane.provider?.after === undefined).flatMap((lane) => {
+    const facts = laneCostFacts(lane.record?.history);
+    if (!facts || facts.timedRuns < COST_MINIMUM_RUNS || facts.meanMs < testFacts.meanMs * COVERAGE_RERUN_SHARE) return [];
+    return [{ level: "info", code: "coverage-rerun", repository, capability: lane.capability, lane: lane.key,
+      meanMs: Math.round(facts.meanMs), testMeanMs: Math.round(testFacts.meanMs),
+      message: `the ${lane.key} lane (mean ${Math.round(facts.meanMs / 1000)}s) takes ${Math.round(facts.meanMs / testFacts.meanMs * 100)}% ` +
+        `of the test lane's time, so it likely runs the tests again for coverage; run the test lane under coverage and give ` +
+        `${lane.key} "after": "test" with a "standalone" command that still collects coverage when the test lane did not run` }];
+  });
 }

@@ -30,6 +30,7 @@ import { transactionJournals as readTransactionJournals } from "../workflow/tran
 import { relatedFiles } from "../quality/related-files.mjs";
 import { withQualityContext } from "../quality/quality-context.mjs";
 import { withPriorFailures } from "../observability/repair-memory.mjs";
+import { recurringReviewFindings } from "../observability/lessons-runtime.mjs";
 import { withInvariantGaps } from "../quality/invariant-gaps.mjs";
 
 export function composeDeliveryRuntimes({
@@ -159,7 +160,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT }),
+    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT, recurring: recurringReviewFindings }),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({

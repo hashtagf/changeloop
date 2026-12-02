@@ -43,7 +43,10 @@ When Prove recorded protected-path edits or deletions, the Land output lists
 carries the same `surface`.
 When a quality test lane declares `affected`, Prove ran only those tests, so
 Land first runs the whole test lane in the workspace, once per content; a
-failure is a `REPAIR` naming the failing suites and nothing is applied.
+failure is a `REPAIR` naming the failing suites and nothing is applied. The
+same gate runs every lane with `"schedule": "land"`, which Prove deferred,
+with the change's scope; its failure, or a lane that could not run, is the
+same `REPAIR`.
 That run starts in the background as soon as the change reaches `proven`
 (`land gate <change>`, logged to `land-gate-prewarm.log`), so it runs while the
 user decides: Land reuses its pass, or waits for it (at most 30 minutes) rather

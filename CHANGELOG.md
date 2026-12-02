@@ -11,6 +11,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- Quality lanes take `"schedule": "land"`: an expensive lane is deferred in
+  every Prove round and runs once in the Land gate on the proven content
+  (in one consumer the mutation lane was 66% of quality time, 151 s per round).
+- Quality lanes take `"after"` with a `"standalone"` command: a CRAP lane
+  reads the coverage the test lane just wrote instead of running the tests
+  again, and collects its own when the test lane did not run in that round.
+  `quality doctor` suggests both where the lane history shows the cost.
 - EDIT and REPAIR envelopes carry `qualityContext` for the files they hand
   the agent, before it writes code: CRAP debt and the coverage floor,
   baselined findings and ceilings, lessons enforced on those paths, recurring
@@ -60,6 +67,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- Listing recorded change ids reads file names instead of parsing every
+  runtime state (about 200 ms to 1 ms on a 116 MB store); the envelope's
+  recurring review findings use the shared reader (16-24 ms on that store)
+  and no longer keep a cache file in `.foundation/cache`.
 - `cloop lessons --min-changes` defaults to 2 (was 3), so a review code that
   recurs in two changes already becomes a lesson.
 - The pre-Prove quality preflight also covers CRAP when the `crap` lane shares

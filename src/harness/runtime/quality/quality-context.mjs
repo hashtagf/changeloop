@@ -8,11 +8,9 @@
 // and never reads as clean. Built within a time budget: later than that, or on
 // any error, the value is empty with its status, like relatedFiles. Read only;
 // paths and numbers from the project's own results, no file content.
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import { classifyChangeRisk } from "../core/risk-level.mjs";
-import { LESSON_CODE } from "../contracts/lesson-enforcement.mjs";
-import { REVIEW_FINDING_CODE_GUIDE } from "../contracts/review-finding-codes.mjs";
 import { layerOf } from "./architecture-layers.mjs";
 import { domainsOf, pathIn, readFeatureMapFile } from "./data-domains.mjs";
 import { DEFAULT_CONSUMER_QUALITY_POLICY, CODEBASE_FLOORS, laneThreshold } from "./quality-policy.mjs";
@@ -224,72 +222,10 @@ function riskLine({ workspace, root, paths, draft }) {
   return { priority: 2, text: `risk: ${result.label}${items.length ? `; ${result.missing.length ? "missing" : "to provide"}: ${items.slice(0, 3).join(", ")}${more}` : ""}` };
 }
 
-// recurringReviewFindings(root, folder) of lessons-runtime (same rule: a code
-// in at least two changes under the folder, three at most), without its read
-// of every runtime state (hundreds of MB in a long-lived project) or a parse of
-// every attempt per advance: each attempt file is indexed as (code, path) in
-// .foundation/cache, keyed by its size and mtime, so a warm advance only
-// stats the files. A cache that cannot be read or written is rebuilt or skipped.
-const RECURRING_MIN_CHANGES = 2;
-const INDEX_FILE = join(".foundation", "cache", "quality-context-review-index.json");
-
-function recurringIndex(root, persist) {
-  const evidenceDir = join(root, ".foundation", "evidence");
-  if (!existsSync(evidenceDir)) return [];
-  let cache = null;
-  try { cache = json(join(root, INDEX_FILE)); } catch { cache = null; }
-  const known = cache?.version === 1 && cache.files && typeof cache.files === "object" ? cache.files : {};
-  const files = {}, rows = [];
-  let misses = 0;
-  for (const change of readdirSync(evidenceDir)) {
-    const dir = join(evidenceDir, change, "review-attempts");
-    if (!existsSync(dir)) continue;
-    for (const name of readdirSync(dir).filter((file) => file.endsWith(".json"))) {
-      const key = `${change}/${name}`;
-      const stat = statSync(join(dir, name));
-      const entry = known[key];
-      let found = entry && entry[0] === stat.mtimeMs && entry[1] === stat.size ? entry[2] : null;
-      if (!found) {
-        misses += 1;
-        const value = json(join(dir, name));
-        found = (Array.isArray(value?.findings) ? value.findings : []).filter((finding) =>
-          LESSON_CODE.test(String(finding?.code || "")) && finding.code !== "other")
-          .map((finding) => [finding.code, String(finding.path || "").replace(/^\.?\//, "")]);
-      }
-      files[key] = [stat.mtimeMs, stat.size, found];
-      for (const [code, path] of found) rows.push({ change, code, path });
-    }
-  }
-  if (persist && (misses || Object.keys(known).length !== Object.keys(files).length)) {
-    try {
-      mkdirSync(join(root, ".foundation", "cache"), { recursive: true });
-      const target = join(root, INDEX_FILE), temporary = `${target}.${process.pid}.tmp`;
-      writeFileSync(temporary, JSON.stringify({ version: 1, files }));
-      renameSync(temporary, target);
-    } catch (error) { if (!error?.code) throw error; } // an unwritable index is a speed-up lost, never an error
-  }
-  return rows;
-}
-
-function recurringReader(root, persist) {
-  const rows = recurringIndex(root, persist);
-  return (folder) => {
-    const prefix = String(folder || "").replace(/^\.?\//, "").replace(/\/+$/, "");
-    const groups = new Map();
-    for (const row of rows) {
-      if (prefix && row.path !== prefix && !row.path.startsWith(`${prefix}/`)) continue;
-      const group = groups.get(row.code) || new Set();
-      group.add(row.change);
-      groups.set(row.code, group);
-    }
-    return [...groups].filter(([, changes]) => changes.size >= RECURRING_MIN_CHANGES)
-      .map(([code, changes]) => ({ code, summary: REVIEW_FINDING_CODE_GUIDE[code] || code, changes: changes.size }))
-      .sort((left, right) => right.changes - left.changes || (left.code < right.code ? -1 : 1)).slice(0, 3);
-  };
-}
-
-function recurringLines({ root, paths, priorFailures, clock, deadline, persist }) {
-  const recurring = recurringReader(root, persist);
+// Recurring review findings come from `recurringReviewFindings(root, folder)`
+// of lessons-runtime, injected by the composition root (quality may not import
+// observability). A caller without the reader gets no recurring lines.
+function recurringLines({ paths, priorFailures, clock, deadline, recurring }) {
   const known = new Set((priorFailures || []).map((row) => row?.code).filter(Boolean));
   const lines = [], seen = new Set();
   for (const folder of [...new Set(paths.map((path) => dirname(path)))].slice(0, MAX_FOLDERS)) {
@@ -325,11 +261,12 @@ function pack({ limits, risk, lines, bytes }) {
 
 /**
  * @param {{ workspace?: string | null, root?: string | null, files?: string[], draft?: any,
- *   priorFailures?: any[], persist?: boolean, bytes?: number, budgetMs?: number, clock?: () => number }} input
+ *   priorFailures?: any[], recurring?: ((root: string, folder: string) => Array<{ code: string, summary: string, changes: number }>) | null,
+ *   bytes?: number, budgetMs?: number, clock?: () => number }} input
  * @returns {{ qualityContext?: Record<string, any> }}
  */
 export function qualityContext({
-  workspace = null, root = null, files = [], draft = null, priorFailures = [], persist = true,
+  workspace = null, root = null, files = [], draft = null, priorFailures = [], recurring = null,
   bytes = QUALITY_CONTEXT_BYTES, budgetMs = QUALITY_CONTEXT_BUDGET_MS, clock = () => performance.now()
 } = {}) {
   if (!workspace) return {};
@@ -364,7 +301,8 @@ export function qualityContext({
     lines.push(...guarded("lessons", () => lessonLines({ workspace, root: base, paths })));
     lines.push(...guarded("architecture", () => architectureLines({ root: base, workspace, paths, layers: layersOf(repository), boundaries: boundariesOf(repository) })));
     const risk = guarded("risk", () => [riskLine({ workspace, root: base, paths, draft })].filter(Boolean))[0] || null;
-    lines.push(...guarded("recurring", () => recurringLines({ root: base, paths, priorFailures, clock, deadline, persist })));
+    if (recurring) lines.push(...guarded("recurring", () =>
+      recurringLines({ paths, priorFailures, clock, deadline, recurring: (folder) => recurring(base, folder) })));
     if (clock() > deadline) return { qualityContext: { status: "skipped-budget" } };
     if (!lines.length && !risk && !config) return { qualityContext: { status: unavailable.length ? `unavailable: ${unavailable.join(", ")}` : "no-data" } };
     const value = pack({ limits: config ? limitsText(policy, repository) : null, risk, lines, bytes });
@@ -378,9 +316,9 @@ export function qualityContext({
 // The envelope's injected context builder with the quality context added
 // beside whatever `related` returns (relatedFiles, priorFailures, ...). A
 // project with no quality data, lessons, or risk table gets a status only.
-export function withQualityContext(related, { root }) {
+export function withQualityContext(related, { root, recurring = null }) {
   return (input) => {
     const base = related(input);
-    return { ...base, ...qualityContext({ ...input, root, priorFailures: base?.priorFailures }) };
+    return { ...base, ...qualityContext({ ...input, root, recurring, priorFailures: base?.priorFailures }) };
   };
 }

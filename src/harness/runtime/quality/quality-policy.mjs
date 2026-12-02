@@ -1,5 +1,6 @@
 import { capabilityNamesForProfiles, toolchainPacks, validateProfiles } from "./language-profiles.mjs";
 import { laneCapability, validateLane, validateLaneFiles } from "./quality-lanes.mjs";
+import { validateLaneOrder } from "./lane-schedule.mjs";
 
 export const DEFAULT_CONSUMER_QUALITY_POLICY = Object.freeze({
   version: 1,
@@ -160,6 +161,7 @@ export function validateConsumerQualityConfig(config, repositoryIds = null) {
       if (applicable.has(laneCapability(name, provider)) && provider.required === false)
         failAt(`repository '${repository.id}' cannot make profile capability '${laneCapability(name, provider)}' optional`);
     }
+    validateLaneOrder(repository.providers, `repositories.${repository.id}.providers`, failAt);
     if (repository.include !== undefined && (!Array.isArray(repository.include) ||
         repository.include.some((path) => typeof path !== "string" || !path)))
       failAt(`repository '${repository.id}' include must be a string array`);

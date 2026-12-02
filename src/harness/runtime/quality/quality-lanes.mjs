@@ -5,6 +5,7 @@
 // are filed per lane key.
 import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { validateLaneSchedule } from "./lane-schedule.mjs";
 
 export function laneCapability(key, provider) {
   return provider?.capability || String(key).split(":")[0];
@@ -48,6 +49,7 @@ export function validateLane(key, provider, label, failAt) {
     failAt(`${label}.affected must be a non-empty array of non-empty strings (the command that runs the affected tests)`);
   if (provider.capability !== undefined && (typeof provider.capability !== "string" || !provider.capability))
     failAt(`${label}.capability must be a non-empty string`);
+  validateLaneSchedule(key, provider, label, failAt);
   if (provider.cwd === undefined) return;
   const cwd = provider.cwd;
   if (typeof cwd !== "string" || !cwd.trim() || isAbsolute(cwd) || cwd.split(/[\\/]/).includes(".."))

@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { qualityContext } from "../../harness/runtime/quality/quality-context.mjs";
+import { recurringReviewFindings } from "../../harness/runtime/observability/lessons-runtime.mjs";
 
 const MARKERS = {
   crap: /crap:|crap max new/, "file-size": /file<=|file-size:/, duplication: /dup window|duplication×/,
@@ -57,7 +58,7 @@ for (const root of args.map((arg) => resolve(arg))) {
     const lanes = (failure.summary?.lanes || []).filter((lane) => lane.status !== "pass");
     const causes = lanes.length ? lanes.map((lane) => lane.capability) : ["(unparsed timeout or crash)"];
     const files = lanes.flatMap((lane) => failingPaths(root, lane).map((path) => join(root, path)));
-    const context = JSON.stringify(qualityContext({ workspace: root, root, files: [...new Set(files)], persist: false, budgetMs: 60000 }).qualityContext || {});
+    const context = JSON.stringify(qualityContext({ workspace: root, root, files: [...new Set(files)], recurring: recurringReviewFindings, budgetMs: 60000 }).qualityContext || {});
     const row = causes.map((cause) => {
       const named = Boolean(MARKERS[cause]?.test(context));
       totals.causes += 1;

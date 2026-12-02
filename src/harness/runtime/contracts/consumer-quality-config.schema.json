@@ -37,7 +37,10 @@
                 "tool": { "type": "object" },
                 "inputs": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
                 "required": { "type": "boolean" },
-                "isolation": { "enum": ["read-only", "tool", "harness-sandbox"] }
+                "isolation": { "enum": ["read-only", "tool", "harness-sandbox"] },
+                "schedule": { "enum": ["prove", "land"] },
+                "after": { "type": "string", "minLength": 1 },
+                "standalone": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
               }
             }
           }

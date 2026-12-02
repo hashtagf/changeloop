@@ -46,9 +46,13 @@ export function runtimeStates(runtimeDir) {
     });
 }
 
-// Ids with any recorded runtime state, log, or evidence directory.
+// Ids with any recorded runtime state, log, or evidence directory. The ids
+// come from file names: parsing every state (116 MB in one consumer) only to
+// list ids cost about two seconds on the path an EDIT envelope waits on.
 export function recordedChangeIds({ runtimeDir, evidenceDir, logsDir }) {
-  const ids = new Set(runtimeStates(runtimeDir).map((row) => row.id));
+  const ids = new Set(directoryEntries(runtimeDir)
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => entry.name.slice(0, -".json".length)).filter((id) => CHANGE_ID.test(id)));
   for (const dir of [evidenceDir, logsDir])
     for (const entry of directoryEntries(dir))
       if (entry.isDirectory() && CHANGE_ID.test(entry.name)) ids.add(entry.name);

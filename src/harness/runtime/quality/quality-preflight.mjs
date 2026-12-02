@@ -31,6 +31,12 @@ export function declaresAffectedTests(config) {
     lanesOf(repository).some(({ capability, provider }) => capability === "test" && Array.isArray(provider.affected)));
 }
 
+/** Whether a repository of the configuration runs a lane only in the Land gate (`schedule: "land"`). */
+export function declaresLandLanes(config) {
+  return (config?.repositories || []).some((repository) =>
+    lanesOf(repository).some(({ provider }) => provider.schedule === "land"));
+}
+
 /** Whether a repository declares a CRAP lane next to a test lane with an affected command (they share coverage). */
 function sharesCoverage(config) {
   return (config?.repositories || []).some((repository) => {
@@ -142,18 +148,34 @@ export function processAlive(pid) {
 // Blocks until isDone() or ms pass, polling every two seconds.
 const waitUntilDone = (isDone, ms) => retrySync(() => ({ acquired: isDone() }), { deadlineMs: ms, intervalMs: PREWARM_POLL_MS });
 
-const gateDeclared = (gate, id) => declaresAffectedTests(readJson(join(
-  qualitySourceRoot({ root: gate.root, change: id, loadRuntime: gate.loadRuntime }), QUALITY_CONFIG_FILE)));
+const gateConfig = (gate, id) => readJson(join(
+  qualitySourceRoot({ root: gate.root, change: id, loadRuntime: gate.loadRuntime }), QUALITY_CONFIG_FILE));
+// What the gate runs: the whole test suite when Prove ran only the affected
+// tests, and every lane scheduled for Land.
+const gatePlan = (gate, id) => {
+  const config = gateConfig(gate, id);
+  return { suite: declaresAffectedTests(config), land: declaresLandLanes(config) };
+};
+const gateDeclared = (gate, id) => { const plan = gatePlan(gate, id); return plan.suite || plan.land; };
 
 // Another live process runs the gate on this content (never this process itself).
 const runningElsewhere = (gate, marker, hash) => marker?.kind === FULL_GATE && marker.status === "running" &&
   marker.hash === hash && marker.pid !== process.pid && gate.isAlive(marker.pid);
 
 function fullGate(gate, id) {
-  if (!gateDeclared(gate, id)) return { status: "skipped" };
+  const plan = gatePlan(gate, id);
+  if (!plan.suite && !plan.land) return { status: "skipped" };
   gate.waitUntil(() => !runningElsewhere(gate, readJson(gate.markerPath(id)), gate.contentHash(id)), gate.waitMs);
-  return rememberedRun(id, { contentHash: gate.contentHash, markerPath: gate.markerPath, kind: FULL_GATE, unrun: fullSuiteUnrun },
-    () => ({ summaries: [gate.run({ change: id, capability: "test", full: true, reportOnly: true })] }));
+  // The suite's summary comes first and the Land lanes' last, as run below.
+  const unrun = (/** @type {any[]} */ summaries) => [
+    ...(plan.suite ? fullSuiteUnrun(plan.land ? summaries.slice(0, -1) : summaries) : []),
+    ...(plan.land ? landLanesUnrun(summaries.slice(-1)) : [])];
+  return rememberedRun(id, { contentHash: gate.contentHash, markerPath: gate.markerPath, kind: FULL_GATE, unrun },
+    () => ({ summaries: [
+      ...(plan.suite ? [gate.run({ change: id, capability: "test", full: true, reportOnly: true })] : []),
+      // Land lanes keep the change's scope (changed code, its ratchets), not --full.
+      ...(plan.land ? [gate.run({ change: id, landGate: true, reportOnly: true })] : [])
+    ] }));
 }
 
 // Why the gate need not start now, or null when it should.
@@ -221,6 +243,13 @@ export function landGateCommand(landFullGate, { output = console.log, fail = (me
 
 // A suite that never ran passed nothing: every test lane must have passed,
 // and there must be one (unavailable, skipped, or an empty summary is a stop).
+// A Land-scheduled lane that could not run passed nothing either.
+function landLanesUnrun(summaries) {
+  return summaries.flatMap((summary) => summary?.lanes || [])
+    .filter((lane) => lane.status === "unavailable")
+    .map((lane) => `${lane.repository}/${lane.lane || lane.capability}: did not run in the Land gate (${lane.reason || "unavailable"})`);
+}
+
 function fullSuiteUnrun(summaries) {
   const lanes = summaries.flatMap((summary) => summary?.lanes || []).filter((lane) => lane.capability === "test");
   if (!lanes.length) return ["test: the full test lane produced no result"];
@@ -273,6 +302,6 @@ export function landAfterFullGate(id, landFullGate, land) {
   const checked = landFullGate(id);
   if (checked.status === "fail")
     throw new Error(`full test gate failed before Land: ${checked.failures.join(" | ")}; ` +
-      "fix these failing tests, then resume advance --through archived");
+      "fix these failing tests and Land-scheduled lanes, then resume advance --through archived");
   return land();
 }
