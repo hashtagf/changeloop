@@ -36,6 +36,13 @@ function handle(command) {
 function turn() {
   setTimeout(() => {
     emit({ type: "agent_start" });
+    if (mode === "model-error") {
+      emit({ type: "message_end", message: { role: "assistant", model: "fake-model", content: [], usage: usage(0),
+        stopReason: "error", errorMessage: "429 rate_limit_error" } });
+      emit({ type: "turn_end" });
+      emit({ type: "agent_settled", aborted: false });
+      return;
+    }
     emit({ type: "message_end", message: assistant([{ type: "thinking", thinking: "hidden" },
       { type: "toolCall", id: "call-1", name: "read", arguments: { path: "a.txt" } }], 0.25) });
     if (mode === "hang") return;

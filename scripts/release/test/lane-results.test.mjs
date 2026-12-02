@@ -17,7 +17,7 @@ const matrix = (...rows) => new Map(rows.map((row) => [row.id, row]));
 test("a lane row keeps the task identity and never turns an unmeasured cost into a number", () => {
   const row = laneRow(card("notes-api", { costMeasurement: "unavailable" }), matrix(scenario("notes-api")));
   assert.deepEqual({ ...row, promptDigest: undefined }, { lane: "notes-api", fixtureDigest: "sha256:notes-api", promptDigest: undefined,
-    commit: "abc", runId: "notes-api-1", at: "2026-11-19T10:00:00Z", passed: true, workflow: "archived", failure: null,
+    commit: "abc", host: "claude-code", runId: "notes-api-1", at: "2026-11-19T10:00:00Z", passed: true, workflow: "archived", failure: null,
     decision: null, oracleScore: 5, oracleMax: 5, wallMin: 1, costUsd: null, costMeasurement: "unavailable", modelRequests: 10 });
   assert.equal(row.promptDigest, taskIdentity(scenario("notes-api")).promptDigest);
 });
@@ -45,6 +45,21 @@ test("a comparison totals only lanes with the same task and names the rest", () 
   const markdown = compareMarkdown(value);
   assert.match(markdown, /\| Wall time \| 2 min \| 1 min \| −50% \|/);
   assert.match(markdown, /\| b \(task changed\) \|/);
+});
+
+test("a lane run on another host is planned again and listed but not totalled", () => {
+  const m = matrix(scenario("a"), scenario("b"));
+  const { host: _omitted, ...legacy } = laneRow(card("a"), m); // a row recorded before hosts were kept
+  const old = { version: "v1", lanes: [legacy, laneRow(card("b"), m)] };
+  const onPi = (lane) => laneRow({ ...card(lane), provenance: { commit: "abc", finishedAt: "x", host: "pi" } }, m);
+  assert.deepEqual(plan(old, m, undefined, { host: "pi" }).map(({ lane, runOld, reason }) => [lane, runOld, reason]),
+    [["a", true, "the old run used claude-code, not pi"], ["b", true, "the old run used claude-code, not pi"]]);
+  assert.deepEqual(plan(old, m).map(({ runOld }) => runOld), [false, false]);
+  const value = compare(old, { version: "v2", lanes: [onPi("a"), laneRow(card("b"), m)] });
+  assert.equal(value.compared, 1);
+  const markdown = compareMarkdown(value);
+  assert.match(markdown, /1 lane\(s\) ran on another host and are not totalled: claude-code for v1, pi for v2/);
+  assert.match(markdown, /\| a \(claude-code → pi\) \|/);
 });
 
 test("record writes one row per lane and keeps the latest run of a lane", async (t) => {

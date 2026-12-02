@@ -42,11 +42,13 @@ version. After a checkpoint, `node scripts/release/lane-results.mjs record
 <version> <result-dir>` writes `docs/reports/benchmarks/<version>.json`: one
 row per lane with its fixture and prompt digest, commit, outcome, oracle score,
 wall time, cost (null when unmeasured) and model requests. Before the next
-checkpoint, `lane-results.mjs plan <previous-version>` lists the lanes to run:
-a lane whose fixture and prompt are unchanged and that the previous record
-holds runs on the candidate only; a changed or missing one runs on both. Then
-`lane-results.mjs compare <previous> <candidate> --markdown` totals the lanes
-with the same task for the dated report.
+checkpoint, `lane-results.mjs plan <previous-version> [--host <host>]` lists
+the lanes to run: a lane whose fixture and prompt are unchanged and that the
+previous record holds on the same host (default `claude-code`) runs on the
+candidate only; a changed or missing one, or one recorded on another host,
+runs on both. Then `lane-results.mjs compare <previous> <candidate> --markdown`
+totals the lanes with the same task and host for the dated report and lists
+the rest.
 
 Required delivery checks must pass: pre-Land hidden oracle, `archived`, measured
 quality, ordinary project command, clean install and post-install tests. Preserve

@@ -427,7 +427,8 @@ node src/tests/bench/openspec-native/lab.mjs \
 RPC mode (JSON print mode exits before an extension command's turn runs), and
 writes Claude stream-json rows, so terminal watching, request/tool caps, oracle,
 repair continuations and backend Land are unchanged. It sums Pi's per-message
-cost for `total_cost_usd` (null when Pi reports none), enforces
+cost for `total_cost_usd` (null when Pi reports none), fails the result with
+Pi's message when the session ends on a model error (for example a 429), enforces
 `--max-budget-usd`, and on the runner's SIGTERM writes a non-error `terminated`
 result carrying the cost so far; a stopped Claude Code host has none, so
 compare Claude Code arm costs stopped at `proven` as lower bounds.

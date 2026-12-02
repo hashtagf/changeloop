@@ -76,8 +76,12 @@ const text = (content) => Array.isArray(content)
   ? content.map((part) => part?.type === "text" ? part.text : "").join("\n") : String(content ?? "");
 
 // Pure Pi-event → Claude-row translator; `finish` builds the result envelope.
+// A model request Pi could not complete (a rate limit, an expired login) ends
+// the assistant message with stopReason "error" and an errorMessage; it is
+// kept on the row and fails the result, so a run that never reached the model
+// does not read as a successful, empty session.
 export function createTranslator({ sessionId, model, cwd, startedMs = Date.now() }) {
-  let messages = 0, turns = 0, cost = 0, priced = false, lastText = "";
+  let messages = 0, turns = 0, cost = 0, priced = false, lastText = "", lastError = null;
   const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
   const modelUsage = {};
   return {
@@ -107,11 +111,15 @@ export function createTranslator({ sessionId, model, cwd, startedMs = Date.now()
       }
       const said = content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
       if (said) lastText = said;
+      lastError = message.stopReason === "error" ? String(message.errorMessage || "model request failed") : null;
       return [{ type: "assistant", session_id: sessionId,
         message: { id: `pi-${sessionId}-${messages}`, model: message.model, role: "assistant",
-          content, usage: rowUsage, stop_reason: message.stopReason ?? null } }];
+          content, usage: rowUsage, stop_reason: message.stopReason ?? null,
+          ...(lastError ? { error: lastError } : {}) } }];
     },
     cost: () => priced ? cost : null,
+    // The error of the last assistant message, when the session ended on one.
+    failure: () => lastError,
     finish: (subtype, extra = {}) => ({ type: "result", subtype,
       is_error: !["success", "terminated"].includes(subtype), host: "pi", session_id: sessionId,
       duration_ms: Date.now() - startedMs, num_turns: turns, total_cost_usd: priced ? cost : null,
@@ -171,8 +179,9 @@ export async function main({ argv = process.argv.slice(2), env = process.env, cw
           send({ type: "abort" });
           return finish("error_max_budget_usd", 1);
         }
-        if (event.type === "agent_settled" && started) return finish(event.aborted ? "error_during_execution" : "success",
-          event.aborted ? 1 : 0);
+        const failure = translator.failure();
+        if (event.type === "agent_settled" && started) return finish(event.aborted || failure ? "error_during_execution" : "success",
+          event.aborted || failure ? 1 : 0, failure ? { error: failure, result: `pi: ${failure}` } : undefined);
       }
     });
     child.on("error", (error) => finish("error_during_execution", 127, { error: error.message }));

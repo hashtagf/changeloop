@@ -70,6 +70,18 @@ test("a Pi RPC session becomes the Claude stream the runner measures", async () 
   assert.equal(result.usage.output_tokens, 10);
 });
 
+test("a model request Pi could not complete fails the result with its message", async () => {
+  const env = setup();
+  const { code, rows } = await runShim(["-p", "x"], { ...env, mode: "model-error" });
+  assert.equal(code, 1);
+  assert.equal(rows[1].message.error, "429 rate_limit_error");
+  const result = rows.at(-1);
+  assert.equal(result.subtype, "error_during_execution");
+  assert.equal(result.is_error, true);
+  assert.equal(result.result, "pi: 429 rate_limit_error");
+  rmSync(env.dir, { recursive: true, force: true });
+});
+
 test("the agent directory is isolated, holds one credential and is removed", async () => {
   const env = setup();
   const { code } = await runShim(["-p", "x"], env);

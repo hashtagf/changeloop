@@ -18,6 +18,17 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.14 candidate — 2026-12-03 (eleven-lane paid smoke on Pi)
+
+Clean `d3b4131b` (CI full run green) ran the eleven lanes recorded for v3.7.13
+on the Pi host with `claude-sonnet-5-5`, because Claude Code had reached its
+weekly limit: 11/11 archived with a passing pre-Land oracle. Time, cost, and
+requests are not compared with 3.7.13: the host differs, and on Pi the AI
+review runs in the main session rather than as a separate reviewer. A failed
+Claude Code attempt (429) and one failed Pi run on the limited account are kept.
+See the [2026-12-03 smoke](scenario-smoke-candidate-d3b4131b-2026-12-03.md) and
+[`benchmarks/3.7.14.json`](benchmarks/3.7.14.json). Repeated assurance is not claimed.
+
 ### v3.7.13 candidate — 2026-12-01 (eleven-lane paid smoke)
 
 Clean `4f376297` (CI full run green) ran the eleven lanes recorded for v3.7.12
