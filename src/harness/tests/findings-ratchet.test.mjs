@@ -355,3 +355,147 @@ test("quality run ratchets a type checker that exits 1 and reads its stdout", (t
   assert.equal(grown.lanes[0].evaluation.regressions[0].rule, "types/TS2304");
   assert.throws(() => runtime.run({ enforce: true }), /consumer quality gate fail/);
 });
+
+// ---- layered architecture (architecture-layers.mjs) ----
+import { layerOf, validateLayers } from "../runtime/quality/architecture-layers.mjs";
+
+const MOD = "example.com/app";
+const goFile = (name, imports) => `package ${name}\n\nimport (\n${imports.map((path) => `\t"${path}"`).join("\n")}\n)\n`;
+const M = "backend/internal/modules";
+const HEX = { template: "hexagonal", module: `${M}/*`,
+  shared: ["backend/internal/kernel/**"], outer: ["backend/internal/platform/**"] };
+const lane = (extra = {}) => ({ layers: { ...HEX, ...extra }, exclude: [] });
+
+// Mirrors the cases of spiffmeter's backend/test/arch/arch_test.go.
+function spiffLikeGo(t, violations) {
+  const files = {
+    "backend/go.mod": `module ${MOD}/backend\n`,
+    [`${M}/system/domain/d.go`]: goFile("domain", ["context", ...(violations.domain || [])]),
+    [`${M}/system/port/p.go`]: goFile("port", [`${MOD}/backend/internal/modules/system/domain`, ...(violations.port || [])]),
+    [`${M}/system/application/a.go`]: goFile("application", [`${MOD}/backend/internal/modules/system/domain`,
+      `${MOD}/backend/internal/modules/system/port`, `${MOD}/backend/internal/kernel/clock`, ...(violations.application || [])]),
+    [`${M}/system/adapter/mongo/m.go`]: goFile("mongo", [`${MOD}/backend/internal/modules/system/application`,
+      `${MOD}/backend/internal/platform/httpx`, `${MOD}/backend/internal/modules/people/domain`,
+      `${MOD}/backend/internal/modules/people/port`, ...(violations.adapter || [])]),
+    [`${M}/people/domain/d.go`]: goFile("domain", []),
+    [`${M}/people/port/p.go`]: goFile("port", []),
+    [`${M}/people/application/a.go`]: goFile("application", []),
+    [`${M}/people/adapter/mongo/m.go`]: goFile("mongo", []),
+    "backend/internal/kernel/clock/c.go": goFile("clock", violations.kernel || []),
+    "backend/internal/kernel/obs/o.go": goFile("obs", []),
+    "backend/internal/platform/httpx/h.go": goFile("httpx", [`${MOD}/backend/internal/kernel/obs`, ...(violations.platform || [])]),
+    "backend/cmd/app/main.go": goFile("main", [`${MOD}/backend/internal/modules/system/adapter/mongo`])
+  };
+  return project(t, files);
+}
+const summary = (findings) => findings.map(({ path, rule }) => `${path.replace(`${M}/`, "")}|${rule}`).sort();
+
+test("hexagonal layers over Go: allowed imports produce no finding", (t) => {
+  assert.deepEqual(moduleBoundaryFindings(spiffLikeGo(t, {}), lane()), []);
+});
+
+test("hexagonal layers over Go flag each arch_test violation with a fix hint", (t) => {
+  const root = spiffLikeGo(t, {
+    domain: [`${MOD}/backend/internal/platform/httpx`],
+    application: [`${MOD}/backend/internal/modules/system/adapter/mongo`],
+    port: [`${MOD}/backend/internal/modules/people/domain`],
+    adapter: [`${MOD}/backend/internal/modules/people/adapter/mongo`, `${MOD}/backend/internal/modules/people/application`],
+    kernel: [`${MOD}/backend/internal/platform/httpx`],
+    platform: [`${MOD}/backend/internal/modules/system/application`]
+  });
+  const findings = moduleBoundaryFindings(root, lane());
+  assert.deepEqual(summary(findings), [
+    "backend/internal/kernel/clock/c.go|boundary/shared->outer",
+    "backend/internal/platform/httpx/h.go|boundary/outer->application",
+    "system/adapter/mongo/m.go|boundary/cross-module/adapter->adapter",
+    "system/adapter/mongo/m.go|boundary/cross-module/adapter->application",
+    "system/application/a.go|boundary/application->adapter",
+    "system/domain/d.go|boundary/domain->outer",
+    "system/port/p.go|boundary/cross-module/port->domain"
+  ].sort());
+  assert.match(findings.find((row) => row.rule === "boundary/application->adapter").message, /interface in port and inject/);
+  assert.ok(findings.every((row) => row.line > 0 && /;/.test(row.message)));
+});
+
+test("layers over Python use the import graph; a test file is not judged", (t) => {
+  const root = project(t, {
+    "src/mods/a/domain/__init__.py": "",
+    "src/mods/a/domain/model.py": "from src.mods.a.adapter import db\n",
+    "src/mods/a/adapter/__init__.py": "",
+    "src/mods/a/adapter/db.py": "from src.mods.a.domain import model\n",
+    "src/mods/a/domain/test_model.py": "from src.mods.a.adapter import db\n"
+  });
+  const findings = moduleBoundaryFindings(root, { layers: { template: "hexagonal", module: "src/mods/*" }, exclude: [] });
+  assert.deepEqual(summary(findings), ["src/mods/a/domain/model.py|boundary/domain->adapter"]);
+});
+
+test("layers over JavaScript and the legacy modules scan agree with the old behaviour", (t) => {
+  const root = project(t, {
+    "src/m/domain/a.js": "import { x } from '../adapter/b.js';\n",
+    "src/m/adapter/b.js": "export const x = 1;\n"
+  });
+  assert.deepEqual(moduleBoundaryFindings(root, { layers: { template: "hexagonal", module: "src/*" } })
+    .map((row) => row.rule), ["boundary/domain->adapter"]);
+  const modules = [{ name: "a", paths: ["src/m/domain/**"] }, { name: "b", paths: ["src/m/adapter/**"] }];
+  assert.deepEqual(moduleBoundaryFindings(root, { modules, allow: {} }).map((row) => row.rule), ["boundary/a->b"]);
+});
+
+test("a modules lane without layers or non-JS extensions never reads Go or Python", (t) => {
+  const root = project(t, {
+    "src/a/x.py": "from src.b import y\n", "src/b/y.py": "",
+    "src/a/x.js": "import '../b/y.js';\n", "src/b/y.js": ""
+  });
+  const modules = [{ name: "a", paths: ["src/a/**"] }, { name: "b", paths: ["src/b/**"] }];
+  assert.deepEqual(moduleBoundaryFindings(root, { modules }).map((row) => row.path), ["src/a/x.js"]);
+  assert.deepEqual(moduleBoundaryFindings(root, { modules, extensions: [".py"] }).map((row) => row.path), ["src/a/x.py"]);
+});
+
+test("domain purity: forbidden specifiers in pure layers only", (t) => {
+  const root = project(t, {
+    "src/m/domain/a.py": "import sqlalchemy\n", "src/m/adapter/b.py": "import sqlalchemy\n"
+  });
+  const findings = moduleBoundaryFindings(root, { layers: { template: "hexagonal", module: "src/*", forbidden: ["sqlalchemy"] } });
+  assert.deepEqual(findings.map((row) => [row.path, row.rule]), [["src/m/domain/a.py", "purity/domain"]]);
+  assert.match(findings[0].message, /adapter behind a port/);
+});
+
+test("layerOf expands the template across modules; validation rejects bad config", () => {
+  const config = { layers: HEX };
+  assert.deepEqual(layerOf(`${M}/people/application/a/b.go`, config),
+    { module: `${M}/people`, layer: "application", mayImport: ["application", "port", "domain"], mayImportOtherModules: [] });
+  assert.deepEqual(layerOf(`${M}/people/adapter/http/h.go`, config).mayImportOtherModules, ["domain", "port"]);
+  assert.equal(layerOf("backend/internal/kernel/x.go", config), null);
+  assert.equal(layerOf(`${M}/people/misc/x.go`, config), null);
+  assert.deepEqual(layerOf("src/m/entities/e.ts", { template: "clean", module: "src/*" }).mayImport, ["entities"]);
+  assert.throws(() => validateLayers({ template: "nope", module: "x" }), /template/);
+  assert.throws(() => validateLayers({ template: "layered" }), /layers\.module/);
+  assert.throws(() => validateLayers({ module: "x", layers: ["a"] }), /at least two/);
+});
+
+test("a lane without layers keeps its config digest; layers join it only when set", () => {
+  const modules = [{ name: "a", paths: ["a/**"] }];
+  const root = mkdtempSync(join(tmpdir(), "digest-"));
+  try {
+    const digest = (provider) => FINDINGS_ADAPTERS["module-boundaries"].run({ repository: { id: "r", path: root }, provider, inputs: {} }).tool.configDigest;
+    assert.equal(digest({ modules }), configDigest({ adapter: "module-boundaries", inputs: null, include: null, exclude: null,
+      ceiling: null, modules, allow: null, tool: null }));
+    assert.notEqual(digest({ modules, layers: { template: "hexagonal", module: "a/*" } }), digest({ modules }));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the proposal suggests a layer template when the layout matches and baselines wrong directions", async (t) => {
+  const { proposeLayers, proposeModuleBoundaries } = await import("../runtime/quality/module-boundary-proposal.mjs");
+  const root = project(t, {
+    "go.mod": "module example.com/app\n",
+    "internal/modules/a/domain/d.go": goFile("domain", [`${MOD}/internal/modules/a/adapter`]),
+    "internal/modules/a/adapter/x.go": goFile("adapter", [`${MOD}/internal/modules/a/domain`]),
+    "internal/modules/b/domain/d.go": goFile("domain", []),
+    "internal/modules/b/port/p.go": goFile("port", [])
+  });
+  const proposal = proposeLayers(root);
+  assert.equal(proposal.template, "hexagonal");
+  assert.equal(proposal.provider.layers.module, "internal/modules/*");
+  assert.deepEqual(proposal.violations, [{ path: "internal/modules/a/domain/d.go", rule: "boundary/domain->adapter", count: 1 }]);
+  assert.equal(proposeModuleBoundaries(root).layers.template, "hexagonal");
+  assert.equal(proposeLayers(project(t, { "src/a/x.js": "", "src/b/y.js": "" })), null);
+});

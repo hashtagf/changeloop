@@ -9,7 +9,7 @@
 | Status | closed |
 | Decision | fix now in the harness; the blocked repository-only change was delivered outside the loop with full-suite verification (maintainer, 2026-11-09) |
 | Fix change | recover-interrupted-cheaper-tier-reviews-and-refuse-a-trapping-a |
-| Regression | `.claude/harness/tests/workflow-policy.test.mjs` (fast-tier interrupted recovery and refused abort), `.claude/harness/tests/authority-request-operation.test.mjs`, eval `incident-2026-11-09-review-deadlock-after-target-branch-switch` |
+| Regression | `src/harness/tests/workflow-policy.test.mjs` (fast-tier interrupted recovery and refused abort), `src/harness/tests/authority-request-operation.test.mjs`, eval `incident-2026-11-09-review-deadlock-after-target-branch-switch` |
 
 ## Symptom
 
@@ -58,3 +58,5 @@ Recovery now compares against the reviewer recorded at dispatch
 abort` refuses a request whose AI result completed without a receipt and names
 `advance` or `authority record` instead. The anti-repeat guard is unchanged.
 Lesson updated in [lessons.md](../lessons.md).
+
+Correction 2026-12-02: the Regression row paths moved from `.claude/` to `src/` when the repository layout changed; the tests are unchanged.

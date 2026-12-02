@@ -28,12 +28,15 @@ preference.
 
 ## Risk levels
 
-<!-- List the risky areas of this project and the approval each needs; onboard drafts this from sensitive paths. -->
+<!-- Advisory. A change's level is the higher of the level of the paths it touches and the level its draft declares; the approval page shows it with a checklist. Fill Paths with this project's areas (onboard drafts them from sensitive paths). Legacy low/medium/high/critical tables still work. -->
 
-| Level | Paths | Approval |
-|---|---|---|
-| low | `docs/**` | AI review |
-| high | `<payments, auth, or data paths>` | AI review + <tech lead> |
+| Level | ระดับ | นิยาม | Paths | Approval | Controls |
+|---|---|---|---|---|---|
+| L1 | Minimal Risk | งานที่ผิดแล้วกระทบน้อยมาก แก้กลับง่าย เช่น ข้อความ สีปุ่ม เอกสาร | `docs/**` | Self Review: AI Review + Self Review ไม่ต้องให้ Lead อนุมัติ | AI Review, Self Review, automated test ที่เกี่ยวข้อง |
+| L2 | Low Risk | งานที่กระทบจำกัดในจุดเดียว เช่น filter, layout, bug ทั่วไป | `<ordinary app paths>` | Peer Review: AI Review + Peer Review | AI Review, Peer Review, Functional Test (ไม่ต้อง solution review) |
+| L3 | Moderate Risk | งานที่เพิ่มหรือเปลี่ยนพฤติกรรมของระบบ เช่น feature ใหม่, API, dashboard, business logic | `<feature and API paths>` | Lead Review: Team Lead อนุมัติ | Requirement review, Solution review ก่อนลงมือ, Code review, Integration test |
+| L4 | High Risk | งานที่กระทบเงิน สิทธิ์ หรือข้อมูล เช่น payment, permission, DB migration, สูตรเงิน | `<payments, auth, or data paths>` | Expert Review: Team Lead + Domain Expert อนุมัติ @<domain-expert> | Solution approval ก่อนลงมือ, Architecture review, Security review, Regression test, Rollback plan |
+| L5 | Critical Risk | งานแกนของระบบที่ผิดแล้วธุรกิจเสียหายวงกว้าง เช่น wallet engine, core platform, authentication, core finance | `<core platform or finance paths>` | Governance Review: ผู้มีอำนาจรับความเสี่ยง (risk-acceptance authority) อนุมัติ @<risk-owner> | Business impact analysis, Architecture approval, Cross-team review, Security และ Failure scenario test, Recovery plan, Controlled deployment |
 
 ## Severity
 

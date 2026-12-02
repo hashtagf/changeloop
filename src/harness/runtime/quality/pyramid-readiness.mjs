@@ -27,6 +27,9 @@
 import { lingeringFix } from "../core/node-test-exit.mjs";
 import { CODEBASE_FLOORS } from "./quality-policy.mjs";
 import { REPEAT_MINIMUM_PER_HALF } from "./feedback-readiness.mjs";
+import { incidentHintText } from "./incident-records.mjs";
+import { evaluateArchitectureMap } from "./prose-readiness.mjs";
+import { outcomesAlignmentVerdict, qualityConfigCommittedVerdict } from "./outcomes-alignment.mjs";
 
 export const READINESS_PROTOCOL = "foundation-pyramid-readiness-v1";
 export const LAYERS = Object.freeze(["codebase", "static", "verification", "prose", "review", "feedback"]);
@@ -214,6 +217,7 @@ const WHY = Object.freeze({
   "guide-map": "a short guide whose commands and links work is read and followed; a long or stale one misleads every session",
   "domain-language": "people and agents use the same words for the same business things",
   "decision-records": "an agent that knows why a choice was made does not undo it",
+  "architecture-map": "an agent that is told the layers, the dependency direction, and where each kind of code goes puts new code in the right place",
   "security-guide": "security expectations are written once, where agents and reporters look",
   runbooks: "a failure in production is fixed by following written steps, not by guessing",
   "lesson-enforcement": "a lesson that names its check cannot be forgotten by the next agent",
@@ -222,6 +226,8 @@ const WHY = Object.freeze({
   "review-policy": "every change knows who must approve it before it lands",
   "critical-approval": "a critical change always has an owner who approves it and a way back if it fails",
   "incident-regressions": "a bug that reached users cannot come back unnoticed",
+  "outcomes-alignment": "a high score that does not make first runs pass more often is measuring the wrong things",
+  "quality-config-committed": "without the committed quality configuration the harness cannot tell whether onboarding helped",
   "first-proof-pass": "most changes are right the first time, so work finishes sooner",
   "escaped-defects": "few bugs slip past the checks into later fixes"
 });
@@ -322,6 +328,8 @@ const PROSE_CRITERIA = Object.freeze([
       : decisions ? { status: "met", detail: `${decisions.count} in ${decisions.source}` }
         : { status: "unmet", detail: "no docs/adr records and no OpenSpec Rationale",
           next: "record each hard-to-reverse choice with its reason (docs/adr/NNNN-<title>.md, or a durable decision in the change)" } },
+  { id: "architecture-map", layer: "prose", label: "An architecture document states layers, direction and where code goes",
+    evaluate: ({ architectureMap }) => evaluateArchitectureMap(architectureMap) },
   { id: "security-guide", layer: "prose", label: "SECURITY.md states the project's security expectations",
     evaluate: ({ security }) => security === undefined ? unread("SECURITY.md")
       : security ? { status: "met", detail: "SECURITY.md has guidance" }
@@ -526,7 +534,7 @@ export const CRITERIA = Object.freeze([
         : incidents.missing.length === 0
           ? { status: "met", detail: `${incidents.closed} closed incident(s), each with a regression` }
           : { status: "unmet", detail: `${incidents.missing.length} closed incident(s) without an existing regression: ${incidents.missing.slice(0, 3).join(", ")}`,
-            next: "name the test that fails without the fix in each incident's Regression row (a path in backticks)" }
+            next: `name the test that fails without the fix in each incident's Regression row (a path in backticks): ${incidentHintText(incidents.hints)}` }
   },
   {
     id: "first-proof-pass", layer: "review", label: "Most changes pass proof on the first run",
@@ -540,6 +548,10 @@ export const CRITERIA = Object.freeze([
           next: "cloop lessons --pretty: move the recurring review and blocker codes into checks" };
     }
   },
+  { id: "outcomes-alignment", layer: "review", label: "A high readiness comes with a first-proof pass that did not fall",
+    evaluate: ({ readinessPercent, onboarding }) => outcomesAlignmentVerdict({ readinessPercent, onboarding }) },
+  { id: "quality-config-committed", layer: "feedback", label: "quality/foundation-quality.json is committed so onboarding can be dated",
+    evaluate: ({ configured, onboarding }) => qualityConfigCommittedVerdict({ configured, onboarding }) },
   {
     id: "escaped-defects", layer: "review", label: "Few defects escape to a later fix",
     evaluate: ({ outcomes }) => {
@@ -567,12 +579,17 @@ function criterionRow({ id, layer, label, sublayer, evaluate }, facts) {
  *   scanLimited?: Record<string, string>,
  *   lessons?: { recurring: number, pending: number } | null,
  *   rules?: { registered: number, prose: number, issues?: number, unregistered?: number } | null,
- *   incidents?: { total: number, closed: number, missing: string[] } | null,
+ *   incidents?: { total: number, closed: number, missing: string[], hints?: Array<{ id: string, file: string, draftTestPath: string }> } | null,
+ *   onboarding?: { status: string } | null,
  *   outcomes?: { archived: number, measured: number, firstProofPasses: number, escapedDefects: number } | null,
  *   ui?: { present: boolean, framework?: string | null, uiFiles?: number } & Record<string, any> | null }} facts
  */
 export function pyramidReadiness(facts = {}) {
-  const criteria = CRITERIA.map((criterion) => criterionRow(criterion, facts));
+  // outcomes-alignment compares the readiness of every other criterion with measured results.
+  const others = CRITERIA.map((criterion) => criterion.id === "outcomes-alignment" ? null : criterionRow(criterion, facts));
+  const counted = others.filter((row) => row && row.status !== "not-applicable" && row.status !== "unmeasured");
+  const readinessPercent = counted.length ? Math.round(counted.filter((row) => row.status === "met").length / counted.length * 100) : null;
+  const criteria = CRITERIA.map((criterion, index) => others[index] || criterionRow(criterion, { ...facts, readinessPercent }));
   const layers = LAYERS.map((layer) => {
     const rows = criteria.filter((row) => row.layer === layer && row.status !== "not-applicable");
     const met = rows.filter((row) => row.status === "met").length;

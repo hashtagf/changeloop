@@ -36,10 +36,10 @@ export function validateProjectFeatureMap(map, { exists = null } = {}) {
     if (!text(feature?.summary)) issues.push(`${label}: summary says what the user sees or does`);
     if (!list(feature?.paths).length || list(feature.paths).some((path) => !text(path)))
       issues.push(`${label}: paths must list the files or globs that implement it`);
-    for (const field of ["tests", "docs"])
+    for (const field of ["tests", "docs", "specs"])
       if (feature?.[field] !== undefined && (!Array.isArray(feature[field]) || feature[field].some((path) => !text(path))))
         issues.push(`${label}: ${field} must be a list of paths`);
-    if (exists) for (const field of ["tests", "docs"])
+    if (exists) for (const field of ["tests", "docs", "specs"])
       for (const path of list(feature?.[field]))
         if (!/[*?]/.test(path) && !exists(path)) issues.push(`${label}: ${field} path does not exist: ${path}`);
     if (exists) for (const path of list(feature?.paths)) {

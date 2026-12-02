@@ -102,7 +102,7 @@ test("no volatile data renders before Land", () => {
   const before = outlineSections("proposal", fullDraft, { workTypes: ["api"] });
   assert.ok(before.every((row) => !row.archiveOnly));
   assert.ok(!before.some((row) => row.fields.some((field) => VOLATILE_FIELDS.includes(field))));
-  assert.deepEqual(outlineRow("proposal", "header").fields, ["id", "lane", "reviewTier", "owner", "created"]);
+  assert.deepEqual(outlineRow("proposal", "header").fields, ["id", "lane", "reviewTier", "riskLevel", "owner", "created"]);
   const archived = keys("proposal", fullDraft, { archived: true });
   assert.ok(archived.includes("reviewRecord") && archived.includes("complianceRecord"));
   assert.ok(!keys("proposal", { ...fullDraft, compliance: undefined }, { archived: true }).includes("complianceRecord"));
@@ -138,7 +138,7 @@ test("each fact has one home: keys unique and a field feeds at most one author r
 test("lookup helpers", () => {
   assert.equal(outlineRow("design", "nope"), null);
   assert.equal(outlineRow("design", "tenancy").heading.en, "Tenancy");
-  assert.deepEqual(derivedSectionKeys("design"), ["workType", "fileMap", "testMap"]);
+  assert.deepEqual(derivedSectionKeys("design"), ["workType", "requirementDetails", "fileMap", "testMap"]);
   assert.ok(derivedSectionKeys("proposal").includes("acceptance"));
   assert.ok(!derivedSectionKeys("proposal").includes("summary"));
   assert.throws(() => outlineSections("readme", {}), /unknown outline document/);

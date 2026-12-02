@@ -54,6 +54,14 @@ Inside a Change, the coverage floor and the complexity ceiling apply to the func
 
 A regression is a rise of more than `max(1 point, 10% of the baseline)`, or any rise that crosses `policy.crap.warning` (20). Small coverage noise such as 1 → 1.02 does not fail. Set `policy.crap.regressionTolerance` (`{ "points": 1, "percent": 10 }`) to tune it. Functions named by their line (`anonymous@83`) or repeated in a file (`map()`) are matched to the baseline by order in the file, so moving code does not create false regressions. A failing CRAP lane names each function, its line, and the reason.
 
+**Check during Build, not only in Prove.** `cloop quality run --change <id> --touched` runs the findings lanes, CRAP, and the affected tests on the change's files and records the result. When nothing those lanes read has changed, Prove reuses the pass (assurance `reused`, 0 ms) instead of running it again. Failures come back as one list in dependency order, so the agent fixes the cause first.
+
+**Architecture layers.** `module-boundaries` reads imports in JavaScript/TypeScript, Go, Python, JVM, PHP, and Ruby. Add `layers: { template: "hexagonal" | "clean" | "layered", module: "<glob>/*" }` and only inward imports are allowed in every module (for hexagonal, domain ← port ← application ← adapter). Each finding says how to fix it, `forbidden` keeps inner layers free of named packages, and onboarding suggests the template when your folders already match.
+
+**Risk levels L1–L5 (advisory).** A `## Risk levels` table in `REVIEW.md` (Level | ระดับ | นิยาม | Paths | Approval | Controls) gives each change a level: the higher of its paths' level and its draft's impact. The approval page shows the level and which of its controls are present or missing. Nothing blocks on it.
+
+**Complete requirements without a PRD.** The PRD and UX/UI templates are read as a checklist. When a draft's work type, risk signals, impact, UI paths, or level say it owes KPI, business rules, a state model, a permission matrix, error messages, screen states, microcopy, or flows, `change start` lists what is missing with JSON to copy, and the approval page shows the same. It never blocks.
+
 **Automated mutation** checks whether ordinary tests distinguish small code changes. Killed mutants count; survived, no-coverage, timeout, compile error, runtime error, and unavailable results do not. A skipped mutant is not assumed equivalent. Equivalent suppression needs an explicit reason or a narrow approved exception.
 
 **Semantic mutation** targets domain faults—removing a tenant filter, skipping a transaction, ignoring a returned error, or breaking keyboard focus. Its kill-rate threshold is independent of aggregate automated mutation.

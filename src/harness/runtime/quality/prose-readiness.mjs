@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { MAXIMUM_GUIDE_LINES, guideReadiness } from "./guide-readiness.mjs";
+import { globFiles } from "./verification-readiness.mjs";
 import { lineCount } from "./source-scan.mjs";
 
 const list = (value) => Array.isArray(value) ? value : [];
@@ -109,4 +110,61 @@ export function runbookFacts(root) {
   // A release procedure is the runbook of a project that ships by releasing.
   const file = ["RUNBOOK.md", "docs/runbook.md", "docs/RUNBOOK.md", "OPERATIONS.md", "RELEASING.md"].find((name) => existsSync(join(root, name)));
   return { applicable: true, source: directory || file || null };
+}
+
+const ARCHITECTURE_DOCS = ["docs/architecture.md", "ARCHITECTURE.md", "docs/ARCHITECTURE.md", "architecture.md"];
+const DIRECTION = /->|→|\bdepends? on\b|\bmay (?:not )?(?:import|depend|call|use)\b|\bmust not (?:import|depend|call|use)\b|\bimports?\b|\binward\b|\bdependency (?:rule|direction)\b|พึ่งพา|ห้าม import/i;
+const WHERE = /what goes where|\bgoes (?:in|into|to)\b|\bbelongs? (?:in|to)\b|\blives? (?:in|under)\b|\bput (?:it |them |code )?(?:in|into|under)\b|\bwhere (?:to|code|new)\b|วางที่|อยู่ที่|วางไว้/i;
+const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mentions = (markdown, name) => new RegExp(`(?<![A-Za-z0-9_-])${escaped(name)}(?![A-Za-z0-9_-])`, "i").test(markdown);
+
+// Layers the feature map's `architecture` declares: `layers` are names or
+// { name, paths }; a bare name with `architecture.module` (a glob such as
+// backend/internal/modules/*) lives at <module>/<name>.
+function declaredLayers(architecture) {
+  const module = text(architecture?.module).replace(/\/+$/, "");
+  return list(architecture?.layers).map((entry) => {
+    const name = text(typeof entry === "string" ? entry : entry?.name);
+    const paths = typeof entry === "object" && entry ? list(entry.paths).map(text).filter(Boolean) : [];
+    return { name, paths: paths.length || !module ? paths : [`${module}/${name}/**`] };
+  }).filter((layer) => layer.name);
+}
+
+const pathIsReal = (root, path) => /[*?]/.test(path) ? globFiles(root, path, { first: true }).length > 0 : existsSync(join(root, path));
+
+// { doc, layers, missingFromDoc, noRealPath, direction, whereGoes } for the
+// architecture document, or null when the map declares no `architecture.layers`
+// (nothing to judge the document against). doc is null when no document exists.
+export function architectureMapFacts(root, map) {
+  const architecture = map?.architecture;
+  const layers = declaredLayers(architecture);
+  if (!layers.length) return null;
+  const named = text(architecture?.doc);
+  const doc = named || ARCHITECTURE_DOCS.find((name) => existsSync(join(root, name))) || null;
+  const content = doc ? read(root, doc) : null;
+  const facts = { doc: content === null ? null : doc, layers: layers.length, missingFromDoc: [],
+    noRealPath: layers.filter((layer) => !layer.paths.some((path) => pathIsReal(root, path))).map((layer) => layer.name),
+    direction: false, whereGoes: false };
+  if (content === null) return facts;
+  facts.missingFromDoc = layers.filter((layer) => !mentions(content, layer.name)).map((layer) => layer.name);
+  facts.direction = DIRECTION.test(content);
+  facts.whereGoes = WHERE.test(content);
+  return facts;
+}
+
+// The architecture-map criterion's verdict from architectureMapFacts.
+export function evaluateArchitectureMap(facts) {
+  if (facts === undefined) return { status: "unmeasured", detail: "architecture document not read" };
+  if (facts === null) return { status: "unmeasured", detail: "no architecture layers are declared in the feature map" };
+  const problems = [];
+  if (!facts.doc) problems.push("no architecture document (docs/architecture.md or ARCHITECTURE.md)");
+  else {
+    if (facts.missingFromDoc.length) problems.push(`layer(s) the document does not name: ${facts.missingFromDoc.slice(0, 5).join(", ")}`);
+    if (!facts.direction) problems.push("no stated dependency direction");
+    if (!facts.whereGoes) problems.push("no statement of what code goes where");
+  }
+  if (facts.noRealPath.length) problems.push(`layer(s) without a real path: ${facts.noRealPath.slice(0, 5).join(", ")}`);
+  return problems.length ? { status: "unmet", detail: problems.join("; "),
+    next: "write the architecture document: each layer, which way dependencies point, and what kind of code goes in which layer; point every layer at its real paths in openspec/feature-map.json architecture" }
+    : { status: "met", detail: `${facts.doc} names ${facts.layers} layer(s), their direction and where code goes` };
 }

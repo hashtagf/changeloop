@@ -37,6 +37,11 @@ description: ความหมายของคำที่ Change Loop ใช
 | **Gate** | check ที่จำเป็นต้องผ่านก่อน flow จะไปต่อ เช่นหลักฐานของ capability หนึ่งหรือ review | gate, assurance | [Prove](/docs/th/loop/prove/) |
 | **Waiver** | การตัดสินใจที่บันทึกไว้ของคุณว่าเลิกบังคับ check ที่ไม่ผ่านหนึ่งตัว ยังมองเห็นเป็น `user-waived` ไม่เคยเป็นการผ่าน และถอนได้ | `change waive`, `user-waived` | [การอนุมัติโดยคน](/docs/th/approval/) |
 | **Preview** | ภาพพฤติกรรมเบื้องต้นจากสำเนาที่ทิ้งได้ก่อน Build ช่วยตัดสินใจ แต่ไม่เคยนับเป็น proof | preview, `.foundation/previews/` | [การอนุมัติโดยคน](/docs/th/approval/) |
+| **Risk level** (L1–L5) | ระดับที่ change ควรถูก review เข้มแค่ไหน มาจากค่าที่สูงกว่าระหว่าง path ที่ REVIEW.md ระบุกับผลกระทบของ change เอง เป็นแนวทางพร้อม checklist ว่ามีหรือขาดอะไร ไม่เคย block change และไม่เพิ่มผู้อนุมัติ | `riskLevel`, REVIEW.md `## Risk levels` | [การอนุมัติโดยมนุษย์](/docs/th/approval/) |
+| **Layer** (ชั้น) | วงหนึ่งของสถาปัตยกรรมในโมดูล (เช่น domain, port, application, adapter) โค้ดพึ่งพาได้เฉพาะทิศเข้าด้านใน import ผิดทางเป็น finding ที่บอกวิธีแก้ | `layers` ใน lane `module-boundaries` | [Consumer quality](/docs/th/consumer-quality/) |
+| **Build self-check** | การรัน check ที่ราคาขึ้นกับขนาดการแก้แบบถูก ๆ ระหว่าง build ผลที่ผ่านถูกจำไว้ Prove จึงไม่ทำซ้ำกับเนื้อหาเดิม | `quality run --change <id> --touched`, `reused` | [Consumer quality](/docs/th/consumer-quality/) |
+| **Requirement completeness** | ตัวเตือนจากแม่แบบ product และ UX ว่า requirement ของ change ยังขาดอะไร (เป้าหมายที่วัดได้ สิทธิ์ ข้อความ error สถานะหน้าจอ) เป็นแค่ note ไม่เคย block | note `requirement completeness` | [การอนุมัติโดยมนุษย์](/docs/th/approval/) |
+| **Review-finding check** | finding ของ review ที่เกิดซ้ำจะถูกเสนอเป็น check ถาวร เพื่อไม่ให้ความผิดเดิมผ่านได้อีก | `cloop lessons` | [Consumer quality](/docs/th/consumer-quality/) |
 
 ## การตัดสินใจ
 

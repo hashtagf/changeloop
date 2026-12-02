@@ -78,3 +78,25 @@ test("a malformed table without a Paths column declares no rows", () => {
   assert.deepEqual(riskLevelRows("## Risk levels\n\n| Level | Who |\n|---|---|\n| high | x |\n"), []);
   assert.equal(riskLevelRows("# nothing\n"), null);
 });
+
+const levels = (rows) => `# Review rules\n\n## Risk levels\n\n| Level | ระดับ | นิยาม | Paths | Approval | Controls |\n|---|---|---|---|---|---|\n${rows.join("\n")}\n\n## Severity\n`;
+
+test("an L1–L5 table feeds the same facts; L5 may state recovery and L4 needs rollback", (t) => {
+  const files = { "src/ledger/post.ts": "", "src/pay/a.ts": "" };
+  const root = project(t, { ...files, "REVIEW.md": levels([
+    "| L4 | High Risk | d | src/pay/** | Expert @bob | rollback plan |",
+    "| L5 | Critical Risk | d | src/ledger/** | Governance @alice | recovery plan |"]) });
+  const facts = reviewPolicyFacts(root);
+  assert.deepEqual(facts.critical, { owner: true, rollback: true });
+  assert.deepEqual(facts.high, { owner: true, rollback: true });
+  assert.deepEqual(facts.incomplete, []);
+  assert.equal(row(read(root), "critical-approval").status, "met");
+  const bare = project(t, { ...files, "REVIEW.md": levels(["| L4 | High Risk |  | src/pay/** | Expert | |"]) });
+  assert.deepEqual(reviewPolicyFacts(bare).incomplete, ["L4"]);
+  assert.equal(reviewPolicyFacts(bare).high.owner, false);
+});
+
+test("a legacy table's facts carry no L1–L5 extras", (t) => {
+  const root = project(t, { "src/a.ts": "", "REVIEW.md": review(["| high | src/** | @bob rollback |"]) });
+  assert.deepEqual(Object.keys(reviewPolicyFacts(root)).sort(), ["critical", "rows", "unapproved", "unmatched"]);
+});

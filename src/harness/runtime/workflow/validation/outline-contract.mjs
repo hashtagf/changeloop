@@ -69,6 +69,17 @@ function hasProposedDecision(draft) {
   return list(draft?.decisions).some((decision) => String(decision?.status || "").toLowerCase() === "proposed");
 }
 
+// New optional subfields of existing fields: nfr target and dataModel
+// personal (open questions stay in the proposal). The row renders only when a
+// draft uses one, so a draft without them keeps its design.md byte for byte.
+function requirementDetailsPresent(draft) {
+  const model = draft?.dataModel;
+  const entities = Array.isArray(model) ? model : list(model?.entities);
+  const sub = (rows, ...names) => list(rows).some((item) =>
+    item && typeof item === "object" && names.some((name) => present(item[name]) || item[name] === false));
+  return sub(draft?.nfr, "target") || sub(entities, "personal");
+}
+
 const always = () => true;
 
 function row(document, key, en, th, fields, when, extra = {}) {
@@ -108,12 +119,13 @@ const P = "proposal";
 const D = "design";
 
 const PROPOSAL = [
-  row(P, "header", "Change", "ข้อมูล change", ["id", "lane", "reviewTier", "owner", "created"], always,
+  row(P, "header", "Change", "ข้อมูล change", ["id", "lane", "reviewTier", "riskLevel", "owner", "created"], always,
     { owner: "machine" }),
   row(P, "summary", "Summary", "สรุป", ["intent", "summary"], always),
   row(P, "why", "Why", "เหตุผล", ["why"], always),
   row(P, "userStories", "User stories", "User story", ["userStories"], (draft) => has(draft, "userStories")),
   row(P, "successCriteria", "Success criteria", "เกณฑ์ความสำเร็จ", ["successCriteria", "successMeasure"], always),
+  row(P, "kpi", "Success targets (KPI)", "เป้าความสำเร็จ (KPI)", ["kpi"], (draft) => has(draft, "kpi")),
   row(P, "scope", "Scope", "ขอบเขต", ["surfaces", "nonGoals", "constraints"], always),
   row(P, "impact", "Impact and risk", "ผลกระทบและความเสี่ยง",
     ["impact", "coupling", "riskSignals", "securityTriggers", "consumers"], always),
@@ -156,12 +168,17 @@ const DESIGN = [
   row(D, "currentState", "Current state", "สถานะปัจจุบัน", ["currentState"], (draft) => has(draft, "currentState")),
   row(D, "domainLanguage", "Domain language", "ภาษาของโดเมน", ["domainLanguage"],
     (draft) => has(draft, "domainLanguage")),
+  row(D, "businessRules", "Business rules", "กฎทางธุรกิจ", ["businessRules"],
+    (draft) => has(draft, "businessRules")),
   row(D, "assumptions", "Assumptions", "สมมติฐาน", ["assumptions"], (draft) => has(draft, "assumptions")),
   row(D, "workType", "Work type", "ประเภทงาน", ["workType"], always, { owner: "derived" }),
   row(D, "architecture", "Architecture", "สถาปัตยกรรม", ["diagram", "boundaries"],
     (draft) => has(draft, "diagram", "boundaries")),
   row(D, "tenancy", "Tenancy", "การแยก tenant", ["tenancy"], (draft) => has(draft, "tenancy")),
+  row(D, "permissions", "Permission matrix", "ตารางสิทธิ์", ["permissions"], (draft) => has(draft, "permissions")),
   row(D, "userFlow", "User flow", "เส้นทางผู้ใช้", ["userFlow"], (draft) => has(draft, "userFlow")),
+  row(D, "flows", "User flows", "Flow ของผู้ใช้", ["flows"], (draft) => has(draft, "flows")),
+  row(D, "stateModel", "State model", "โมเดลสถานะ", ["stateModel"], (draft) => has(draft, "stateModel")),
   row(D, "runtime", "Runtime behavior", "พฤติกรรมขณะทำงาน", ["diagrams"], (draft) => has(draft, "diagrams")),
   row(D, "domainModel", "Domain model and modules", "โมเดลโดเมนและโมดูล", ["domain", "componentMap"],
     (draft) => has(draft, "domain", "componentMap")),
@@ -171,6 +188,8 @@ const DESIGN = [
   row(D, "dataModel", "Data model and migration", "โมเดลข้อมูลและ migration", ["dataModel"],
     (draft) => has(draft, "dataModel")),
   row(D, "uiContract", "UI contract", "สัญญา UI", ["ui", "uiStates"], (draft) => has(draft, "ui", "uiStates")),
+  row(D, "microcopy", "Microcopy", "ข้อความในหน้าจอ (microcopy)", ["microcopy"],
+    (draft) => has(draft, "microcopy")),
   row(D, "configContract", "Config contract", "สัญญา config", ["configContract"],
     (draft) => has(draft, "configContract")),
   row(D, "integrations", "Integration contract", "สัญญาการเชื่อมต่อระบบภายนอก", ["integrations"],
@@ -182,6 +201,8 @@ const DESIGN = [
     (draft) => has(draft, "refactor")),
   row(D, "decisions", "Decisions", "การตัดสินใจ", ["decisions"], (draft) => has(draft, "decisions")),
   row(D, "nfr", "Quality attributes", "คุณภาพที่ต้องการ (NFR)", ["nfr"], (draft) => has(draft, "nfr")),
+  row(D, "requirementDetails", "Requirement details", "รายละเอียดของ requirement", [],
+    (draft) => requirementDetailsPresent(draft), { owner: "derived" }),
   row(D, "threatModel", "Threat model", "Threat model", ["threatModel"], (draft) => has(draft, "threatModel")),
   row(D, "failureMatrix", "Failure matrix", "ตารางความล้มเหลว", ["failureMatrix"],
     (draft) => has(draft, "failureMatrix") || hasFailureScenario(draft)),

@@ -535,7 +535,7 @@ test("uncoded findings and untyped blockers are reported apart from lessons", (t
 });
 
 test("min-changes must be an integer of at least 2", (t) => {
-  assert.equal(minChangesValue(undefined), 3);
+  assert.equal(minChangesValue(undefined), 2);
   assert.equal(minChangesValue("2"), 2);
   for (const raw of ["0", "1", "2.5", "-3", "x", true]) assert.equal(minChangesValue(raw), null);
   const fixture = project(t);
@@ -545,7 +545,7 @@ test("min-changes must be an integer of at least 2", (t) => {
   const empty = run(fixture, "lessons");
   assert.equal(empty.status, 0, empty.stderr);
   assert.deepEqual(JSON.parse(empty.stdout),
-    { version: 1, minChanges: 3, lessons: [], uncoded: { blocker: 0, review: 0 } });
+    { version: 1, minChanges: 2, lessons: [], uncoded: { blocker: 0, review: 0 } });
   assert.notEqual(run(fixture, "outcomes", "some-change").status, 0,
     "outcomes takes no change id");
 });

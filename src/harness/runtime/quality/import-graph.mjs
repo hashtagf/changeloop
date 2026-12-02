@@ -205,7 +205,15 @@ export function createResolver(root, files, { aliases = {} } = {}) {
   });
   const jvm = suffixIndex(byLanguage("jvm"), (file) => suffixes(file.replace(/\.(java|kts?)$/, "").split("/")).map((rest) => rest.join(".")));
   const php = suffixIndex(byLanguage("php"), (file) => suffixes(file.replace(/\.php$/, "").split("/")).map((rest) => rest.join("/")));
-  const module = goModule(root);
+  // Modules by directory: the root go.mod, then go.mod files in the
+  // directories above scanned Go files (a backend/ module in a monorepo).
+  const goModules = new Map();
+  for (const directory of new Set(byLanguage("go").map((file) => posix.dirname(file))))
+    for (let current = directory; ; current = posix.dirname(current)) {
+      if (!goModules.has(current)) goModules.set(current, goModule(current === "." ? root : join(root, current)));
+      if (current === ".") break;
+    }
+  for (const [directory, name] of [...goModules]) if (!name) goModules.delete(directory);
   // A Go import names a package directory; any of its files stands for it.
   const goPackages = new Map();
   for (const file of byLanguage("go").sort()) if (!goPackages.has(posix.dirname(file)) || /_test\.go$/.test(goPackages.get(posix.dirname(file))))
@@ -238,10 +246,17 @@ export function createResolver(root, files, { aliases = {} } = {}) {
     }
     return null;
   };
-  const go = (specifier) => {
-    if (!module || !(specifier === module || specifier.startsWith(`${module}/`))) return null;
-    const directory = specifier === module ? "." : specifier.slice(module.length + 1);
-    return goPackages.get(directory) || null;
+  // A module resolves imports only for files beneath its go.mod; the nearest one wins.
+  const go = (from, specifier) => {
+    for (let current = posix.dirname(from); ; current = posix.dirname(current)) {
+      const module = goModules.get(current);
+      if (module && (specifier === module || specifier.startsWith(`${module}/`))) {
+        const rest = specifier === module ? "" : specifier.slice(module.length + 1);
+        const directory = posix.join(current, rest);
+        return goPackages.get(directory) || null;
+      }
+      if (current === ".") return null;
+    }
   };
   const jvmResolve = (specifier) => {
     for (let parts = specifier.split("."); parts.length > 1; parts = parts.slice(0, -1)) {
@@ -267,7 +282,7 @@ export function createResolver(root, files, { aliases = {} } = {}) {
     switch (row.language) {
       case "js": return js(from, row.specifier);
       case "py": return py(from, row);
-      case "go": return go(row.specifier);
+      case "go": return go(from, row.specifier);
       case "jvm": return jvmResolve(row.specifier);
       case "php": return phpResolve(from, row);
       case "rb": return rb(from, row);

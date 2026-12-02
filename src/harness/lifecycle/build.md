@@ -202,6 +202,18 @@ to current leased verification without rewriting `tasks.md`; a packet already
 complete at isolation keeps its independent proof route. This deterministic
 recovery never asks the user for a semantic decision.
 
+An `EDIT` or `REPAIR` envelope carries `qualityContext` beside `relatedFiles`
+and `priorFailures`: for the existing files it hands the agent, what Prove will
+judge, most failing first (CRAP functions below the coverage floor or near the
+new-function maximum, baselined findings counted by rule, files near the size
+ceiling, lessons enforced on the path, review findings recurring in the folder
+that `priorFailures` does not show, the architecture layer or module imports
+with the domain's reference implementation, and the advisory L1–L5 level). It
+fits 1.5 KiB and 300 ms; later, or on error, it is a status only, and a source
+that could not be read is named in `unavailable`, never shown as clean. Files a
+task creates get the project's limits only. It is read-only guidance: no new
+gate, and no change to a contract or review fingerprint.
+
 For multi-repository work, the committed topology selects repositories and
 access modes before task, provider, or worker planning. Providers may execute
 in one repository while consuming a declared set of other isolated

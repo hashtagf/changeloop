@@ -26,7 +26,7 @@
     "eslint": "9.39.2",
     "espree": "10.4.0",
     "fast-check": "4.11.0",
-    "happy-dom": "20.10.6",
+    "happy-dom": "21.0.4",
     "playwright-core": "1.65.1",
     "typescript": "7.0.2"
   },
@@ -47,6 +47,9 @@
     "release:rollout-report": "node scripts/release/rollout-report.mjs",
     "release:local-rehearsal": "node scripts/release/local-rehearsal.mjs",
     "verify": "node scripts/release/local-rehearsal.mjs",
+    "test:fast": "node scripts/quality/test-fast.mjs",
+    "quality:format": "node scripts/quality/format-list.mjs",
+    "quality:crap": "node scripts/quality/crap-report.mjs",
     "test:harness": "sh src/tests/harness/run-harness-tests.sh",
     "test:quality:consumer": "node --test src/tests/harness/run-quality-protocol-tests.mjs src/tests/harness/run-quality-policy-tests.mjs src/tests/harness/run-quality-discovery-tests.mjs src/harness/tests/quality-runtime.test.mjs src/harness/tests/quality-adapters.test.mjs src/harness/tests/findings-ratchet.test.mjs",
     "quality:mutation:changed": "node scripts/quality/evaluate-mutation-delta.mjs",

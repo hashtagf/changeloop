@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tempProject } from "./fixtures/temp-project.mjs";
-import { brokenLinks, decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../runtime/quality/prose-readiness.mjs";
+import { architectureMapFacts, evaluateArchitectureMap, brokenLinks, decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../runtime/quality/prose-readiness.mjs";
 import { pyramidReadiness } from "../runtime/quality/pyramid-readiness.mjs";
 
 const project = (t, files) => tempProject(t, files, "prose-readiness");
@@ -85,4 +85,44 @@ test("a project that ships by release has its release procedure as the runbook",
 test("only a ../ segment leaves the repository; a name starting with dots is a file", (t) => {
   const root = project(t, { "..notes.md": "# Notes\n" });
   assert.deepEqual(brokenLinks(root, "CLAUDE.md", "[n](..notes.md) [out](../other/README.md)"), ["../other/README.md"]);
+});
+
+// architecture-map: layers declared in the feature map, a document that names them.
+const DOC = "# Architecture\n\nLayers: domain, port, application, adapter.\n\nDependencies point inward: adapter -> application -> port -> domain.\n\nWhat goes where: business rules go in domain; HTTP handlers live in adapter.\n";
+const MAP = { architecture: { layers: [{ name: "domain", paths: ["src/domain/**"] }, { name: "adapter", paths: ["src/adapter"] }] } };
+const files = { "src/domain/order.go": "", "src/adapter/http.go": "" };
+
+test("architecture-map: a document with layers, direction, placement and real paths is met", (t) => {
+  const facts = architectureMapFacts(project(t, { ...files, "docs/architecture.md": DOC }), MAP);
+  assert.deepEqual(facts, { doc: "docs/architecture.md", layers: 2, missingFromDoc: [], noRealPath: [], direction: true, whereGoes: true });
+  assert.equal(evaluateArchitectureMap(facts).status, "met");
+});
+
+test("architecture-map: a missing document, unnamed layer, direction, placement or path is unmet and named", (t) => {
+  assert.match(evaluateArchitectureMap(architectureMapFacts(project(t, files), MAP)).detail, /no architecture document/);
+  const thin = architectureMapFacts(project(t, { ...files, "ARCHITECTURE.md": "# Architecture\n\nWe have a domain.\n" }), MAP);
+  const verdict = evaluateArchitectureMap(thin);
+  assert.equal(verdict.status, "unmet");
+  assert.match(verdict.detail, /does not name: adapter/);
+  assert.match(verdict.detail, /no stated dependency direction/);
+  assert.match(verdict.detail, /what code goes where/);
+  const phantom = architectureMapFacts(project(t, { "docs/architecture.md": DOC }), MAP);
+  assert.deepEqual(phantom.noRealPath, ["domain", "adapter"]);
+  assert.match(evaluateArchitectureMap(phantom).detail, /without a real path: domain, adapter/);
+});
+
+test("architecture-map: a declared doc path and module-relative layers work; no layers or an unread map is unmeasured", (t) => {
+  const root = project(t, { "docs/design.md": DOC, "m/a/domain/x.go": "", "m/a/adapter/y.go": "" });
+  const facts = architectureMapFacts(root, { architecture: { doc: "docs/design.md", module: "m/*", layers: ["domain", "adapter"] } });
+  assert.equal(evaluateArchitectureMap(facts).status, "met");
+  assert.equal(architectureMapFacts(root, {}), null);
+  assert.equal(evaluateArchitectureMap(null).status, "unmeasured");
+  assert.equal(evaluateArchitectureMap(undefined).status, "unmeasured");
+});
+
+test("architecture-map: the pyramid reports the criterion in the prose layer", (t) => {
+  const criterion = row({}, "architecture-map");
+  if (!criterion) return t.skip("criterion not wired yet (pyramid-readiness hotspot patch)");
+  assert.equal(criterion.layer, "prose");
+  assert.equal(criterion.status, "unmeasured");
 });

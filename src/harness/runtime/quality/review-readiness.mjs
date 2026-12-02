@@ -5,32 +5,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { globFiles } from "./verification-readiness.mjs";
+import { parseRiskTable } from "../core/risk-level.mjs";
 
 export const RISK_LEVELS = Object.freeze(["low", "medium", "high", "critical"]);
 
-const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
-
-// The rows of the first table under a "Risk levels" heading: [{ level, paths, approval }].
+// The rows of the first table under a "Risk levels" heading:
+// [{ level, id, paths, approval, ... }]; `level` is the legacy name (L1/L2 read
+// low, L3 medium, L4 high, L5 critical) and `id` the L1–L5 level.
 export function riskLevelRows(markdown) {
-  const lines = String(markdown || "").split("\n");
-  const start = lines.findIndex((line) => /^#{1,4}\s*Risk levels\b/i.test(line));
-  if (start < 0) return null;
-  const table = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{1,4}\s/.test(line)) break;
-    if (/^\s*\|/.test(line)) table.push(line);
-    else if (table.length && line.trim()) break;
-  }
-  if (table.length < 2) return [];
-  const header = cells(table[0]).map((cell) => cell.toLowerCase());
-  const column = (name) => header.findIndex((cell) => cell.startsWith(name));
-  const [level, paths, approval] = [column("level"), column("path"), column("approval")];
-  if (level < 0 || paths < 0) return [];
-  return table.slice(2).map(cells).map((row) => ({
-    level: (row[level] || "").toLowerCase().replace(/[*`]/g, "").trim(),
-    paths: (row[paths] || "").replace(/`/g, "").split(/[,\s]+/).map((path) => path.trim()).filter(Boolean),
-    approval: approval < 0 ? "" : (row[approval] || "").trim()
-  })).filter((row) => RISK_LEVELS.includes(row.level));
+  return parseRiskTable(markdown);
 }
 
 // An @handle at a word start, not the @ inside an email address.
@@ -56,7 +39,9 @@ function codeOwned(root, paths) {
   }));
 }
 
-// { rows, unmatched, unapproved, critical } or null without REVIEW.md.
+const RECOVERY = /\b(?:recovery|recover|restore)\b|กู้คืน/i;
+
+// { rows, unmatched, unapproved, critical, incomplete?, high? } or null without REVIEW.md.
 export function reviewPolicyFacts(root) {
   let markdown = null;
   try { markdown = readFileSync(join(root, "REVIEW.md"), "utf8"); } catch { return null; }
@@ -69,9 +54,20 @@ export function reviewPolicyFacts(root) {
       /[*?]/.test(path) ? !globFiles(root, path, { first: true }).length : !existsSync(join(root, path))))];
   const unapproved = rows.filter((row) => !row.approval || /^[-–—]?$|^none$|^tbd$/i.test(row.approval)).map((row) => row.level);
   const criticalRows = rows.filter((row) => row.level === "critical");
+  const text = (row) => `${row.approval} ${row.controls || ""}`;
+  const owned = (row) => NAMED_APPROVER.test(row.approval) || codeOwned(root, row.paths);
   const critical = criticalRows.length ? {
-    owner: criticalRows.every((row) => NAMED_APPROVER.test(row.approval) || codeOwned(root, row.paths)),
-    rollback: criticalRows.every((row) => statesRollback(row.approval))
+    owner: criticalRows.every(owned),
+    // An L1–L5 table's L5 row may state a recovery plan instead of a rollback.
+    rollback: criticalRows.every((row) => statesRollback(row.legacy ? row.approval : text(row)) ||
+      (!row.legacy && RECOVERY.test(text(row)) && !NEGATED.test(text(row))))
   } : null;
-  return { rows, unmatched, unapproved, critical };
+  // Only an L1–L5 table adds these facts; a legacy table's facts stay as before.
+  const full = rows.filter((row) => !row.legacy);
+  const highRows = full.filter((row) => row.id === "L4");
+  return {
+    rows, unmatched, unapproved, critical,
+    ...(full.length ? { incomplete: full.filter((row) => !row.definition || !row.controls).map((row) => row.id) } : {}),
+    ...(highRows.length ? { high: { owner: highRows.every(owned), rollback: highRows.every((row) => statesRollback(text(row))) } } : {})
+  };
 }

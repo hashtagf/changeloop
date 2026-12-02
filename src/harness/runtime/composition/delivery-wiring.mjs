@@ -28,6 +28,7 @@ import { providerCapability } from "../evidence/provider-catalog.mjs";
 import { spawnSync } from "node:child_process";
 import { transactionJournals as readTransactionJournals } from "../workflow/transaction/land-journal.mjs";
 import { relatedFiles } from "../quality/related-files.mjs";
+import { withQualityContext } from "../quality/quality-context.mjs";
 import { withPriorFailures } from "../observability/repair-memory.mjs";
 import { withInvariantGaps } from "../quality/invariant-gaps.mjs";
 
@@ -158,7 +159,7 @@ export function composeDeliveryRuntimes({
     park: parkAgentLease
   });
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })),
+    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT }),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({

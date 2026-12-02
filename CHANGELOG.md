@@ -9,7 +9,71 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- EDIT and REPAIR envelopes carry `qualityContext` for the files they hand
+  the agent, before it writes code: CRAP debt and the coverage floor,
+  baselined findings and ceilings, lessons enforced on those paths, recurring
+  review findings, the architecture layer and its reference, and the advisory
+  risk level, ordered by what would fail Prove, within 1.5 KiB and 300 ms. An
+  unreadable source is listed as unavailable, never as clean. In an offline
+  replay of 21 first-round failures in two consumer repositories it named 23
+  of 38 causes before Build (23 of 24 code-rule causes; the rest were failing
+  tests, timeouts, and scope; `src/tests/bench/replay-quality-context.mjs`
+  reruns the replay).
+- `quality run --change <id> --touched`: a report-only Build self-check of the
+  findings lanes, CRAP, and affected tests on the change's files. Prove reuses
+  a built-in or protocol lane that passed there with unchanged inputs
+  (adapter version, baseline, policy, measured files) as assurance `reused`.
+- `module-boundaries` reads imports for every import-graph language and
+  takes `layers` (templates `hexagonal`, `clean`, `layered`), with a fix hint
+  on every finding and `purity/<layer>` findings for `forbidden` packages;
+  onboarding proposes `layers` when the folders match.
+- Advisory risk levels L1–L5 from a `REVIEW.md` "Risk levels" table: level =
+  max(path level, draft level); the approval package shows it with a
+  present/missing checklist. No gate, role, or Land stop. The installed
+  `REVIEW.md` template is the L1–L5 table.
+- Requirement completeness: the `prd`/`ux-design` templates as a checklist of
+  what a draft's typed facts owe. `change start` prints a non-blocking NOTE
+  with copyable JSON; new optional draft fields `kpi`, `businessRules`,
+  `stateModel`, `permissions`, `flows`, `microcopy` (and `nfr` target,
+  `dataModel` personal/retention, `openQuestions` owner/affects); the
+  approval package gains `requirementCompleteness` (only when something is
+  owed) and `riskAdvice` (only with a Risk levels table).
+- `cloop lessons` attaches a draft check (lint rule, test, or architecture
+  rule) with a path to each recurring review code; readiness names each closed
+  incident without a regression and a draft test path.
+- Readiness criteria `outcomes-alignment` (review layer: high readiness while
+  first-proof pass fell after onboarding) and `quality-config-committed`
+  (feedback layer). Lane history keeps duration and catches; `quality doctor`
+  names a lane that is expensive and rarely catches anything; a provider that
+  changes repository state is reported with its files, command, and the
+  isolation fix.
+- Readiness criterion `architecture-map` (prose layer) for a document that
+  states the declared layers, their direction, and where code goes.
+- Living specs `risk-levels`, `build-self-check`, `architecture-layers`,
+  `requirement-completeness`, and `review-finding-checks`; ADRs 0007–0010;
+  glossary entries (EN/TH); each feature in the feature map names its specs.
+- A regression test proves a project that uses none of the new options keeps
+  byte-identical change files, `change start` output, approval package JSON,
+  and fingerprint inputs compared with 3.7.13.
+
 ### Changed
+
+- `cloop lessons --min-changes` defaults to 2 (was 3), so a review code that
+  recurs in two changes already becomes a lesson.
+- The pre-Prove quality preflight also covers CRAP when the `crap` lane shares
+  coverage with a `test` lane that declares `affected`, and lists failures in
+  dependency order.
+- A Go module whose `go.mod` sits in a subfolder resolves its imports; in a
+  measured repository this removed 226 false `dead-code` findings and added
+  none to any lane.
+- This repository: a `formatting` lane; `npm run test:fast` (the suite without
+  the fixture-heavy tier, about 94 s) and `npm run quality:crap` scripts, not
+  yet wired as lanes because the `test` lane's `affected` command drives
+  Prove's affected run and the Land full gate; closed incidents point at
+  existing regressions; dev dependency updates (happy-dom 21) cut audit
+  findings from 14 to 9.
 
 - The CRAP ratchet holds only the functions a change edited (lines from
   `git diff -U0` against the sandbox base) and new functions to the coverage

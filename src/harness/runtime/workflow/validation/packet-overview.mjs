@@ -1,5 +1,6 @@
 import { behaviorChangingWork } from "../../evidence/test-discrimination.mjs";
 import { BEHAVIOR_NEUTRAL_WORK } from "../../contracts/work-types.mjs";
+import { riskLevelLabel } from "../../core/risk-level.mjs";
 import { lightKind, scenarioKindLabel, inferWorkTypes } from "./dev-document.mjs";
 
 // What every change's proposal states once: who and which lane, the scope,
@@ -71,6 +72,7 @@ export function renderPacketHeader(draft, state = {}, { reviewLabel = "" } = {})
   const tier = reviewTier(reviewLabel);
   const second = [
     tier ? `**Review:** ${tier}` : "",
+    riskLevelLabel(draft?.riskLevel) ? `**Risk level:** ${riskLevelLabel(draft.riskLevel)}` : "",
     `**Owner:** ${text(state.owner) || "unassigned"}`,
     created ? `**Created:** ${created}` : ""
   ].filter(Boolean).join(" · ");

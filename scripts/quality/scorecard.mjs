@@ -9,6 +9,7 @@
 //   node scripts/quality/scorecard.mjs --markdown   a table for a CI job summary
 //   node scripts/quality/scorecard.mjs --check      fail when the rule registry is
 //                                                   stale or prose-only rules grow
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +22,7 @@ import { createLessonsRuntime } from "../../src/harness/runtime/observability/le
 import { laneStatusRecord } from "../../src/harness/runtime/quality/quality-lanes.mjs";
 import { lessonFacts } from "../../src/harness/runtime/composition/pyramid-readiness-command.mjs";
 import { CODEBASE, allCode } from "./repository-codebase.mjs";
+import { listUnformatted } from "./format-list.mjs";
 import { secretScanFindings } from "../../src/harness/runtime/quality/secret-scan.mjs";
 import { journeyFacts, propertyFacts, testEnvironment } from "../../src/harness/runtime/quality/verification-readiness.mjs";
 import {
@@ -144,6 +146,24 @@ export function testLaneFacts(root) {
 
 // The local change store's archived outcomes, summarized as readiness reads
 // them; null when the checkout has no store.
+// Before and after onboarding, dated as `cloop outcomes` dates it: the first
+// commit of the quality configuration. Null without a change store (CI).
+export function repositoryOnboarding(root) {
+  const store = join(root, ".foundation");
+  if (!existsSync(join(store, "runtime"))) return null;
+  const evidenceDir = join(store, "evidence");
+  return createOutcomesRuntime({
+    runtimeDir: join(store, "runtime"), evidenceDir, logsDir: join(store, "logs"),
+    changeWorkTypes: () => [], reviewAttemptRecords: reviewAttemptReader(evidenceDir),
+    onboardedAt: () => {
+      const result = spawnSync("git", ["log", "--diff-filter=A", "--format=%cI", "--", "quality/foundation-quality.json"],
+        { cwd: root, encoding: "utf8" });
+      const at = result.status === 0 ? String(result.stdout || "").trim().split("\n").filter(Boolean).at(-1) : null;
+      return at ? { at, source: "git: quality/foundation-quality.json first committed" } : null;
+    }
+  }).outcomesValue().onboarding;
+}
+
 export function repositoryOutcomes(root) {
   const store = join(root, ".foundation");
   if (!existsSync(join(store, "runtime"))) return null;
@@ -191,6 +211,11 @@ export function codebaseFacts(root) {
     findings[capability] = capability === "secret-scan" ? repositorySecrets(root) : CODEBASE[capability](root).length;
     const threshold = laneThreshold(capability, providers[capability], config.policy);
     if (threshold !== undefined) settings[capability] = threshold;
+  }
+  // The repository's own whitespace formatter runs anywhere, like the guards.
+  if (providers.formatting) {
+    lanes.formatting = laneState(root, providers.formatting, "quality/baselines/root/formatting-v1.json");
+    findings.formatting = listUnformatted(root).length;
   }
   // The tool lanes (npm audit needs the network, semgrep a local install, and
   // CI has neither): their latest count is the one their baseline recorded.
@@ -249,9 +274,9 @@ export function repositoryReadiness(root, card) {
       ...codebase.findings
     },
     featureMap,
-    // Formatting, vulnerability, security, and API tools are not run on this
-    // repository (prettier, npm audit, semgrep, oasdiff are not dependencies):
-    // those rows stay not set up rather than claiming a pass.
+    // Vulnerability, security, and API tools may be missing (npm audit needs
+    // the network; semgrep and oasdiff are not dependencies): their rows read
+    // the committed baseline count rather than claiming a pass.
     lessons: repositoryLessons(root),
     rules: { registered: card.pyramid.rules, prose: card.pyramid.proseOnly.length,
       issues: card.pyramid.registryIssues.length, unregistered: card.pyramid.unregistered.length },
@@ -260,6 +285,9 @@ export function repositoryReadiness(root, card) {
     // Archived-change outcomes live in .foundation state: a maintainer's
     // checkout measures them, CI (no state) reports them unmeasured.
     outcomes,
+    // Before and after onboarding, as `cloop outcomes` compares them.
+    configured: existsSync(join(root, "quality/foundation-quality.json")),
+    onboarding: repositoryOnboarding(root),
     lessonEnforcement: lessonEnforcementFacts(root),
     // A checkout without a change store (CI) has no history to compare.
     repeatMistakes: outcomes ? repeatMistakeFacts(outcomes.changes) : null

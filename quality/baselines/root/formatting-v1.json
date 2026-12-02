@@ -1,0 +1,210 @@
+{
+  "protocol": "foundation-findings-v1",
+  "repository": "root",
+  "repositoryCommit": "0f2d06f9f2eb0d694f5ce499645133daa1f5b318",
+  "workspaceDigest": "sha256:f5919ebfa8a770155547a28b852b80c8c475c3e6df21e83c50e4e63d5b1d0baf",
+  "language": "any",
+  "tool": {
+    "name": "format-list",
+    "version": "unknown",
+    "adapterVersion": "1",
+    "configDigest": "sha256:4f53ed095b02eff71d44d7d1dbc37d4b39af283a923da115581e1a94d9301219"
+  },
+  "findings": [
+    {
+      "path": "dashboard/task.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/archive-proof-record.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/checkpoint-slowdown.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/ci-installer-smoke-timeout.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/codebase-layer-strength.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/consumer-agent-tools.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/egm-adoption.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/hybrid-packets-impact.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/implementation-plan-strictness.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/issues-39-40.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/phase-language-repo-coverage.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/proof-speed-regression.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/pstack-skills.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/pstack-workflow-gaps.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/roadmap-after-pstack.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/scratch-router.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/skill-routing-ignored.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/investigations/v364-slowdown.report.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/concurrent-review-efficiency/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/external-operation-handoff/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/host-agent-contract/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/host-instruction-api/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/observability/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/test/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "openspec/specs/update-advisory/spec.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "pi-extensions/ask-user/structured.test.cjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/runtime/evidence/adapter-runtime.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/runtime/evidence/evidence-contract.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/runtime/evidence/proof-execution-runtime.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/runtime/workflow/advance/advance-actions.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/runtime/workflow/packet/packet-runtime.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/tests/evidence-bootstrap.test.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/harness/tests/proof-advance-2.test.mjs",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/claude-md/references/guide-workflow.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/init-project-docs/references/documentation-workflow.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/ui-ux-pro-max/references/experience-workflow.md",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/ux-ui-principles/assets/directions/directions.json",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/ux-ui-principles/assets/mobbin/catalog.json",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    },
+    {
+      "path": "src/skills/ux-ui-principles/assets/showcase/catalog.json",
+      "rule": "format/unformatted",
+      "message": "the file does not match the project's formatter; run the formatter on it"
+    }
+  ]
+}

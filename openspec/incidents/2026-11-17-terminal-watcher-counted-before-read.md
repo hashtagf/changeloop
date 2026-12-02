@@ -9,7 +9,7 @@
 | Status | closed |
 | Decision | Read pending host output before counting; reproduce the stall in the test |
 | Fix change | none (repository maintenance, PR #13) |
-| Regression | `.claude/tests/bench/tests/openspec-native-cost.test.mjs` (stalls the event loop past the terminal write) |
+| Regression | `src/tests/bench/tests/openspec-native-cost.test.mjs` (stalls the event loop past the terminal write) |
 
 ## Symptom
 
@@ -30,3 +30,5 @@ widened the test's sleep, which treated the symptom.
 
 PR #13 records the count in `setImmediate` and makes the test stall the loop
 deliberately. Lesson added to [lessons.md](../lessons.md).
+
+Correction 2026-12-02: the Regression row paths moved from `.claude/` to `src/` when the repository layout changed; the tests are unchanged.

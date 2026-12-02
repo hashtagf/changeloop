@@ -25,7 +25,7 @@ draft from facts, not imagination:
 - **From history:** each recurring lesson (`cloop lessons`) and each closed
   incident in `openspec/incidents/` becomes a "check that ..." line.
 - **Exclusions:** generated, vendored, and fixture paths seen in the repository.
-- **Risk levels:** `## Risk levels` table (Level | Paths | Approval); sensitive paths at high or critical, every path matching files; a critical row names its approver (`@name` or CODEOWNERS) and rollback plan.
+- **Risk levels:** keep the template's `## Risk levels` L1–L5 table (Level | ระดับ | นิยาม | Paths | Approval | Controls; L1 Self Review … L5 Governance Review). Draft Paths from the sensitive paths found: payments, permissions, migrations at L4, core platform, authentication, core finance at L5, docs at L1; every path must match files. L4 and L5 rows name an approver (`@name` or CODEOWNERS); L4 states a rollback plan and L5 a recovery plan in Controls. Levels are advisory guidance, never a gate. A legacy low/medium/high/critical table still works.
 
 Show the draft as a diff of the template and write it only after the user
 confirms. Keep it under 32 KiB.

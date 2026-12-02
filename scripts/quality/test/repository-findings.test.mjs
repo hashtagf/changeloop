@@ -29,7 +29,9 @@ test("every findings lane runs the repository's own guard", () => {
 // rules so its findings change only with the rules or the code.
 const TOOL_LANES = {
   "dependency-vulnerabilities": { adapter: "npm-audit-json", command: ["npm", "audit", "--json"] },
-  "security-scan": { adapter: "semgrep-json", command: ["semgrep", "scan", "--config", "quality/semgrep-rules.yml"] }
+  "security-scan": { adapter: "semgrep-json", command: ["semgrep", "scan", "--config", "quality/semgrep-rules.yml"] },
+  // The repository's own whitespace formatter; it lists files, so no tool to install.
+  formatting: { adapter: "format-list", command: ["node", "scripts/quality/format-list.mjs"] }
 };
 
 test("the tool lanes run their tool deterministically", () => {

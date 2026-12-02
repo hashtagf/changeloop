@@ -17,3 +17,7 @@ explains why, not what.
 | [0004](0004-guards-advise.md) | Live guards advise rather than refuse | Accepted |
 | [0005](0005-ratchets-with-floors.md) | Quality is enforced by ratchets with floors | Accepted |
 | [0006](0006-six-layer-quality-with-feedback.md) | Six quality layers, ending in a feedback loop | Accepted |
+| [0007](0007-risk-levels-are-advisory.md) | Risk levels L1–L5 guide review and never gate | Accepted |
+| [0008](0008-layer-aware-boundaries.md) | Module boundaries understand architecture layers | Accepted |
+| [0009](0009-build-self-check-with-reuse.md) | Build self-check whose passes Prove reuses | Accepted |
+| [0010](0010-requirement-completeness-from-prd-ux.md) | Requirement completeness from the PRD and UX templates | Accepted |

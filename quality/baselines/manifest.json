@@ -884,6 +884,44 @@
           "repositoryCommit": "af279940a19beedcdb4c70c079c1cb45ad314ca3"
         }
       ]
+    },
+    {
+      "updatedAt": "2026-12-02T13:50:00.230Z",
+      "decisionRef": "user-2026-12-02-pyramid-wave-c",
+      "reason": "Formatting lane added for Change Loop's own repository; the 39 files that do not match the whitespace formatter today become the baseline, and new ones fail",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "formatting",
+          "target": "quality/baselines/root/formatting-v1.json",
+          "tool": {
+            "name": "format-list",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:4f53ed095b02eff71d44d7d1dbc37d4b39af283a923da115581e1a94d9301219"
+          },
+          "repositoryCommit": "0f2d06f9f2eb0d694f5ce499645133daa1f5b318"
+        }
+      ]
+    },
+    {
+      "updatedAt": "2026-12-02T13:50:31.886Z",
+      "decisionRef": "user-2026-12-02-pyramid-wave-c",
+      "reason": "Dev dependency updates (happy-dom 21, audit fix) remove 14 advisory findings; 3 advisories published after the previous baseline (cross-spawn via @fission-ai/openspec, minimatch GHSA-c859) are already present at 0f2d06f9 and need a major upgrade of openspec, stryker, or c8, so they are recorded rather than fixed here",
+      "reports": [
+        {
+          "repository": "root",
+          "capability": "dependency-vulnerabilities",
+          "target": "quality/baselines/root/dependency-vulnerabilities-v1.json",
+          "tool": {
+            "name": "npm-audit-json",
+            "version": "unknown",
+            "adapterVersion": "1",
+            "configDigest": "sha256:81660ae20f436eed7472b05c61751f931d579b58d5c5da031b4b8634049f9ae6"
+          },
+          "repositoryCommit": "0f2d06f9f2eb0d694f5ce499645133daa1f5b318"
+        }
+      ]
     }
   ]
 }

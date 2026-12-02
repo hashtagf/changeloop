@@ -9,7 +9,11 @@
 // Only a full-assurance pass of a lane judged by its exit code (no structured
 // `protocol` result) is reused: a reduced pass stays reduced by running again,
 // and a structured result feeds baselines and ratchets that must be measured
-// on the current workspace. A failure is never reused, a result from another
+// on the current workspace, unless a `quality run --touched` self-check
+// recorded it (`touched`): then its digest also covers the adapter version,
+// the lane's baseline, the quality policy, and the files it measured (the
+// lane's `paths`, else the change's changed files), so the same inputs give
+// the same verdict. A failure is never reused, a result from another
 // change or from outside a change is never reused, and --full (the run before
 // Land) always runs. When the digest cannot be computed the lane runs.
 import { createHash } from "node:crypto";
@@ -28,20 +32,26 @@ export function repositoryFiles(path) {
 
 /**
  * The lane's input digest, or null when it cannot be computed.
+ * `extra` (adapterVersion, baselineDigest, policyDigest) and `changedFiles` opt a lane into the
+ * touched digest: without `paths` it then measures the changed files.
  * @param {{ path: string, key: string, provider: Record<string, any>, configDigest?: string | null,
- *   listFiles?: (path: string) => string[] | null }} input
+ *   listFiles?: (path: string) => string[] | null, extra?: Record<string, string | null> | null,
+ *   changedFiles?: string[] | null }} input
  */
-export function laneInputDigest({ path, key, provider, configDigest = null, listFiles = repositoryFiles }) {
-  if (!Array.isArray(provider?.paths) || !provider.paths.length) return null;
-  const files = listFiles(path);
+export function laneInputDigest({ path, key, provider, configDigest = null, listFiles = repositoryFiles,
+  extra = null, changedFiles = null }) {
+  const declared = Array.isArray(provider?.paths) && provider.paths.length;
+  if (!declared && !(extra && changedFiles)) return null;
+  const files = declared ? listFiles(path) : [...changedFiles].sort();
   if (!files) return null;
   const hash = createHash("sha256");
   hash.update(JSON.stringify({ key, command: provider.command || null, affected: provider.affected || null,
-    cwd: provider.cwd || null, paths: provider.paths, configDigest }));
+    cwd: provider.cwd || null, paths: provider.paths || null, configDigest, ...(extra ? { extra } : {}) }));
   try {
-    for (const file of files.filter((name) => pathMatches(name, provider.paths))) {
+    for (const file of declared ? files.filter((name) => pathMatches(name, provider.paths)) : files) {
       hash.update(`\0${file}\0`);
-      hash.update(readFileSync(join(path, file)));
+      try { hash.update(readFileSync(join(path, file))); }
+      catch (error) { if (declared || error?.code !== "ENOENT") throw error; hash.update("\0deleted"); }
     }
   } catch (error) {
     if (["ENOENT", "EACCES", "EISDIR"].includes(error?.code)) return null;
@@ -71,7 +81,9 @@ export function laneStatus(path) {
  *   provider?: Record<string, any>, inputDigest: string | null, repository: string, capability: string }} input
  */
 export function reusedLane({ status, change, full = false, enabled = true, provider = {}, inputDigest, repository, capability }) {
-  if (!change || full || !enabled || !inputDigest || !status || !exitCodeLane(provider)) return null;
+  if (!change || full || !enabled || !inputDigest || !status) return null;
+  // A structured result is reused only from a touched self-check.
+  if (!exitCodeLane(provider) && status.touched !== true) return null;
   if (status.status !== "pass" || status.assurance !== "full") return null;
   if (status.change !== change || status.inputDigest !== inputDigest) return null;
   return {

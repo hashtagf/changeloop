@@ -14,7 +14,7 @@ Harness checks Change Loop 3.7.13/runtime API `42`, repairs setup.
 - Every `REPAIR` or `BLOCKED` result carries its fix: apply it, then `resume`.
   Run authorized `automaticRecovery`. Recover from the envelope first; never
   edit receipts, proof, or journals.
-- Open `contextFiles` and `relatedFiles`; create `newFiles`;
+- Open `contextFiles`, `relatedFiles`, `qualityContext`; create `newFiles`;
   `contextScope.specs: none` means no specs. Act on `signals[]`.
 - `ASK_USER` requests a decision, not CLI execution: use AskUserQuestion,
   recommendation first, plain text otherwise;

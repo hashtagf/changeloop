@@ -25,7 +25,39 @@ export function laneHistory(statusPath) {
 // still sees a pass and a failure on the same workspace (tests-stable).
 export function flakyHistoryEntries(lane, entry) {
   return lane?.flaky ? [{ status: lane.flaky.firstStatus, workspaceDigest: entry.workspaceDigest,
-    at: lane.flaky.firstAt, flaky: true }] : [];
+    at: lane.flaky.firstAt, flaky: true,
+    ...(Number.isFinite(lane.flaky.firstDurationMs) ? { durationMs: lane.flaky.firstDurationMs } : {}) }] : [];
+}
+
+// A fail the lane caught: not flaky, and the same change later passed on a
+// different workspace, so the change was repaired after the lane stopped it.
+const isCatch = (failed, later) => later.status === "pass" && failed.change && later.change === failed.change &&
+  later.workspaceDigest !== failed.workspaceDigest;
+const isRealFail = (entry) => entry?.status === "fail" && !entry.flaky;
+
+/**
+ * The lane's history after `entry`: a pass for a change marks that change's earlier
+ * real failures `caught: true`; a new real failure starts `caught: false`.
+ * Flaky first runs are never catches. Keeps the last `limit` entries.
+ */
+export function historyWithEntry(previous, flakyEntries, entry, limit) {
+  const marked = previous.map((old) => isRealFail(old) && !old.caught && isCatch(old, entry) ? { ...old, caught: true } : old);
+  const own = isRealFail(entry) ? { ...entry, caught: false } : entry;
+  return [...marked, ...flakyEntries, own].slice(-limit);
+}
+
+/**
+ * Cost facts of a lane's history: measured runs, their mean duration, and how many
+ * runs caught something. Entries predating the `caught` flag are judged from their
+ * sequence. Returns null when no run recorded a duration (unmeasured, never zero).
+ */
+export function laneCostFacts(history) {
+  const runs = (Array.isArray(history) ? history : []).filter((entry) => entry && !entry.flaky);
+  const timed = runs.map((entry) => Number(entry.durationMs)).filter((ms) => Number.isFinite(ms) && ms >= 0);
+  if (!timed.length) return null;
+  const caught = runs.filter((entry, index) => isRealFail(entry) &&
+    (entry.caught === true || runs.slice(index + 1).some((later) => isCatch(entry, later)))).length;
+  return { runs: runs.length, timedRuns: timed.length, meanMs: timed.reduce((sum, ms) => sum + ms, 0) / timed.length, caught };
 }
 
 // The latest recorded pass on this exact workspace, or null.
@@ -50,12 +82,14 @@ export function settleNondeterministic(first, rerun, {
   const passed = passOnWorkspace(history, workspaceDigest);
   if (!passed) return first;
   const firstAt = now();
+  const firstDurationMs = Number.isFinite(first.durationMs) ? Math.round(first.durationMs) : undefined;
   const second = rerun();
   if (second.status !== "pass")
     return { ...second, nondeterministic: { passedAt: passed.at || null, firstStatus: first.status,
       reason: `failed twice on a workspace this lane passed on at ${passed.at || "an earlier run"}` } };
   const flaky = { firstStatus: first.status, firstReason: first.reason || null, firstAt,
-    rerunStatus: second.status, passedBeforeAt: passed.at || null };
+    rerunStatus: second.status, passedBeforeAt: passed.at || null,
+    ...(firstDurationMs === undefined ? {} : { firstDurationMs }) };
   const path = join(root, FLAKY_LOG_RELATIVE);
   mkdirSync(dirname(path), { recursive: true });
   appendFileSync(path, `${JSON.stringify({ repository, lane, change, workspaceDigest, ...flaky, at: now() })}\n`);

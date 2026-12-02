@@ -16,6 +16,9 @@
         "src/harness/lifecycle/investigate.md",
         "website/docs/src/content/docs/loop/investigate.md"
       ],
+      "specs": [
+        "openspec/specs/investigation-intake/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -37,6 +40,18 @@
       "docs": [
         "src/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md"
+      ],
+      "specs": [
+        "openspec/specs/change/spec.md",
+        "openspec/specs/change-lifecycle/spec.md",
+        "openspec/specs/hybrid-change-drafts/spec.md",
+        "openspec/specs/readable-change-packets/spec.md",
+        "openspec/specs/typed-design-fields/spec.md",
+        "openspec/specs/work-type-catalog/spec.md",
+        "openspec/specs/change-design-document/spec.md",
+        "openspec/specs/change-outline-contract/spec.md",
+        "openspec/specs/durable-decisions/spec.md",
+        "openspec/specs/requirement-completeness/spec.md"
       ],
       "domain": "workflow"
     },
@@ -63,6 +78,15 @@
       "docs": [
         "website/docs/src/content/docs/approval.md"
       ],
+      "specs": [
+        "openspec/specs/approval-package/spec.md",
+        "openspec/specs/approval-lanes/spec.md",
+        "openspec/specs/spec-approval/spec.md",
+        "openspec/specs/spec-review/spec.md",
+        "openspec/specs/preview-stage/spec.md",
+        "openspec/specs/visual-verification/spec.md",
+        "openspec/specs/risk-levels/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -79,6 +103,9 @@
       ],
       "docs": [
         "src/harness/lifecycle/change.md"
+      ],
+      "specs": [
+        "openspec/specs/change-amend/spec.md"
       ],
       "domain": "workflow"
     },
@@ -100,6 +127,10 @@
       "docs": [
         "website/docs/src/content/docs/evidence/claims.md"
       ],
+      "specs": [
+        "openspec/specs/change-validation/spec.md",
+        "openspec/specs/spec-drift/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -120,6 +151,10 @@
       "docs": [
         "WORKFLOW.md",
         "website/docs/src/content/docs/cli.md"
+      ],
+      "specs": [
+        "openspec/specs/build/spec.md",
+        "openspec/specs/build-skill-routing/spec.md"
       ],
       "domain": "workflow",
       "journey": {
@@ -158,6 +193,11 @@
         "src/harness/lifecycle/build.md",
         "website/docs/src/content/docs/loop/build.md"
       ],
+      "specs": [
+        "openspec/specs/sandbox/spec.md",
+        "openspec/specs/sandbox-setup/spec.md",
+        "openspec/specs/sandbox-apply/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -179,6 +219,12 @@
       ],
       "docs": [
         "src/harness/lifecycle/build.md"
+      ],
+      "specs": [
+        "openspec/specs/parallel-agent-limit/spec.md",
+        "openspec/specs/graph-execution/spec.md",
+        "openspec/specs/native-host-dispatch/spec.md",
+        "openspec/specs/concurrent-review-efficiency/spec.md"
       ],
       "domain": "workflow"
     },
@@ -205,6 +251,14 @@
         "website/docs/src/content/docs/loop/prove.md",
         "website/docs/src/content/docs/evidence/receipts.md"
       ],
+      "specs": [
+        "openspec/specs/prove/spec.md",
+        "openspec/specs/evidence-proof/spec.md",
+        "openspec/specs/evidence-providers/spec.md",
+        "openspec/specs/evidence-capabilities/spec.md",
+        "openspec/specs/evidence-quality/spec.md",
+        "openspec/specs/test/spec.md"
+      ],
       "domain": "evidence"
     },
     {
@@ -223,6 +277,16 @@
       ],
       "docs": [
         "src/harness/EVIDENCE.md"
+      ],
+      "specs": [
+        "openspec/specs/review-policy/spec.md",
+        "openspec/specs/review-authority/spec.md",
+        "openspec/specs/review-closure/spec.md",
+        "openspec/specs/review-recovery/spec.md",
+        "openspec/specs/review-quality/spec.md",
+        "openspec/specs/review-landed-edits/spec.md",
+        "openspec/specs/adversarial-rigor/spec.md",
+        "openspec/specs/model-tier-routing-default/spec.md"
       ],
       "domain": "workflow"
     },
@@ -245,6 +309,11 @@
       "docs": [
         "src/harness/lifecycle/land.md",
         "website/docs/src/content/docs/loop/land.md"
+      ],
+      "specs": [
+        "openspec/specs/land/spec.md",
+        "openspec/specs/land-target-carry/spec.md",
+        "openspec/specs/authority-continuity/spec.md"
       ],
       "domain": "workflow",
       "journey": {
@@ -278,6 +347,9 @@
       "docs": [
         "src/harness/lifecycle/deliver.md"
       ],
+      "specs": [
+        "openspec/specs/deliver-merge/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -295,6 +367,11 @@
       ],
       "docs": [
         "website/docs/src/content/docs/multi-repository.md"
+      ],
+      "specs": [
+        "openspec/specs/repository-stacked-land/spec.md",
+        "openspec/specs/repository-change-loop-config/spec.md",
+        "openspec/specs/polyglot-lifecycle/spec.md"
       ],
       "domain": "workflow"
     },
@@ -315,6 +392,12 @@
       "docs": [
         "website/docs/src/content/docs/cli.md"
       ],
+      "specs": [
+        "openspec/specs/observability/spec.md",
+        "openspec/specs/runtime-observability/spec.md",
+        "openspec/specs/harness-behavior/spec.md",
+        "openspec/specs/lesson-loop/spec.md"
+      ],
       "domain": "observability"
     },
     {
@@ -331,6 +414,9 @@
       "docs": [
         "WORKFLOW.md"
       ],
+      "specs": [
+        "openspec/specs/external-operation-handoff/spec.md"
+      ],
       "domain": "workflow"
     },
     {
@@ -345,6 +431,9 @@
       ],
       "docs": [
         "WORKFLOW.md"
+      ],
+      "specs": [
+        "openspec/specs/change-lifecycle/spec.md"
       ],
       "domain": "workflow"
     },
@@ -370,6 +459,18 @@
       "docs": [
         "src/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
+      ],
+      "specs": [
+        "openspec/specs/project-quality/spec.md",
+        "openspec/specs/feedback-quality/spec.md",
+        "openspec/specs/verification-quality/spec.md",
+        "openspec/specs/codebase-quality/spec.md",
+        "openspec/specs/static-quality/spec.md",
+        "openspec/specs/quality-tooling/spec.md",
+        "openspec/specs/repository-quality/spec.md",
+        "openspec/specs/prose-quality/spec.md",
+        "openspec/specs/build-self-check/spec.md",
+        "openspec/specs/architecture-layers/spec.md"
       ],
       "domain": "quality"
     },
@@ -429,6 +530,11 @@
         "src/harness/CONSUMER-QUALITY.md",
         "website/docs/src/content/docs/consumer-quality.md"
       ],
+      "specs": [
+        "openspec/specs/codebase-quality/spec.md",
+        "openspec/specs/repository-quality/spec.md",
+        "openspec/specs/review-finding-checks/spec.md"
+      ],
       "domain": "quality"
     },
     {
@@ -445,6 +551,9 @@
       "docs": [
         "website/docs/src/content/docs/artifacts.md",
         "WORKFLOW.md"
+      ],
+      "specs": [
+        "openspec/specs/spec-drift/spec.md"
       ],
       "domain": "workflow"
     },
@@ -469,6 +578,9 @@
         "src/harness/lifecycle/change.md",
         "website/docs/src/content/docs/loop/change.md",
         "website/docs/src/content/docs/cli.md"
+      ],
+      "specs": [
+        "openspec/specs/change-design-document/spec.md"
       ],
       "domain": "workflow"
     },
@@ -496,6 +608,19 @@
       "docs": [
         "website/docs/src/content/docs/install.md",
         "src/harness/README.md"
+      ],
+      "specs": [
+        "openspec/specs/host-adapter/spec.md",
+        "openspec/specs/pi-host-adapter/spec.md",
+        "openspec/specs/host-instruction-api/spec.md",
+        "openspec/specs/host-agent-contract/spec.md",
+        "openspec/specs/homebrew-distribution/spec.md",
+        "openspec/specs/update-advisory/spec.md",
+        "openspec/specs/agent-contract/spec.md",
+        "openspec/specs/skill-guidance/spec.md",
+        "openspec/specs/skill-contracts/spec.md",
+        "openspec/specs/advisory-guards/spec.md",
+        "openspec/specs/docs/spec.md"
       ],
       "journey": {
         "critical": true,
@@ -525,6 +650,9 @@
       ],
       "docs": [
         "dashboard/README.md"
+      ],
+      "specs": [
+        "openspec/specs/observability/spec.md"
       ]
     }
   ],

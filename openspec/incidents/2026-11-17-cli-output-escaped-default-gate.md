@@ -9,7 +9,7 @@
 | Status | closed |
 | Decision | Promote the slow suite that alone reads printed CLI output into the default gate for those files |
 | Fix change | none (repository maintenance, PR #16) |
-| Regression | `.claude/tests/harness/run-run-all-control-tests.sh` (a CLI output edit promotes the installer smoke), `.claude/tests/harness/affected-suite-selector.test.mjs` |
+| Regression | `src/tests/harness/run-run-all-control-tests.sh` (a CLI output edit promotes the installer smoke), `src/tests/harness/affected-suite-selector.test.mjs` |
 
 ## Symptom
 
@@ -31,3 +31,5 @@ PR #11 fixed the assertions; PR #16 added `PROMOTED` in
 `.claude/tests/affected-suite-selector.mjs` so the default gate runs the
 installer smoke when a file that prints CLI output changes. Lesson added to
 [lessons.md](../lessons.md).
+
+Correction 2026-12-02: the Regression row paths moved from `.claude/` to `src/` when the repository layout changed; the tests are unchanged.

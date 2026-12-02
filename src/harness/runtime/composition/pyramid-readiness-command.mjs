@@ -18,7 +18,7 @@ import { discoverRepositoryQuality } from "../quality/quality-discovery.mjs";
 import { laneThreshold } from "../quality/quality-policy.mjs";
 import { laneFile, lanesOf } from "../quality/quality-lanes.mjs";
 import { GLOB_SCAN_LIMIT, journeyFacts, propertyFacts, testEnvironment } from "../quality/verification-readiness.mjs";
-import { decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../quality/prose-readiness.mjs";
+import { architectureMapFacts, decisionRecords, domainLanguageFacts, guideMapFacts, runbookFacts, securityGuide } from "../quality/prose-readiness.mjs";
 import { reviewPolicyFacts } from "../quality/review-readiness.mjs";
 import { lessonEnforcementFacts, repeatMistakeFacts } from "../quality/feedback-readiness.mjs";
 import { sourceFiles } from "../quality/source-scan.mjs";
@@ -128,6 +128,7 @@ function proseFacts(root, map, scanLimited) {
   return { guideMap: attempt(() => guideMapFacts(root)),
     domainLanguage: map === undefined ? undefined : attempt(() => domainLanguageFacts(map)) ?? null,
     decisions: attempt(() => decisionRecords(root)) ?? null,
+    architectureMap: map === undefined ? undefined : attempt(() => architectureMapFacts(root, map)) ?? null,
     security: attempt(() => securityGuide(root)) ?? false,
     runbooks: attempt(() => runbookFacts(root)),
     reviewPolicy: attempt(() => reviewPolicyFacts(root), scanLimited, ["risk-levels", "review-policy", "critical-approval"]) ?? null };
@@ -187,7 +188,8 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
     const map = attempt(() => readProjectFeatureMap(root));
     const lessons = attempt(() => lessonsValue())?.lessons;
     const registry = attempt(() => ruleRegistrySummary(root));
-    const changes = attempt(() => outcomesValue())?.changes;
+    const outcomes = attempt(() => outcomesValue());
+    const changes = outcomes?.changes;
     const applied = laneSettings(root);
     const scanLimited = {};
     return {
@@ -212,6 +214,7 @@ export function createPyramidReadinessCommand({ root, laneStates, lessonsValue, 
       incidents: attempt(() => incidentSummary(root)),
       ui: uiFacts || attempt(() => uiReadinessFacts(root)),
       outcomes: outcomeFacts(changes),
+      onboarding: outcomes?.onboarding,
       // A failed read stays undefined ("not read"), never "no lessons".
       lessonEnforcement: attempt(() => lessonEnforcementFacts(root)),
       repeatMistakes: Array.isArray(changes) ? repeatMistakeFacts(changes) : undefined

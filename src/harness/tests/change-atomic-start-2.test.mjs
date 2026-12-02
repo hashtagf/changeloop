@@ -105,7 +105,10 @@ test("the start template limits input-domain to outside values", (t) => {
 // Every agent reads the start template once and carries it for the rest of
 // the run, and a host truncates long tool output (Claude Code at 30,000
 // characters). Raise this ceiling only with a measured reason.
-const START_TEMPLATE_MAX_CHARACTERS = 22000;
+// 22,000 → 22,200 (2026-12-02): the outline gained six optional authored
+// sections (KPI, business rules, permission matrix, user flows, state model,
+// microcopy) whose headings the template lists: +211 characters over 21,925.
+const START_TEMPLATE_MAX_CHARACTERS = 22200;
 
 test("the start template shows how to bind a prototype and wire its visual check", (t) => {
   const { minimalDraftWriting } = fixture(t).lifecycle.rapidStartTemplate();

@@ -50,6 +50,14 @@ Change Loop คำนวณคะแนนใหม่เอง ไม่เช�
 
 ถือว่าแย่ลงเมื่อคะแนนเพิ่มเกิน `max(1 คะแนน, 10% ของ baseline)` หรือเพิ่มจนข้าม `policy.crap.warning` (20) การแกว่งเล็กน้อยอย่าง 1 → 1.02 จึงไม่ตก ปรับได้ที่ `policy.crap.regressionTolerance` (`{ "points": 1, "percent": 10 }`) ฟังก์ชันที่ชื่อมีเลขบรรทัด (`anonymous@83`) หรือชื่อซ้ำในไฟล์ (`map()`) จะจับคู่กับ baseline ตามลำดับในไฟล์ การย้ายโค้ดจึงไม่ทำให้ตกผิด และเมื่อ CRAP lane ตก ข้อความจะระบุชื่อฟังก์ชัน บรรทัด และเหตุผล
 
+**ตรวจตั้งแต่ตอน Build ไม่ต้องรอ Prove** `cloop quality run --change <id> --touched` รัน findings, CRAP และเทสต์ที่ได้รับผลกับไฟล์ที่แก้ แล้วบันทึกผลไว้ ถ้าสิ่งที่ lane เหล่านั้นอ่านไม่เปลี่ยน Prove จะใช้ผลเดิม (assurance `reused`, 0 ms) ไม่รันซ้ำ ถ้าตกหลายด่าน ข้อความจะเรียงตามลำดับการพึ่งพา ให้ agent แก้ที่ต้นเหตุก่อน
+
+**ชั้นสถาปัตยกรรม** `module-boundaries` อ่าน import ของ JavaScript/TypeScript, Go, Python, JVM, PHP และ Ruby เพิ่ม `layers: { template: "hexagonal" | "clean" | "layered", module: "<glob>/*" }` แล้วทุกโมดูลจะ import ได้เฉพาะทิศเข้าหาแกน (hexagonal คือ domain ← port ← application ← adapter) ทุก finding บอกวิธีแก้ `forbidden` กันชั้นในไม่ให้ใช้ package ที่ระบุ และ onboard เสนอแม่แบบให้เมื่อโครงโฟลเดอร์ตรงอยู่แล้ว
+
+**Risk level L1–L5 (แนวทาง ไม่บังคับ)** ตาราง `## Risk levels` ใน `REVIEW.md` (Level | ระดับ | นิยาม | Paths | Approval | Controls) ให้ level กับแต่ละ change เป็นค่าที่สูงกว่าระหว่าง level ของ path กับ impact ใน draft หน้าอนุมัติแสดง level พร้อมบอกว่า control ของ level นั้นข้อไหนมีแล้วหรือยังขาด ไม่มีอะไรหยุดงานเพราะ level
+
+**requirement ครบแม้ไม่มี PRD** template PRD และ UX/UI ถูกใช้เป็น checklist เมื่อ work type, risk signal, impact, path ที่เป็น UI หรือ level ของ draft บ่งว่าต้องมี KPI, business rules, state model, permission matrix, ข้อความ error, สถานะหน้าจอ, microcopy หรือ flow แล้ว draft ยังไม่มี `change start` จะบอกรายการที่ขาดพร้อม JSON ให้ copy และหน้าอนุมัติแสดงเหมือนกัน ไม่ block งาน
+
 **Automated mutation** ตรวจว่า test ปกติแยกแยะการเปลี่ยน code เล็ก ๆ ได้หรือไม่ เฉพาะ killed mutant ที่นับว่าผ่าน ส่วน survived, no-coverage, timeout, compile error, runtime error และ unavailable ไม่นับเป็น kill ระบบไม่สมมติว่า skipped mutant คือ equivalent การ suppress equivalent ต้องมีเหตุผลชัดเจนหรือ exception แคบที่ได้รับอนุมัติ
 
 **Semantic mutation** ใช้ fault ที่ตรง domain เช่น ลบ tenant filter, ข้าม transaction, ไม่จัดการ returned error หรือทำ keyboard focus พัง โดยมี kill-rate threshold แยกจาก automated mutation รวม

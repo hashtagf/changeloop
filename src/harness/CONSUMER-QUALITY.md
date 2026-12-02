@@ -207,8 +207,24 @@ moves a baseline is proven with it and its baselines land with it. Without a
 change, once the sandbox is applied, or when the sandbox has no configuration,
 they use the project root. Lane results stay under the root's `.foundation`.
 
-Before Prove, `advance` runs only the findings lanes of the change (seconds)
-and returns a repair on a regression; the full gate still runs in Prove. Each
+Before the agent edits, each EDIT and REPAIR envelope carries
+`qualityContext` for the files it hands over: the lanes this project
+configures (CRAP debt and coverage floor, baselined findings and ceilings),
+lessons enforced on those paths, recurring review findings, the architecture
+layer, and the advisory risk level, cut to 1.5 KiB and 300 ms. A file the task
+creates gets only the project's limits; a source that cannot be read is listed
+as `unavailable`.
+
+During Build, `quality run --change <id> --touched` is a report-only
+self-check: it runs the findings lanes, CRAP, and the affected tests on the
+change's files and records each lane's status. Prove reuses a lane that passed
+with full assurance there when its inputs are unchanged (adapter version,
+baseline, policy, and the files it measures): the lane shows assurance
+`reused` and 0 ms. Before Prove, `advance` runs only the findings lanes of the change (seconds),
+plus CRAP when the repository's `crap` lane shares coverage with a `test`
+lane that declares `affected`, and returns one repair listing failures in
+dependency order (types, lint, boundaries, size, nesting, copies, stopgaps,
+tests, CRAP, mutation); the full gate still runs in Prove. Each
 lane receives the paths the change touched in its repository, one per line,
 in `FOUNDATION_QUALITY_CHANGED_FILES` (empty without a change), so a project
 test script can choose the tests those paths affect. A `test` lane may
@@ -305,6 +321,19 @@ undeclared, leaves the readiness row unmet while the ratchet still runs. A
 `module-boundaries` lane whose `allow` lets every module import every other
 has no direction and is unmet.
 
+`module-boundaries` reads imports through the import graph (JavaScript and
+TypeScript, Go, Python, JVM, PHP, Ruby; a Go module whose `go.mod` sits in a
+subfolder resolves its own imports). `layers: { template: hexagonal | clean |
+layered, module: "<glob>/*", shared, outer, crossModule, pure, forbidden }`
+allows only inward imports inside every matching module and, across modules,
+only the template's `crossModule` edges. Findings are
+`boundary/<from>-><to>`, `boundary/cross-module/<from>-><to>`, and
+`purity/<layer>` (an inner layer importing a package `forbidden` lists), each
+with a fix hint such as "declare an interface in port and inject it". The
+`layers` key joins the configuration digest only when set. Onboarding proposes
+`layers` when the folders match a template and records existing wrong
+directions in the baseline instead of allowing them.
+
 ### Static lanes
 
 `secret-scan` is built in: provider key shapes (AWS, private key, GitHub,
@@ -389,20 +418,45 @@ in six layers, strongest first:
    check), `guide-map` (each guide at most 200 lines, its package scripts
    defined, its local links present), `domain-language` (every domain has a
    name and summary), `decision-records` (docs/adr, or an OpenSpec
-   `Rationale`), `security-guide` (SECURITY.md with guidance), `runbooks`
+   `Rationale`), `architecture-map` (a document — feature map
+   `architecture.doc`, else `docs/architecture.md` or `ARCHITECTURE.md` — names
+   every layer declared in `architecture.layers`, states the dependency
+   direction and where each kind of code goes, and every layer has real paths;
+   unmeasured without declared layers), `security-guide` (SECURITY.md with guidance), `runbooks`
    (required only for a project that deploys), `ui-design-doc`.
 5. **review**: from a "Risk levels" table in `REVIEW.md` (Level | Paths |
-   Approval): `risk-levels` (a high or critical area whose paths match
-   files), `review-policy` (every level names its approval),
+   Approval, or the L1–L5 form Level | ระดับ | นิยาม | Paths | Approval |
+   Controls; low/medium/high/critical read as L1/L2/L4/L5): `risk-levels` (a high or critical area whose paths match
+   files), `review-policy` (every level names its approval, and every L1–L5
+   row its definition and controls),
    `critical-approval` (an @approver or CODEOWNERS and a stated rollback
-   plan); then `first-proof-pass` (at least 70%) and `escaped-defects` (at
+   plan; L5 may state a recovery plan instead); then `first-proof-pass` (at least 70%) and `escaped-defects` (at
    most 10%) once three changes are archived.
-6. **feedback**: `lessons` (recurring lessons have a check),
+6. **feedback**: `lessons` (recurring lessons have a check; `cloop lessons`
+   counts a code recurring in 2 changes by default and drafts a check — lint
+   rule, test, or architecture rule — with its path),
    `incident-regressions` (every closed incident in `openspec/incidents/`
-   names a regression file that exists), `lesson-enforcement` (every row of
+   names a regression file that exists; the next step names each incident and
+   a draft test path), `lesson-enforcement` (every row of
    `openspec/lessons.md` names an existing check or `judgment:`), and
    `repeat-mistakes` (the share of archived changes needing review repairs is
-   no higher in the later half than the earlier, with three per half).
+   no higher in the later half than the earlier, with three per half), and
+   `quality-config-committed` (the quality configuration is committed, so
+   `cloop outcomes` can date onboarding and compare before and after).
+
+The review layer also carries `outcomes-alignment`: once readiness is at least
+90%, first-proof pass after onboarding must not have fallen by 10 points or
+more; when it has, the row is unmet and names the most frequent first-proof
+failure causes, so a high score that is not helping the work is visible.
+
+Each lane's status history keeps its duration and whether a failure was
+caught and then repaired in the same change. `quality doctor` names a lane
+that takes over 40% of a repository's static-analysis time while catching
+under 5% of at least five runs, and suggests narrower `paths`, moving it to
+the Land gate, or running it only for high-risk changes. A provider that
+leaves the repository changed fails its lane with the changed files and the
+command, and the doctor suggests `isolation: "harness-sandbox"` or an output
+path outside the repository.
 
 Each findings lane is judged twice: `<lane>` ratchets, and `<lane>-clear` says
 its debt is gone (for example `file-size` and `file-size-clear`). A criterion without a fact is unmeasured and is never scored; a layer's

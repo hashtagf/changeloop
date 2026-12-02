@@ -316,6 +316,18 @@
             "report": "-"
           }
         },
+        "formatting": {
+          "kind": "builtin",
+          "adapter": "format-list",
+          "isolation": "read-only",
+          "command": [
+            "node",
+            "scripts/quality/format-list.mjs"
+          ],
+          "inputs": {
+            "report": "-"
+          }
+        },
         "dependency-vulnerabilities": {
           "kind": "builtin",
           "adapter": "npm-audit-json",

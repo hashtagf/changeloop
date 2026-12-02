@@ -7,10 +7,12 @@ import { missingApprovalLanes } from "../../core/user-decisions.mjs";
 import { isObject } from "../../core/values.mjs";
 import { TYPE_SURFACES, coverageReport } from "../prototype/prototype-checklist.mjs";
 import { factsDigest, pageFile, prototypeSnapshot, prototypeSyncStatus, snapshotFor, syncStatus, syncWarnings } from "../prototype/prototype-sync.mjs";
+import { classifyChangeRisk } from "../../core/risk-level.mjs";
 import { undoPlan } from "../transaction/undo-plan.mjs";
 import { devDocumentChecklist, inferWorkTypes } from "../validation/dev-document.mjs";
 import { bestEffort } from "../../core/best-effort.mjs";
 import { projectFeaturesForDraft } from "../validation/project-feature-map.mjs";
+import { requirementCompletenessSection } from "../validation/requirement-completeness.mjs";
 import { readSpecReview, specPacketDigest, specPacketFiles, specReviewSummary } from "./spec-review.mjs";
 
 // Approval data: what the harness computes about a change for the people who
@@ -202,6 +204,17 @@ function proposalSummary(path) {
 const SCRATCH_LINES = ["get", "asIs", "toBe", "ifFail"];
 const RISK_STEP = Object.freeze({ Low: 1, Medium: 2, High: 3, Critical: 4 });
 
+// The advisory L1–L5 level with its checklist, only for a project whose
+// REVIEW.md has a "Risk levels" table; otherwise absent so output is unchanged.
+export function riskAdvice(root, draft) {
+  let markdown = "";
+  try { markdown = readFileSync(join(root, "REVIEW.md"), "utf8"); } catch { return null; }
+  const paths = (Array.isArray(draft?.tasks) ? draft.tasks : []).flatMap((task) => Array.isArray(task?.paths) ? task.paths : []);
+  const result = classifyChangeRisk({ paths, draft, table: markdown });
+  if (!result.level || !/^#{1,4}\s*Risk levels\b/im.test(markdown)) return null;
+  return { advisory: true, ...result };
+}
+
 export function createApprovalPackageRuntime({
   root, runtimeDir, previewsDir, receiptsDir, specReviewsDir = null, loadRuntime,
   saveRuntime = (..._args) => {}, activeChangePath,
@@ -320,6 +333,7 @@ export function createApprovalPackageRuntime({
       legacy: model.legacy,
       intent: show(draft?.intent) || model.proposal || null,
       risk: { level: route.level, step: RISK_STEP[route.level] || 1, reasons: route.reasons },
+      ...riskAdviceField(root, draft),
       domains: route.domains,
       roles: route.roles,
       artifacts: model.artifacts.map((row) => ({
@@ -336,6 +350,7 @@ export function createApprovalPackageRuntime({
       // Project features the task scopes touch, from openspec/feature-map.json.
       features: projectFeaturesForDraft(root, draft),
       openQuestions: openQuestions(draft),
+      ...requirementCompletenessField(draft),
       failures: failureRows(draft),
       requiredSections: checklist.map((row) => ({ key: row.key, present: row.present, missingFields: row.missingFields || [] })),
       diagrams: model.diagrams,
@@ -361,6 +376,20 @@ export function createApprovalPackageRuntime({
       ...specReviewField(id, model.packet),
       warnings: [...route.warnings, ...model.notices, ...syncWarnings(sync)]
     };
+  }
+
+  // Present only when something is owed, so a draft that owes nothing keeps the
+  // package it had before requirement completeness existed.
+  function requirementCompletenessField(draft) {
+    if (!draft) return {};
+    const section = requirementCompletenessSection(draft, {
+      table: bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null) });
+    return section.items.length || section.coverIssues.length ? { requirementCompleteness: section } : {};
+  }
+
+  function riskAdviceField(base, draft) {
+    const advice = bestEffort(() => riskAdvice(base, draft), null);
+    return advice ? { riskLevel: advice } : {};
   }
 
   function specReviewField(id, packet) {
@@ -394,10 +423,10 @@ export function createApprovalPackageRuntime({
       const page = data.approvalPage.page;
       if (page?.status === "ok") {
         return { path: relative(root, join(previewsDir, id, page.path)), language: data.language,
-          warnings: syncWarnings(data.approvalPage.sync) };
+          warnings: syncWarnings(data.approvalPage.sync), ...(data.riskLevel ? { riskLevel: data.riskLevel } : {}) };
       }
       const summary = SCRATCH_LINES.map((key) => data.scratch[key]).filter(Boolean);
-      return { missing: true, language: data.language, summary };
+      return { missing: true, language: data.language, summary, ...(data.riskLevel ? { riskLevel: data.riskLevel } : {}) };
     } catch (error) {
       return { error: error?.message || String(error) };
     }

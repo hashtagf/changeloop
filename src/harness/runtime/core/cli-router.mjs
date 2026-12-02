@@ -321,7 +321,7 @@ export async function routeRuntimeCommand(command, values, api) {
     },
     "quality-run": async () => {
       const { flags, rest } = parseStrictCommandFlags(values, "quality run", {
-        boolean: ["enforce", "full"],
+        boolean: ["enforce", "full", "touched"],
         value: ["change", "repo", "capability", "shard-index", "shard-count"]
       });
       if (rest.length) die(`unexpected quality run argument(s): ${rest.join(", ")}`);

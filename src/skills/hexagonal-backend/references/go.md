@@ -171,4 +171,4 @@ func main() {
 
 A hand-written in-memory fake (a struct backed by a `map`) stays reusable
 without a generator step; generated mocks (`go.uber.org/mock`) with
-table-driven tests are a secondary style.
+table-driven tests are a secondary style. Enforce the layers with the `module-boundaries` lane: `layers: { "template": "hexagonal", "module": "<modules glob>/*" }` allows only inward imports and names the fix for each finding.

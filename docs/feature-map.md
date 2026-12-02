@@ -53,6 +53,7 @@ Research a problem, a bug's mechanics, or bounded alternatives without editing p
 | Code | `src/harness/runtime/workflow/investigation/investigation-runtime.mjs` |
 | Tests | `src/harness/tests/investigation-runtime.test.mjs` |
 | Docs | `src/harness/lifecycle/investigate.md`, `website/docs/src/content/docs/loop/investigate.md` |
+| Specs | `openspec/specs/investigation-intake/spec.md` |
 
 <a id="agreement"></a>
 
@@ -73,6 +74,7 @@ Turn settled intent into an OpenSpec agreement: the agent writes a draft, the ha
 | Code | `src/harness/runtime/workflow/change/change-lifecycle.mjs`, `src/harness/runtime/workflow/draft/semantic-draft.mjs`, `src/harness/runtime/workflow/draft/draft-folder.mjs` |
 | Tests | `src/harness/tests/change-atomic-start.test.mjs`, `src/harness/tests/semantic-draft.test.mjs`, `src/harness/tests/change-lifecycle-surface.test.mjs` |
 | Docs | `src/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md` |
+| Specs | `openspec/specs/change/spec.md`, `openspec/specs/change-lifecycle/spec.md`, `openspec/specs/hybrid-change-drafts/spec.md`, `openspec/specs/readable-change-packets/spec.md`, `openspec/specs/typed-design-fields/spec.md`, `openspec/specs/work-type-catalog/spec.md`, `openspec/specs/change-design-document/spec.md`, `openspec/specs/change-outline-contract/spec.md`, `openspec/specs/durable-decisions/spec.md`, `openspec/specs/requirement-completeness/spec.md` |
 
 <a id="approval-page"></a>
 
@@ -93,6 +95,7 @@ The decision-first page the user reads before approving: risk, decisions, open q
 | Code | `src/harness/runtime/workflow/change/approval-package.mjs`, `src/harness/runtime/workflow/change/spec-review.mjs`, `src/harness/runtime/workflow/change/spec-drift.mjs`, `src/harness/runtime/workflow/prototype/preview-runtime.mjs`, `src/harness/runtime/workflow/prototype/prototype-binding.mjs` |
 | Tests | `src/harness/tests/approval-package.test.mjs`, `src/harness/tests/spec-review.test.mjs`, `src/harness/tests/spec-review-command.test.mjs`, `src/harness/tests/spec-drift.test.mjs`, `src/harness/tests/spec-drift-command.test.mjs`, `src/harness/tests/preview-runtime.test.mjs` |
 | Docs | `website/docs/src/content/docs/approval.md` |
+| Specs | `openspec/specs/approval-package/spec.md`, `openspec/specs/approval-lanes/spec.md`, `openspec/specs/spec-approval/spec.md`, `openspec/specs/spec-review/spec.md`, `openspec/specs/preview-stage/spec.md`, `openspec/specs/visual-verification/spec.md`, `openspec/specs/risk-levels/spec.md` |
 
 <a id="amendment"></a>
 
@@ -113,6 +116,7 @@ Change requirements or tasks mid-Build under the same change ID; only the affect
 | Code | `src/harness/runtime/workflow/change/change-amendment.mjs`, `src/harness/runtime/workflow/draft/semantic-amendment.mjs` |
 | Tests | `src/harness/tests/amendment-invalidation.test.mjs`, `src/harness/tests/amendment-record.test.mjs` |
 | Docs | `src/harness/lifecycle/change.md` |
+| Specs | `openspec/specs/change-amend/spec.md` |
 
 <a id="validation"></a>
 
@@ -133,6 +137,7 @@ Check that every scenario, claim, task, and provider trace to each other, and re
 | Code | `src/harness/runtime/workflow/change/change-validation.mjs`, `src/harness/runtime/workflow/change/grounding-validation.mjs`, `src/harness/runtime/workflow/change/gate-waivers.mjs` |
 | Tests | `src/harness/tests/change-validation-phases.test.mjs`, `src/harness/tests/traceability.test.mjs`, `src/harness/tests/waive-gate.test.mjs` |
 | Docs | `website/docs/src/content/docs/evidence/claims.md` |
+| Specs | `openspec/specs/change-validation/spec.md`, `openspec/specs/spec-drift/spec.md` |
 
 <a id="advance"></a>
 
@@ -153,6 +158,7 @@ The one resumable command that moves a change toward a target, reuses valid work
 | Code | `src/harness/runtime/workflow/advance/advance-runtime.mjs`, `src/harness/runtime/workflow/advance/advance-envelope.mjs`, `src/harness/runtime/core/lifecycle-outcome.mjs` |
 | Tests | `src/harness/tests/advance-runtime.test.mjs`, `src/harness/tests/lifecycle-user-projection-golden.test.mjs`, `src/harness/tests/budget-continuation.test.mjs` |
 | Docs | `WORKFLOW.md`, `website/docs/src/content/docs/cli.md` |
+| Specs | `openspec/specs/build/spec.md`, `openspec/specs/build-skill-routing/spec.md` |
 
 <a id="build-sandbox"></a>
 
@@ -173,6 +179,7 @@ Implement the change in an isolated workspace so the main checkout stays untouch
 | Code | `src/harness/runtime/workflow/sandbox/sandbox-runtime.mjs`, `src/harness/runtime/workflow/sandbox/sandbox-sync.mjs`, `src/harness/runtime/quality/context-query.mjs` |
 | Tests | `src/harness/tests/sandbox-create-phases.test.mjs`, `src/harness/tests/sandbox-runtime-sync.test.mjs`, `src/harness/tests/sandbox-data-loss.test.mjs`, `src/harness/tests/context-query.test.mjs` |
 | Docs | `src/harness/lifecycle/build.md`, `website/docs/src/content/docs/loop/build.md` |
+| Specs | `openspec/specs/sandbox/spec.md`, `openspec/specs/sandbox-setup/spec.md`, `openspec/specs/sandbox-apply/spec.md` |
 
 <a id="parallel-agents"></a>
 
@@ -193,6 +200,7 @@ Plan independently verifiable tasks, hand each worker a bounded packet, and fenc
 | Code | `src/harness/runtime/workflow/authority/agent-planning.mjs`, `src/harness/runtime/workflow/authority/agent-dispatch.mjs`, `src/harness/runtime/workflow/authority/lease-runtime.mjs`, `src/harness/runtime/workflow/packet/packet-runtime.mjs` |
 | Tests | `src/harness/tests/agent-dispatch.test.mjs`, `src/harness/tests/lease-interleaving.test.mjs`, `src/harness/tests/packet-value.test.mjs` |
 | Docs | `src/harness/lifecycle/build.md` |
+| Specs | `openspec/specs/parallel-agent-limit/spec.md`, `openspec/specs/graph-execution/spec.md`, `openspec/specs/native-host-dispatch/spec.md`, `openspec/specs/concurrent-review-efficiency/spec.md` |
 
 <a id="prove"></a>
 
@@ -213,6 +221,7 @@ Run the project's own checks for every claim and bind each result to the exact c
 | Code | `src/harness/runtime/evidence/proof-execution-runtime.mjs`, `src/harness/runtime/evidence/evidence-contract.mjs`, `src/harness/runtime/evidence/receipt-runtime.mjs`, `src/harness/runtime/evidence/app-smoke-check.mjs` |
 | Tests | `src/harness/tests/proof-advance.test.mjs`, `src/harness/tests/proof-audit.test.mjs`, `src/harness/tests/signed-ci.test.mjs`, `src/harness/tests/app-smoke.test.mjs` |
 | Docs | `src/harness/lifecycle/prove.md`, `src/harness/EVIDENCE.md`, `website/docs/src/content/docs/loop/prove.md`, `website/docs/src/content/docs/evidence/receipts.md` |
+| Specs | `openspec/specs/prove/spec.md`, `openspec/specs/evidence-proof/spec.md`, `openspec/specs/evidence-providers/spec.md`, `openspec/specs/evidence-capabilities/spec.md`, `openspec/specs/evidence-quality/spec.md`, `openspec/specs/test/spec.md` |
 
 <a id="review"></a>
 
@@ -233,6 +242,7 @@ Route AI or human review and acceptance, keep the attempt history, and record bo
 | Code | `src/harness/runtime/workflow/authority/authority-runtime.mjs`, `src/harness/runtime/workflow/authority/authority-reviewer-run.mjs`, `src/harness/runtime/evidence/configured-reviewer.mjs` |
 | Tests | `src/harness/tests/authority-continuity.test.mjs`, `src/harness/tests/configured-reviewer.test.mjs`, `src/harness/tests/review-repair-closure.test.mjs` |
 | Docs | `src/harness/EVIDENCE.md` |
+| Specs | `openspec/specs/review-policy/spec.md`, `openspec/specs/review-authority/spec.md`, `openspec/specs/review-closure/spec.md`, `openspec/specs/review-recovery/spec.md`, `openspec/specs/review-quality/spec.md`, `openspec/specs/review-landed-edits/spec.md`, `openspec/specs/adversarial-rigor/spec.md`, `openspec/specs/model-tier-routing-default/spec.md` |
 
 <a id="land"></a>
 
@@ -253,6 +263,7 @@ On the user's explicit instruction, apply the proven change to the target as an 
 | Code | `src/harness/runtime/workflow/land/land-runtime.mjs`, `src/harness/runtime/workflow/land/apply-runtime.mjs`, `src/harness/runtime/workflow/transaction/land-journal.mjs` |
 | Tests | `src/harness/tests/apply-runtime-archive.test.mjs`, `src/harness/tests/land-grant.test.mjs`, `src/harness/tests/recover-pending-apply.test.mjs` |
 | Docs | `src/harness/lifecycle/land.md`, `website/docs/src/content/docs/loop/land.md` |
+| Specs | `openspec/specs/land/spec.md`, `openspec/specs/land-target-carry/spec.md`, `openspec/specs/authority-continuity/spec.md` |
 
 <a id="deliver"></a>
 
@@ -273,6 +284,7 @@ commit change ที่ archive แล้วบน branch ของตัวเ�
 | Code | `src/harness/runtime/workflow/delivery/pull-request-runtime.mjs`, `src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs` |
 | Tests | `src/harness/tests/pull-request-runtime.test.mjs`, `src/harness/tests/repository-delivery-saga.test.mjs` |
 | Docs | `src/harness/lifecycle/deliver.md` |
+| Specs | `openspec/specs/deliver-merge/spec.md` |
 
 <a id="multi-repository"></a>
 
@@ -293,6 +305,7 @@ Work across submodules and sibling repositories: select them, isolate each, and 
 | Code | `src/harness/runtime/workflow/repository/repository-topology.mjs`, `src/harness/runtime/workflow/repository/repository-snapshot.mjs` |
 | Tests | `src/harness/tests/repository-topology.test.mjs`, `src/harness/tests/concurrent-repositories.test.mjs` |
 | Docs | `website/docs/src/content/docs/multi-repository.md` |
+| Specs | `openspec/specs/repository-stacked-land/spec.md`, `openspec/specs/repository-change-loop-config/spec.md`, `openspec/specs/polyglot-lifecycle/spec.md` |
 
 <a id="status"></a>
 
@@ -313,6 +326,7 @@ See active changes and their next step, diagnose readiness, and read measured co
 | Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs` |
 | Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs` |
 | Docs | `website/docs/src/content/docs/cli.md` |
+| Specs | `openspec/specs/observability/spec.md`, `openspec/specs/runtime-observability/spec.md`, `openspec/specs/harness-behavior/spec.md`, `openspec/specs/lesson-loop/spec.md` |
 
 <a id="operations-handoff"></a>
 
@@ -333,6 +347,7 @@ Track permission-bound external operations (deploys, migrations, access) as obli
 | Code | `src/harness/runtime/workflow/authority/handoff-runtime.mjs` |
 | Tests | `src/harness/tests/handoff-policy.test.mjs`, `src/harness/tests/handoff-operation-normalization.test.mjs` |
 | Docs | `WORKFLOW.md` |
+| Specs | `openspec/specs/external-operation-handoff/spec.md` |
 
 <a id="abandon"></a>
 
@@ -353,6 +368,7 @@ Retire a change that cannot be proven after a recorded user decision, quarantini
 | Code | `src/harness/runtime/workflow/change/abandon-runtime.mjs` |
 | Tests | `src/harness/tests/abandon-runtime.test.mjs` |
 | Docs | `WORKFLOW.md` |
+| Specs | `openspec/specs/change-lifecycle/spec.md` |
 
 <a id="consumer-quality"></a>
 
@@ -373,6 +389,7 @@ Optional CRAP, mutation, lint, type-check, file-size, and module-boundary checks
 | Code | `src/harness/runtime/quality/quality-runtime.mjs`, `src/harness/runtime/quality/findings-ratchet.mjs`, `src/harness/runtime/quality/quality-evaluator.mjs`, `src/harness/runtime/quality/changed-lines.mjs`, `src/harness/runtime/quality/module-boundary-proposal.mjs`, `src/harness/runtime/quality/onboarding-candidates.mjs`, `src/harness/runtime/quality/verify-readiness.mjs` |
 | Tests | `src/harness/tests/quality-runtime.test.mjs`, `src/harness/tests/quality-adapters.test.mjs`, `src/harness/tests/findings-ratchet.test.mjs` |
 | Docs | `src/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
+| Specs | `openspec/specs/project-quality/spec.md`, `openspec/specs/feedback-quality/spec.md`, `openspec/specs/verification-quality/spec.md`, `openspec/specs/codebase-quality/spec.md`, `openspec/specs/static-quality/spec.md`, `openspec/specs/quality-tooling/spec.md`, `openspec/specs/repository-quality/spec.md`, `openspec/specs/prose-quality/spec.md`, `openspec/specs/build-self-check/spec.md`, `openspec/specs/architecture-layers/spec.md` |
 
 <a id="pyramid-readiness"></a>
 
@@ -393,6 +410,7 @@ Per-layer readiness (codebase judged top down from data domains through architec
 | Code | `src/harness/runtime/quality/pyramid-readiness.mjs`, `src/harness/runtime/quality/rule-registry.mjs`, `src/harness/runtime/quality/guide-rules.mjs`, `src/harness/runtime/quality/incident-records.mjs`, `src/harness/runtime/quality/ui-readiness.mjs`, `src/harness/runtime/composition/pyramid-readiness-command.mjs`, `src/harness/runtime/quality/import-graph.mjs`, `src/harness/runtime/quality/function-metrics.mjs`, `src/harness/runtime/quality/data-domains.mjs`, `src/harness/runtime/quality/domain-declarations.mjs`, `src/harness/runtime/quality/feature-ownership.mjs`, `src/harness/runtime/quality/dead-code.mjs`, `src/harness/runtime/quality/reference-implementations.mjs`, `src/harness/runtime/quality/shared-sdk.mjs`, `src/harness/runtime/quality/secret-scan.mjs`, `src/harness/runtime/quality/static-adapters.mjs`, `src/harness/runtime/quality/verification-readiness.mjs`, `src/harness/runtime/quality/prose-readiness.mjs`, `src/harness/runtime/quality/review-readiness.mjs`, `src/harness/runtime/quality/feedback-readiness.mjs` |
 | Tests | `src/harness/tests/pyramid-readiness.test.mjs`, `src/harness/tests/consumer-onboarding-path.test.mjs`, `src/harness/tests/repository-onboarding.test.mjs`, `src/harness/tests/checks-outside-the-change.test.mjs`, `src/harness/tests/codebase-floors.test.mjs`, `src/harness/tests/codebase-golden.test.mjs`, `src/harness/tests/data-domains.test.mjs`, `src/harness/tests/import-graph.test.mjs`, `src/harness/tests/function-metrics.test.mjs`, `src/harness/tests/dead-code.test.mjs`, `src/harness/tests/domain-declarations.test.mjs`, `src/harness/tests/reference-implementations.test.mjs`, `src/harness/tests/shared-sdk.test.mjs`, `src/harness/tests/feature-ownership.test.mjs`, `src/harness/tests/type2-duplication.test.mjs`, `src/harness/tests/codebase-discovery.test.mjs`, `src/harness/tests/secret-scan.test.mjs`, `src/harness/tests/static-adapters.test.mjs`, `src/harness/tests/static-readiness.test.mjs`, `src/harness/tests/verification-readiness.test.mjs`, `src/harness/tests/verification-properties.test.mjs`, `src/harness/tests/prose-readiness.test.mjs`, `src/harness/tests/review-readiness.test.mjs`, `src/harness/tests/feedback-readiness.test.mjs` |
 | Docs | `src/harness/CONSUMER-QUALITY.md`, `website/docs/src/content/docs/consumer-quality.md` |
+| Specs | `openspec/specs/codebase-quality/spec.md`, `openspec/specs/repository-quality/spec.md`, `openspec/specs/review-finding-checks/spec.md` |
 
 <a id="project-feature-map"></a>
 
@@ -413,6 +431,7 @@ The user project names its own features and the paths behind them in openspec/fe
 | Code | `src/harness/runtime/workflow/validation/project-feature-map.mjs`, `src/harness/templates/feature-map.json` |
 | Tests | `src/harness/tests/project-feature-map.test.mjs` |
 | Docs | `website/docs/src/content/docs/artifacts.md`, `WORKFLOW.md` |
+| Specs | `openspec/specs/spec-drift/spec.md` |
 
 <a id="product-handoff"></a>
 
@@ -433,6 +452,7 @@ PRD ของ PM และ uxui.md ของ designer ที่มี ID เข�
 | Code | `src/harness/runtime/workflow/validation/product-handoff.mjs`, `src/harness/runtime/workflow/validation/handoff-binding.mjs`, `src/harness/runtime/workflow/validation/product-progress.mjs`, `src/skills/prd/SKILL.md`, `src/skills/ux-design/SKILL.md`, `src/harness/runtime/workflow/validation/product-measures.mjs` |
 | Tests | `src/harness/tests/product-handoff.test.mjs`, `src/harness/tests/product-progress.test.mjs`, `src/tests/docs/pm-ux-skills.test.mjs` |
 | Docs | `src/harness/lifecycle/change.md`, `website/docs/src/content/docs/loop/change.md`, `website/docs/src/content/docs/cli.md` |
+| Specs | `openspec/specs/change-design-document/spec.md` |
 
 <a id="install-and-hosts"></a>
 
@@ -453,6 +473,7 @@ Install or upgrade Change Loop, connect agent hosts, then onboard the project: d
 | Code | `src/harness/adapters/pi-extension.mjs`, `src/harness/runtime/core/host-instruction.mjs`, `src/harness/runtime/observability/telemetry-runtime.mjs`, `src/harness/runtime/quality/guide-readiness.mjs`, `src/skills/onboard/SKILL.md` |
 | Tests | `src/harness/tests/host-capability-matrix.test.mjs`, `src/harness/tests/telemetry-import-sync.test.mjs`, `src/harness/tests/setup-readiness.test.mjs` |
 | Docs | `website/docs/src/content/docs/install.md`, `src/harness/README.md` |
+| Specs | `openspec/specs/host-adapter/spec.md`, `openspec/specs/pi-host-adapter/spec.md`, `openspec/specs/host-instruction-api/spec.md`, `openspec/specs/host-agent-contract/spec.md`, `openspec/specs/homebrew-distribution/spec.md`, `openspec/specs/update-advisory/spec.md`, `openspec/specs/agent-contract/spec.md`, `openspec/specs/skill-guidance/spec.md`, `openspec/specs/skill-contracts/spec.md`, `openspec/specs/advisory-guards/spec.md`, `openspec/specs/docs/spec.md` |
 
 <a id="team-dashboard"></a>
 
@@ -473,6 +494,7 @@ Optional team presence and usage view fed by agent heartbeats.
 | Code | `dashboard/server.js`, `dashboard/client.sh` |
 | Tests | `dashboard/test/server.test.js` |
 | Docs | `dashboard/README.md` |
+| Specs | `openspec/specs/observability/spec.md` |
 
 ## How the map is kept current
 

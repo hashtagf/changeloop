@@ -256,6 +256,10 @@ test("provider state restoration is enforced", () => {
     });
     assert.equal(result.status, "fail");
     assert.match(result.reason, /did not restore/);
+    assert.match(result.reason, /\(src\.js\)/);
+    assert.match(result.reason, new RegExp(`command: ${process.execPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} `));
+    assert.match(result.reason, /harness-sandbox/);
+    assert.deepEqual(result.stateChange.files, ["src.js"]);
   } finally { value.cleanup(); }
 });
 

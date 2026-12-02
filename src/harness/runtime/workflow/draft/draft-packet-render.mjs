@@ -24,6 +24,7 @@ import {
 } from "../validation/packet-overview.mjs";
 import { OUTLINE, outlineRow, outlineSections, sectionHeading } from "../validation/outline-contract.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
+import { REQUIREMENT_FIELDS, renderRequirementDetails } from "../validation/requirement-fields.mjs";
 import { riskLabel } from "../validation/draft-risk.mjs";
 import {
   fileMapWithTasks, intakeDecisions, capabilityTable, discoveryAppendixBody, investigationAppendixBody,
@@ -240,6 +241,7 @@ export function renderDraftProposal(draft, state, context = {}) {
     why: () => String(draft.why || "").trim(),
     userStories: () => renderUserStories(draft, language),
     successCriteria: () => renderSuccessCriteria(draft),
+    kpi: () => REQUIREMENT_FIELDS.kpi.render(draft.kpi, { language }),
     scope: () => sectionBody(renderScope(draft, { ...context, part: "business", language })),
     technical: () => [language === "th"
       ? "ส่วนนี้สำหรับนักพัฒนาและผู้รีวิว: ไฟล์ที่แตะ, การวิเคราะห์ทางเทคนิค, เกณฑ์ผ่าน และนิยามของงานเสร็จ"
@@ -409,6 +411,7 @@ export function renderDraftDesign(draft) {
   const bodies = {
     overview: () => meaningful(designText(draft.overview)),
     currentState: () => meaningful(draft.currentState),
+    requirementDetails: () => renderRequirementDetails(draft, { language }),
     domainLanguage: () => (draft.domainLanguage || []).length
       ? `| Canonical term | Meaning | Avoid |\n|---|---|---|\n${draftDomainRows(draft.domainLanguage)}` : "",
     assumptions: () => assumptions.map((row) => `- ${row}`).join("\n"),
@@ -519,13 +522,18 @@ const RAPID_DESCRIPTIVE_SECTIONS = Object.freeze([
   "bugfix"
 ]);
 
+// kpi renders in the proposal, which a rapid change has; the rest live in design.md.
+const REQUIREMENT_FIELD_KEYS = Object.keys(REQUIREMENT_FIELDS).filter((key) => key !== "kpi");
+const hasValue = (value) => Array.isArray(value) ? value.length > 0
+  : value !== null && typeof value === "object" ? Object.keys(value).length > 0 : Boolean(value);
+
 export function draftNeedsDesign(draft) {
   return Boolean(
     draft.design || draftHasBlueprints(draft) || draft.prototypeSelection || (draft.diagrams || []).length ||
     (draft.integrations || []).length || (draft.decisions || []).length ||
     intakeDecisions(draft).length || draft.diagram ||
     (draft.assumptions || []).length || (draft.openQuestions || []).length ||
-    (draft.risks || []).length ||
+    (draft.risks || []).length || REQUIREMENT_FIELD_KEYS.some((key) => hasValue(draft[key])) ||
     (draft.compatibility && String(draft.compatibility).toLowerCase() !== "none") ||
     (draft.specs || []).some((spec) =>
       String(spec.operation || "added").toLowerCase() === "removed")
@@ -655,13 +663,24 @@ export function materializeDraftSpecs({
 // The agent or user writes the approval page, never the harness.
 // The line names it in the draft's language, or, with no page yet, gives the
 // summary as text so the user can still approve from the packet.
+// One advisory line plus a checklist note: "L4 High Risk — Expert Review", then
+// what the draft already evidences and what it does not. Never a gate.
+export function riskLevelLines(risk, language = "en") {
+  if (!risk?.label) return "";
+  const th = language === "th";
+  const status = { present: th ? "มีแล้ว" : "present", missing: th ? "ยังไม่มี" : "missing", unknown: th ? "ยังไม่วัด" : "not measured" };
+  return `  ${th ? "ระดับความเสี่ยง (คำแนะนำ)" : "risk level (advisory)"}: ${risk.label}\n` +
+    (risk.checklist || []).map((item) => `    - ${item.label}: ${status[item.status] || item.status}\n`).join("");
+}
+
 export function approvalPackageLine(link) {
   const name = link?.language === "th" ? "หน้าอนุมัติ" : "approval page";
-  if (link?.path) return `  ${name}: ${link.path}\n` + (link.warnings || []).map((line) => `  warning: ${line}\n`).join("");
+  const risk = riskLevelLines(link?.riskLevel, link?.language);
+  if (link?.path) return `  ${name}: ${link.path}\n` + (link.warnings || []).map((line) => `  warning: ${line}\n`).join("") + risk;
   if (link?.missing)
     return (link.language === "th" ? `  ${name}: ยังไม่มี (ดูสรุปด้านล่าง)\n` :
       `  ${name}: none yet (summary below)\n`) +
-      (link.summary || []).map((line) => `    ${line}\n`).join("");
+      (link.summary || []).map((line) => `    ${line}\n`).join("") + risk;
   if (link?.error) return `  warning: ${name} not checked (${link.error}); review the packet\n`;
   return "";
 }

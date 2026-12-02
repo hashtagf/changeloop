@@ -31,6 +31,37 @@ export function declaresAffectedTests(config) {
     lanesOf(repository).some(({ capability, provider }) => capability === "test" && Array.isArray(provider.affected)));
 }
 
+/** Whether a repository declares a CRAP lane next to a test lane with an affected command (they share coverage). */
+function sharesCoverage(config) {
+  return (config?.repositories || []).some((repository) => {
+    const lanes = lanesOf(repository);
+    return lanes.some(({ capability }) => capability === "crap") &&
+      lanes.some(({ capability, provider }) => capability === "test" && Array.isArray(provider.affected));
+  });
+}
+
+/**
+ * The capabilities the pre-Prove preflight runs: the findings lanes, plus CRAP
+ * when it shares coverage with an affected test lane. Those runs are `touched`
+ * self-checks, so Prove reuses their statuses instead of running coverage again.
+ */
+export function preflightPlan(config) {
+  const capabilities = findingsCapabilities(config);
+  if (!capabilities.length) return { capabilities, touched: false };
+  const crap = sharesCoverage(config);
+  return { capabilities: crap ? [...capabilities, "crap"] : capabilities, touched: crap };
+}
+
+// Dependency order of a failure list: a type or lint error comes before the
+// size and shape findings it can cause, those before the tests, and tests
+// before CRAP and mutation, which are measured from their coverage.
+const FAILURE_ORDER = ["type-check", "lint", "module-boundaries", "file-size", "nesting-depth", "duplication",
+  "workaround-comments", "test", "crap", "semantic-mutation"];
+const failureRank = (/** @type {string} */ capability) => {
+  const index = FAILURE_ORDER.indexOf(capability);
+  return index < 0 ? FAILURE_ORDER.indexOf("test") - 0.5 : index;
+};
+
 // The failing suites a test run named. A runner's closing summary comes
 // first: run-all's `failed suites:` list (its entries indented), which
 // survives a long failure tail because it is printed last. Otherwise the
@@ -50,8 +81,10 @@ function failedSuites(lane) {
 /** One line per failing lane, with its first regressions or failing suites. */
 export function preflightFailures(summaries) {
   return summaries.flatMap((summary) => (summary?.lanes || [])
-    .filter((lane) => lane.status === "fail")
-    .map((lane) => {
+    .filter((lane) => lane.status === "fail"))
+    .map((lane, index) => ({ lane, index }))
+    .sort((a, b) => failureRank(a.lane.capability) - failureRank(b.lane.capability) || a.index - b.index)
+    .map(({ lane }) => {
       const failedFunctions = (lane.evaluation?.changedFunctions || []).filter((fn) => fn.status === "fail");
       const details = lane.evaluation?.regressions?.length
         ? lane.evaluation.regressions.slice(0, 5)
@@ -61,7 +94,7 @@ export function preflightFailures(summaries) {
           : lane.capability === "test" ? failedSuites(lane) : [];
       return `${lane.repository}/${lane.capability}: ${lane.reason || "failed"}` +
         (details.length ? ` — ${details.join("; ")}` : "");
-    }));
+    });
 }
 
 // Milliseconds per lane of the runs, so the time the preflight costs is measured.
@@ -79,11 +112,11 @@ function laneDurations(summaries) {
 function createQualityPreflight({ root, loadRuntime, contentHash, run, markerPath }) {
   return function preflight(id) {
     const config = readJson(join(qualitySourceRoot({ root, change: id, loadRuntime }), QUALITY_CONFIG_FILE));
-    const capabilities = config ? findingsCapabilities(config) : [];
+    const { capabilities, touched } = preflightPlan(config);
     if (!capabilities.length) return { status: "skipped" };
     return rememberedRun(id, { contentHash, markerPath, kind: "findings" }, () => {
       // Report-only: an enforce-mode policy must not turn the summary into a bare stop.
-      const summaries = capabilities.map((capability) => run({ change: id, capability, reportOnly: true }));
+      const summaries = capabilities.map((capability) => run({ change: id, capability, reportOnly: true, ...(touched ? { touched } : {}) }));
       return { summaries, extra: { capabilities } };
     });
   };

@@ -463,6 +463,27 @@ scenarios with recovery only when stated, required-section status, approval
 and missing `approval.roles` lanes, and suggested previews; unreadable evidence
 becomes a `warnings` entry.
 
+**Advisory risk level.** When `REVIEW.md` has a `## Risk levels` table, the
+package adds `riskAdvice`: level L1–L5 = the higher of the table level of the
+task paths and the draft level (Low→L1, Medium→L3, High→L4, Critical→L5); a
+draft `riskLevel` may only raise it. The page shows "L<n> <name> — <review>"
+with a present/missing checklist of that level's controls. It is advisory: no
+capability, approval role, or Land stop follows from it.
+
+**Requirement completeness.** The PRD and UX/UI templates of the `prd` and
+`ux-design` skills, read as a checklist (goal-kpi, stories,
+acceptance-failure, glossary, business-rules, state-model, nfr-measured,
+data-privacy, permission-matrix, error-messages, open-questions, ui-states,
+microcopy, user-flow, navigation), say what a draft's typed facts owe even
+without a PRD.md: work types, risk signals, impact, UI task paths, and the
+level above, never prose. `change start` prints `NOTE: requirement
+completeness` with the missing items and copyable JSON for the optional
+fields `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
+`microcopy` (and `nfr` target, `dataModel` personal/retention,
+`openQuestions` owner/affects); each row `covers` requirement keys so a
+scenario proves it. The package carries `requirementCompleteness`. It never
+blocks; a draft without the fields compiles byte-identically.
+
 **What the prototype should show.** `prototype.checklist` lists the surfaces the prototype
 should show, inferred only from its work types and typed draft fields, each with its
 source field and whether the draft specifies it. Each of the 26 catalog work

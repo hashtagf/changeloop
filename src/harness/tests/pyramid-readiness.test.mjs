@@ -337,3 +337,18 @@ test("design tokens are met only when no color is written outside a token defini
   assert.deepEqual(uiReadinessFacts(app).tokens, { source: "src/base.css", rawColors: 1,
     rawColorFiles: [{ path: "src/base.css", count: 1 }] }, "custom properties are a source; test fixtures are skipped");
 });
+
+test("outcomes-alignment and quality-config-committed rows follow the outcomes facts", () => {
+  const row = (value, id) => value.criteria.find((item) => item.id === id);
+  const allMet = Object.fromEntries(["lint", "type-check"].map((name) => [name, "pass"]));
+  const onboarding = { status: "measured", before: { firstProofPass: { rate: 0.9 } }, after: { firstProofPass: { rate: 0.5 } },
+    providers: { causes: { after: { review: 3 } } } };
+  const unmeasured = pyramidReadiness({});
+  assert.equal(row(unmeasured, "outcomes-alignment").status, "unmeasured");
+  assert.equal(row(unmeasured, "quality-config-committed").status, "unmeasured");
+  const value = pyramidReadiness({ configured: true, lanes: allMet, onboarding: { status: "unavailable" } });
+  assert.equal(row(value, "quality-config-committed").status, "unmet");
+  assert.equal(row(value, "quality-config-committed").layer, "feedback");
+  // A project far from 90% readiness is not an alignment failure, whatever its first-proof trend.
+  assert.equal(row(pyramidReadiness({ configured: true, onboarding }), "outcomes-alignment").status, "met");
+});

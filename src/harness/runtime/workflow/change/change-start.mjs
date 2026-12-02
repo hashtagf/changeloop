@@ -18,6 +18,7 @@ import {
   approvalPackageLine, draftChangeId, draftNameFromPath, semanticDraftKeepsDesign
 } from "../draft/draft-packet-render.mjs";
 import { bestEffort } from "../../core/best-effort.mjs";
+import { requirementCompletenessNote } from "../validation/requirement-completeness.mjs";
 import {
   INCOMPLETE_INTAKE, apiContractErrorIssues, atomicStartPreflight, compiledDraftSource,
   draftRequirementFingerprints, openQuestionLines, pathRiskNoteLine, riskSignalValues, scratchNoteLine
@@ -180,6 +181,9 @@ export function createChangeStart(ctx) {
     if (prototypeNote) console.log(`NOTE: ${prototypeNote}`);
     const pathRisk = pathRiskNoteLine(draft);
     if (pathRisk) console.log(`NOTE: ${pathRisk}`);
+    const reviewRules = bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null);
+    const completeness = requirementCompletenessNote(draft, { table: reviewRules });
+    if (completeness) console.log(`NOTE: ${completeness}`);
     const filled = derivedByHarness(draft, { standard: !rapid });
     if (filled.length)
       console.log(`NOTE: derived by harness (listed in proposal.md): ${

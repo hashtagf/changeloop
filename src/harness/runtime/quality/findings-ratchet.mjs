@@ -10,7 +10,8 @@ import { configDigest } from "./quality-protocol.mjs";
 import { pathMatches } from "./quality-evaluator.mjs";
 import { SOURCE_EXTENSIONS, lineCount, slash, sourceFiles } from "./source-scan.mjs";
 import { CODE_EXTENSIONS, duplicationFindings, nestingDepthFindings, workaroundCommentFindings } from "./code-health-findings.mjs";
-import { importCycleFindings } from "./import-graph.mjs";
+import { GRAPH_EXTENSIONS, TEST_PATH, importCycleFindings, importGraph, languageOf } from "./import-graph.mjs";
+import { layerFindings, validateLayers } from "./architecture-layers.mjs";
 import { cognitiveComplexityFindings, functionSizeFindings, parseEslintFunctionJson } from "./function-metrics.mjs";
 import { dataDomainFindings } from "./data-domains.mjs";
 import { contractFindings, invariantFindings } from "./domain-declarations.mjs";
@@ -41,7 +42,7 @@ function tool(provider, adapter) {
   // Settings added after a lane's first release join the digest only when
   // set, so an existing baseline keeps comparing.
   const later = Object.fromEntries(["extensions", "window", "maxDepth", "aliases", "maxLines", "maxComplexity",
-    "entries", "ignore", "contractRoots"]
+    "entries", "ignore", "contractRoots", "layers"]
     .filter((key) => provider[key] !== undefined).map((key) => [key, provider[key]]));
   return {
     name: provider.tool?.name || adapter,
@@ -219,10 +220,11 @@ function resolveImport(root, from, specifier, aliases = {}) {
 
 export function validateModuleBoundaries(provider) {
   const modules = provider.modules;
-  if (!Array.isArray(modules) || !modules.length)
-    throw new Error("module-boundaries requires modules: [{ name, paths: [glob] }]");
+  if (provider.layers !== undefined) validateLayers(provider.layers);
+  if (provider.layers === undefined && (!Array.isArray(modules) || !modules.length))
+    throw new Error("module-boundaries requires modules: [{ name, paths: [glob] }] or layers");
   const names = new Set();
-  for (const module of modules) {
+  for (const module of modules || []) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(module?.name || "")) throw new Error("module name must be kebab-case");
     if (names.has(module.name)) throw new Error(`duplicate module '${module.name}'`);
     names.add(module.name);
@@ -239,35 +241,62 @@ export function validateModuleBoundaries(provider) {
   if (typeof aliases !== "object" || Array.isArray(aliases) || Object.entries(aliases)
     .some(([prefix, target]) => !prefix || typeof target !== "string" || target.startsWith("..") || target.startsWith("/")))
     throw new Error("module-boundaries aliases map an import prefix to a repository path");
-  return { modules, allow, aliases };
+  return { modules: modules || [], allow, aliases };
+}
+
+// Import rows { path, line, specifier, target } for the files the lane judges.
+// JavaScript and TypeScript keep the relative/alias scan (an import of a file
+// that does not exist still names a path); every other language the import
+// graph reads (Go, Python, JVM, PHP, Ruby) resolves through it. Non-JS files
+// are read only when the lane opts in with `layers` or non-JS `extensions`.
+function boundaryImports(root, provider, aliases) {
+  const wide = provider.layers !== undefined ? GRAPH_EXTENSIONS : SOURCE_EXTENSIONS;
+  const judged = sourceFiles(root, provider, wide);
+  const legacy = (path) => !languageOf(path) || languageOf(path) === "js";
+  const edges = [];
+  for (const path of judged.filter(legacy)) {
+    const source = readFileSync(join(root, path), "utf8");
+    for (const pattern of IMPORT_PATTERNS) for (const match of source.matchAll(pattern)) {
+      // The pattern starts with the character before `import`; count from the keyword.
+      const line = source.slice(0, match.index + match[0].search(/import|export|require/)).split("\n").length;
+      edges.push({ path, line, specifier: match[1], target: resolveImport(root, path, match[1], aliases), legacy: true });
+    }
+  }
+  const others = judged.filter((path) => !legacy(path) && !TEST_PATH.test(path));
+  if (others.length) {
+    // Resolve against every readable file, not only the judged ones.
+    const everything = sourceFiles(root, { extensions: provider.extensions }, GRAPH_EXTENSIONS)
+      .filter((path) => !TEST_PATH.test(path));
+    const wanted = new Set(others);
+    for (const row of importGraph(root, { aliases }, { files: everything }).imports)
+      if (wanted.has(row.file)) edges.push({ path: row.file, line: row.line, specifier: row.specifier, target: row.target });
+  }
+  return edges;
 }
 
 // A relative import from one declared module into another that its `allow`
 // list does not name is a `boundary/<from>-><to>` finding on the importing
 // line. Files outside every module and imports that leave the repository are
-// not judged.
+// not judged. With `layers`, the layer rules of architecture-layers.mjs judge
+// the same imports in every language the import graph reads.
 export function moduleBoundaryFindings(root, provider) {
   const { modules, allow, aliases } = validateModuleBoundaries(provider);
   const moduleOf = (path) => modules.find((module) => pathMatches(path, module.paths))?.name || null;
+  const edges = boundaryImports(root, provider, aliases);
   const findings = [];
-  for (const path of sourceFiles(root, provider)) {
-    const from = moduleOf(path);
-    if (!from) continue;
-    const source = readFileSync(join(root, path), "utf8");
-    const seen = new Set();
-    for (const pattern of IMPORT_PATTERNS) for (const match of source.matchAll(pattern)) {
-      const target = resolveImport(root, path, match[1], aliases);
-      const to = target ? moduleOf(target) : null;
-      if (!to || to === from || (allow[from] || []).includes(to)) continue;
-      // The pattern starts with the character before `import`; count from the keyword.
-      const line = source.slice(0, match.index + match[0].search(/import|export|require/)).split("\n").length;
-      const key = `${line}\0${match[1]}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      findings.push({ path, rule: `boundary/${from}->${to}`, line,
-        message: `${from} must not import ${to} (${match[1]}); move the shared code into a module both may import or add ${to} to allow.${from}` });
-    }
+  const seen = new Set();
+  for (const edge of edges) {
+    const from = moduleOf(edge.path);
+    const target = edge.target;
+    const to = from && target ? moduleOf(target) : null;
+    if (!to || to === from || (allow[from] || []).includes(to)) continue;
+    const key = `${edge.path}\0${edge.line}\0${edge.specifier}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    findings.push({ path: edge.path, rule: `boundary/${from}->${to}`, line: edge.line,
+      message: `${from} must not import ${to} (${edge.specifier}); move the shared code into a module both may import or add ${to} to allow.${from}` });
   }
+  if (provider.layers !== undefined) findings.push(...layerFindings(edges, provider.layers));
   return findings;
 }
 
@@ -280,7 +309,7 @@ function boundaryLane(repository) {
     catch { continue; }
     const providers = (config.repositories || []).find((row) => row.id === repository.id)?.providers || {};
     const lane = Object.entries(providers).find(([key, value]) => (key === "module-boundaries" ||
-      key.startsWith("module-boundaries:")) && value?.adapter === "module-boundaries" && Array.isArray(value.modules))?.[1];
+      key.startsWith("module-boundaries:")) && value?.adapter === "module-boundaries" && (Array.isArray(value.modules) || value.layers))?.[1];
     return lane || null;
   }
   return null;

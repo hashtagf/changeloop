@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import test from "node:test";
 import {
-  createQualityGates, findingsCapabilities, preflightFailures, preflightRepairMessage
+  createQualityGates, findingsCapabilities, preflightFailures, preflightPlan, preflightRepairMessage
 } from "../runtime/quality/quality-preflight.mjs";
 import { createQualityRuntime } from "../runtime/quality/quality-runtime.mjs";
 import { validateLane } from "../runtime/quality/quality-lanes.mjs";
@@ -284,4 +284,38 @@ test("advance returns the preflight repair before Prove in an installed consumer
   assert.notEqual(envelope.reached, "proven");
   const receipts = join(project, ".foundation/receipts", id);
   assert.equal(spawnSync("test", ["-e", join(receipts, "static-analysis.json")]).status, 1, "no provider ran");
+});
+
+const CRAP_SHARED = { ...FINDINGS, crap: { kind: "builtin", adapter: "crap", isolation: "read-only" },
+  test: { kind: "command", command: ["npm", "test"], affected: ["npm", "run", "test:affected"] } };
+
+test("the preflight covers CRAP as a touched self-check only when it shares coverage with an affected test lane", () => {
+  assert.deepEqual(preflightPlan(config(FINDINGS)), { capabilities: ["file-size", "lint"], touched: false });
+  assert.deepEqual(preflightPlan(config({ ...FINDINGS, crap: CRAP_SHARED.crap })).touched, false,
+    "CRAP without an affected test lane keeps today's preflight");
+  assert.deepEqual(preflightPlan(config(CRAP_SHARED)), { capabilities: ["file-size", "lint", "crap"], touched: true });
+  assert.deepEqual(preflightPlan(null), { capabilities: [], touched: false });
+});
+
+test("a preflight with CRAP runs touched, so Prove reuses its statuses", (t) => {
+  const world = preflightWorld(t, CRAP_SHARED);
+  const calls = [];
+  const { qualityPreflight } = createQualityGates({
+    root: world.root, loadRuntime: () => ({ workspace: null }), contentHash: () => "h", logs: join(world.root, "logs"),
+    run: (options) => { calls.push(options); return { lanes: [] }; } });
+  assert.equal(qualityPreflight("a").status, "pass");
+  assert.deepEqual(calls.map((call) => [call.capability, call.touched, call.reportOnly]),
+    [["file-size", true, true], ["lint", true, true], ["crap", true, true]]);
+  const plain = [];
+  const gates = createQualityGates({ root: preflightWorld(t, FINDINGS).root, loadRuntime: () => ({ workspace: null }),
+    contentHash: () => "h", logs: join(world.root, "logs2"), run: (options) => { plain.push(options); return { lanes: [] }; } });
+  gates.qualityPreflight("a");
+  assert.ok(plain.every((call) => !("touched" in call)), "a findings-only project runs as before");
+});
+
+test("failures form one list in dependency order", () => {
+  const lane = (capability) => ({ repository: "root", capability, status: "fail", reason: "failed" });
+  const failures = preflightFailures([{ lanes: [lane("crap"), lane("test"), lane("file-size"), lane("lint"), lane("type-check")] }]);
+  assert.deepEqual(failures.map((line) => line.split(": ")[0]),
+    ["root/type-check", "root/lint", "root/file-size", "root/test", "root/crap"]);
 });

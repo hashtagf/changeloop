@@ -9,7 +9,7 @@
 | Status | closed |
 | Decision | fix now, before the branch is pushed (maintainer) |
 | Fix change | bind-the-review-rules-a-reviewer-was-sent-and-fix-rules-wiring |
-| Regression | `.claude/harness/tests/receipt-validity.test.mjs` (no-lookup validity) and `.claude/tests/harness/run-risk-tiered-review-tests.mjs` CASE-REVIEW-REPAIR-CLOSURE |
+| Regression | `src/harness/tests/receipt-validity.test.mjs` (no-lookup validity) and `src/tests/harness/run-risk-tiered-review-tests.mjs` CASE-REVIEW-REPAIR-CLOSURE |
 
 ## Symptom
 
@@ -39,3 +39,5 @@ the full suite first ran after Land.
 The dependency now defaults to `() => null` (no REVIEW.md). Review receipts also
 bind the hash carried by the dispatched attempt instead of reading the file at
 record time. Lesson added to [lessons.md](../lessons.md).
+
+Correction 2026-12-02: the Regression row paths moved from `.claude/` to `src/` when the repository layout changed; the tests are unchanged.

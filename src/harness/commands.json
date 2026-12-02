@@ -579,7 +579,7 @@
     },
     {
       "name": "quality run",
-      "usage": "quality run [--change <id>] [--repo <id>] [--capability <name>] [--full] [--shard-index <n> --shard-count <n>] [--enforce]",
+      "usage": "quality run [--change <id>] [--repo <id>] [--capability <name>] [--full] [--touched] [--shard-index <n> --shard-count <n>] [--enforce]",
       "audience": "conditional",
       "kind": "write",
       "idempotent": false,

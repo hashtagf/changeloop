@@ -1,8 +1,8 @@
 {
   "protocol": "foundation-findings-v1",
   "repository": "root",
-  "repositoryCommit": "aaec969d642398a67695c0d99274dd441cab545a",
-  "workspaceDigest": "sha256:b2ea769546a3a87913c97f8b7f01f58f1dc21cae5d54f3a350d2039bb4e4dfe6",
+  "repositoryCommit": "0f2d06f9f2eb0d694f5ce499645133daa1f5b318",
+  "workspaceDigest": "sha256:9edcd02e52eaa11b6bc4e98495e4a780b66cbb489c0308ee52f1696471a1324b",
   "language": "any",
   "tool": {
     "name": "npm-audit-json",
@@ -13,23 +13,13 @@
   "findings": [
     {
       "path": "package.json",
+      "rule": "vuln/@fission-ai/openspec/transitive",
+      "message": "@fission-ai/openspec has a critical vulnerability (transitive); upgrade it (a fix is available)"
+    },
+    {
+      "path": "package.json",
       "rule": "vuln/@stryker-mutator/core/transitive",
       "message": "@stryker-mutator/core has a moderate vulnerability (transitive); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/brace-expansion/GHSA-6j4f-fj2g-mc7p",
-      "message": "brace-expansion has a high vulnerability (GHSA-6j4f-fj2g-mc7p); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/brace-expansion/GHSA-q2hr-2g5m-vwhr",
-      "message": "brace-expansion has a high vulnerability (GHSA-q2hr-2g5m-vwhr); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/brace-expansion/GHSA-qhr7-859c-m2p7",
-      "message": "brace-expansion has a high vulnerability (GHSA-qhr7-859c-m2p7); upgrade it (a fix is available)"
     },
     {
       "path": "package.json",
@@ -38,38 +28,8 @@
     },
     {
       "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-333x-w4r6-6crp",
-      "message": "fast-uri has a high vulnerability (GHSA-333x-w4r6-6crp); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-58mr-gqgx-xq4g",
-      "message": "fast-uri has a high vulnerability (GHSA-58mr-gqgx-xq4g); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-hrr3-gc8f-f4qj",
-      "message": "fast-uri has a high vulnerability (GHSA-hrr3-gc8f-f4qj); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-qw65-cvwx-89v3",
-      "message": "fast-uri has a high vulnerability (GHSA-qw65-cvwx-89v3); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-w74x-v6f9-j3xg",
-      "message": "fast-uri has a high vulnerability (GHSA-w74x-v6f9-j3xg); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-wjr9-j795-jxcr",
-      "message": "fast-uri has a high vulnerability (GHSA-wjr9-j795-jxcr); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/fast-uri/GHSA-xhq7-xmqj-769h",
-      "message": "fast-uri has a high vulnerability (GHSA-xhq7-xmqj-769h); upgrade it (a fix is available)"
+      "rule": "vuln/cross-spawn/GHSA-ghv9-86vm-4v8m",
+      "message": "cross-spawn has a critical vulnerability (GHSA-ghv9-86vm-4v8m); upgrade it (a fix is available)"
     },
     {
       "path": "package.json",
@@ -78,18 +38,8 @@
     },
     {
       "path": "package.json",
-      "rule": "vuln/happy-dom/GHSA-5fpq-26gf-qwcr",
-      "message": "happy-dom has a high vulnerability (GHSA-5fpq-26gf-qwcr); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/happy-dom/GHSA-834v-8h66-3h79",
-      "message": "happy-dom has a high vulnerability (GHSA-834v-8h66-3h79); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/happy-dom/GHSA-c8p4-j97h-3vg8",
-      "message": "happy-dom has a high vulnerability (GHSA-c8p4-j97h-3vg8); upgrade it (a fix is available)"
+      "rule": "vuln/minimatch/GHSA-c859-jr93-m5j4",
+      "message": "minimatch has a moderate vulnerability (GHSA-c859-jr93-m5j4); upgrade it (a fix is available)"
     },
     {
       "path": "package.json",
@@ -110,11 +60,6 @@
       "path": "package.json",
       "rule": "vuln/typed-rest-client/transitive",
       "message": "typed-rest-client has a moderate vulnerability (transitive); upgrade it (a fix is available)"
-    },
-    {
-      "path": "package.json",
-      "rule": "vuln/zod/GHSA-mrhx-c7xc-m3w5",
-      "message": "zod has a high vulnerability (GHSA-mrhx-c7xc-m3w5); upgrade it (a fix is available)"
     }
   ]
 }

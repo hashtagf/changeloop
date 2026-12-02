@@ -38,6 +38,11 @@ decisions, and the machinery.
 | **Gate** | A required check that must pass before the flow moves on, for example one capability's evidence or review | gate, assurance | [Prove](/docs/loop/prove/) |
 | **Waiver** | Your recorded decision to stop requiring one failed check. It stays visible as `user-waived`, is never a pass, and can be revoked | `change waive`, `user-waived` | [Human approval](/docs/approval/) |
 | **Preview** | An early look at behavior from a throwaway copy before Build. Useful for the decision, never counted as proof | preview, `.foundation/previews/` | [Human approval](/docs/approval/#approval-package-previews-and-role-lanes) |
+| **Risk level** (L1–L5) | How closely a change deserves review, from the higher of the paths REVIEW.md marks and the change's own impact. It is guidance with a checklist of what is present or missing; it never blocks a change or adds an approver | `riskLevel`, REVIEW.md `## Risk levels` | [Human approval](/docs/approval/) |
+| **Layer** | One ring of a module's architecture (for example domain, port, application, adapter). Code may depend inward only; a wrong-way import is a finding that says how to fix it | `layers` in a `module-boundaries` lane | [Consumer quality](/docs/consumer-quality/) |
+| **Build self-check** | A cheap run of the checks that scale with the edit while building. A pass is remembered, so Prove does not repeat it on the same content | `quality run --change <id> --touched`, `reused` | [Consumer quality](/docs/consumer-quality/) |
+| **Requirement completeness** | A reminder, drawn from product and UX templates, of what a change's requirements still owe (measurable goal, permissions, error messages, screen states). It is a note, never a block | `requirement completeness` note | [Human approval](/docs/approval/) |
+| **Review-finding check** | A review finding that keeps recurring is proposed as a permanent check so the same mistake cannot pass again | `cloop lessons` | [Consumer quality](/docs/consumer-quality/) |
 
 ## The decisions
 

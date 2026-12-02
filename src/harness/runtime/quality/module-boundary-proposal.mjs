@@ -17,6 +17,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { moduleBoundaryFindings } from "./findings-ratchet.mjs";
 import { SOURCE_EXTENSIONS, sourceFiles } from "./source-scan.mjs";
+import { GRAPH_EXTENSIONS } from "./import-graph.mjs";
+import { LAYER_TEMPLATES } from "./architecture-layers.mjs";
 
 const COMPONENT_EXTENSIONS = Object.freeze([".vue", ".svelte", ".astro"]);
 const GUESSED_PREFIXES = Object.freeze(["~/", "@/"]);
@@ -124,7 +126,52 @@ function guessedAliases(root, files) {
     source: "guessed from the layout; confirm with the user" };
 }
 
+// A layout that already follows a layer template (`<parent>/<module>/domain`,
+// `port`, ... in any language the import graph reads) is proposed as `layers`
+// instead of an allow-all module list. Directions that are already wrong are
+// baselined by the ratchet, never allowed: the lane records them and fails
+// only new ones. null when no template fits.
+export function proposeLayers(root) {
+  const files = sourceFiles(root, {}, GRAPH_EXTENSIONS).filter((path) => !TEST_PATH.test(path) && !/(^|\/)\./.test(path));
+  let best = null;
+  for (const [template, { layers }] of Object.entries(LAYER_TEMPLATES)) {
+    const parents = new Map();
+    for (const path of files) {
+      const parts = path.split("/");
+      const at = parts.findIndex((part, index) => index >= 1 && layers.includes(part) && index < parts.length - 1);
+      if (at < 1) continue;
+      const parent = parts.slice(0, at - 1).join("/");
+      const modules = parents.get(parent) || parents.set(parent, new Map()).get(parent);
+      (modules.get(parts[at - 1]) || modules.set(parts[at - 1], new Set()).get(parts[at - 1])).add(parts[at]);
+    }
+    for (const [parent, modules] of parents) {
+      const fitting = [...modules.values()].filter((seen) => seen.has(layers[0]) && seen.size >= 2).length;
+      if (fitting >= 1 && (!best || fitting > best.fitting || (fitting === best.fitting && template < best.template)))
+        best = { template, parent, fitting, modules: modules.size };
+    }
+  }
+  if (!best) return null;
+  const layers = { template: best.template, module: `${best.parent ? `${best.parent}/` : ""}*` };
+  const provider = { kind: "builtin", adapter: "module-boundaries", isolation: "read-only", layers,
+    exclude: [...TEST_GLOBS], extensions: [...GRAPH_EXTENSIONS] };
+  const counts = new Map();
+  for (const finding of moduleBoundaryFindings(root, provider)) {
+    const key = `${finding.path}\0${finding.rule}`;
+    counts.set(key, { path: finding.path, rule: finding.rule, count: (counts.get(key)?.count || 0) + 1 });
+  }
+  return { template: best.template, modules: best.modules, provider,
+    violations: [...counts.values()].sort((a, b) => a.path.localeCompare(b.path) || a.rule.localeCompare(b.rule)),
+    note: `layout matches the ${best.template} template; propose layers instead of allow-all, confirm the module glob with the user, ` +
+      "and record the violations below as the ratchet baseline (they may shrink, never be allowed)" };
+}
+
 export function proposeModuleBoundaries(root) {
+  const result = proposeModuleBoundariesFromImports(root);
+  const layers = proposeLayers(root);
+  return layers ? { ...result, layers } : result;
+}
+
+function proposeModuleBoundariesFromImports(root) {
   const components = sourceFiles(root, { extensions: [...COMPONENT_EXTENSIONS] }).length > 0;
   const extensions = components ? [...SOURCE_EXTENSIONS, ...COMPONENT_EXTENSIONS] : null;
   const files = sourceFiles(root, extensions ? { extensions } : {})

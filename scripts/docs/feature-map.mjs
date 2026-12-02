@@ -73,6 +73,9 @@ export function validateFeatureMap(map, root = REPO_ROOT) {
       for (const path of list(feature[field]))
         if (!existsSync(join(root, path))) issues.push(`${label}: ${field} path does not exist: ${path}`);
     }
+    // The living specs (openspec/specs/<capability>/spec.md) that state the feature's behavior.
+    for (const path of list(feature.specs))
+      if (!existsSync(join(root, path))) issues.push(`${label}: specs path does not exist: ${path}`);
     for (const name of list(feature.cliCommands))
       if (!expected.commands.includes(name)) issues.push(`${label}: unknown CLI command '${name}'`);
     for (const name of list(feature.slashCommands))
@@ -127,7 +130,8 @@ export function renderFeatureMap(map) {
       `| Runtime groups | ${cell(list(feature.groups))} |`,
       `| Code | ${cell(list(feature.code))} |`,
       `| Tests | ${cell(list(feature.tests))} |`,
-      `| Docs | ${cell(list(feature.docs))} |`);
+      `| Docs | ${cell(list(feature.docs))} |`,
+      ...(list(feature.specs).length ? [`| Specs | ${cell(list(feature.specs))} |`] : []));
   }
   lines.push("", "## How the map is kept current", "",
     "`node scripts/docs/feature-map.mjs` (run by the documentation suite in the",
@@ -156,6 +160,7 @@ export function projectFeatureMap(map) {
   return { version: 1, features: map.features.map((feature) => ({
     id: feature.id, name: feature.name.en, summary: feature.summary.en,
     paths: [...feature.code, ...(feature.owns || [])], tests: feature.tests, docs: feature.docs,
+    ...(feature.specs ? { specs: feature.specs } : {}),
     ...(feature.domain ? { domain: feature.domain } : {}),
     ...(feature.journey ? { journey: feature.journey } : {})
   })), ...passed };

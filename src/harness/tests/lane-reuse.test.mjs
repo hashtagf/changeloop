@@ -3,7 +3,7 @@
 // off, a changed file) runs the lane for real.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -122,6 +122,110 @@ test("reuse needs a matching pass by the same change and a digest", () => {
     "a structured result is measured on the current workspace");
   assert.equal(reusedLane({ ...args, status: pass, provider: { kind: "builtin" } }), null,
     "a built-in adapter's result feeds ratchets and is measured again");
+  const touched = { ...pass, touched: true };
+  assert.equal(reusedLane({ ...args, status: touched, provider: { kind: "builtin" } }).assurance, "reused",
+    "a touched self-check's built-in result is reused");
+  assert.equal(reusedLane({ ...args, status: touched, provider: { protocol: "foundation-crap-v1" } }).durationMs, 0);
+  assert.equal(reusedLane({ ...args, status: { ...touched, status: "fail" }, provider: { kind: "builtin" } }), null);
   assert.equal(laneInputDigest({ path: "/x", key: "test", provider: { paths: ["a/**"] }, listFiles: () => null }), null);
   assert.equal(laneInputDigest({ path: "/x", key: "test", provider: {} }), null);
+});
+
+test("the touched digest covers adapter, baseline, policy and changed files; none changes the legacy digest", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "lane-digest-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "a.js"), "1");
+  const base = { path: dir, key: "lint", provider: { kind: "builtin" }, changedFiles: ["a.js"],
+    extra: { adapterVersion: "1/1", baselineDigest: "b", policyDigest: "p" } };
+  const digest = laneInputDigest(base);
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(laneInputDigest(base), digest);
+  for (const extra of [{ adapterVersion: "2/1" }, { baselineDigest: "c" }, { policyDigest: "q" }])
+    assert.notEqual(laneInputDigest({ ...base, extra: { ...base.extra, ...extra } }), digest);
+  writeFileSync(join(dir, "a.js"), "2");
+  assert.notEqual(laneInputDigest(base), digest, "a changed file changes the digest");
+  assert.equal(laneInputDigest({ ...base, extra: null }), null, "no opt-in, no paths: no digest");
+  const declared = { path: dir, key: "test", provider: { paths: ["*.js"] }, listFiles: () => ["a.js"] };
+  assert.equal(laneInputDigest(declared), laneInputDigest({ ...declared, changedFiles: ["x"] }),
+    "without extra a declared-paths digest is unchanged");
+});
+
+const builtin = { kind: "builtin", adapter: "file-size", isolation: "read-only" };
+const configureLint = (value) => {
+  const config = value.runtime.draft();
+  config.repositories[0].profiles = [];
+  config.repositories[0].providers = { "file-size": builtin };
+  writeFileSync(join(value.root, "quality", "foundation-quality.json"), `${JSON.stringify(config, null, 2)}\n`);
+};
+// A recorded baseline makes the findings lane a full pass (without one it is reduced and runs again).
+const recordBaseline = (value) => {
+  value.runtime.run({ change: "change", reportOnly: true });
+  mkdirSync(join(value.root, "quality", "baselines", "root"), { recursive: true });
+  writeFileSync(join(value.root, "quality", "baselines", "root", "file-size-v1.json"),
+    readFileSync(join(value.root, ".foundation/quality/results/root/file-size.json")));
+};
+const sizeLane = (summary) => summary.lanes.find((row) => row.capability === "file-size");
+
+test("a touched self-check lets Prove reuse a built-in lane; a baseline or file change runs it", (t) => {
+  withoutChangeEnv(t);
+  const value = project(t);
+  mkdirSync(join(value.root, "quality"), { recursive: true });
+  configureLint(value);
+  recordBaseline(value);
+  const touched = value.runtime.run({ change: "change", touched: true, reportOnly: true });
+  assert.equal(sizeLane(touched).assurance, "full", JSON.stringify(touched));
+  const status = JSON.parse(readFileSync(join(value.root, ".foundation/quality/results/root/file-size.status.json"), "utf8"));
+  assert.equal(status.touched, true);
+  assert.deepEqual(Object.keys(status.history.at(-1)).filter((key) => ["status", "durationMs", "inputDigest", "at"].includes(key)).sort(),
+    ["at", "durationMs", "inputDigest", "status"]);
+  assert.match(status.inputDigest, /^[0-9a-f]{64}$/);
+  const prove = sizeLane(value.runtime.run({ change: "change" }));
+  assert.equal(prove.assurance, "reused");
+  assert.equal(prove.durationMs, 0);
+  assert.equal(prove.status, "pass", "same verdict as the run it reuses");
+  const baselineFile = join(value.root, "quality", "baselines", "root", "file-size-v1.json");
+  writeFileSync(baselineFile, `${readFileSync(baselineFile, "utf8")}\n`);
+  assert.notEqual(sizeLane(value.runtime.run({ change: "change" })).assurance, "reused", "a changed baseline runs the lane");
+});
+
+test("without a touched self-check a built-in lane is never reused", (t) => {
+  withoutChangeEnv(t);
+  const value = project(t);
+  mkdirSync(join(value.root, "quality"), { recursive: true });
+  configureLint(value);
+  recordBaseline(value);
+  value.runtime.run({ change: "change" });
+  assert.equal(sizeLane(value.runtime.run({ change: "change" })).assurance, "full");
+});
+
+test("--touched runs findings and affected tests only, keeps the summary, and needs a change", (t) => {
+  withoutChangeEnv(t);
+  const value = project(t);
+  mkdirSync(join(value.root, "quality"), { recursive: true });
+  const config = value.runtime.draft();
+  config.repositories[0].profiles = [];
+  config.repositories[0].providers = { "file-size": builtin,
+    "test:api": { kind: "command", command: [process.execPath, "-e", "0"], isolation: "read-only" } };
+  writeFileSync(join(value.root, "quality", "foundation-quality.json"), JSON.stringify(config));
+  assert.throws(() => value.runtime.run({ touched: true }), /requires --change/);
+  const summary = value.runtime.run({ change: "change", touched: true });
+  assert.deepEqual(summary.lanes.map((lane) => lane.capability), ["file-size"], "a test lane without affected is skipped");
+  assert.equal(existsSync(join(value.root, ".foundation/quality/results/summary.json")), false);
+});
+
+test("an affected test lane without paths is reused after a touched self-check on the same changed files", (t) => {
+  withoutChangeEnv(t);
+  const value = project(t);
+  value.configure({ affected: [process.execPath, join(tmpdir(), "x-never")] });
+  const config = JSON.parse(readFileSync(join(value.root, "quality", "foundation-quality.json"), "utf8"));
+  const lane = config.repositories[0].providers["test:api"];
+  lane.affected = lane.command;
+  writeFileSync(join(value.root, "quality", "foundation-quality.json"), JSON.stringify(config));
+  const touched = value.runtime.run({ change: "change", touched: true });
+  assert.equal(value.lane(touched).assurance, "full", JSON.stringify(touched));
+  assert.equal(value.runs(), 1);
+  assert.equal(value.lane(value.runtime.run({ change: "change" })).assurance, "reused");
+  assert.equal(value.runs(), 1, "Prove did not run the tests again");
+  writeFileSync(join(value.root, "api", "a.js"), "export const a = 9;\n");
+  assert.equal(value.lane(value.runtime.run({ change: "change" })).assurance, "full", "a changed file runs it");
 });
