@@ -47,6 +47,17 @@ Lands. `--through build` still stops at Build when that is all you want.
 | `ASK_USER` | A decision only you can make: spec approval, product meaning, acceptance, waiver, exhausted review, Land, a side effect, budget, or a cause in your environment |
 | `DONE` | The requested Build target is reached |
 
+An `EDIT` or `REPAIR` also hands the agent what to know before it writes:
+`relatedFiles` (tests and importers of the files), `priorFailures` (review
+findings that failed here before), and `qualityContext`, which states for
+those files the CRAP debt and coverage floor, the findings already in the
+baseline and the size and complexity ceilings, lessons enforced on those
+paths, review findings that keep recurring in the folder, the architecture
+layer and what it may import, and the advisory risk level, within 1.5 KiB. To
+check its own files before Prove, the agent runs
+`cloop quality run --change <id> --touched`; Prove reuses a lane that passed
+there on the same inputs. See [consumer quality](/docs/consumer-quality/).
+
 Every non-done action names the cause, responsible actor, safe alternatives,
 preserved state, and exact resume command. Automatic recovery stays inside the
 agent's current authority; the harness never turns a stale lease or repeated

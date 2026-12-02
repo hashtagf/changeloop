@@ -45,6 +45,13 @@ recorded control-plane, CI, or secret paths or deletions, the Land output lists
 them as `protected paths changed` and `paths deleted` (paths only) before
 applying.
 
+Before Land applies, one gate runs on the proven content, once per content:
+the whole test lane when Prove ran only the affected tests, and every quality
+lane marked `"schedule": "land"` (an expensive mutation or integration run
+that Prove deferred). A failure, or a lane that could not run, is a `REPAIR`
+and nothing is applied. The gate starts in the background as soon as the
+change reaches `proven`, so it usually runs while you decide.
+
 If the change edits the root `package.json` or a lockfile, Land then installs
 dependencies in your checkout with the same command the sandbox used
 (`sandbox.setupCommand`, or the lockfile's install such as `npm ci`), so your

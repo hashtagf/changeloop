@@ -43,6 +43,14 @@ task ตรวจ lease ที่ยังทำงาน แล้วคืน 
 | `ASK_USER` | เรื่องที่มีแต่คุณตัดสินได้: อนุมัติ spec, ความหมายของ product, acceptance, waiver, review ที่ใช้รอบหมด, Land, side effect, budget หรือสาเหตุในสภาพแวดล้อมของคุณ |
 | `DONE` | ถึงเป้าหมาย Build แล้ว |
 
+`EDIT` หรือ `REPAIR` ยังส่งสิ่งที่ agent ควรรู้ก่อนเขียนโค้ดมาด้วย: `relatedFiles` (เทสต์และไฟล์ที่
+import ไฟล์นั้น) `priorFailures` (finding ของ review ที่เคยตกที่นี่) และ `qualityContext` ซึ่งบอก
+สำหรับไฟล์เหล่านั้นว่ามีหนี้ CRAP และเกณฑ์ coverage เท่าไร finding ที่อยู่ใน baseline แล้ว
+เพดานขนาดและความซับซ้อน lesson ที่บังคับกับ path นั้น review finding ที่เกิดซ้ำในโฟลเดอร์
+ชั้นสถาปัตยกรรมและสิ่งที่ import ได้ และ risk level แบบคำแนะนำ ภายใน 1.5 KiB ถ้าต้องการตรวจ
+ไฟล์ของตัวเองก่อน Prove ให้ agent รัน `cloop quality run --change <id> --touched` แล้ว Prove
+จะใช้ผลของ lane ที่ผ่านบน input เดิมซ้ำ ดู [Quality gate ของโปรเจกต์](/docs/th/consumer-quality/)
+
 ทุก action ที่ยังไม่จบระบุสาเหตุ actor ทางเลือกที่ปลอดภัย state ที่เก็บไว้ และ
 resume command ที่แน่นอน Automatic recovery ทำได้เฉพาะในอำนาจปัจจุบัน ระบบไม่
 เปลี่ยน lease เก่าหรือการรันซ้ำให้กลายเป็น pass ก่อนถึง Land ไม่มีอะไรหยุด agent

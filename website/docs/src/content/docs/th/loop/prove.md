@@ -42,6 +42,13 @@ acceptance เป็น `ASK_USER` path ของ control-plane, CI หรือ
 และแสดงให้คุณเห็นตอน Land ทุก boundary เก็บ state และให้ resume route เดียว การ
 เรียกซ้ำบน wait เดิมไม่ poll ไม่รัน evidence ซ้ำ และไม่เสีย model request เพิ่ม
 
+Quality lane ตรวจโค้ดที่เปลี่ยนเทียบกับ baseline ของ project: CRAP บังคับเกณฑ์ coverage และ
+ความซับซ้อนกับฟังก์ชันที่ change แก้และฟังก์ชันใหม่ (ฟังก์ชันเก่าที่ไม่ได้แตะแสดงเป็นหนี้) การแย่ลง
+นับเมื่อเกิน max(1 คะแนน, 10%) และขอบเขตโมดูลใช้แม่แบบ hexagonal, clean หรือ layered ได้ lane
+ที่ผ่านใน self-check ระหว่าง Build บน input เดิมจะถูกใช้ซ้ำ lane ที่ตั้ง `"schedule": "land"` จะเลื่อน
+ไปรันในด่านก่อน Land และ CRAP lane ที่ตั้ง `"after": "test"` จะอ่าน coverage ที่ด่าน test เพิ่งเขียน
+ดู [Quality gate ของโปรเจกต์](/docs/th/consumer-quality/)
+
 ประวัติ recovery ยังคงอยู่หลังเริ่ม process ใหม่ งานซ่อมเดิมครั้งแรกเป็นหน้าที่ของเจ้าของงาน
 ครั้งที่สองให้ agent ลองแนวทางที่ต่างออกไปภายใน agreement หากครั้งที่สามยังไม่คืบหน้า
 จะส่งกลับไปที่เจ้าของเดิม (agent หรือ harness) พร้อม output ที่วนซ้ำ วิธีที่ลองไปแล้ว

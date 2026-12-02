@@ -50,6 +50,15 @@ Land. Each boundary preserves state
 and gives one exact resume route. Repeating an unchanged wait does not poll,
 rerun evidence, or spend another model request.
 
+Quality lanes ratchet against the project's baselines on the changed code:
+CRAP holds the functions the change edited and new functions to the coverage
+and complexity floors (untouched legacy functions are listed as debt), a rise
+counts only beyond max(1 point, 10%), and module boundaries can follow
+hexagonal, clean, or layered templates. A lane that passed in the Build
+self-check on the same inputs is reused, a lane with `"schedule": "land"` is
+deferred to the Land gate, and a CRAP lane with `"after": "test"` reads the
+coverage the test lane just wrote. See [consumer quality](/docs/consumer-quality/).
+
 Recovery observations survive process restarts. The first unchanged repair
 handoff belongs to its owner; the second asks the agent for one materially
 different approach inside the agreement; the third goes back to the same owner,

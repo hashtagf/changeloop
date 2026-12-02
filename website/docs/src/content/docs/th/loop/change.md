@@ -169,6 +169,19 @@ skill ที่อ้างถึง `workType`, `riskSignals`, requirement แ�
 `.claude/harness/lifecycle/change.md` หัวข้อ "Work types and required sections" ส่วน capability อยู่ใน
 `.claude/harness/EVIDENCE.md` หัวข้อ "Work-type capabilities"
 
+## ความครบของ requirement
+
+แม้ไม่มีเอกสาร PRD หรือ UX `change start` ก็ยังบอกได้ว่าข้อมูลใน draft บ่งว่าควรมีอะไร โดยอ่าน
+จาก template ของ skill `prd` และ `ux-design`: feature ที่แตะ UI ควรมีสถานะหน้าจอ microcopy
+ข้อความ error และ user flow, `access-control` ควรมีตารางสิทธิ์, ข้อมูลที่เก็บควรบอกว่าเป็นข้อมูล
+ส่วนบุคคลไหมและเก็บนานเท่าไร และถ้ามีวงจรสถานะควรมี state model, level L3 ขึ้นไปควรมีเป้าหมาย
+ที่วัดได้ business rules glossary เป้าคุณภาพที่เป็นตัวเลข และคำถามที่ยังเปิดพร้อมผู้ตอบ ตัดสินจาก
+ข้อมูลที่มีชนิดเท่านั้น (work type, risk signal, impact, path ที่เป็น UI และ level แบบคำแนะนำ)
+ไม่อ่านข้อความอิสระ ผลคือ `NOTE: requirement completeness` หนึ่งบรรทัดพร้อม JSON ให้ copy
+สำหรับฟิลด์ที่ใส่หรือไม่ใส่ก็ได้ `kpi`, `businessRules`, `stateModel`, `permissions`, `flows` และ
+`microcopy` แต่ละแถวระบุ requirement ที่ scenario พิสูจน์ ไม่ block งาน และ draft ที่ไม่ใช้ฟิลด์
+เหล่านี้จะ compile ได้ผลเหมือนเดิมทุกอย่าง
+
 ## Decision
 
 Decision มี `status` ได้ (`proposed`, `accepted`, `superseded` ถ้าไม่ระบุถือว่า accepted)

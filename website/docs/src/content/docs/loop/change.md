@@ -224,6 +224,21 @@ The full catalog of 23 types is in `.claude/harness/lifecycle/change.md` under "
 required sections"; capabilities are in `.claude/harness/EVIDENCE.md` under "Work-type
 capabilities".
 
+## Requirement completeness
+
+Without a PRD or UX document, `change start` still says what the draft's own
+facts owe, read from the `prd` and `ux-design` templates: a feature that
+touches UI owes screen states, microcopy, error messages, and a user flow;
+`access-control` owes a permission matrix; stored data owes its personal-data
+flag and retention and, with a lifecycle, a state model; level L3 and above
+owes a measurable goal, business rules, a glossary, numbered quality targets,
+and open questions with who answers them. Only typed facts decide (work types,
+risk signals, impact, UI paths, the advisory level), never prose. The result
+is one `NOTE: requirement completeness` with copyable JSON for the optional
+fields `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`, and
+`microcopy`, each naming the requirements whose scenarios prove it. It never
+blocks, and a draft that uses none of these compiles exactly as before.
+
 ## Decisions
 
 A decision may carry `status` (`proposed`, `accepted`, `superseded`; absent

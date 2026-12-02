@@ -82,6 +82,14 @@ harness คำนวณข้อเท็จจริงที่หน้าค
 หน้าที่เก่าหรือถูกแก้แค่เพิ่มคำเตือนในคำถามอนุมัติ รายละเอียดเต็ม:
 [Approval page contract](https://github.com/hashtagf/changeloop/blob/main/src/harness/lifecycle/change.md#approval-package-preview-and-role-lanes)
 
+**Risk level L1–L5 และความครบของ requirement (คำแนะนำ ไม่ใช่ด่าน)** เมื่อ `REVIEW.md`
+มีตาราง `## Risk levels` (แม่แบบที่ติดตั้งให้คือตาราง L1 Minimal ถึง L5 Critical) หน้าจะแสดง
+level ของ change ด้วย คือค่าที่สูงกว่าระหว่าง level ของ path ที่แก้กับ level ที่ impact บ่งบอก
+พร้อม control ที่ level นั้นคาดหวังและบอกว่าข้อไหนมีแล้วหรือยังขาด หน้ายังแสดงรายการ
+requirement ที่ข้อมูลของ change บ่งว่าควรมีแต่ draft ยังไม่ได้เขียน (เช่น ตารางสิทธิ์ ข้อความ
+error สถานะหน้าจอ หรือเป้าหมายที่วัดได้) ซึ่งอ่านจาก template ของ PRD และ UX ทั้งสองอย่าง
+ไม่เพิ่มบทบาทผู้อนุมัติ ไม่เพิ่มด่าน และไม่หยุดงาน
+
 **Preview เป็นทางเลือก** ก่อน Build agent อาจรัน provider ที่ประกาศไว้หนึ่งตัวกับสำเนาที่
 ทิ้งได้ เพื่อให้เห็นพฤติกรรมเบื้องต้น preview ไม่ใช่ proof และไม่บล็อก ส่วน provider ที่ระบุ
 `external: true` รันได้เฉพาะหลังคุณอนุญาตการรันครั้งนั้น

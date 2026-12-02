@@ -38,6 +38,11 @@ assurance ผ่าน และ proof ตรงกับ workspace hash ปั�
 หรือ secret หรือไฟล์ที่ถูกลบไว้ ผลของ Land จะแสดงเป็น `protected paths changed` และ
 `paths deleted` (เฉพาะ path) ก่อน apply
 
+ก่อน Land จะ apply มีด่านหนึ่งรันบนเนื้อหาที่ผ่าน Prove แล้ว ครั้งเดียวต่อเนื้อหา: รันชุดเทสต์เต็ม
+เมื่อ Prove รันเฉพาะเทสต์ที่ได้รับผล และรันทุก quality lane ที่ตั้ง `"schedule": "land"` (เช่น
+mutation หรือ integration ที่ช้าซึ่ง Prove เลื่อนไว้) ถ้าตก หรือ lane รันไม่ได้ จะได้ `REPAIR` และ
+ยังไม่ apply อะไร ด่านนี้เริ่มรันเบื้องหลังทันทีที่ change ถึง `proven` จึงมักรันเสร็จระหว่างที่คุณตัดสินใจ
+
 ถ้า change แก้ `package.json` หรือ lockfile ที่ root หลัง apply แล้ว Land จะติดตั้ง
 dependency ในโฟลเดอร์ของคุณด้วยคำสั่งเดียวกับที่ sandbox ใช้ (`sandbox.setupCommand`
 หรือคำสั่งของ lockfile เช่น `npm ci`) คำสั่งของโปรเจกต์จึงหา package ใหม่เจอ ถ้าไม่ต้องการ

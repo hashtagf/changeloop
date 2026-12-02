@@ -90,6 +90,16 @@ Critical change must say how to undo it or why it cannot be undone. A stale or
 edited page only adds a warning to the approval question. Full contract:
 [Approval page contract](https://github.com/hashtagf/changeloop/blob/main/src/harness/lifecycle/change.md#approval-package-preview-and-role-lanes).
 
+**Risk level L1–L5 and requirement completeness (advice, never a gate).** When
+your `REVIEW.md` has a `## Risk levels` table (the installed template is the
+L1 Minimal to L5 Critical table), the page also shows the change's level: the
+higher of the level of the paths it touches and the level its impact implies,
+with the controls that level expects and which are present or missing. It
+also lists the requirement items the change's facts owe but the draft does not
+state yet (for example a permission matrix, error messages, screen states, or
+a measurable goal), read from the PRD and UX templates. Neither adds an
+approval role, a check, or a stop.
+
 **Previews are optional.** Before Build the agent may run one declared provider
 against a throwaway copy to show early behavior. A preview is never proof and
 never blocks; a provider marked `external: true` runs only after you authorize
