@@ -8,8 +8,10 @@ import { compositeRepositorySelection } from "../../core/repository-binding.mjs"
 import { RepositoryDeliveryError } from "../delivery/repository-delivery-saga.mjs";
 import { deliveryTreeEntries } from "../transaction/delivery-integrity.mjs";
 import { landedWorkStop } from "../transaction/target-edits.mjs";
+import { relinkArchivedDesign } from "../prototype/design-links.mjs";
 
 export function createLandPreflight({
+  archivedChangeRelativePath = (..._args) => null,
   blockWithDecision,
   changePath,
   currentChangeRelativePath,
@@ -42,21 +44,26 @@ export function createLandPreflight({
   }
 
   // `openspec archive` leaves the merged spec ending in a blank line, which
-  // `git diff --check` reports after Land. Trim only the specs this change
-  // wrote, before verification and the delivery-integrity record.
+  // `git diff --check` reports after Land, and copies the delta's design
+  // links, which still name the change folder it just moved. Settle only the
+  // specs this change wrote, before verification and the delivery-integrity
+  // record; both steps are idempotent, so a resumed Land settles again safely.
   function settleArchivedSpecEndings(captured) {
     for (const { capability } of captured) {
       const path = join(root, "openspec", "specs", capability, "spec.md");
       if (!existsSync(path)) continue;
       const text = readFileSync(path, "utf8");
-      const settled = text.replace(/\n+$/, "\n");
+      const settled = relinkArchivedDesign(text, archivedChangeRelativePath).replace(/\n+$/, "\n");
       if (settled !== text && settled.trim()) writeFileSync(path, settled);
     }
   }
 
+  // The delta is compared as Land settles it: its design links point at the
+  // archived folder, exactly as the merged spec now does.
   function verifyArchivedSpecs(captured) {
     return captured.flatMap(({ capability, delta, before }) =>
-      verifySpecSync({ before, after: currentSpecText(capability), delta })
+      verifySpecSync({ before, after: currentSpecText(capability),
+        delta: relinkArchivedDesign(delta, archivedChangeRelativePath) })
         .violations.map((violation) => ({ capability, ...violation })));
   }
 

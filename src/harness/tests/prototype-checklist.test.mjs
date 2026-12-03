@@ -129,6 +129,10 @@ test("a ui change without a prototype gets an advisory line naming what to show,
   const line = checklistNoteLine({ workType: ["ui"] });
   assert.match(line, /^prototype \(advisory\): no prototype yet/);
   assert.match(line, /flow, states, ba, fail/);
+  // A bound design is a prototype: the line asks only for its declared surfaces.
+  const bound = checklistNoteLine({ workType: ["ui"], prototypeSelection: { screens: [{ reference: "design/list.png" }] } });
+  assert.match(bound, /^prototype \(advisory\): the bound design shows no declared surfaces/);
+  assert.doesNotMatch(bound, /no prototype yet/);
 });
 
 test("a prototype that declares no covers, or misses one, gets an advisory line; a complete one gets none", () => {

@@ -257,3 +257,38 @@ test("the reviewer holds the screens to the agreement and never asks for exclude
     assert.doesNotMatch(visualReviewPrompt({ prototype: "p", screenshots: [] }), /agreement\nwins|excludes/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Several bound screens: each copy is an input, each must stay intact, and
+// the reviewer sees every one with the requirements it shows.
+test("several bound screens are all inputs, all checked for drift, and all shown to the reviewer", () => {
+  const dir = mkdtempSync(join(tmpdir(), "visual-screens-"));
+  try {
+    mkdirSync(join(dir, "prototype"));
+    const digest = (value) => createHash("sha256").update(value).digest("hex");
+    writeFileSync(join(dir, "prototype", "list.png"), "list");
+    writeFileSync(join(dir, "prototype", "phone.png"), "phone");
+    const files = [{ name: "List", file: "prototype/list.png", sha256: digest("list"), requirements: ["A"] },
+      { name: "Phone", file: "prototype/phone.png", sha256: digest("phone"), requirements: ["B"] }];
+    writeFileSync(join(dir, "prototype", "binding.json"), JSON.stringify({ version: 1, file: files[0].file,
+      sha256: files[0].sha256, requirements: ["A", "B"], claims: ["C-a", "C-b"], tasks: ["T001"], files }));
+    const binding = readVisualBinding(dir);
+    assert.equal(binding.intact, true);
+    const config = visualProviderConfig({ changeId: "change", packetPath: dir, packetRelative: "openspec/changes/change",
+      binding, scriptPath: SCRIPT, base: { screenshots: ["shots/**"] } });
+    assert.deepEqual(config.inputs, ["openspec/changes/change/prototype/list.png",
+      "openspec/changes/change/prototype/phone.png", "shots/**"]);
+    const spec = JSON.parse(config.command[2]);
+    assert.deepEqual(spec.prototypes.map((row) => [row.name, row.requirements]), [["List", ["A"]], ["Phone", ["B"]]]);
+    let prompt = "";
+    const review = () => runVisualReview({ workspace: dir, prototype: spec.prototype, prototypes: spec.prototypes,
+      screenshots: ["s.png"], claimIds: spec.claims,
+      runner: (request) => { prompt = request.prompt; return { status: "pass", summary: "same", findings: [] }; } });
+    assert.equal(review().status, "pass");
+    assert.match(prompt, /one per screen[\s\S]*- List \(A\): .*list\.png\n- Phone \(B\): .*phone\.png/);
+    writeFileSync(join(dir, "prototype", "phone.png"), "edited");
+    assert.equal(readVisualBinding(dir).intact, false);
+    const drifted = review();
+    assert.equal(drifted.status, "error");
+    assert.match(drifted.summary, /phone\.png does not match its bound digest/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

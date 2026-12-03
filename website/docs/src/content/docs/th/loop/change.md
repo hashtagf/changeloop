@@ -254,6 +254,9 @@ Decisions to ratify ของ proposal เพื่อให้คุณ ratify 
   ถ้าเอกสารถูกแก้หลังอนุมัติ หรือ amendment ทำให้ข้อที่ต้องทำหายไป
 - `prototypeSelection` ที่ชี้ไป selection note ที่มีจริง และใส่ `excludes` ได้ (ไม่บังคับ)
   สำหรับส่วนของ prototype ที่ agreement ไม่รับ พร้อมเหตุผล เพื่อให้การตรวจภาพไม่เรียกหาส่วนนั้น
+  `screens` ผูกภาพหรือหน้าเว็บได้หนึ่งไฟล์ต่อหนึ่งหน้าจอ และ `url` บันทึกลิงก์ Figma หรือลิงก์ที่โฮสต์ไว้
+  ลิงก์อย่างเดียวเป็นแค่แนวทาง เพราะแบบอาจถูกแก้หลังอนุมัติ ให้ export แต่ละเฟรมเก็บในโปรเจกต์เพื่อล็อกไว้
+  requirement ที่ไฟล์ภาพแสดงจะมีลิงก์ไปยังภาพใน spec และหลัง Land spec ถาวรจะลิงก์ไปยังสำเนาที่ archive แล้ว
 - `integrations` พร้อมแหล่ง/เวอร์ชันเอกสาร requirement ที่เกี่ยวข้อง และ concern
   ด้าน security, resilience, compatibility โดย scenario ที่เกี่ยวข้องต้องระบุ
   `"kind": "success"` และ `"kind": "failure"`

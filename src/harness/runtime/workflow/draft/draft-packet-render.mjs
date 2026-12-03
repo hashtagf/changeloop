@@ -10,7 +10,9 @@ import { plainRisk } from "../validation/plain-language.mjs";
 import { assembleReviewPolicy, collectReviewSignals } from "../../evidence/review-policy.mjs";
 import { classifyReviewRisk } from "../../evidence/review-routing.mjs";
 import { reviewModelClass } from "../../evidence/review-diff.mjs";
-import { PROTOTYPE_DIR, prototypeCovers, prototypeExcludes, prototypeMode } from "../prototype/prototype-binding.mjs";
+import {
+  PROTOTYPE_DIR, prototypeCovers, prototypeExcludes, prototypeMode, prototypeScreens, prototypeUrl
+} from "../prototype/prototype-binding.mjs";
 import {
   DESIGN_FIELDS, draftHasBlueprints, draftWorkTypes, renderDesignBlueprints, renderFailureMatrixBody,
   renderFileMapBody, renderJobContractBody, renderTestMapBody, renderUiStatesBody, renderWorkType
@@ -437,14 +439,33 @@ export function renderDraftDesign(draft) {
       : derivedFileMap(draft), { derived: !authoredFileMap, fileTree: renderFileTree(draft) }),
     prototype: () => {
       if (!prototype) return "";
-      const name = String(prototype.reference || "").split(/[\\/]/).pop();
-      const copy = `${PROTOTYPE_DIR}/${name === "binding.json" ? "prototype-binding.json" : name}`;
+      const screens = prototypeScreens(prototype);
+      const url = prototypeUrl(prototype);
       const covers = prototypeCovers(prototype);
       const excludes = prototypeExcludes(prototype);
-      return `- **Selected:** ${prototype.selected}\n- **Reference:** [${copy}](${copy}) ` +
-        `(copied from \`${prototype.reference}\`)\n` +
+      const taken = new Set();
+      const copyOf = (reference, index) => {
+        const base = String(reference || "").split(/[\\/]/).pop();
+        let name = base === "binding.json" ? "prototype-binding.json" : base;
+        if (taken.has(name)) name = `${index + 1}-${name}`;
+        taken.add(name);
+        return `${PROTOTYPE_DIR}/${name}`;
+      };
+      const keys = (list) => list.map((key) => `\`${key}\``).join(", ");
+      // One file keeps the single Reference line; several list each screen.
+      const files = screens.length > 1 || prototype.screens
+        ? `- **Screens:**\n${screens.map((screen, index) => {
+          const copy = copyOf(screen.reference, index);
+          return `  - ${screen.name || copy.split("/").pop()}: [${copy}](${copy}) (copied from \`${screen.reference}\`)` +
+            (screen.covers.length ? `; ${keys(screen.covers)}` : "") + (screen.url ? `; source ${screen.url}` : "");
+        }).join("\n")}\n`
+        : screens.length ? ((copy) => `- **Reference:** [${copy}](${copy}) (copied from \`${screens[0].reference}\`)\n`)(
+          copyOf(screens[0].reference, 0)) : "";
+      return `- **Selected:** ${prototype.selected}\n` + files +
+        (url ? `- **Design source:** ${url}${screens.length ? " (the bound files above are the approved copy)"
+          : " (not pinned: it can change after approval, and Prove cannot compare against it)"}\n` : "") +
         `- **Mode:** ${prototypeMode(prototype)}\n` +
-        (covers.length ? `- **Requirements:** ${covers.map((key) => `\`${key}\``).join(", ")}\n` : "") +
+        (covers.length ? `- **Requirements:** ${keys(covers)}\n` : "") +
         `- **Reason:** ${prototype.reason || "Recorded in the selection reference"}` +
         (excludes.length ? `\n- **Not adopted from the prototype:**\n${excludes.map((row) => `  - ${row}`).join("\n")}` : "");
     }

@@ -10,6 +10,8 @@ Prototype ที่ผูกกับ change กลายเป็น design ref
 - prototypeSelection รับ covers เป็นรายการ requirement key และ mode เป็น strict หรือ advisory โดยค่าเริ่มต้นคือ strict
 - ไฟล์ต้นทางอยู่ได้ทั้งใต้ .foundation/prototypes/ หรือที่อื่นในโปรเจกต์
 - ไฟล์ปลายทางอยู่ใต้ openspec/changes/<id>/prototype/
+- screens ผูกได้หลายไฟล์ (หนึ่งไฟล์ต่อหน้าจอ) แต่ละไฟล์มี digest ของตัวเองใน binding.json files และ url (HTTPS) บันทึกที่มาของแบบโดยไม่ผูก ถ้ามีแค่ url ไม่มีไฟล์ จะเป็น advisory และ change start แจ้งว่าไม่ได้ล็อกเวอร์ชัน
+- requirement ที่ไฟล์ภาพแสดงมีบรรทัด Design: ใน delta ที่ลิงก์ไปยังสำเนา และ Land ชี้ลิงก์ไปที่โฟลเดอร์ archive ก่อนตรวจ spec ที่ merge แล้ว
 
 #### Scenario: ผูก prototype จาก investigate
 

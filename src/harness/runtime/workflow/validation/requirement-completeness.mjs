@@ -190,7 +190,9 @@ export const REQUIREMENT_ITEMS = Object.freeze([
     required: (f) => f.ui && f.type("feature", "ui"),
     satisfied: (draft) => {
       const visual = draft.visualDesign;
-      return filled(draft.prototypeSelection?.reference) || (Boolean(visual) && typeof visual === "object" &&
+      const prototype = draft.prototypeSelection;
+      return filled(prototype?.reference) || filled(prototype?.url) ||
+        rows(prototype?.screens).some((screen) => filled(screen.reference)) || (Boolean(visual) && typeof visual === "object" &&
         (filled(visual.reference) || (filled(visual.colors) && filled(visual.typography) && filled(visual.spacing))));
     },
     example: () => ({ visualDesign: { theme: "light",

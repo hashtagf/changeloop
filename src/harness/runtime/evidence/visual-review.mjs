@@ -46,19 +46,28 @@ export function readVisualBinding(packetDir) {
   catch { return corruptBinding("prototype/binding.json cannot be read"); }
   if (!binding || typeof binding !== "object" || binding.version !== 1 || !text(binding.file))
     return corruptBinding("prototype/binding.json has no supported version and file");
-  const file = join(packetDir, binding.file);
-  const present = existsSync(file);
-  const digested = typeof binding.sha256 === "string" && /^[0-9a-f]{64}$/.test(binding.sha256);
+  // A selection of several files lists each with its own digest; every one
+  // must be present and intact for the binding to count as intact.
+  const listed = Array.isArray(binding.files) && binding.files.length ? binding.files
+    : [{ file: binding.file, sha256: binding.sha256 }];
+  const files = listed.map((row) => {
+    const path = join(packetDir, text(row?.file));
+    const present = Boolean(text(row?.file)) && existsSync(path);
+    const digested = typeof row?.sha256 === "string" && /^[0-9a-f]{64}$/.test(row.sha256);
+    return { ...row, path, present, digested,
+      intact: digested && present && createHash("sha256").update(readFileSync(path)).digest("hex") === row.sha256 };
+  });
+  const digested = files.every((row) => row.digested);
   return {
     ...binding,
     mode: text(binding.mode) || "strict",
     claims: Array.isArray(binding.claims) ? unique(binding.claims.map(text).filter(Boolean)).sort() : [],
     agreement: agreementRows(binding.agreement),
     excludes: Array.isArray(binding.excludes) ? unique(binding.excludes.map(text).filter(Boolean)) : [],
-    path: file,
-    present,
-    intact: digested && present &&
-      createHash("sha256").update(readFileSync(file)).digest("hex") === binding.sha256,
+    path: files[0].path,
+    ...(listed.length > 1 ? { files } : {}),
+    present: files.every((row) => row.present),
+    intact: files.every((row) => row.intact),
     ...(digested ? {} : { bindingIssue: `prototype/binding.json records no valid sha256; ${BINDING_RECOVERY}` })
   };
 }
@@ -151,6 +160,11 @@ export function visualProviderConfig({
     prototype: binding.file ? join(packetPath, binding.file) : null,
     prototypeSha256: binding.sha256 || null,
     ...(text(binding.source) ? { prototypeSource: text(binding.source) } : {}),
+    // Several screens: each copy with its digest and the requirements it shows.
+    ...(binding.files?.length > 1 ? { prototypes: binding.files.map((row) => ({
+      ...(text(row.name) ? { name: text(row.name) } : {}), path: join(packetPath, row.file), sha256: row.sha256 || null,
+      ...(text(row.source) ? { source: text(row.source) } : {}),
+      requirements: Array.isArray(row.requirements) ? row.requirements : [] })) } : {}),
     ...(binding.bindingIssue ? { bindingIssue: binding.bindingIssue } : {}),
     claims: binding.claims,
     ...(binding.agreement?.length ? { agreement: binding.agreement } : {}),
@@ -167,8 +181,8 @@ export function visualProviderConfig({
     command: ["node", scriptPath, JSON.stringify(spec)],
     // An unreadable binding names no copy; its record is the input that a
     // revision rewrites.
-    inputs: [`${packetRelative}/${binding.file || "prototype/binding.json"}`.replaceAll("\\", "/"),
-      ...screenshots],
+    inputs: [...(binding.files?.length > 1 ? binding.files.map((row) => row.file) : [binding.file || "prototype/binding.json"])
+      .map((file) => `${packetRelative}/${file}`.replaceAll("\\", "/")), ...screenshots],
     report,
     screenshots,
     builtIn: VISUAL_BUILT_IN
@@ -239,15 +253,20 @@ export const VISUAL_REVIEW_SCHEMA = {
 };
 
 export function visualReviewPrompt({
-  prototype, screenshots = [], claimIds = [], agreement = [], excludes = []
+  prototype, prototypes = [], screenshots = [], claimIds = [], agreement = [], excludes = []
 }) {
   const scenarios = agreementRows(agreement);
   const excluded = (Array.isArray(excludes) ? excludes : []).map(text).filter(Boolean);
+  const several = Array.isArray(prototypes) && prototypes.length > 1;
   return [
     "You are the visual reviewer of a Change Loop change. Read the approved prototype and every",
     "screenshot of the real UI listed below with the Read tool, then compare them.",
     "",
-    `Prototype (approved design reference): ${prototype}`,
+    ...(several ? [
+      "Prototypes (approved design references, one per screen; compare each screenshot with the one it shows):",
+      ...prototypes.map((row) => `- ${text(row.name) || row.path.split(/[\\/]/).pop()}${
+        row.requirements?.length ? ` (${row.requirements.join(", ")})` : ""}: ${row.path}`)
+    ] : [`Prototype (approved design reference): ${prototype}`]),
     "Screenshots of the implemented UI:",
     ...screenshots.map((path) => `- ${path}`),
     `Claims the prototype is bound to: ${claimIds.join(", ") || "none"}`,
@@ -358,16 +377,19 @@ export function prototypeDriftIssue({ prototype, prototypeSha256 = null, prototy
 }
 
 export function runVisualReview({
-  workspace = process.cwd(), prototype, prototypeSha256 = null, prototypeSource = null,
+  workspace = process.cwd(), prototype, prototypeSha256 = null, prototypeSource = null, prototypes = [],
   bindingIssue = null, screenshots = [], claimIds = [], agreement = [], excludes = [], runner
 }) {
-  const drift = text(bindingIssue) ||
-    prototypeDriftIssue({ prototype, prototypeSha256, prototypeSource });
+  const copies = Array.isArray(prototypes) && prototypes.length ? prototypes
+    : [{ path: prototype, sha256: prototypeSha256, source: prototypeSource }];
+  const drift = text(bindingIssue) || copies.map((row) =>
+    prototypeDriftIssue({ prototype: row.path, prototypeSha256: row.sha256 || null, prototypeSource: row.source || null }))
+    .find(Boolean);
   if (drift) return { status: "error", summary: drift, findings: [], screenshots };
   if (!screenshots.length)
     return { status: "inconclusive", summary: NO_SCREENSHOT_SUMMARY, findings: [], screenshots };
   const prompt = visualReviewPrompt({
-    prototype, screenshots: screenshots.map((path) => isAbsolute(path) ? path : join(workspace, path)),
+    prototype, prototypes, screenshots: screenshots.map((path) => isAbsolute(path) ? path : join(workspace, path)),
     claimIds, agreement, excludes
   });
   let review;
@@ -500,6 +522,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
       prototype: spec.prototype,
       prototypeSha256: spec.prototypeSha256 || null,
       prototypeSource: spec.prototypeSource || null,
+      prototypes: Array.isArray(spec.prototypes) ? spec.prototypes : [],
       bindingIssue: spec.bindingIssue || null,
       screenshots: matchScreenshots(workspace, spec.screenshots),
       claimIds: spec.claims || [],

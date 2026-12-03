@@ -292,8 +292,8 @@ function semanticDraftIssues(source, { defaultTestEvidence = false, requireScrat
   issues.push(...enforcesIssues(source));
   issues.push(...benchmarkProviderIssues(source?.execution));
   if (source?.prototypeSelection !== undefined) {
-    if (!text(source.prototypeSelection?.reference))
-      issues.push("semantic draft prototypeSelection.reference is required");
+    if (!text(source.prototypeSelection?.reference) && !text(source.prototypeSelection?.url) && !source.prototypeSelection?.screens?.length)
+      issues.push("semantic draft prototypeSelection.reference is required (or screens, or a design url)");
     if (!text(source.prototypeSelection?.selected))
       issues.push("semantic draft prototypeSelection.selected is required");
   }

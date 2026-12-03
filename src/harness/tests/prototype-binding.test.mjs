@@ -4,9 +4,11 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import {
-  PROTOTYPE_BINDING, VISUAL_WIRING_EXAMPLE, materializePrototype, prototypeSelectionIssues,
-  prototypeWiringIssues, readPrototypeBinding
+  PROTOTYPE_BINDING, VISUAL_WIRING_EXAMPLE, materializePrototype, prototypeMode, prototypeSelectionIssues,
+  prototypeUrlNote, prototypeWiringIssues, readPrototypeBinding
 } from "../runtime/workflow/prototype/prototype-binding.mjs";
+import { designLinksByRequirement, relinkArchivedDesign } from "../runtime/workflow/prototype/design-links.mjs";
+import { renderRequirementMarkdown } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { packetIdentity } from "../runtime/core/user-decisions.mjs";
 import { renderDraftDesign } from "../runtime/workflow/change/change-lifecycle.mjs";
 
@@ -159,4 +161,103 @@ test("a strict prototype without screenshot wiring is a draft issue that carries
   // Draft validation reports it with the other selection issues.
   assert.match(prototypeSelectionIssues(selection, ["board"]).join("\n"), /must screenshot the bound screens/);
   assert.deepEqual(prototypeSelectionIssues(selection, ["board"], VISUAL_WIRING_EXAMPLE), []);
+});
+
+// Several screens, a design URL, and the links the durable spec keeps.
+function withScreens(root) {
+  const dir = join(root, "design");
+  mkdirSync(join(dir, "mobile"), { recursive: true });
+  writeFileSync(join(dir, "list.png"), "PNG-list");
+  writeFileSync(join(dir, "empty.png"), "PNG-empty");
+  writeFileSync(join(dir, "mobile", "list.png"), "PNG-mobile");
+}
+
+test("several screens are each copied, digested, and bound to the requirements they show", (t) => {
+  const { root, basePath } = project(t);
+  withScreens(root);
+  const binding = materializePrototype({
+    root, basePath, claims, tasks,
+    selection: { selected: "Figma v3", covers: ["board"], url: "https://www.figma.com/file/abc",
+      screens: [{ name: "List", reference: "design/list.png" },
+        { name: "Export", reference: "design/empty.png", covers: ["export"] },
+        { name: "List on a phone", reference: "design/mobile/list.png" }] }
+  });
+  assert.deepEqual(binding.files.map((row) => [row.name, row.file, row.requirements]), [
+    ["List", "prototype/list.png", ["board"]], ["Export", "prototype/empty.png", ["export"]],
+    ["List on a phone", "prototype/3-list.png", ["board"]]]);
+  assert.equal(readFileSync(join(basePath, "prototype", "3-list.png"), "utf8"), "PNG-mobile");
+  assert.equal(binding.file, "prototype/list.png", "the first file keeps the single-file fields");
+  assert.equal(binding.url, "https://www.figma.com/file/abc");
+  assert.deepEqual(binding.requirements, ["board", "export"]);
+  assert.deepEqual(binding.claims, ["board-empty", "board-renders", "export-csv"]);
+  const read = readPrototypeBinding(basePath);
+  assert.equal(read.intact, true);
+  assert.equal(read.paths.length, 3);
+  writeFileSync(join(basePath, "prototype", "empty.png"), "PNG-edited");
+  assert.equal(readPrototypeBinding(basePath).intact, false, "editing any copy breaks the binding");
+});
+
+test("one reference keeps the binding record it always had", (t) => {
+  const { root, basePath } = project(t);
+  const binding = materializePrototype({ root, basePath, claims, tasks,
+    selection: { reference: ".foundation/prototypes/inv-1/board.html", selected: "A", covers: ["board"] } });
+  assert.deepEqual(Object.keys(binding), ["version", "file", "source", "sha256", "mode", "requirements", "claims", "tasks"]);
+});
+
+test("a design URL alone is advisory, binds nothing, and says it is not pinned", (t) => {
+  const { root, basePath } = project(t);
+  const selection = { selected: "Figma v3", url: "https://www.figma.com/file/abc", covers: ["board"] };
+  assert.equal(materializePrototype({ root, basePath, claims, tasks, selection }), null);
+  assert.equal(existsSync(join(basePath, "prototype")), false);
+  assert.equal(prototypeMode(selection), "advisory");
+  assert.deepEqual(prototypeSelectionIssues(selection, ["board"]), [], "no screenshot wiring is owed");
+  assert.match(prototypeUrlNote(selection), /https:\/\/www\.figma\.com\/file\/abc is not pinned/);
+  assert.equal(prototypeUrlNote({ ...selection, reference: "p.png" }), "", "a pinned file silences the note");
+  const design = renderDraftDesign({ workType: ["ui"], prototypeSelection: selection,
+    tasks: [{ id: "T001", outcome: "Board", paths: ["src/board.js"], verify: "npm test" }] });
+  assert.match(design, /\*\*Design source:\*\* https:\/\/www\.figma\.com\/file\/abc \(not pinned/);
+  assert.match(design, /\*\*Mode:\*\* advisory/);
+});
+
+test("a URL where a file belongs, an insecure URL, or a strict URL-only selection is a draft issue", () => {
+  const issues = (selection) => prototypeSelectionIssues(selection, ["board"]).join("\n");
+  assert.match(issues({ reference: "https://www.figma.com/file/abc" }), /reference must be a file inside the project; put a design URL in url/);
+  assert.match(issues({ url: "http://example.com/mock" }), /url must be an HTTPS URL/);
+  assert.match(issues({ url: "https://example.com/mock", mode: "strict" }), /'strict' needs a design file in the project/);
+  assert.match(issues({ screens: [] }), /screens must be a non-empty array/);
+  assert.match(issues({ screens: [{ name: "x" }] }), /screens\[0\]\.reference is required/);
+  assert.match(issues({ screens: [{ reference: "https://x.test/a.png" }] }), /screens\[0\]\.reference must be a file/);
+  assert.match(issues({ screens: [{ reference: "a.png", covers: ["ghost"], url: "ftp://x" }] }),
+    /screens\[0\]\.covers names unknown requirement keys: ghost[\s\S]*screens\[0\]\.url must be an HTTPS URL/);
+});
+
+test("design.md lists every screen with its copy, requirements, and source", () => {
+  const design = renderDraftDesign({ workType: ["ui"], tasks: [{ id: "T001", outcome: "Board", paths: ["src/board.js"], verify: "npm test" }],
+    prototypeSelection: { selected: "Figma v3", url: "https://www.figma.com/file/abc", mode: "advisory",
+      screens: [{ name: "List", reference: "design/list.png", covers: ["board"] },
+        { name: "Phone", reference: "design/mobile/list.png", url: "https://www.figma.com/file/abc?node=2" }] } });
+  assert.match(design, /- \*\*Screens:\*\*\n  - List: \[prototype\/list\.png\]\(prototype\/list\.png\) \(copied from `design\/list\.png`\); `board`/);
+  assert.match(design, /  - Phone: \[prototype\/2-list\.png\]\(prototype\/2-list\.png\)[^\n]*; source https:\/\/www\.figma\.com\/file\/abc\?node=2/);
+  assert.match(design, /\*\*Design source:\*\* https:\/\/www\.figma\.com\/file\/abc \(the bound files above are the approved copy\)/);
+});
+
+test("each requirement a screen shows links to it from the spec, and Land points the link at the archive", () => {
+  const binding = { file: "prototype/list.png", requirements: ["board"], files: [
+    { name: "List", file: "prototype/list.png", requirements: ["board"] },
+    { name: "Phone [m]", file: "prototype/2-list.png", requirements: ["board", "export"] }] };
+  const links = designLinksByRequirement(binding, "add-board");
+  assert.deepEqual(links.get("board"), ["[List](../../changes/add-board/prototype/list.png)",
+    "[Phone m](../../changes/add-board/prototype/2-list.png)"]);
+  assert.deepEqual(designLinksByRequirement({ file: "prototype/b.html", requirements: ["board"] }, "c").get("board"),
+    ["[b.html](../../changes/c/prototype/b.html)"]);
+  assert.equal(designLinksByRequirement(null, "c").size, 0);
+  // Change adds the links as a detail line of the requirement.
+  const requirement = renderRequirementMarkdown({ requirement: "board", description: "The system SHALL show the board.",
+    details: [`Design: ${links.get("board").join(", ")}`], scenarios: [] });
+  assert.match(requirement, /SHALL show the board\.\n\n- Design: \[List\]\(\.\.\/\.\.\/changes\/add-board\/prototype\/list\.png\), \[Phone m\]/);
+  const archived = (id) => id === "add-board" ? "openspec/changes/archive/2026-12-03-add-board" : null;
+  const relinked = relinkArchivedDesign(requirement, archived);
+  assert.match(relinked, /\(\.\.\/\.\.\/changes\/archive\/2026-12-03-add-board\/prototype\/list\.png\)/);
+  assert.equal(relinkArchivedDesign(relinked, archived), relinked, "relinking twice changes nothing");
+  assert.equal(relinkArchivedDesign(requirement, () => null), requirement, "a change not archived keeps its link");
 });

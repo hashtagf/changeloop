@@ -283,7 +283,11 @@ Add complexity only when the work needs it:
   amendment drops an owed item
 - `prototypeSelection` pointing at an existing selection note, with optional
   `excludes` for prototype elements the agreement does not adopt (each with its
-  reason), so the visual check never asks for them
+  reason), so the visual check never asks for them. `screens` binds one image or
+  page per screen, and `url` records a Figma or hosted link; a link alone is
+  only a guide because it can change after approval, so export each frame into
+  the project to pin it. Each requirement a bound file shows links to it from
+  the spec, and after Land the durable spec links the archived copy
 - `integrations` with documentation source/version, linked requirements, and
   security/resilience/compatibility concerns; related scenarios explicitly use
   `"kind": "success"` and `"kind": "failure"`

@@ -613,6 +613,46 @@ test("Land trims the trailing blank line OpenSpec leaves on the specs it merged"
   }
 });
 
+// prototype-url-multi-spec-link: a requirement's link to its bound design
+// names the change folder; once OpenSpec has moved it, Land points the durable
+// spec at the archived copy, verifies against the same rewrite, and does it
+// again harmlessly on resume.
+test("Land points a requirement's design link at the archived change", () => {
+  const delta = ["## ADDED Requirements", "", renderRequirementMarkdown({
+    requirement: "Board", description: "The board MUST list the cards.",
+    details: ["Design: [List](../../changes/design-link/prototype/list.png)"],
+    scenarios: [{ name: "Board shows", when: "the board opens", then: "the cards are listed" }]
+  }), ""].join("\n");
+  const merged = ["# sample Specification", "", "## Purpose", "Sample.", "", "## Requirements",
+    delta.replace("## ADDED Requirements\n\n", ""), ""].join("\n");
+  const script = (root) => {
+    write(join(root, "merged.md"), merged);
+    write(join(root, "bin", "openspec"), ["#!/bin/sh", "mkdir -p openspec/changes/archive openspec/specs/sample",
+      "cp merged.md openspec/specs/sample/spec.md",
+      "mv \"openspec/changes/$2\" \"openspec/changes/archive/2026-08-26-$2\"", "echo \"archived $2\""].join("\n"));
+  };
+  const archivedLink = "[List](../../changes/archive/2026-08-26-design-link/prototype/list.png)";
+  for (const checkpoint of [null, "before-spec-sync-verification"]) {
+    let injected = false;
+    const fixture = activeArchiveFixture("design-link", { delta,
+      archiveCheckpoint: (observed) => {
+        if (checkpoint && !injected && observed === checkpoint) { injected = true; throw new Error("injected"); }
+      } });
+    script(fixture.root);
+    try {
+      if (checkpoint) assert.throws(() => fixture.run(), /injected/);
+      fixture.run();
+      assert.equal(fixture.state.status, "archived", String(checkpoint));
+      assert.equal(fixture.state.specSyncViolations, undefined, String(checkpoint));
+      const landed = readFileSync(join(fixture.root, "openspec", "specs", "sample", "spec.md"), "utf8");
+      assert.ok(landed.includes(`- Design: ${archivedLink}`), `${checkpoint}: ${landed}`);
+      assert.ok(!landed.includes("changes/design-link/"), String(checkpoint));
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  }
+});
+
 test("a spec delta that OpenSpec failed to merge is retained for retry", () => {
   const fixture = activeArchiveFixture("spec-failure", { delta: [
     "## ADDED Requirements",

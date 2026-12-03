@@ -427,7 +427,7 @@ export function createApplyRuntime({
     captureSpecSyncInputs, settleArchivedSpecEndings, verifyArchivedSpecs, recordDeliveryIntegrity,
     failSpecSync, landPreflight, outstandingSpecSync
   } = createLandPreflight({
-    blockWithDecision, changePath, currentChangeRelativePath, fail, loadRuntime, now,
+    archivedChangeRelativePath, blockWithDecision, changePath, currentChangeRelativePath, fail, loadRuntime, now,
     pathIdentity, planApplyEntries, repositoryDelivery, root, selectedRepositories,
     specSyncPending
   });

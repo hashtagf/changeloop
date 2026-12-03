@@ -11,6 +11,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Added
 
+- A prototype binds several screens and records a design URL:
+  `prototypeSelection.screens` copies one file per screen, each with its own
+  digest, and the visual reviewer compares every one; `url` keeps a Figma or
+  hosted link, which is never bound (a selection with only a URL is advisory
+  and `change start` says it is not pinned). Each requirement a bound file
+  shows gets a `Design:` link in its spec, and Land points it at the archived
+  copy, so the durable spec keeps the approved picture.
 - Requirement completeness asks new or changed UI work (`feature` or `ui`
   with a UI path) how the screen looks and which screen sizes it supports:
   `visualDesign` (a design system or prototype `reference`, or `colors`,

@@ -148,8 +148,9 @@ export const MINIMAL_DRAFT_WRITING = Object.freeze({
   modify: "To change a requirement that already exists, set operation 'modified' and requirement to its exact " +
     "'### Requirement:' name from openspec/specs/<capability>/spec.md (read that file first); a new key does not match it",
   prototype: "When the user approved a prototype or mockup for a UI change, bind it: prototypeSelection " +
-    "{ reference (a file inside the project; save pasted HTML first), selected, reason, covers: [requirement keys it shows], " +
-    "mode 'strict' or 'advisory' (only a guide), excludes: ['<element>: <reason>' for each part the request rejects] }. " +
+    "{ reference (a file in the project; save pasted HTML or exported PNGs first) or screens [{ name, reference, covers }], " +
+    "url (a Figma link: never pinned), selected, reason, covers: [requirement keys], " +
+    "mode 'strict' or 'advisory' (a guide), excludes: ['<element>: <reason>' per rejected part] }. " +
     "Strict needs execution {\"version\":1,\"providers\":{...}} with a screenshot command and the harness visual " +
     `reviewer (leave test out: the harness derives it from the task verifies): ${JSON.stringify(VISUAL_WIRING_EXAMPLE)}`,
   handoff: "When the work comes from a PRD.md or uxui.md, name them: productHandoff { prd, uxui, scope: \"all\" " +

@@ -8,6 +8,7 @@ import { unknownTaskFieldWarnings } from "../draft/semantic-draft-tasks.mjs";
 import { isRecordedSemanticVersion, isSemanticVersion } from "../validation/draft-version.mjs";
 import { FIXES_DIMENSIONS, riskSignalDimensions } from "../validation/semantic-intake.mjs";
 import { materializePrototype } from "../prototype/prototype-binding.mjs";
+import { designLinksByRequirement } from "../prototype/design-links.mjs";
 import { handoffRecordFor, writeHandoffRecord } from "../validation/handoff-binding.mjs";
 import { designBlueprintWarnings, verifyCountAdvisories } from "../validation/design-blueprints.mjs";
 import { docsOnlyDraft, withNewPaths } from "../validation/dev-document.mjs";
@@ -127,10 +128,20 @@ export function createChangeMaterializer(ctx) {
     else if (state.groundingRequired && draft.grounding)
       writeJson(join(basePath, "grounding.yaml"), draft.grounding);
     writeFileSync(join(basePath, "tasks.md"), renderDraftTasks(draft.tasks));
-    materializePrototype({
+    const prototypeBinding = materializePrototype({
       root, basePath, selection: draft.prototypeSelection,
       claims: draft.claims || [], tasks: draft.tasks || []
     });
+    // Each requirement a bound design file shows links to it from the delta (a
+    // "Design:" detail line), so the durable spec keeps the picture after Land.
+    const designLinks = designLinksByRequirement(prototypeBinding, id);
+    const specs = designLinks.size
+      ? (draft.specs || []).map((spec, index) => {
+        const links = designLinks.get(draft._requirementKeys?.[index]);
+        return links?.length && String(spec.operation || "added").toLowerCase() !== "removed"
+          ? { ...spec, details: [...(Array.isArray(spec.details) ? spec.details : []), `Design: ${links.join(", ")}`] } : spec;
+      })
+      : draft.specs;
     writeHandoffRecord(basePath, handoffRecordFor(root, draft, draft.productHandoff));
     const contract = readJson(join(basePath, "evidence.yaml"));
     contract.claims = draft.claims;
@@ -158,7 +169,7 @@ export function createChangeMaterializer(ctx) {
       !docsOnlyDraft(draft);
     if (state.schema === "foundation-standard" || rapidSpecs)
       materializeDraftSpecs({
-        basePath, specs: draft.specs, slugify,
+        basePath, specs, slugify,
         renderRequirement: renderDraftRequirement,
         capabilityExists: (capability) => canonicalSpecText(capability) !== null
       });

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { MINIMAL_DRAFT_WRITING, semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
 import { renderDraftDesign, renderDraftProposal } from "../runtime/workflow/change/change-lifecycle.mjs";
@@ -268,4 +270,25 @@ test("every catalog example is a valid typed field", () => {
   }
   assert.equal("requirementFieldExamples" in semanticDraftTemplate(), false);
   assert.equal("completeness" in MINIMAL_DRAFT_WRITING, false);
+});
+
+// prototype-url-multi-spec-link: bound screens or a design URL also state the
+// looks; a started change links each requirement to the screens that show it.
+test("bound screens or a design URL state the looks, and the delta links each requirement to its screens", (t) => {
+  const ui = { ...base, workType: ["ui"], tasks: [{ paths: ["src/styles.css"] }] };
+  const owes = (prototypeSelection) => missing({ ...ui, prototypeSelection }).includes("visual-design");
+  assert.equal(owes({ screens: [{ name: "List", reference: "design/list.png" }] }), false);
+  assert.equal(owes({ url: "https://www.figma.com/file/abc" }), false);
+  assert.equal(owes({ screens: [] }), true);
+  const value = fixture(t);
+  mkdirSync(join(value.root, "design"), { recursive: true });
+  writeFileSync(join(value.root, "design", "list.png"), "PNG");
+  writeJson(value.draftPath, minimalRapidV4({ workType: ["ui"], tasks: [{ key: "implement-bounded-result",
+    outcome: "Implement the bounded result", covers: ["bounded-result"], paths: ["src/ui/Board.tsx", "test/**"], verify: "npm test" }],
+  prototypeSelection: { selected: "Figma v3", mode: "advisory", url: "https://www.figma.com/file/abc",
+    screens: [{ name: "List", reference: "design/list.png", covers: ["bounded-result"] }] } }));
+  captureLog(() => value.lifecycle.startAtomic(value.draftPath));
+  const delta = readFileSync(join(value.changes, "single-shot-change", "specs", "single-shot-change", "spec.md"), "utf8");
+  assert.match(delta, /^- Design: \[List\]\(\.\.\/\.\.\/changes\/single-shot-change\/prototype\/list\.png\)$/m);
+  assert.equal(readFileSync(join(value.changes, "single-shot-change", "prototype", "list.png"), "utf8"), "PNG");
 });

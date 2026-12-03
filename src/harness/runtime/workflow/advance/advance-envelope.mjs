@@ -132,7 +132,8 @@ export function envelopeContextFiles({
   const prototype = binding?.present && (
     tasks.some((task) => (binding.tasks || []).includes(task.id)) ||
     repairClaims.some((claim) => boundClaims.has(claim)))
-    ? [binding.path, ...(binding.excludes?.length ? [join(packetDir, PROTOTYPE_BINDING)] : [])] : [];
+    ? [...(binding.paths || [binding.path]), ...(binding.excludes?.length || binding.files?.length
+      ? [join(packetDir, PROTOTYPE_BINDING)] : [])] : [];
   // The harness ticks the isolated workspace's ledger; the main checkout's
   // copy stays unticked until Land, so it would report finished work pending.
   const isolatedLedger = ["worktree", "copy"].includes(state.workspace?.mode) &&

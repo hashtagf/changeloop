@@ -29,8 +29,11 @@ export function createSemanticReferences({
     for (const field of ["prd", "uxui"])
       if (!handoffIssues.length && typeof draft.productHandoff?.[field] === "string" && draft.productHandoff[field].trim())
         referencedPaths.push([`productHandoff.${field}`, draft.productHandoff[field]]);
-    if (draft.prototypeSelection?.reference)
+    if (draft.prototypeSelection?.reference && !/^[a-z][a-z0-9+.-]*:\/\//i.test(String(draft.prototypeSelection.reference).trim()))
       referencedPaths.push(["prototypeSelection.reference", draft.prototypeSelection.reference]);
+    for (const [index, screen] of (Array.isArray(draft.prototypeSelection?.screens) ? draft.prototypeSelection.screens : []).entries())
+      if (typeof screen?.reference === "string" && screen.reference.trim() && !/^[a-z][a-z0-9+.-]*:\/\//i.test(screen.reference.trim()))
+        referencedPaths.push([`prototypeSelection.screens[${index}].reference`, screen.reference]);
     for (const [index, row] of (draft.discovery?.coverage || []).entries())
       for (const [sourceIndex, source] of (row.sources || []).entries())
         referencedPaths.push([

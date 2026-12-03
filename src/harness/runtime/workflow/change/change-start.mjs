@@ -3,6 +3,7 @@ import { join, relative, resolve } from "node:path";
 import { isSemanticVersion } from "../validation/draft-version.mjs";
 import { hotfixRegressionIssues } from "../validation/hotfix-regression.mjs";
 import { TYPE_SURFACES, checklistNoteLine } from "../prototype/prototype-checklist.mjs";
+import { prototypeUrlNote } from "../prototype/prototype-binding.mjs";
 import { inspectSemanticSources } from "../validation/semantic-source-inventory.mjs";
 import { semanticIntakeResumeProjection } from "../draft/semantic-intake-state.mjs";
 import { taskRepositoryIssues, verifyPathIssues } from "../draft/amendment-verify.mjs";
@@ -179,6 +180,8 @@ export function createChangeStart(ctx) {
     if (scratch) console.log(`NOTE: ${scratch}`);
     const prototypeNote = checklistNoteLine(draft, { workTypes: inferWorkTypes(draft).filter((type) => TYPE_SURFACES[type]) });
     if (prototypeNote) console.log(`NOTE: ${prototypeNote}`);
+    const designUrl = prototypeUrlNote(draft.prototypeSelection);
+    if (designUrl) console.log(`NOTE: ${designUrl}`);
     const pathRisk = pathRiskNoteLine(draft);
     if (pathRisk) console.log(`NOTE: ${pathRisk}`);
     const reviewRules = bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null);

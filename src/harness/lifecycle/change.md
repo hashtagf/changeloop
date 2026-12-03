@@ -914,6 +914,23 @@ copy that no longer matches its bound digest, or is missing, never drops the
 check: `visual` stays required and its provider reports the drift with its
 recovery (restore the copy, or `change revise` before Build).
 
+**Several screens and a design URL.** `screens: [{ name, reference, covers?,
+url? }]` binds one file per screen or state (a screen without `covers` shows
+the selection's requirements); each is copied, named apart when two share a
+file name, and recorded in `binding.json` `files` with its own digest, and the
+visual reviewer sees every copy with the requirements it shows. `url` names
+the design's origin (an HTTPS Figma or hosted link). A URL is never bound: it
+can change after approval and Prove cannot compare against it, so export each
+frame into the project for `reference` or `screens`. A selection with a URL
+and no file is `advisory` by default, binds nothing, and `change start`
+prints `NOTE: prototype (advisory): <url> is not pinned`; a URL in
+`reference`, a non-HTTPS URL, or `strict` with no file is an intake `EDIT`.
+Each requirement a bound file shows gets a `Design:` line in its delta that
+links the copy relative to `openspec/specs/<capability>/spec.md`; after
+`openspec archive` moves the change, Land points those links at the archived
+folder before it verifies the merged spec, so the durable spec keeps a working
+link to the approved picture.
+
 - **Build.** An `EDIT` for a task that covers a bound requirement, and a
   `REPAIR` touching a bound claim, lists the copy in `contextFiles`. It is a
   read-only reference: it never enters the task's write scope.

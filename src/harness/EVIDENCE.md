@@ -987,7 +987,9 @@ structured report at `.foundation/visual/<change>.json`; a receipt without that
 report is `inconclusive`. Without a wired provider, the built-in one has no
 screenshots and asks the agent to set `screenshots`.
 
-An agent reviewer reads the packet's prototype copy and those screenshots,
+With several bound screens (`prototypeSelection.screens`) every copy is an
+input, each must match its own digest, and the reviewer sees each with the
+requirements it shows. An agent reviewer reads the packet's prototype copy and those screenshots,
 with the approved scenario of each bound claim and the binding's `excludes`
 (prototype elements the agreement does not adopt; the agreement wins where it
 and the picture disagree, an excluded element is never asked for, and one the
