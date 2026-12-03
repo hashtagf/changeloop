@@ -18,6 +18,19 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.15 candidate — 2026-12-03 (thirteen-lane paid smoke on Pi)
+
+Clean `894eca1e` (CI green) ran ten of the lanes recorded for v3.7.14 and the
+`interactive-ui-states` lane, and clean `1827d7f4` the two visual lanes, on the
+Pi host with `claude-sonnet-5-5`: 13/13 archived with a passing pre-Land oracle.
+Against 3.7.14 on the same host and lanes: wall −1%, cost +2%, requests −4%, one
+run each, so not a speed or cost claim. Two visual runs that stopped while the
+Claude Code visual reviewer was at its weekly limit are kept; the passing ones
+routed that reviewer to Pi through a lab-only stand-in. The opt-in `pi-cli`
+reviewer added after them (`c4fbaa90`) is not covered by a lane.
+See the [2026-12-03 smoke](scenario-smoke-candidate-894eca1e-2026-12-03.md) and
+[`benchmarks/3.7.15.json`](benchmarks/3.7.15.json). Repeated assurance is not claimed.
+
 ### v3.7.14 candidate — 2026-12-03 (eleven-lane paid smoke on Pi)
 
 Clean `d3b4131b` (CI full run green) ran the eleven lanes recorded for v3.7.13
