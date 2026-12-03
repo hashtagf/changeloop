@@ -47,10 +47,10 @@ matches what `scripts/docs/feature-map.mjs --write` renders.
 It also runs `docs/website-check.test.mjs`: website counts and defaults equal
 the values read from the code, every `cloop` command and flag, slash command,
 installed path, and variable exists, JSON examples parse, links and anchors
-resolve, and English and Thai pages share structure; and
-`docs/built-site-check.test.mjs`: on a built site every link and anchor
-resolves, the accessibility lint passes, and `lang` matches the locale
-([documentation policy](../../docs/documentation-ownership.md)).
+resolve, and English and Thai pages share structure
+([documentation policy](../../docs/documentation-ownership.md)). The suite
+runs without installed dependencies, as the release job runs it; a test that
+imports a package belongs in its own `run-all.sh` suite.
 
 ## Setup and execution
 
@@ -319,6 +319,7 @@ fixture at an absent executable. `run-run-all-control-tests.sh` proves both.
 | `scripts/lint/test/{rules,ratchet}.test.mjs` (`lint rules`) | Each repository lint rule reports its anti-pattern with a root-cause message and leaves ordinary code alone; the ratchet fails on growth, a missing or malformed baseline, and a stale baseline, and `--tighten` only lowers entries |
 | `scripts/ui/test/rendered-check.test.mjs` (`ui rendered check`) | `scripts/ui/rendered-check.mjs` opens the landing page, demo, dashboard, and Pi team web UI in Chrome at 1440 and 390 px, runs axe-core (WCAG 2.1 AA; serious and critical findings fail), fails sideways scroll at phone width, and saves screenshots to `test-results/ui-rendered/`; it fails without a browser in CI instead of skipping |
 | `scripts/lint/test/{ui-a11y,ui-scale}.test.mjs` (`ui accessibility lint`) | `scripts/lint/ui-a11y.mjs` reports static markup defects (missing `lang`, alt text, labels, heading order, invalid roles) in HTML and Astro markup, ignores tags named in an Astro script fence, and keeps the repository's own interfaces (landing, docs components, demo, dashboard, Pi team web UI, examples) at zero findings; `scripts/lint/ui-scale.mjs` keeps every font size and corner radius in the scaled stylesheets on the DESIGN.md scale tokens (no px/rem literal outside a custom property) |
+| `docs/built-site-check.test.mjs` (`website built-site check`) | On a built site every internal link and anchor resolves, the accessibility lint passes, `lang` matches the locale, and a missing docs build fails; it needs the dev dependencies (eslint), so it is a suite of its own and not part of the dependency-free documentation suite the release job runs |
 | `scripts/lint/test/{skill,lifecycle}-contracts.test.mjs` (`skill contracts`) | Each skill's `contract.json` states trigger, inputs, action, typed outputs, resolvable handoffs, and responsibility (AI does, human does, human decides); agreement and Git outputs need a named human decision; skills without a contract stay in `quality/baselines/skill-contracts-v1.json`, which only shrinks through `--tighten` |
 | `harness/run-single-source-tests.mjs` | Tables that encode one fact in two files agree: the lifecycle-phase map against the `cli.sh` grammar, the four runtime-API pins pairwise, the runtime version against `protocol.json`, and `install.sh` `MANAGED` against CLAUDE.md |
 | `harness/run-feedback-isolation-tests.sh` | Prototype evidence isolation |

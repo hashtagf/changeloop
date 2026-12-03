@@ -181,3 +181,27 @@ test("each lifecycle phase has one linked contract file and every link into them
   }
   assert.deepEqual(broken, [], "links into the lifecycle contract must resolve");
 });
+
+// The release job runs this suite on the version-rewritten candidate before
+// `npm ci`, so nothing it loads may import an installed package. A test that
+// needs one is its own run-all suite.
+test("the documentation suite loads no installed package", () => {
+  const script = readFileSync(resolve(root, "src/tests/docs/run-doc-consistency.sh"), "utf8");
+  const entries = [...script.matchAll(/node (?:--test )?"\$(HERE|ROOT)\/([^"]+\.mjs)"/g)]
+    .map(([, base, path]) => resolve(root, base === "HERE" ? "src/tests/docs" : ".", path));
+  assert.ok(entries.length >= 4, "the suite's node entry points were found");
+  const seen = new Set(), packages = [];
+  const visit = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    for (const [, specifier] of source.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|^\s*import\s+)["']([^"']+)["']/gm)) {
+      if (specifier.startsWith("node:")) continue;
+      if (!specifier.startsWith(".")) { packages.push(`${file.slice(root.length + 1)} → ${specifier}`); continue; }
+      const target = resolve(dirname(file), specifier);
+      if (/\.m?js$/.test(target) && existsSync(target)) visit(target);
+    }
+  };
+  for (const entry of entries) visit(entry);
+  assert.deepEqual(packages, []);
+});
