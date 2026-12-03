@@ -21,6 +21,7 @@ import { classifyReviewRisk } from "../runtime/evidence/review-routing.mjs";
 import { planSemanticIntakeDepth } from
   "../runtime/workflow/validation/semantic-intake-intelligence.mjs";
 import { changeLifecycleDeps } from "./fixtures/runtime-deps.mjs";
+import { unnumbered } from "./fixtures/section-numbers.mjs";
 
 function source(overrides = {}) {
   return {
@@ -846,7 +847,11 @@ test("a sections-only amendment replaces a design section and numbers history by
   });
   const { result, output } = captured(() => lifecycle.amendChange("refund-api", amendmentPath));
   assert.match(output, /^AMENDED refund-api/m, JSON.stringify(result));
-  const amended = readFileSync(packet("design.md"), "utf8");
+  const numbered = readFileSync(packet("design.md"), "utf8");
+  // Section numbers stay consecutive after the amendment.
+  const tops = [...numbered.matchAll(/^## (\d+)\. /gm)].map((match) => Number(match[1]));
+  assert.deepEqual(tops, tops.map((_, index) => index + 1), numbered);
+  const amended = unnumbered(numbered);
   assert.equal(amended.match(/^## Compatibility and rollout$/gm)?.length, 1, amended);
   assert.match(amended, /Dark launch behind a flag first\./);
   assert.doesNotMatch(amended, /Ship to everyone/);

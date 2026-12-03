@@ -9,9 +9,9 @@ const DURABLE_DECISION_FIELDS = [
   "Context", "Decided by", "Decision ref"
 ];
 
-// The design.md Decisions heading: "12. Decisions (ADR)" (PRD §12), or the
-// plain "Decisions" of packets compiled before it.
-const DECISIONS_HEADING = String.raw`^## (?:12\. )?Decisions(?: \(ADR\))?\s*$`;
+// The design.md Decisions heading: "<n>. Decisions (ADR)", or the plain
+// "Decisions" of packets compiled before numbered sections.
+const DECISIONS_HEADING = String.raw`^## (?:\d+(?:\.\d+)*\.? )?Decisions(?: \(ADR\))?\s*$`;
 
 export function durableDecisionSection(content) {
   const text = String(content || "");

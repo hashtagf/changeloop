@@ -167,7 +167,7 @@ design บันทึกเฉพาะการตัดสินใจที�
 
 | ไฟล์ | เก็บอะไร | Profile |
 |---|---|---|
-| `proposal.md` | ครึ่งธุรกิจของ outline PRD แบบมีเลขหัวข้อ: เป้าหมายและเกณฑ์ความสำเร็จ ปัญหา pain point, solution และนิยามของงานเสร็จ user story เกณฑ์การยอมรับ ขอบเขตและสิ่งที่อยู่นอกขอบเขต คำถามที่ยังเปิด แล้วจึงเป็น impact ดัชนี capability และ discovery coverage เป็นภาคผนวก | ทั้งคู่ |
+| `proposal.md` | ครึ่งธุรกิจของ outline PRD เรียงตามลำดับและมีเลข 1, 2, 3: เป้าหมายและเกณฑ์ความสำเร็จ ปัญหา pain point, solution และนิยามของงานเสร็จ user story เกณฑ์การยอมรับ ขอบเขตและสิ่งที่อยู่นอกขอบเขต คำถามที่ยังเปิด แล้วจึงเป็น impact ดัชนี capability และ discovery coverage เป็นภาคผนวก | ทั้งคู่ |
 | `tasks.md` | ledger เดียวของการ implement — ที่เดียวที่ติดตามงาน | ทั้งคู่ |
 | `evidence.yaml` | สัญญาเชิงพฤติกรรมที่คงที่ — claim ID, scenario, capability | ทั้งคู่ |
 | `grounding.yaml` | Semantic v3 เก็บ non-derived material decision; grounding read-set รุ่นเดิมยังอ่านได้ | มีเมื่อมี decision ที่ต้อง lock |
@@ -175,7 +175,7 @@ design บันทึกเฉพาะการตัดสินใจที�
 | `repositories.yaml` | การเลือก repository และโหมดการเขียนแบบชัดเจน | มีเมื่อเป็น multi-repository |
 | `handoffs.yaml` | Permission-bound external operation และ activation safety | มีเมื่องานแบบนี้มีจริง |
 | `.openspec.yaml` | assurance profile ที่ควบคุม packet นี้ | ทั้งคู่ |
-| `design.md` | ครึ่งระบบของ outline PRD แบบมีเลขหัวข้อ: อภิธานศัพท์ กฎทางธุรกิจ flow, functional specification เป้าคุณภาพ durable decision (รวมคำตอบที่ตกลงระหว่าง intake) สิ่งที่ต้องพึ่งพาและข้อจำกัด ข้อมูลและสิทธิ์ feature mapping การจัดการข้อผิดพลาด แล้วจึงเป็น blueprint แบบ typed, diagram, integration, compatibility และความเสี่ยง โดยไม่แสดงหัวข้อที่ว่าง | standard และมีเมื่อมี design context |
+| `design.md` | ครึ่งระบบของ outline PRD เรียงตามลำดับและมีเลข 1, 2, 3: อภิธานศัพท์ กฎทางธุรกิจ flow, functional specification เป้าคุณภาพ durable decision (รวมคำตอบที่ตกลงระหว่าง intake) สิ่งที่ต้องพึ่งพาและข้อจำกัด ข้อมูลและสิทธิ์ feature mapping การจัดการข้อผิดพลาด แล้วจึงเป็น blueprint แบบ typed, diagram, integration, compatibility และความเสี่ยง โดยไม่แสดงหัวข้อที่ว่าง | standard และมีเมื่อมี design context |
 | `specs/**/spec.md` | delta ของ requirement — `ADDED`, `MODIFIED`, `REMOVED` | ทั้งคู่ (rapid แบบกระชับ ไม่มีเฉพาะ packet เดิมที่ใช้ `skip_specs`) |
 
 packet แบบ `foundation-rapid` มี spec delta แบบกระชับที่ merge เข้า `openspec/specs`

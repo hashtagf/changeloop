@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  OUTLINE, derivedSectionKeys, headingNames, sectionHeading
+  OUTLINE, derivedSectionKeys, headingNames, sectionHeading, stripSectionNumber
 } from "../validation/outline-contract.mjs";
 import { groundingFromQuality } from "../validation/quality-fields.mjs";
 import { canonicalDecisionAliases } from "../validation/semantic-intake.mjs";
@@ -75,7 +75,8 @@ export function splitProse(document, text, /** @type {{ language?: string, file?
       continue;
     }
     current = null;
-    const match = index.get(heading);
+    // The harness numbers sections; an authored number is ignored.
+    const match = index.get(stripSectionNumber(heading));
     if (!match) {
       issues.push(`${file} heading '${heading}' is not an outline section; accepted headings: ${accepted.join(", ")}`);
     } else if (match.derived) {

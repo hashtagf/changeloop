@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { MINIMAL_DRAFT_WRITING, semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
-import { renderDraftDesign, renderDraftProposal } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftDesign, renderDraftProposal } from "./fixtures/section-numbers.mjs";
 import { draftNeedsDesign } from "../runtime/workflow/draft/draft-packet-render.mjs";
 import { designBlueprintIssues } from "../runtime/workflow/validation/design-blueprints.mjs";
 import { outlineSections } from "../runtime/workflow/validation/outline-contract.mjs";
@@ -231,11 +231,11 @@ test("new fields render once each; the extensions render in one details section"
     assert.equal(design.split(marker).length - 1, 1, marker);
   // Open questions stay in the proposal; design.md never lists them.
   assert.equal(design.split("MK-owner").length - 1, 0);
-  for (const heading of ["8\\. Business rules", "15\\.2 Permission requirements", "9\\.1 User flows", "9\\.2 State model",
-    "Microcopy", "11\\.1 Requirement details"]) assert.match(design, new RegExp(`^## ${heading}$`, "m"), heading);
+  for (const heading of ["Business rules", "Permission requirements", "User flows", "State model",
+    "Microcopy", "Requirement details"]) assert.match(design, new RegExp(`^## ${heading}$`, "m"), heading);
   const proposal = renderDraftProposal({ ...FIELD_DRAFT, _semanticVersion: 4 }, { intent: "x", schema: "foundation-standard" });
   assert.equal(proposal.split("MK-kpi").length - 1, 1);
-  assert.match(proposal, /^## 1\.2 Success targets \(KPI\)$/m);
+  assert.match(proposal, /^## Success targets \(KPI\)$/m);
 });
 
 test("a draft without the new fields renders byte-identically and adds no outline rows", () => {

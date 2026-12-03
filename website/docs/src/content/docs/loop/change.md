@@ -162,21 +162,20 @@ outline, in any order, in English or Thai. The harness writes the derived
 sections itself (Change header, Capabilities, Acceptance criteria, Definition
 of done, Functional specification, Feature mapping, Work type, File map, Test
 map) and merges them with your prose, kept byte for byte, in outline order.
-Sections carry the numbers of the PRD template's 18 sections, so a business
-reader and a developer find the same thing in the same place. The proposal
-holds the business half in number order: 1. Goal (with success criteria and
-targets), 2. Problem and goal, 3. Pain points, 4. Solution and output (with the
-definition of done), 5. User stories, 6. Acceptance criteria, 13. Scope and
-out of scope, 18. Open questions and decisions to ratify; then impact and risk
-(with one plain risk sentence) and how to verify. A Technical details divider
-then holds files and repositories, the technical analysis, and capabilities,
-then appendices. `design.md` holds the system half: 7. Glossary, 8. Business
-rules, 9. Flow diagram, 10. Functional specification, 11. Non-functional
-requirements, 12. Decisions (ADR), 14. Dependencies and constraints, 15. Data
-and permission requirements, 16. Feature mapping (what each requirement links
-to, and the project features the change touches), and 17. Error handling,
-followed by how the system is built. A section renders only when it has
-content. A missing summary, or code names in the summary or why, is a
+Sections follow the order of the PRD template's 18 sections, and the harness
+numbers the ones that render 1, 2, 3 in each file (a sub-section becomes x.1);
+write your headings without numbers. The proposal holds the business half:
+goal (with success criteria and targets), problem and goal, pain points,
+solution and output (with the definition of done), user stories, acceptance
+criteria, scope and out of scope, open questions and decisions to ratify; then
+impact and risk (with one plain risk sentence) and how to verify. A Technical
+details divider then holds files and repositories, the technical analysis, and
+capabilities, then the unnumbered appendices. `design.md` holds the system
+half: glossary, business rules, flow diagram, functional specification,
+non-functional requirements, decisions (ADR), dependencies and constraints,
+data and permission requirements, feature mapping (what each requirement links
+to, and the project features the change touches), and error handling, followed
+by how the system is built. A section renders only when it has content. A missing summary, or code names in the summary or why, is a
 design warning; so is each completeness question the requirements make
 relevant but no scenario, non-goal, or assumption answers (a missing or
 wrong-typed input, a later step failing after an earlier one succeeded,
@@ -258,7 +257,7 @@ uses none of these compiles exactly as before.
 
 A decision may carry `status` (`proposed`, `accepted`, `superseded`; absent
 means accepted), drivers, options, and the requirements it explains. A proposed
-decision appears only under the proposal's §18 decisions to ratify, so you ratify
+decision appears only under the proposal's decisions to ratify, so you ratify
 or change it with approval; `design.md` records accepted and superseded ones.
 An accepted `durable: true` decision adds a `Rationale` line under each named
 requirement, so the reason survives archive into the living spec. See

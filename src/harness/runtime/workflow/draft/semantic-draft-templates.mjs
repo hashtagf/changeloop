@@ -35,8 +35,8 @@ export function minimalDraftFolderTemplate() {
   const { intent, requirements, tasks } = minimalSemanticDraftTemplate();
   return {
     "change.json": { version: 5, language: "en", intent, workType: ["feature"], requirements, tasks },
-    "proposal.md": "## 1. Goal\n\nIn 1-2 business sentences: what users can do after this change, or which problem stops. " +
-      "No file or function names.\n\n## 2. Problem and goal (Why)\n\nWho has the problem, how often, and the evidence " +
+    "proposal.md": "## Goal\n\nIn 1-2 business sentences: what users can do after this change, or which problem stops. " +
+      "No file or function names.\n\n## Problem and goal (Why)\n\nWho has the problem, how often, and the evidence " +
       "([Data] observed, [Assumption] guessed).\n"
   };
 }
@@ -394,8 +394,8 @@ function draftFolderV5() {
     layout: "A folder .foundation/drafts/<id>/ with change.json (typed fields, version 5), " +
       "proposal.md, and design.md; start it with cloop change start " +
       ".foundation/drafts/<id>",
-    headings: "Use only these '## ' headings, in any order: the packet renders them in the draft language and the " +
-      "PRD's numbered order. Never write a heading the harness derives (Change, Capabilities, " +
+    headings: "Use only these '## ' headings, in any order and without numbers: the packet renders them in the draft " +
+      "language and the PRD's order, numbered. Never write a heading the harness derives (Change, Capabilities, " +
       "Acceptance criteria, Definition of done, Functional specification, Feature mapping, Work type, File map, Test map); " +
       "no TODO, TBD, or empty section",
     proposalHeadings: outlineAuthorHeadings("proposal"),

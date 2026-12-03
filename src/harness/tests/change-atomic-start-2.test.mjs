@@ -9,6 +9,7 @@ import { taskRepositoryIssues } from "../runtime/workflow/draft/amendment-verify
 import { verifyCountAdvisories } from "../runtime/workflow/validation/design-blueprints.mjs";
 import { riskSignalDimensions, semanticIntakeIssues } from "../runtime/workflow/validation/semantic-intake.mjs";
 import { writeJson, draft, fixture, minimalRapidV4, captureLog, submoduleCatalog } from "./fixtures/change-atomic-start-fixture.mjs";
+import { unnumbered } from "./fixtures/section-numbers.mjs";
 
 // `go test` prints `ok <package>` or `(cached)`: no test result Prove can read;
 // -v and -json are counted.
@@ -69,7 +70,7 @@ test("the start template leads with the pre-allowed file-tool save route to a v5
   assert.match(change.requirements[0].scenarios[0].then, /one case only/);
   assert.doesNotMatch(change.requirements[0].scenarios[0].then, /;/, "a copied placeholder must not break the rule it states");
   assert.match(change.tasks[0].outcome, /several tasks and requirements, give each requirement a key and each task covers/);
-  assert.match(template.minimalDraft["proposal.md"], /^## 1\. Goal\n[\s\S]*\n## 2\. Problem and goal \(Why\)\n/);
+  assert.match(template.minimalDraft["proposal.md"], /^## Goal\n[\s\S]*\n## Problem and goal \(Why\)\n/);
   assert.match(template.minimalDraftWorkType, /workTypeExamples/);
   // The typed-field reference describes change.json.
   assert.equal(template.version, 5);
@@ -654,9 +655,9 @@ test("an older-layout proposal still resolves and is re-rendered consistently by
   // The original text is also what a pull-request narrative reads.
   writeJson(value.draftPath, minimalRapidV4({ why: "Callers need the bounded result" }));
   captureLog(() => value.lifecycle.reviseChange("single-shot-change", value.draftPath));
-  const revised = readFileSync(path, "utf8");
-  assert.match(revised, /^## 13\. Scope and out of scope$/m);
-  assert.match(revised, /^## 2\. Problem and goal \(Why\)\n\nCallers need the bounded result$/m);
+  const revised = unnumbered(readFileSync(path, "utf8"));
+  assert.match(revised, /^## Scope and out of scope$/m);
+  assert.match(revised, /^## Problem and goal \(Why\)\n\nCallers need the bounded result$/m);
   assert.doesNotMatch(revised, /## Plan|## What changes|## Folder tree/);
 });
 

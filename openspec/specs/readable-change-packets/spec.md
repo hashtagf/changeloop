@@ -45,26 +45,32 @@
 - **WHEN** compile
 - **THEN** ไม่มีหัวข้อข้อจำกัดหรือ appendix investigation
 
-### Requirement: Packet sections follow the PRD template's numbered outline
+### Requirement: Packet sections follow the PRD template's outline, numbered in order
 
-ระบบ SHALL ตั้งชื่อและเรียงหัวข้อของ proposal และ design ตามเลข 18 หัวข้อของ template PRD (proposal: §1–§6, §13, §18; design: §7–§12, §14–§17) แล้วจึงตามด้วยหัวข้อที่ PRD ไม่มีเลข และแสดงเฉพาะหัวข้อที่มีเนื้อหา Draft v5 SHALL เขียนหัวข้อเรียงลำดับใดก็ได้ และหัวข้อที่รุ่นก่อนใช้ (เช่น Summary, Why, Failure matrix, Decisions) ยังระบุ section เดิมได้ ส่วน packet ที่ compile ด้วยรุ่นก่อนยังอ่าน, amend และเปิด PR ได้
+ระบบ SHALL เรียงหัวข้อของ proposal และ design ตามลำดับ 18 หัวข้อของ template PRD (proposal: §1–§6, §13, §18; design: §7–§12, §14–§17) แล้วจึงตามด้วยหัวข้อที่ PRD ไม่มีเลข แสดงเฉพาะหัวข้อที่มีเนื้อหา และใส่เลข 1, 2, 3 ต่อเนื่องให้หัวข้อที่แสดงในแต่ละไฟล์ หัวข้อย่อยที่หัวข้อแม่แสดงอยู่ได้เลข x.1, x.2 ส่วนภาคผนวกไม่มีเลข เลขไม่ใช่ส่วนหนึ่งของชื่อหัวข้อ: draft, ตัวอ่าน และ amendment หาหัวข้อโดยไม่สนเลข และ amendment เรียงเลขใหม่ให้ packet ที่มีเลข Draft v5 SHALL เขียนหัวข้อเรียงลำดับใดก็ได้ และหัวข้อที่รุ่นก่อนใช้ (เช่น Summary, Why, Failure matrix, Decisions) ยังระบุ section เดิมได้ ส่วน packet ที่ compile ด้วยรุ่นก่อนยังอ่าน, amend และเปิด PR ได้
 
-#### Scenario: เรียงตามเลข PRD
+#### Scenario: เลขต่อเนื่องตามหัวข้อที่แสดง
 
-- **WHEN** compile draft ที่มี goal, why, pain, solution, user story, scope และคำถามที่ยังเปิด
-- **THEN** proposal มีหัวข้อ 1. Goal, 2. Problem and goal (Why), 3. Pain points, 4. Solution and output, 5. User stories, 6. Acceptance criteria, 13. Scope and out of scope และ 18. Open questions and decisions to ratify ตามลำดับนี้
+- **WHEN** compile draft ที่มี goal, KPI, why, pain, solution, user story, scope และคำถามที่ยังเปิด
+- **THEN** proposal มีหัวข้อ 1. Goal, 1.1 Success targets (KPI), 2. Problem and goal (Why), 3. Pain points, 4. Solution and output, 4.1 Definition of done, 5. User stories, 6. Acceptance criteria, 7. Scope and out of scope และ 8. Open questions and decisions to ratify ตามลำดับนี้ โดยไม่มีเลขข้าม
+
+#### Scenario: amend เพิ่มหัวข้อ
+
+- **GIVEN** packet ที่มีหัวข้อเป็นเลข
+- **WHEN** amend เพิ่ม section ที่ยังไม่มี
+- **THEN** หัวข้อทั้งไฟล์ถูกเรียงเลขใหม่ต่อเนื่อง
 
 #### Scenario: หัวข้อเดิมใน draft
 
 - **GIVEN** design.md ของ draft เขียน `## Risks` ก่อน `## Overview` และใช้หัวข้อ `## Failure matrix`
 - **WHEN** compile
-- **THEN** ไม่มี EDIT และ design.md ของ packet แสดงเนื้อหานั้นใต้ 17. Error handling ตามลำดับ outline
+- **THEN** ไม่มี EDIT และ design.md ของ packet แสดงเนื้อหานั้นใต้หัวข้อ Error handling ตามลำดับ outline
 
 #### Scenario: Feature mapping จาก covers
 
 - **GIVEN** draft มี business rule หรือ user story ที่ `covers` requirement
 - **WHEN** compile
-- **THEN** design.md มี 16. Feature mapping ที่แต่ละ requirement มีแถวบอก story, rule, scenario และ task ที่โยงถึง และฟีเจอร์ใน `feature-map.json` ที่ path ของ task แตะ
+- **THEN** design.md มีหัวข้อ Feature mapping ที่แต่ละ requirement มีแถวบอก story, rule, scenario และ task ที่โยงถึง และฟีเจอร์ใน `feature-map.json` ที่ path ของ task แตะ
 
 ### Requirement: Investigation context appears once in one appendix
 

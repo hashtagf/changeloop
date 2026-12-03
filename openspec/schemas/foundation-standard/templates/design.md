@@ -8,20 +8,19 @@
 
 <Only load-bearing brownfield facts, verified against code.>
 
-<!-- Compiled packets number the sections after the PRD template (§7–§12,
-§14–§17), rendered only when the draft's work type (declared or inferred from
-task paths) or fields need them: Overview, Current state, 7. Glossary, 8.
-Business rules, 9. Flow diagram (9.1 User flows, 9.2 State model), 10.
-Functional specification, 11. Non-functional requirements (11.1 Requirement
-details), 12. Decisions (ADR), 14. Dependencies and constraints, 15.1 Data
-requirements, 15.2 Permission requirements, 16. Feature mapping, 17. Error
-handling; then Assumptions, Work type, Architecture, Tenancy, Runtime
+<!-- Compiled packets follow the PRD template's order (§7–§12, §14–§17) and
+number the sections that render 1, 2, 3, rendered only when the draft's work
+type (declared or inferred from task paths) or fields need them: Overview,
+Current state, Glossary, Business rules, Flow diagram (User flows, State
+model), Functional specification, Non-functional requirements (Requirement
+details), Decisions (ADR), Dependencies and constraints, Data requirements,
+Permission requirements, Feature mapping, Error handling; then Assumptions, Work type, Architecture, Tenancy, Runtime
 behavior, Domain model and modules, the contracts, the work-type plans,
 Threat model, Observability and usage, Compatibility and rollout, Capacity and
 cost, Backup and recovery, Test strategy, Risks, Selected prototype; appendices
 File map and Test map. The harness derives Functional specification, Feature
 mapping, Work type, File map, and Test map; never author those headings. Thai
-headings and the earlier unnumbered headings below are accepted. Empty
+headings and the earlier headings below are accepted; numbers are ignored. Empty
 sections are omitted. -->
 
 ## Domain language

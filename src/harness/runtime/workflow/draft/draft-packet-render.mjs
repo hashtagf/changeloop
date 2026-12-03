@@ -24,7 +24,9 @@ import {
 import {
   renderDefinitionOfDone, renderPacketHeader, renderScope, renderTraceability, reviewTier
 } from "../validation/packet-overview.mjs";
-import { OUTLINE, headingNames, outlineRow, outlineSections, sectionHeading } from "../validation/outline-contract.mjs";
+import {
+  OUTLINE, SECTION_NUMBER_PREFIX, headingNames, numberSections, outlineRow, outlineSections, sectionHeading
+} from "../validation/outline-contract.mjs";
 import { renderFeatureMapping, renderFunctionalSpecification } from "./prd-sections.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
 import { REQUIREMENT_FIELDS, renderRequirementDetails } from "../validation/requirement-fields.mjs";
@@ -298,7 +300,7 @@ export function renderDraftProposal(draft, state, context = {}) {
     sections.push(...(after[row.key]?.() || []).filter(Boolean));
   }
   const header = renderPacketHeader(draft, state, context);
-  return [`# Change: ${title}`, header, ...sections].filter(Boolean).join("\n\n") + "\n";
+  return numberSections([`# Change: ${title}`, header, ...sections].filter(Boolean).join("\n\n") + "\n", "proposal");
 }
 
 // Keeps the harness-owned facts of a proposal current when resolve changes
@@ -349,7 +351,7 @@ export function proposalOpenQuestions(proposal) {
   const headings = headingNames(row).map((heading) =>
     heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   const section = String(proposal || "")
-    .match(new RegExp(`^## (?:${headings})\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m"))?.[1] || "";
+    .match(new RegExp(`^## ${SECTION_NUMBER_PREFIX}(?:${headings})\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m"))?.[1] || "";
   return [...section.matchAll(/^- (?!\*\*)(.+?)\s*$/gm)].map((match) => match[1]);
 }
 
@@ -496,7 +498,7 @@ export function renderDraftDesign(draft) {
     const heading = DESIGN_MARKER_ROWS.has(row.key) ? row.heading.en : sectionHeading(row, language);
     sections.push(`## ${heading}\n\n${body}`);
   }
-  return `# Design\n\n${sections.join("\n\n")}\n`;
+  return numberSections(`# Design\n\n${sections.join("\n\n")}\n`, "design");
 }
 
 // The review route a change will take, in words that cannot be misread.

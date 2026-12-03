@@ -173,7 +173,7 @@ the upstream repository uses those names for its own maintainer guidance.
 | Workflow | `runtime/workflow/change/change-lifecycle.mjs` | Change command factory: shared draft/intake helpers and wiring of `change-materialize`, `change-resolution`, `change-start`, `change-revision`, and `change-amendment`; pure values in `change-start-values` |
 | Workflow | `runtime/workflow/draft/semantic-draft.mjs` | Semantic draft v4/v5 discovery coverage, stable links, typed extensions, decision status and durable rationale, unknown task field warnings, and provider defaults (text primitives, minimal-draft expansion, task normalization, and templates in `semantic-draft-text`, `-minimal`, `-tasks`, `-templates`) |
 | Workflow | `runtime/workflow/draft/draft-folder.mjs` | Draft v5 folder loader: splits authored `proposal.md`/`design.md` prose by outline heading, checks order, placeholders, and derived headings, and derives grounding NFR/observability from `change.json` |
-| Workflow | `runtime/workflow/validation/outline-contract.mjs` | The versioned outline: each packet section's document, order, heading (en/th, numbered after the PRD template) and earlier headings (`aliases`), owner, feeding fields, and condition |
+| Workflow | `runtime/workflow/validation/outline-contract.mjs` | The versioned outline: each packet section's document, order, heading (en/th) and earlier headings (`aliases`), parent section, owner, feeding fields, and condition |
 | Workflow | `runtime/workflow/draft/prd-sections.mjs` | The derived design.md §10 Functional specification and §16 Feature mapping tables |
 | Workflow | `runtime/workflow/validation/architecture-fields.mjs` | Typed fields `boundaries`, `tenancy`, `domain` |
 | Workflow | `runtime/workflow/validation/contract-fields.mjs` | Typed fields `apiContracts`, `eventContracts`, `dataModel`, `ui`, `configContract` |
@@ -214,8 +214,9 @@ the upstream repository uses those names for its own maintainer guidance.
 Semantic draft version 5 is the default; versions 4 and 3 compile unchanged.
 A v5 draft is a folder: `change.json` (`version: 5`, every typed field) plus
 authored `proposal.md` and `design.md` whose `## ` headings come from the
-outline contract (numbered after the PRD template's 18 sections; earlier
-headings stay accepted, in any order). The compiler keeps authored prose
+outline contract (in the PRD template's order, numbered 1, 2, 3 by
+`numberSections`; earlier headings stay accepted, in any order, and numbers
+never identify a heading). The compiler keeps authored prose
 byte-for-byte, merges it with derived sections in outline order, and rejects
 unknown, derived, empty, or `TODO`/`TBD` sections in one EDIT. Every field module
 exports `validate<Field>(value, path)` (issues prefixed by the exact path, such

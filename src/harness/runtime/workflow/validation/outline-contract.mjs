@@ -101,6 +101,7 @@ function row(document, key, en, th, fields, when, extra = {}) {
     document,
     heading: Object.freeze({ en, th }),
     ...(extra.aliases ? { aliases: Object.freeze([...extra.aliases]) } : {}),
+    ...(extra.parent ? { parent: extra.parent } : {}),
     owner,
     fields: Object.freeze([...fields]),
     when,
@@ -131,34 +132,35 @@ const WORK_TYPE_DETAIL = [
 const P = "proposal";
 const D = "design";
 
-// Sections a business reader and a developer find under the numbers of the
-// PRD template (src/skills/prd/references/prd-template.md, §1–§18): proposal.md
-// holds the business half (§1–§6, §13, §18) and design.md the system half
-// (§7–§12, §14–§17), each in number order and followed by the sections the PRD
-// has no number for. A section renders only when it has content. `aliases` are
-// the headings earlier releases used: a draft may still author them, and an
-// amendment still finds the section in a packet compiled before.
+// Sections follow the order of the PRD template's 18 sections
+// (src/skills/prd/references/prd-template.md): proposal.md holds the business
+// half (§1–§6, §13, §18) and design.md the system half (§7–§12, §14–§17), each
+// followed by the sections the PRD has no number for. A section renders only
+// when it has content, and numberSections numbers what renders 1, 2, 3 in each
+// file (a row with a `parent` that renders becomes its x.1, x.2). `aliases`
+// are the headings earlier releases used: a draft may still author them, and
+// an amendment still finds the section in a packet compiled before.
 const PROPOSAL = [
   row(P, "header", "Change", "ข้อมูล change", ["id", "lane", "reviewTier", "riskLevel", "owner", "created"], always,
     { owner: "machine" }),
-  row(P, "summary", "1. Goal", "1. เป้าหมาย (Goal)", ["intent", "summary"], always, { aliases: ["Summary", "สรุป"] }),
-  row(P, "successCriteria", "1.1 Success criteria", "1.1 เกณฑ์ความสำเร็จ", ["successCriteria", "successMeasure"], always,
-    { aliases: ["Success criteria", "เกณฑ์ความสำเร็จ"] }),
-  row(P, "kpi", "1.2 Success targets (KPI)", "1.2 เป้าความสำเร็จ (KPI)", ["kpi"], (draft) => has(draft, "kpi"),
-    { aliases: ["Success targets (KPI)", "เป้าความสำเร็จ (KPI)"] }),
-  row(P, "why", "2. Problem and goal (Why)", "2. ปัญหาและเป้าหมาย (Why)", ["why"], always,
+  row(P, "summary", "Goal", "เป้าหมาย (Goal)", ["intent", "summary"], always, { aliases: ["Summary", "สรุป"] }),
+  row(P, "successCriteria", "Success criteria", "เกณฑ์ความสำเร็จ", ["successCriteria", "successMeasure"], always,
+    { parent: "summary" }),
+  row(P, "kpi", "Success targets (KPI)", "เป้าความสำเร็จ (KPI)", ["kpi"], (draft) => has(draft, "kpi"),
+    { parent: "summary" }),
+  row(P, "why", "Problem and goal (Why)", "ปัญหาและเป้าหมาย (Why)", ["why"], always,
     { aliases: ["Why", "เหตุผล"] }),
-  row(P, "pains", "3. Pain points", "3. Pain point", ["pains"], (draft) => has(draft, "pains")),
-  row(P, "solution", "4. Solution and output", "4. Solution และสิ่งที่ส่งมอบ", ["solution"], (draft) => has(draft, "solution")),
-  row(P, "definitionOfDone", "4.1 Definition of done", "4.1 นิยามของงานเสร็จ", [], always,
-    { owner: "derived", aliases: ["Definition of done", "นิยามของงานเสร็จ"] }),
-  row(P, "userStories", "5. User stories", "5. User story", ["userStories"], (draft) => has(draft, "userStories"),
-    { aliases: ["User stories", "User story"] }),
-  row(P, "acceptance", "6. Acceptance criteria", "6. เกณฑ์การยอมรับ (Acceptance criteria)", ["requirements", "tasks", "claims"],
+  row(P, "pains", "Pain points", "Pain point", ["pains"], (draft) => has(draft, "pains")),
+  row(P, "solution", "Solution and output", "Solution และสิ่งที่ส่งมอบ", ["solution"], (draft) => has(draft, "solution")),
+  row(P, "definitionOfDone", "Definition of done", "นิยามของงานเสร็จ", [], always,
+    { owner: "derived", parent: "solution" }),
+  row(P, "userStories", "User stories", "User story", ["userStories"], (draft) => has(draft, "userStories"),
+    {}),
+  row(P, "acceptance", "Acceptance criteria", "เกณฑ์การยอมรับ (Acceptance criteria)", ["requirements", "tasks", "claims"],
     always, { owner: "derived", aliases: ["Acceptance traceability", "เกณฑ์ผ่าน"] }),
-  row(P, "scope", "13. Scope and out of scope", "13. ขอบเขต (Scope / Out of scope)", ["surfaces", "nonGoals"], always,
+  row(P, "scope", "Scope and out of scope", "ขอบเขต (Scope / Out of scope)", ["surfaces", "nonGoals"], always,
     { aliases: ["Scope", "ขอบเขต"] }),
-  row(P, "decisionsToRatify", "18. Open questions and decisions to ratify", "18. คำถามที่ยังเปิดและสิ่งที่ต้องตัดสินใจ",
+  row(P, "decisionsToRatify", "Open questions and decisions to ratify", "คำถามที่ยังเปิดและสิ่งที่ต้องตัดสินใจ",
     ["openQuestions"], (draft) => has(draft, "openQuestions") || hasProposedDecision(draft),
     { aliases: ["Decisions to ratify and open questions", "สิ่งที่ต้องตัดสินใจและคำถามที่ยังเปิด"] }),
   row(P, "impact", "Impact and risk", "ผลกระทบและความเสี่ยง",
@@ -195,33 +197,33 @@ const PROPOSAL = [
 const DESIGN = [
   row(D, "overview", "Overview", "ภาพรวม", ["overview"], always),
   row(D, "currentState", "Current state", "สถานะปัจจุบัน", ["currentState"], (draft) => has(draft, "currentState")),
-  row(D, "domainLanguage", "7. Glossary", "7. อภิธานศัพท์ (Glossary)", ["domainLanguage"],
+  row(D, "domainLanguage", "Glossary", "อภิธานศัพท์ (Glossary)", ["domainLanguage"],
     (draft) => has(draft, "domainLanguage"), { aliases: ["Domain language", "ภาษาของโดเมน"] }),
-  row(D, "businessRules", "8. Business rules", "8. กฎทางธุรกิจ", ["businessRules"],
-    (draft) => has(draft, "businessRules"), { aliases: ["Business rules", "กฎทางธุรกิจ"] }),
-  row(D, "userFlow", "9. Flow diagram", "9. Flow diagram (เส้นทางผู้ใช้)", ["userFlow"], (draft) => has(draft, "userFlow"),
+  row(D, "businessRules", "Business rules", "กฎทางธุรกิจ", ["businessRules"],
+    (draft) => has(draft, "businessRules")),
+  row(D, "userFlow", "Flow diagram", "Flow diagram (เส้นทางผู้ใช้)", ["userFlow"], (draft) => has(draft, "userFlow"),
     { aliases: ["User flow", "เส้นทางผู้ใช้"] }),
-  row(D, "flows", "9.1 User flows", "9.1 Flow ของผู้ใช้", ["flows"], (draft) => has(draft, "flows"),
-    { aliases: ["User flows", "Flow ของผู้ใช้"] }),
-  row(D, "stateModel", "9.2 State model", "9.2 โมเดลสถานะ", ["stateModel"], (draft) => has(draft, "stateModel"),
-    { aliases: ["State model", "โมเดลสถานะ"] }),
-  row(D, "functional", "10. Functional specification", "10. Functional specification (ความสามารถของระบบ)", [],
+  row(D, "flows", "User flows", "Flow ของผู้ใช้", ["flows"], (draft) => has(draft, "flows"),
+    { parent: "userFlow" }),
+  row(D, "stateModel", "State model", "โมเดลสถานะ", ["stateModel"], (draft) => has(draft, "stateModel"),
+    { parent: "userFlow" }),
+  row(D, "functional", "Functional specification", "Functional specification (ความสามารถของระบบ)", [],
     (draft) => list(draft?.specs).length > 0, { owner: "derived" }),
-  row(D, "nfr", "11. Non-functional requirements (NFR)", "11. คุณภาพที่ต้องการ (NFR)", ["nfr"], (draft) => has(draft, "nfr"),
-    { aliases: ["Quality attributes", "คุณภาพที่ต้องการ (NFR)"] }),
-  row(D, "requirementDetails", "11.1 Requirement details", "11.1 รายละเอียดของ requirement", [],
-    (draft) => requirementDetailsPresent(draft), { owner: "derived", aliases: ["Requirement details", "รายละเอียดของ requirement"] }),
-  row(D, "decisions", "12. Decisions (ADR)", "12. การตัดสินใจ (ADR)", ["decisions"], (draft) => has(draft, "decisions"),
+  row(D, "nfr", "Non-functional requirements (NFR)", "คุณภาพที่ต้องการ (NFR)", ["nfr"], (draft) => has(draft, "nfr"),
+    { aliases: ["Quality attributes"] }),
+  row(D, "requirementDetails", "Requirement details", "รายละเอียดของ requirement", [],
+    (draft) => requirementDetailsPresent(draft), { owner: "derived", parent: "nfr" }),
+  row(D, "decisions", "Decisions (ADR)", "การตัดสินใจ (ADR)", ["decisions"], (draft) => has(draft, "decisions"),
     { aliases: ["Decisions", "การตัดสินใจ"] }),
-  row(D, "dependencies", "14. Dependencies and constraints", "14. สิ่งที่ต้องพึ่งพาและข้อจำกัด", ["dependencies", "constraints"],
+  row(D, "dependencies", "Dependencies and constraints", "สิ่งที่ต้องพึ่งพาและข้อจำกัด", ["dependencies", "constraints"],
     (draft) => has(draft, "dependencies", "constraints"), { aliases: ["Dependencies", "สิ่งที่ต้องพึ่งพา"] }),
-  row(D, "dataModel", "15.1 Data requirements", "15.1 ข้อมูลและ migration", ["dataModel"],
+  row(D, "dataModel", "Data requirements", "ข้อมูลและ migration", ["dataModel"],
     (draft) => has(draft, "dataModel"), { aliases: ["Data model and migration", "โมเดลข้อมูลและ migration"] }),
-  row(D, "permissions", "15.2 Permission requirements", "15.2 ตารางสิทธิ์", ["permissions"],
-    (draft) => has(draft, "permissions"), { aliases: ["Permission matrix", "ตารางสิทธิ์"] }),
-  row(D, "featureMapping", "16. Feature mapping", "16. Feature mapping (การโยงความต้องการ)", [],
+  row(D, "permissions", "Permission requirements", "ตารางสิทธิ์", ["permissions"],
+    (draft) => has(draft, "permissions"), { aliases: ["Permission matrix"] }),
+  row(D, "featureMapping", "Feature mapping", "Feature mapping (การโยงความต้องการ)", [],
     (draft) => featureMappingPresent(draft), { owner: "derived" }),
-  row(D, "failureMatrix", "17. Error handling", "17. การจัดการข้อผิดพลาด (Error handling)", ["failureMatrix"],
+  row(D, "failureMatrix", "Error handling", "การจัดการข้อผิดพลาด (Error handling)", ["failureMatrix"],
     (draft) => has(draft, "failureMatrix") || hasFailureScenario(draft),
     { aliases: ["Failure matrix", "ตารางความล้มเหลว"] }),
   // Sections the PRD has no number for: how the system is built.
@@ -259,11 +261,11 @@ const DESIGN = [
     (draft) => has(draft, "recovery") || present(draft?.dataModel?.recovery)),
   row(D, "testStrategy", "Test strategy", "กลยุทธ์การทดสอบ", ["testStrategy"], (draft) => has(draft, "testStrategy")),
   row(D, "risks", "Risks", "ความเสี่ยง", ["risks"], (draft) => has(draft, "risks")),
+  row(D, "prototype", "Selected prototype", "Prototype ที่เลือก", ["prototypeSelection"],
+    (draft) => has(draft, "prototypeSelection")),
   row(D, "fileMap", "File map", "แผนที่ไฟล์", ["fileMap"], always, { owner: "derived", appendix: true }),
   row(D, "testMap", "Test map", "แผนที่ test", ["testMap"], (draft) => has(draft, "testMap", "requirements"),
-    { owner: "derived", appendix: true }),
-  row(D, "prototype", "Selected prototype", "Prototype ที่เลือก", ["prototypeSelection"],
-    (draft) => has(draft, "prototypeSelection"))
+    { owner: "derived", appendix: true })
 ];
 
 const SPEC = [
@@ -315,6 +317,80 @@ export function outlineSections(document, draft = {}, context = {}) {
 // headings earlier releases used for it.
 export function headingNames(section) {
   return [section.heading.en, section.heading.th, ...(section.aliases || [])];
+}
+
+// A section number is a reader aid the harness assigns, not part of the
+// heading's identity: every reader matches a heading with its number removed.
+export const SECTION_NUMBER_PREFIX = String.raw`(?:\d+(?:\.\d+)*\.?[ \t]+)?`;
+const SECTION_NUMBER = /^\d+(?:\.\d+)*\.?[ \t]+/;
+
+export function stripSectionNumber(heading) {
+  return String(heading ?? "").trim().replace(SECTION_NUMBER, "");
+}
+
+// Headings that close a document without a number: the appendices, and the
+// amendment records placed among them.
+const UNNUMBERED = /^(?:Appendix:|ภาคผนวก:|Amendment (?:discovery coverage|removed requirements)$)/;
+const FENCE = /^\s*(`{3,}|~{3,})/;
+
+// Sections a rapid packet, which has no design.md, renders in its proposal:
+// the agent's decisions and the compact dev document.
+const RAPID_PROPOSAL_SECTIONS = new Set(["Decisions", "User flow", "Component map", "Work type", "Bugfix analysis",
+  "Refactor invariants", "API contracts", "Data model", "UI states", "Config contract", "Job contract",
+  "Failure matrix", "File map", "Test map"]);
+
+// Numbers the "## " sections of a compiled proposal.md or design.md 1, 2, 3
+// in the order they appear; a section whose outline parent is numbered
+// becomes its x.1, x.2. Appendices, and everything after the first one, stay
+// unnumbered. Only section headings are numbered: a "## " line inside authored
+// content that names no section is left as written. Existing numbers are
+// replaced, so renumbering is idempotent.
+export function numberSections(markdown, document) {
+  const index = new Map();
+  for (const row of rowsOf(document))
+    for (const name of headingNames(row)) if (!index.has(name)) index.set(name, row);
+  const numbers = new Map();
+  const children = new Map();
+  let top = 0;
+  let fence = null;
+  let closing = false;
+  const lines = String(markdown).split("\n");
+  for (const [at, line] of lines.entries()) {
+    const marker = line.match(FENCE);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
+      continue;
+    }
+    const heading = !fence && line.match(/^## (.+?)\s*$/);
+    if (!heading) continue;
+    const name = stripSectionNumber(heading[1]);
+    const numbered = name !== heading[1].trim();
+    const row = index.get(name);
+    if (row?.appendix || UNNUMBERED.test(name)) closing = true;
+    if (closing) { if (numbered) lines[at] = `## ${name}`; continue; }
+    if (!row && !numbered && !(document === "proposal" && RAPID_PROPOSAL_SECTIONS.has(name))) continue;
+    const parent = row?.parent ? numbers.get(row.parent) : undefined;
+    let number;
+    if (parent) {
+      const child = (children.get(row.parent) || 0) + 1;
+      children.set(row.parent, child);
+      number = `${parent}.${child}`;
+      lines[at] = `## ${number} ${name}`;
+    } else {
+      top += 1;
+      number = String(top);
+      lines[at] = `## ${number}. ${name}`;
+    }
+    if (row) numbers.set(row.key, number);
+  }
+  return lines.join("\n");
+}
+
+// True when a compiled document already numbers its sections (packets
+// compiled before numbering keep their headings when amended).
+export function hasNumberedSections(markdown) {
+  return /^## \d+(?:\.\d+)*\.? /m.test(String(markdown));
 }
 
 export function sectionHeading(section, language) {

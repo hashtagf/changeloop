@@ -6,8 +6,8 @@
 // (the base of wave A). The contract and review-policy fingerprints are hashes
 // of the inputs contractFingerprint reads from the compiled change, because the
 // function itself is not exposed by any command. The proposal.md hash was
-// re-captured once when the packet outline took the PRD template's numbered
-// section headings and order (the only change: headings, order, and the
+// re-captured when the packet outline took the PRD template's order and
+// numbered its sections 1, 2, 3 (the only change: headings, order, and the
 // Definition of done's success line); every other value is the 0f2d06f9 one.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -19,7 +19,7 @@ const GOLDEN = {
   files: {
     ".openspec.yaml": "17bf95e88d9e473c037d8c2ec30b1cb22646d1813180a644acc1224f61021aaa",
     "evidence.yaml": "52dd48a920244943cef6158e0ffefc8ac7c1df42d8b1b721e1bff7e0ae617d8e",
-    "proposal.md": "81f83e673627788f003d0855898a7c805f891d5f6dd47cd88572d93508b03974",
+    "proposal.md": "446f343628cea192299b9535d99db30b64023dcd2586294b16f2242baa601c06",
     "specs/calc-exports-subtract/spec.md": "a59df4902d8e312694f7da30d1cc5c156d374faab8dacba55eaccde83e770877",
     "tasks.md": "07e62784330a6753cdb9474dcfbd8bc3462130971b0fca26b1943df8960820e2"
   },

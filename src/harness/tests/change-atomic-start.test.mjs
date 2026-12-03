@@ -10,6 +10,7 @@ import {
 import { verifySpecSync } from "../runtime/workflow/land/spec-sync-verify.mjs";
 import { assertSpecApproval } from "../runtime/core/user-decisions.mjs";
 import { writeJson, draft, fixture, minimalRapidV4, captureLog, submoduleCatalog } from "./fixtures/change-atomic-start-fixture.mjs";
+import { unnumbered } from "./fixtures/section-numbers.mjs";
 
 test("atomic start reads once, validates explicitly, then publishes agreement state", (t) => {
   const value = fixture(t);
@@ -476,7 +477,7 @@ test("a rapid minimal draft compiles a delta spec that archive merges into opens
   assert.match(delta, /#### Scenario: User adds a card titled "Buy milk" to the To Do column\n/);
   assert.match(delta, /#### Scenario: User deletes a card \(card is the last one in its column\)\n\n- \*\*GIVEN\*\* the card is the last one in its column\n- \*\*WHEN\*\* The user deletes a card\n- \*\*THEN\*\* the column shows an empty state/);
   assert.doesNotMatch(delta, /\(case \d+\)|design/i);
-  const proposal = readFileSync(join(change, "proposal.md"), "utf8");
+  const proposal = unnumbered(readFileSync(join(change, "proposal.md"), "utf8"));
   assert.doesNotMatch(proposal, /## Why/);
   assert.match(proposal, /## Decisions\n\n- \*\*stack:\*\* Plain HTML and JavaScript — No build step \(decided by agent\)/);
   assert.equal(existsSync(join(change, "design.md")), false);
@@ -522,7 +523,7 @@ test("typed sections keep a low-risk draft rapid; risk still selects standard", 
   assert.doesNotMatch(output, /carries design content/);
   const state = JSON.parse(readFileSync(join(rapid.runtime, "single-shot-change.json"), "utf8"));
   assert.equal(state.schema, "foundation-rapid");
-  const proposal = readFileSync(join(rapid.changes, "single-shot-change", "proposal.md"), "utf8");
+  const proposal = unnumbered(readFileSync(join(rapid.changes, "single-shot-change", "proposal.md"), "utf8"));
   for (const heading of ["## Refactor invariants", "## Config contract", "## Bugfix analysis"])
     assert.ok(proposal.includes(heading), heading);
 

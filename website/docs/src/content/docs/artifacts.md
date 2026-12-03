@@ -175,7 +175,7 @@ what a reviewer reads.
 
 | File | What it holds | Profile |
 |---|---|---|
-| `proposal.md` | The business half of the PRD outline, numbered: goal and success criteria, problem, pain points, solution and definition of done, user stories, acceptance criteria, scope and out of scope, open questions; then impact, a capability index, and discovery coverage as an appendix | both |
+| `proposal.md` | The business half of the PRD outline, in its order and numbered 1, 2, 3: goal and success criteria, problem, pain points, solution and definition of done, user stories, acceptance criteria, scope and out of scope, open questions; then impact, a capability index, and discovery coverage as an appendix | both |
 | `tasks.md` | The sole implementation ledger — the only place work is tracked | both |
 | `evidence.yaml` | The stable behavioral contract: claim IDs, scenarios, capabilities | both |
 | `grounding.yaml` | Semantic v3 non-derived material decisions; legacy read-set grounding remains readable | conditional when a decision must be locked |
@@ -183,7 +183,7 @@ what a reviewer reads.
 | `repositories.yaml` | Explicit repository selection and write modes | conditional for multi-repository scope |
 | `handoffs.yaml` | Permission-bound external operations and activation safety | conditional when such work exists |
 | `.openspec.yaml` | Which assurance profile governs the packet | both |
-| `design.md` | The system half of the PRD outline, numbered: glossary, business rules, flows, functional specification, quality targets, durable decisions (including settled intake answers), dependencies and constraints, data and permissions, feature mapping, error handling; then typed blueprints, diagrams, integrations, compatibility, and risks; empty sections are omitted | standard, conditional on design context |
+| `design.md` | The system half of the PRD outline, in its order and numbered 1, 2, 3: glossary, business rules, flows, functional specification, quality targets, durable decisions (including settled intake answers), dependencies and constraints, data and permissions, feature mapping, error handling; then typed blueprints, diagrams, integrations, compatibility, and risks; empty sections are omitted | standard, conditional on design context |
 | `specs/**/spec.md` | Requirement deltas — `ADDED`, `MODIFIED`, `REMOVED` | both (rapid: concise; absent only in legacy `skip_specs` packets) |
 
 A `foundation-rapid` packet has a concise spec delta, merged into `openspec/specs`

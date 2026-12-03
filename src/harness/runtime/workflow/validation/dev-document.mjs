@@ -124,12 +124,13 @@ export function docsOnlyDraft(draft) {
 // rendered still classifies the same way its draft did.
 export function packetWorkTypes({ design = "", proposal = "", tasks = "" } = {}) {
   for (const document of [design, proposal]) {
-    const line = String(document || "").match(/^## Work type[ \t]*\n+([^\n]+)/m)?.[1];
+    const line = String(document || "").match(/^## (?:\d+(?:\.\d+)*\.? )?Work type[ \t]*\n+([^\n]+)/m)?.[1];
     if (line) return [...new Set(line.replace(/\(.*$/, "").split(",")
       .map((type) => type.trim().toLowerCase()).filter(Boolean))];
   }
   const documents = `${design || ""}\n${proposal || ""}`;
-  if (/^## Refactor invariants/m.test(documents) && !/^## Bugfix analysis/m.test(documents))
+  if (/^## (?:\d+(?:\.\d+)*\.? )?Refactor invariants/m.test(documents) &&
+    !/^## (?:\d+(?:\.\d+)*\.? )?Bugfix analysis/m.test(documents))
     return ["refactor"];
   const paths = [...String(tasks || "").matchAll(/\[paths:([^\]]*)\]/g)]
     .flatMap((match) => match[1].split(",")).map(text).filter(Boolean);

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { headingNames, outlineRow } from "../validation/outline-contract.mjs";
+import { headingNames, outlineRow, stripSectionNumber } from "../validation/outline-contract.mjs";
 
 const TYPE_LABELS = {
   "feature-frontend": "Feature — Frontend",
@@ -68,10 +68,11 @@ export function classifyPullRequest({ text = "", paths = [] } = {}) {
 
 export function markdownSection(source, heading) {
   const lines = String(source || "").split(/\r?\n/);
-  const wanted = clean(heading).toLowerCase();
+  // A packet section number is not part of the heading.
+  const wanted = stripSectionNumber(clean(heading)).toLowerCase();
   const start = lines.findIndex((line) => {
     const match = line.match(/^#{1,6}\s+(.+?)\s*$/);
-    return match && clean(match[1]).toLowerCase() === wanted;
+    return match && stripSectionNumber(clean(match[1])).toLowerCase() === wanted;
   });
   if (start < 0) return "";
   const level = lines[start].match(/^#+/)[0].length;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { proposalOpenQuestions, renderDraftDesign } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { proposalOpenQuestions, renderDraftDesign as renderNumbered } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { unnumbered } from "./fixtures/section-numbers.mjs";
 import { normalizeSemanticDraft } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { designBlueprintIssues } from "../runtime/workflow/validation/design-blueprints.mjs";
 import { packetWorkTypes } from "../runtime/workflow/validation/dev-document.mjs";
@@ -105,6 +106,9 @@ function fullDraft(overrides = {}) {
   };
 }
 
+// Section places and contents are read without the section numbers; the
+// numbering itself is asserted in the outline-contract and pains tests.
+const renderDraftDesign = (draft) => unnumbered(renderNumbered(draft));
 const headingsOf = (markdown) => [...markdown.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
 const count = (haystack, needle) => haystack.split(needle).length - 1;
 
@@ -127,21 +131,21 @@ test("every typed field renders under its own heading exactly once", () => {
   const homes = {
     boundaries: "Architecture", diagram: "Architecture", tenancy: "Tenancy", domain: "Domain model and modules",
     componentMap: "Domain model and modules", apiContracts: "API contract", eventContracts: "Event and job contract",
-    jobContract: "Event and job contract", dataModel: "15.1 Data requirements", ui: "UI contract",
+    jobContract: "Event and job contract", dataModel: "Data requirements", ui: "UI contract",
     screenStates: "UI contract", configContract: "Config contract", integrations: "Integration contract",
     libraryContract: "Public interface contract", migrationPlan: "Migration plan",
     performanceAnalysis: "Performance analysis", dependencyChange: "Dependency change",
     deprecationPlan: "Deprecation plan", infraPlan: "Infrastructure plan",
     privacyAssessment: "Privacy assessment", experimentDesign: "Experiment design",
     releasePlan: "Client release plan", modelCard: "Model card and evaluation plan",
-    bugfix: "Bugfix analysis", refactor: "Refactor invariants", decision: "12. Decisions (ADR)",
-    nfr: "11. Non-functional requirements (NFR)", threatModel: "Threat model", failureMatrix: "17. Error handling",
+    bugfix: "Bugfix analysis", refactor: "Refactor invariants", decision: "Decisions (ADR)",
+    nfr: "Non-functional requirements (NFR)", threatModel: "Threat model", failureMatrix: "Error handling",
     observability: "Observability and usage", trackingPlan: "Observability and usage",
     compatibility: "Compatibility and rollout", rollout: "Compatibility and rollout",
     capacity: "Capacity and cost", recovery: "Backup and recovery", testStrategy: "Test strategy",
-    dependencies: "14. Dependencies and constraints", risk: "Risks", testMap: "Test map", prototype: "Selected prototype",
-    overview: "Overview", currentState: "Current state", glossary: "7. Glossary",
-    assumptions: "Assumptions", userFlow: "9. Flow diagram", runtimeDiagram: "Runtime behavior"
+    dependencies: "Dependencies and constraints", risk: "Risks", testMap: "Test map", prototype: "Selected prototype",
+    overview: "Overview", currentState: "Current state", glossary: "Glossary",
+    assumptions: "Assumptions", userFlow: "Flow diagram", runtimeDiagram: "Runtime behavior"
   };
   for (const [field, heading] of Object.entries(homes)) {
     const marker = `MK-${field}`;
@@ -167,7 +171,7 @@ test("Thai design headings come from the outline; parser markers stay English", 
   assert.match(design, /^## ภาพรวม$/m);
   assert.match(design, /^## สัญญา API$/m);
   assert.match(design, /^## Work type$/m);
-  assert.match(design, /^## 12\. Decisions \(ADR\)$/m);
+  assert.match(design, /^## Decisions \(ADR\)$/m);
 });
 
 const semanticBase = (overrides = {}) => ({
@@ -262,10 +266,10 @@ const mappedDraft = (overrides = {}) => ({
 
 test("design §10 lists each requirement once and §16 maps it to what covers it", () => {
   const design = renderDraftDesign(mappedDraft());
-  const functional = design.split("## 10. Functional specification\n\n")[1].split("\n## ")[0];
+  const functional = design.split("## Functional specification\n\n")[1].split("\n## ")[0];
   assert.match(functional, /^\| add-card \| cards \| added \| The board SHALL add a card \| 2 \|$/m);
   assert.match(functional, /^\| move-card \| cards \| modified \| The board SHALL move a card \| 1 \|$/m);
-  const mapping = design.split("## 16. Feature mapping\n\n")[1].split("\n## ")[0];
+  const mapping = design.split("## Feature mapping\n\n")[1].split("\n## ")[0];
   // Only columns some requirement links to; scenarios and tasks always.
   assert.match(mapping, /^\| Requirement \| Stories \| Scenarios \| Rules \| Tasks \|$/m);
   assert.match(mapping, /^\| add-card \| US-01 \| 2 \| BR-01 \| T001 \|$/m);
@@ -281,7 +285,10 @@ test("design §10 lists each requirement once and §16 maps it to what covers it
   assert.match(touched, /### Features touched\n\n- Board \(`board`\)/);
   assert.doesNotMatch(renderDraftDesign(mappedDraft({ userStories: [], businessRules: [] })), /Feature mapping/);
   const thai = renderDraftDesign(mappedDraft({ language: "th" }));
-  assert.match(thai, /^## 16\. Feature mapping \(การโยงความต้องการ\)$/m);
+  assert.match(thai, /^## Feature mapping \(การโยงความต้องการ\)$/m);
+  // Numbered as rendered: Business rules, Functional specification, Feature mapping.
+  assert.match(renderNumbered(mappedDraft()),
+    /^## 1\. Business rules\n[\s\S]*^## 2\. Functional specification\n[\s\S]*^## 3\. Feature mapping$/m);
   assert.match(thai, /^\| Requirement \| User story \| Scenario \| กฎ \| Task \|$/m);
 });
 
@@ -291,10 +298,12 @@ test("pains and solution render as proposal §3 and §4, validate their shape, a
     pains: [{ pain: "Cards vanish", who: "Team leads", evidence: "[Data] 5 reports" }],
     solution: ["A shared board", "Saved cards"] };
   const proposal = renderDraftProposal(draft, { intent: "Board", schema: "foundation-standard" });
-  assert.match(proposal, /## 3\. Pain points\n\n\| Pain \| Who \| Evidence \|\n\|---\|---\|---\|\n\| Cards vanish \| Team leads \| \[Data\] 5 reports \|/);
-  assert.match(proposal, /## 4\. Solution and output\n\n- A shared board\n- Saved cards/);
-  assert.ok(proposal.indexOf("## 2. Problem") < proposal.indexOf("## 3. Pain") &&
-    proposal.indexOf("## 3. Pain") < proposal.indexOf("## 4. Solution"));
+  // No Goal is stated, so numbering starts at the problem: no gap is left.
+  assert.match(proposal, /^## 1\. Problem and goal \(Why\)$/m);
+  assert.match(proposal, /## 2\. Pain points\n\n\| Pain \| Who \| Evidence \|\n\|---\|---\|---\|\n\| Cards vanish \| Team leads \| \[Data\] 5 reports \|/);
+  assert.match(proposal, /## 3\. Solution and output\n\n- A shared board\n- Saved cards/);
+  assert.match(proposal, /^## 3\.1 Definition of done$/m);
+  assert.match(proposal, /^## 4\. User stories$/m);
   assert.doesNotMatch(renderDraftDesign(draft), /Cards vanish|A shared board/);
   assert.deepEqual(designBlueprintIssues({ pains: [{ pain: "x" }] }).filter((issue) => issue.startsWith("pains")),
     ["pains[0].who is required"]);

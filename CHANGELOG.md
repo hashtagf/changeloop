@@ -33,16 +33,17 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
-- Change packets follow the PRD template's 18 numbered sections, so a
-  business reader and a developer find the same thing in the same place:
-  `proposal.md` holds §1–§6, §13, and §18 (Goal, Problem, Pain points,
+- Change packets follow the order of the PRD template's 18 sections:
+  `proposal.md` holds the business half (Goal, Problem, Pain points,
   Solution with the Definition of done, User stories, Acceptance criteria,
-  Scope with its Out of scope list, Open questions), `design.md` holds
-  §7–§12 and §14–§17 (Glossary, Business rules, Flows, Functional
-  specification, NFR, Decisions, Dependencies and constraints, Data and
-  permission requirements, Feature mapping, Error handling), each followed by
-  the sections the PRD has no number for. Headings in a draft folder may come
-  in any order, and the headings earlier releases used still name their
+  Scope with its Out of scope list, Open questions), `design.md` the system
+  half (Glossary, Business rules, Flows, Functional specification, NFR,
+  Decisions, Dependencies and constraints, Data and permission requirements,
+  Feature mapping, Error handling), each followed by the sections the PRD has
+  no number for. The sections that render are numbered 1, 2, 3 in each file,
+  with sub-sections as x.1 and the appendices unnumbered; an amendment
+  renumbers. Numbers are not part of a heading, headings in a draft folder may
+  come in any order, and the headings earlier releases used still name their
   sections, so existing drafts and packets keep working; a compiled packet's
   headings and order change.
 - Requirement completeness: feature work owes every item at every level,

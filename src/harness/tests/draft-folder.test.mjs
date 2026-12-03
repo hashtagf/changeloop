@@ -6,8 +6,9 @@ import { tmpdir } from "node:os";
 import { dirname } from "node:path";
 import { loadDraftFolder, withQualityGrounding } from "../runtime/workflow/draft/draft-folder.mjs";
 import {
-  createChangeLifecycle, renderDraftDesign, renderDraftProposal
+  createChangeLifecycle
 } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftDesign, renderDraftProposal, unnumbered } from "./fixtures/section-numbers.mjs";
 import { groundingFromQuality } from "../runtime/workflow/validation/quality-fields.mjs";
 import {
   expandMinimalSemanticDraft, isMinimalSemanticDraft
@@ -154,7 +155,7 @@ test("draftSource accepts a directory and surfaces folder issues as draft valida
 });
 
 test("headings in any order are accepted, and an earlier release's heading names its section", (t) => {
-  const dir = folder({ "change.json": changeJson(), "design.md": "## Risks\nr\n## Failure matrix\nf\n## 7. Glossary\ng\n## Overview\no\n" });
+  const dir = folder({ "change.json": changeJson(), "design.md": "## Risks\nr\n## Failure matrix\nf\n## Glossary\ng\n## Overview\no\n" });
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const { draft, issues } = loadDraftFolder(dir);
   assert.deepEqual(issues, []);
@@ -241,10 +242,10 @@ test("prose renders byte-for-byte before typed content; derived rows keep their 
     .map((heading) => design.indexOf(heading));
   assert.ok(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), design);
   const proposal = renderDraftProposal(draft, { intent: "Refund API", schema: "foundation-standard" });
-  assert.ok(proposal.includes("## 2. Problem and goal (Why)\n\nAuthored why.\n\nTyped why.\n\n"), proposal);
-  assert.ok(proposal.includes("## 5. User stories\n\nAs a user, I refund."), proposal);
-  assert.ok(proposal.indexOf("## 2. Problem and goal (Why)") < proposal.indexOf("## 4.1 Definition of done"));
-  assert.ok(proposal.indexOf("## 4.1 Definition of done") < proposal.indexOf("## 5. User stories"));
+  assert.ok(proposal.includes("## Problem and goal (Why)\n\nAuthored why.\n\nTyped why.\n\n"), proposal);
+  assert.ok(proposal.includes("## User stories\n\nAs a user, I refund."), proposal);
+  assert.ok(proposal.indexOf("## Problem and goal (Why)") < proposal.indexOf("## Definition of done"));
+  assert.ok(proposal.indexOf("## Definition of done") < proposal.indexOf("## User stories"));
 });
 
 test("rows with neither prose nor typed data are absent, and derived rows ignore prose", () => {
@@ -340,17 +341,27 @@ test("e2e compile: a v5 folder starts a change with exact prose and derived sect
   assert.equal(lifecycle.inspectDraft(".foundation/drafts/refund-api").action, "DONE");
   lifecycle.startAtomic(".foundation/drafts/refund-api");
   const packet = join(changes, "refund-api");
-  const proposal = readFileSync(join(packet, "proposal.md"), "utf8");
-  const design = readFileSync(join(packet, "design.md"), "utf8");
-  assert.ok(proposal.includes(`## 1. เป้าหมาย (Goal)\n\n${summary}\n\n`), proposal);
+  const numberedProposal = readFileSync(join(packet, "proposal.md"), "utf8");
+  const numberedDesign = readFileSync(join(packet, "design.md"), "utf8");
+  // Sections are numbered 1, 2, 3 with no gap; the appendices are not numbered.
+  for (const markdown of [numberedProposal, numberedDesign]) {
+    const tops = [...markdown.matchAll(/^## (\d+)\. /gm)].map((match) => Number(match[1]));
+    assert.deepEqual(tops, tops.map((_, index) => index + 1), markdown);
+  }
+  assert.match(numberedProposal, /^## 1\. เป้าหมาย \(Goal\)\n[\s\S]*^## 2\. ปัญหาและเป้าหมาย \(Why\)$/m);
+  assert.match(numberedDesign, /^## 1\. ภาพรวม$/m);
+  assert.match(numberedDesign, /^## แผนที่ไฟล์$/m);
+  const proposal = unnumbered(numberedProposal);
+  const design = unnumbered(numberedDesign);
+  assert.ok(proposal.includes(`## เป้าหมาย (Goal)\n\n${summary}\n\n`), proposal);
   assert.ok(design.includes(`## ภาพรวม\n\n${overview}\n\n## `), design);
   assert.ok(design.includes(`## ความเสี่ยง\n\n${risks}\n\n## `), design);
-  const designOrder = ["## ภาพรวม", "## 10. Functional specification", "## 17. การจัดการข้อผิดพลาด (Error handling)",
+  const designOrder = ["## ภาพรวม", "## Functional specification", "## การจัดการข้อผิดพลาด (Error handling)",
     "## Work type", "## ความเสี่ยง", "## แผนที่ไฟล์", "## แผนที่ test"]
     .map((heading) => design.indexOf(heading));
   assert.ok(designOrder.every((index, i) => index >= 0 && (i === 0 || index > designOrder[i - 1])), design);
-  const proposalOrder = ["## 1. เป้าหมาย (Goal)", "## 2. ปัญหาและเป้าหมาย (Why)", "## 4.1 นิยามของงานเสร็จ",
-    "## 6. เกณฑ์การยอมรับ (Acceptance criteria)", "## 13. ขอบเขต (Scope / Out of scope)"]
+  const proposalOrder = ["## เป้าหมาย (Goal)", "## ปัญหาและเป้าหมาย (Why)", "## นิยามของงานเสร็จ",
+    "## เกณฑ์การยอมรับ (Acceptance criteria)", "## ขอบเขต (Scope / Out of scope)"]
     .map((heading) => proposal.indexOf(heading));
   assert.ok(proposalOrder.every((index, i) => index >= 0 && (i === 0 || index > proposalOrder[i - 1])), proposal);
 });
@@ -446,10 +457,10 @@ test("the template's minimal v5 folder, filled in, starts with its declared work
   quiet(() => lifecycle.startAtomic(path));
   const id = readdirSync(changes)[0];
   // A low-impact change is rapid: its work type renders in the proposal.
-  const proposal = readFileSync(join(changes, id, "proposal.md"), "utf8");
+  const proposal = unnumbered(readFileSync(join(changes, id, "proposal.md"), "utf8"));
   assert.match(proposal, /## Work type\n\nfeature\n/);
   assert.doesNotMatch(proposal, /inferred from paths/);
-  assert.ok(proposal.includes("## 2. Problem and goal (Why)\n\nUsers cannot find tagged notes in a long list.\n"), proposal);
+  assert.ok(proposal.includes("## Problem and goal (Why)\n\nUsers cannot find tagged notes in a long list.\n"), proposal);
   assert.doesNotMatch(proposal, /\*\*Why:\*\* not authored separately/);
   assert.equal(JSON.parse(readFileSync(join(root, ".foundation", "runtime", `${id}.json`), "utf8"))
     .draftSource?.version ?? 5, 5);

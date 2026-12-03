@@ -9,7 +9,10 @@ import test from "node:test";
 import { normalizeSemanticDraft } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { deriveRepositoryTaskDependencies, TASK_FIELDS, unknownTaskFieldWarnings } from "../runtime/workflow/draft/semantic-draft-tasks.mjs";
 import { semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
-import { createChangeLifecycle, draftNeedsDesign, renderDraftProposal, renderDraftTask } from "../runtime/workflow/change/change-lifecycle.mjs";
+import {
+  createChangeLifecycle, draftNeedsDesign, renderDraftTask
+} from "../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftProposal } from "./fixtures/section-numbers.mjs";
 import { compileSemanticAmendment, writeSemanticAmendment } from "../runtime/workflow/draft/semantic-amendment.mjs";
 import { amendmentRepositoryOrderIssues } from "../runtime/workflow/draft/amendment-verify.mjs";
 import { appendRequirementToSpec, taskContractOnlyAmendment, updateTaskClaimAnnotation } from "../runtime/workflow/draft/amendment-tasks.mjs";

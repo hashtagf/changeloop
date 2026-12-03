@@ -54,25 +54,30 @@ the packet unchanged. Volatile data (status, approvers, evidence freshness,
 review record) never renders in the packet before Land, because the approval
 identity covers every packet file; read it with `cloop changes`.
 
-Sections carry the numbers of the PRD template's 18 sections, so a business
-reader and a developer find the same thing in the same place. Proposal order:
-header, 1. Goal (with 1.1 Success criteria and 1.2 Success targets), 2. Problem
-and goal (Why), 3. Pain points (`pains`), 4. Solution and output
-(`solution`) with 4.1 Definition of done (derived), 5. User stories, 6.
-Acceptance criteria (derived from the scenarios), 13. Scope and out of scope
-(`nonGoals` as its Out of scope list), 18. Open questions and decisions to
-ratify, then Impact and risk, Decision log, Communication/support/release note,
-How to verify, Technical details, Capabilities (derived, more than one
-capability), Handoff coverage, and the appendices (Investigation, Discovery
-coverage, Derived by the harness, Provenance, Amendment history; Review record
-and Compliance change record only at archive). Design order: Overview, Current
-state, 7. Glossary, 8. Business rules, 9. Flow diagram (9.1 User flows, 9.2
-State model), 10. Functional specification (derived: one row per
-requirement), 11. Non-functional requirements (11.1 Requirement details), 12.
-Decisions (ADR), 14. Dependencies and constraints, 15.1 Data requirements,
-15.2 Permission requirements, 16. Feature mapping (derived: what each
+Sections follow the order of the PRD template's 18 sections (proposal: §1–§6,
+§13, §18; design: §7–§12, §14–§17), then the sections the PRD has no number
+for. The harness numbers the sections that render 1, 2, 3 in each file; a
+sub-section whose parent renders becomes its x.1, x.2 (Success criteria and
+Success targets under Goal, Definition of done under Solution, User flows and
+State model under Flow diagram, Requirement details under NFR). Appendices
+are unnumbered. Numbers are not part of a heading: every reader, draft, and
+amendment matches a heading without its number, and an amendment renumbers a
+numbered packet. Proposal order: header, Goal, Success criteria, Success
+targets (KPI), Problem and goal (Why), Pain points (`pains`), Solution and
+output (`solution`), Definition of done (derived), User stories, Acceptance
+criteria (derived from the scenarios), Scope and out of scope (`nonGoals` as
+its Out of scope list), Open questions and decisions to ratify, then Impact
+and risk, Decision log, Communication/support/release note, How to verify,
+Technical details, Capabilities (derived, more than one capability), Handoff
+coverage, and the appendices (Investigation, Discovery coverage, Derived by the
+harness, Provenance, Amendment history; Review record and Compliance change
+record only at archive). Design order: Overview, Current state, Glossary,
+Business rules, Flow diagram, User flows, State model, Functional
+specification (derived: one row per requirement), Non-functional requirements
+(NFR), Requirement details, Decisions (ADR), Dependencies and constraints, Data
+requirements, Permission requirements, Feature mapping (derived: what each
 requirement links to through `covers`, and the project features from
-`feature-map.json` its task paths touch), 17. Error handling, then
+`feature-map.json` its task paths touch), Error handling, then
 Assumptions, Work type (derived), Architecture, Tenancy, Runtime behavior,
 Domain model and modules, the contract sections (API, event and job, UI,
 microcopy, config, integration), the work-type sections (public interface,
@@ -81,7 +86,7 @@ infrastructure plan, privacy assessment, experiment design, client release
 plan, model card, bugfix analysis, refactor invariants), Threat model,
 Observability and usage, Compatibility and rollout, Capacity and cost, Backup
 and recovery, Test strategy, Risks, Selected prototype, then the derived File
-map and Test map. A rapid packet, which has no `design.md`, keeps its
+map and Test map appendices. A rapid packet, which has no `design.md`, keeps its
 constraints after the Out of scope list. Only sections whose fields are present
 render. Every new typed field is also
 optional in draft v4. Field shapes and one example block per
@@ -178,7 +183,7 @@ skills and evidence capabilities (below and in
 A decision may carry `status` (`proposed`, `accepted`, `superseded`; absent
 means accepted), `drivers`, `options` with pros and cons, `confirmation`,
 `supersedes`, `durable`, and `requirements`. A proposed decision renders only in
-the proposal's §18 Open questions and decisions to ratify, so the user ratifies or changes it
+the proposal's Open questions and decisions to ratify, so the user ratifies or changes it
 with approval; `design.md` records accepted and superseded decisions. An
 accepted `durable: true` decision adds a `Rationale` line under each
 requirement it names, so the reason survives archive into the living spec; an

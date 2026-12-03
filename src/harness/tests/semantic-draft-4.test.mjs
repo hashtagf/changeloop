@@ -14,9 +14,9 @@ import { expandMinimalSemanticDraft } from "../runtime/workflow/draft/semantic-d
 import { MINIMAL_DRAFT_WRITING, semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
 import { SEMANTIC_DRAFT_VERSIONS, isSemanticVersion } from "../runtime/workflow/validation/draft-version.mjs";
 import {
-  createChangeLifecycle, renderDraftDesign, renderDraftProposal, renderDraftTask, semanticDraftKeepsDesign,
-  synchronizeProposalClassification
+  createChangeLifecycle, renderDraftTask, semanticDraftKeepsDesign, synchronizeProposalClassification
 } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftDesign, renderDraftProposal } from "./fixtures/section-numbers.mjs";
 import { declaredDraftRisk, deriveDraftRisk, riskLabel, withDerivedRisk } from "../runtime/workflow/validation/draft-risk.mjs";
 import { compileSemanticAmendment, writeSemanticAmendment } from "../runtime/workflow/draft/semantic-amendment.mjs";
 import { designBlueprintIssues } from "../runtime/workflow/validation/design-blueprints.mjs";
@@ -276,7 +276,7 @@ test("a proposal without a stated why does not repeat the intent", () => {
   assert.equal(proposal.split("Export invoices as CSV").length - 1, 1);
   const stated = renderDraftProposal({ ...draft, why: "Accountants reconcile invoices in spreadsheets" },
     { intent: "Export invoices as CSV", schema: "foundation-rapid" });
-  assert.match(stated, /## 2\. Problem and goal \(Why\)\n\nAccountants reconcile invoices in spreadsheets/);
+  assert.match(stated, /## Problem and goal \(Why\)\n\nAccountants reconcile invoices in spreadsheets/);
 });
 
 test("a partial draft merges by identity, deletes with null, and drops removed links", () => {
@@ -545,7 +545,7 @@ test("draft constraints render under design §14, or after the out-of-scope list
   const section = "### Constraints\n\n- Keep the existing payment table\n- Respond within 200 ms";
   // Standard: one home in design.md; the proposal is unchanged by them.
   assert.equal(renderDraftProposal(constrained.draft, state), renderDraftProposal(plain.draft, state));
-  assert.ok(renderDraftDesign(constrained.draft).includes(`## 14. Dependencies and constraints\n\n${section}`));
+  assert.ok(renderDraftDesign(constrained.draft).includes(`## Dependencies and constraints\n\n${section}`));
   // Rapid has no design.md: they close Scope, after the out-of-scope list.
   const rapid = renderDraftProposal(constrained.draft, { ...state, schema: "foundation-rapid" });
   assert.ok(rapid.includes(`\n\n${section}`), rapid);

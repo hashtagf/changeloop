@@ -4,10 +4,13 @@ import {
   OUTLINE,
   VOLATILE_FIELDS,
   derivedSectionKeys,
+  hasNumberedSections,
   headingNames,
+  numberSections,
   outlineRow,
   outlineSections,
-  sectionHeading
+  sectionHeading,
+  stripSectionNumber
 } from "../runtime/workflow/validation/outline-contract.mjs";
 
 const fullDraft = {
@@ -47,7 +50,7 @@ test("outline documents are exposed", () => {
   assert.deepEqual(Object.keys(OUTLINE), ["proposal", "design", "spec", "tasks"]);
 });
 
-test("proposal sections follow the PRD numbers (§1–§6, §13, §18), then the rest, then the appendices", () => {
+test("proposal sections follow the PRD order (§1–§6, §13, §18), then the rest, then the appendices", () => {
   assert.deepEqual(keys("proposal", { ...fullDraft, kpi: [{ key: "K" }], pains: [{ pain: "p" }], solution: "s" },
     { workTypes: ["api"], archived: true }), [
     "header", "summary", "successCriteria", "kpi", "why", "pains", "solution", "definitionOfDone", "userStories",
@@ -57,12 +60,15 @@ test("proposal sections follow the PRD numbers (§1–§6, §13, §18), then the
   const rows = outlineSections("proposal", fullDraft, { archived: true });
   const lastBody = rows.findLastIndex((row) => !row.appendix);
   rows.forEach((row, index) => assert.equal(Boolean(row.appendix), index > lastBody, row.key));
-  const numbered = OUTLINE.proposal.map((row) => row.heading.en.match(/^(\d+(?:\.\d+)?)\. |^(\d+\.\d+) /))
-    .filter(Boolean).map((match) => Number(match[1] || match[2]));
-  assert.deepEqual(numbered, [...numbered].sort((left, right) => left - right), "numbers ascend");
+  // Headings carry no fixed number: the renderer numbers what renders.
+  for (const rows of Object.values(OUTLINE)) for (const row of rows)
+    assert.equal(stripSectionNumber(row.heading.en), row.heading.en, row.key);
+  // A parent is an earlier row of the same document.
+  for (const rows of Object.values(OUTLINE)) for (const [index, row] of rows.entries())
+    if (row.parent) assert.ok(rows.slice(0, index).some((candidate) => candidate.key === row.parent), row.key);
 });
 
-test("design sections follow the PRD numbers (§7–§12, §14–§17), then how the system is built", () => {
+test("design sections follow the PRD order (§7–§12, §14–§17), then how the system is built, then the appendices", () => {
   assert.deepEqual(keys("design", { ...fullDraft, specs: [{ name: "refunds" }], businessRules: [{ key: "BR-1", covers: ["a"] }] },
     { workTypes: ["api", "library", "migration", "performance",
       "dependency", "deprecation", "infra", "privacy", "experiment", "client-release", "ml"] }), [
@@ -72,12 +78,12 @@ test("design sections follow the PRD numbers (§7–§12, §14–§17), then how
     "uiContract", "configContract", "integrations", "libraryContract", "migrationPlan", "performanceAnalysis",
     "dependencyChange", "deprecationPlan", "infraPlan", "privacyAssessment", "experimentDesign", "releasePlan",
     "modelCard", "bugfix", "refactor", "threatModel", "observability",
-    "rollout", "capacity", "recovery", "testStrategy", "risks", "fileMap", "testMap", "prototype"
+    "rollout", "capacity", "recovery", "testStrategy", "risks", "prototype", "fileMap", "testMap"
   ]);
 });
 
 test("a heading earlier releases used still names its section", () => {
-  assert.deepEqual(headingNames(outlineRow("proposal", "why")), ["2. Problem and goal (Why)", "2. ปัญหาและเป้าหมาย (Why)", "Why", "เหตุผล"]);
+  assert.deepEqual(headingNames(outlineRow("proposal", "why")), ["Problem and goal (Why)", "ปัญหาและเป้าหมาย (Why)", "Why", "เหตุผล"]);
   assert.ok(headingNames(outlineRow("design", "failureMatrix")).includes("Failure matrix"));
   assert.ok(headingNames(outlineRow("design", "decisions")).includes("Decisions"));
   assert.deepEqual(headingNames(outlineRow("design", "tenancy")), ["Tenancy", "การแยก tenant"]);
@@ -126,10 +132,10 @@ test("headings localize to Thai and default to English", () => {
     assert.ok(row.heading.en && row.heading.th, `${row.document}.${row.key}`);
   }
   const why = outlineRow("proposal", "why");
-  assert.equal(sectionHeading(why, "th"), "2. ปัญหาและเป้าหมาย (Why)");
-  assert.equal(sectionHeading(why, "en"), "2. Problem and goal (Why)");
-  assert.equal(sectionHeading(why, "fr"), "2. Problem and goal (Why)");
-  assert.equal(sectionHeading(why), "2. Problem and goal (Why)");
+  assert.equal(sectionHeading(why, "th"), "ปัญหาและเป้าหมาย (Why)");
+  assert.equal(sectionHeading(why, "en"), "Problem and goal (Why)");
+  assert.equal(sectionHeading(why, "fr"), "Problem and goal (Why)");
+  assert.equal(sectionHeading(why), "Problem and goal (Why)");
 });
 
 test("each fact has one home: keys unique and a field feeds at most one author row", () => {
@@ -155,4 +161,38 @@ test("lookup helpers", () => {
   assert.ok(derivedSectionKeys("proposal").includes("acceptance"));
   assert.ok(!derivedSectionKeys("proposal").includes("summary"));
   assert.throws(() => outlineSections("readme", {}), /unknown outline document/);
+});
+
+test("rendered sections are numbered 1, 2, 3 in each file, sub-sections x.1, appendices never", () => {
+  const proposal = [
+    "# Change: x", "", "## Goal", "", "g", "", "## Success targets (KPI)", "", "k", "",
+    "## 9. Problem and goal (Why)", "", "```md", "## Not a section", "```", "",
+    "## Definition of done", "", "d", "", "## Scope and out of scope", "", "s", "",
+    "## Appendix: Provenance", "", "p", "", "## Impact and risk", "", "late", ""].join("\n");
+  const numbered = numberSections(proposal, "proposal");
+  assert.deepEqual(numbered.split("\n").filter((line) => line.startsWith("## ") && !line.includes("Not a section")), [
+    "## 1. Goal", "## 1.1 Success targets (KPI)", "## 2. Problem and goal (Why)",
+    // Its parent (Solution) does not render, so Definition of done is a top-level section.
+    "## 3. Definition of done", "## 4. Scope and out of scope",
+    "## Appendix: Provenance", "## Impact and risk"]);
+  assert.match(numbered, /```md\n## Not a section\n```/);
+  assert.equal(numberSections(numbered, "proposal"), numbered, "idempotent");
+  assert.ok(hasNumberedSections(numbered));
+  assert.ok(!hasNumberedSections(proposal.replace("## 9. ", "## ")));
+  const design = numberSections("# Design\n\n## Overview\n\no\n\n## Flow diagram\n\nf\n\n## State model\n\ns\n\n" +
+    "## User flows\n\nu\n\n## Decisions (ADR)\n\nd\n\n## File map\n\nm\n", "design");
+  assert.deepEqual(design.split("\n").filter((line) => line.startsWith("## ")),
+    ["## 1. Overview", "## 2. Flow diagram", "## 2.1 State model", "## 2.2 User flows", "## 3. Decisions (ADR)", "## File map"]);
+  for (const [heading, name] of [["15.1 Data requirements", "Data requirements"], ["2. Why", "Why"], ["2FA setup", "2FA setup"]])
+    assert.equal(stripSectionNumber(heading), name);
+});
+
+test("a '## ' line inside authored content that names no section is not numbered", () => {
+  const design = numberSections("# Design\n\n## Current state\n\n## Affected folders\n\nsrc/\n\n## Risks\n\nr\n", "design");
+  assert.deepEqual(design.split("\n").filter((line) => line.startsWith("## ")),
+    ["## 1. Current state", "## Affected folders", "## 2. Risks"]);
+  // The rapid proposal's compact dev document is numbered with the proposal.
+  const rapid = numberSections("# Change: x\n\n## Technical details\n\nt\n\n## User flow\n\nf\n\n## Failure matrix\n\nm\n", "proposal");
+  assert.deepEqual(rapid.split("\n").filter((line) => line.startsWith("## ")),
+    ["## 1. Technical details", "## 2. User flow", "## 3. Failure matrix"]);
 });

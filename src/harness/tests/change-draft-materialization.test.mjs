@@ -7,16 +7,9 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
-  createChangeLifecycle,
-  draftDomainRows,
-  groupDraftSpecs,
-  materializeDraftSpecs,
-  renderDraftDesign,
-  renderDraftProposal,
-  renderDraftSpecDocument,
-  renderDraftTask,
-  renderDraftTasks
+  createChangeLifecycle, draftDomainRows, groupDraftSpecs, materializeDraftSpecs, renderDraftSpecDocument, renderDraftTask, renderDraftTasks
 } from "../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftDesign, renderDraftProposal } from "./fixtures/section-numbers.mjs";
 import { loadDraftFolder } from "../runtime/workflow/draft/draft-folder.mjs";
 import { changeLifecycleDeps } from "./fixtures/runtime-deps.mjs";
 
@@ -129,7 +122,7 @@ test("materializeDraft writes rapid artifacts without standard-only files", (t) 
 test("materializeDraft writes standard design, grounding, repositories and specs", (t) => {
   const { root, lifecycle } = lifecycleFixture(t, "foundation-standard");
   lifecycle.materializeDraft("change", draft());
-  assert.match(readFileSync(join(root, "design.md"), "utf8"), /## 12\. Decisions \(ADR\)/);
+  assert.match(readFileSync(join(root, "design.md"), "utf8"), /^## \d+\. Decisions \(ADR\)$/m);
   assert.equal(JSON.parse(readFileSync(join(root, "grounding.yaml"), "utf8")).version, 2);
   assert.equal(JSON.parse(readFileSync(join(root, "execution.yaml"), "utf8")).version, 1);
   assert.equal(JSON.parse(readFileSync(join(root, "repositories.yaml"), "utf8")).version, 1);

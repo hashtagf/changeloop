@@ -127,7 +127,7 @@ function packetText(basePath) {
   const file = (name) => existsSync(join(basePath, name)) ? readFileSync(join(basePath, name), "utf8") : "";
   const contract = [...readAll(join(basePath, "specs"), /\.md$/), file("tasks.md"), file("evidence.yaml")].join("\n");
   const proposal = file("proposal.md")
-    .replace(/^## (?:Handoff coverage|ความครอบคลุมเอกสาร)[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "");
+    .replace(/^## (?:\d+(?:\.\d+)*\.? )?(?:Handoff coverage|ความครอบคลุมเอกสาร)[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "");
   return { contract: contract.toLowerCase(), all: [contract, file("design.md"), proposal].join("\n").toLowerCase() };
 }
 
@@ -141,7 +141,7 @@ const present = (haystack, id) => {
   return new RegExp(`(?<![a-z0-9-])${id.toLowerCase().replace(/[-]/g, "\\-")}(?!\\d)`).test(haystack);
 };
 
-const COVERAGE_SECTION = /^(## (?:Handoff coverage|ความครอบคลุมเอกสาร)[^\n]*\n)[\s\S]*?(?=^## |(?![\s\S]))/m;
+const COVERAGE_SECTION = /^(## (?:\d+(?:\.\d+)*\.? )?(?:Handoff coverage|ความครอบคลุมเอกสาร)[^\n]*\n)[\s\S]*?(?=^## |(?![\s\S]))/m;
 
 // After an amendment the proposal's coverage table is rebuilt from the record
 // and the amended packet, so the approver never reads a row the amendment

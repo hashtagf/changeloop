@@ -1,7 +1,9 @@
 import {
   coverageRationale, coverageStatus, investigationAppendixBody
 } from "../validation/reader-guide.mjs";
-import { OUTLINE, headingNames, outlineRow, sectionHeading } from "../validation/outline-contract.mjs";
+import {
+  OUTLINE, hasNumberedSections, headingNames, numberSections, outlineRow, sectionHeading, stripSectionNumber
+} from "../validation/outline-contract.mjs";
 import { DESIGN_FIELDS } from "../validation/design-blueprints.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
 import { hasField, markdownCell } from "./amendment-tasks.mjs";
@@ -126,28 +128,34 @@ const rowHeadings = (row) => headingNames(row);
 // Replace every block whose heading is in `headings` with `block` (placed where
 // the first one stood), or insert `block` before the first section the outline
 // orders after `orderKey`, or at the end. `null` removes the matched blocks.
+// A packet whose sections are numbered is renumbered after the edit, so an
+// inserted or removed section never leaves a gap; an older unnumbered packet
+// keeps its headings.
 function upsertBlock(content, document, orderKey, headings, block) {
+  const renumber = (next) => hasNumberedSections(content) ? numberSections(next, document) : next;
   const blocks = markdownBlocks(content);
-  const matches = new Set(headings);
-  const first = blocks.findIndex((entry) => matches.has(entry.heading));
+  const matches = new Set(headings.map(stripSectionNumber));
+  const named = (entry) => entry.heading !== undefined && matches.has(stripSectionNumber(entry.heading));
+  const first = blocks.findIndex(named);
   if (first >= 0) {
     const next = blocks.flatMap((entry, index) =>
-      index === first ? (block ? [block] : []) : matches.has(entry.heading) ? [] : [entry]);
-    return joinBlocks(next);
+      index === first ? (block ? [block] : []) : named(entry) ? [] : [entry]);
+    return renumber(joinBlocks(next));
   }
   if (!block) return joinBlocks(blocks);
   const rows = OUTLINE[document];
   const position = rows.findIndex((row) => row.key === orderKey);
   const later = new Set(rows.slice(position + 1).flatMap(rowHeadings));
-  const before = blocks.findIndex((entry) => entry.heading && later.has(entry.heading));
+  const before = blocks.findIndex((entry) => entry.heading && later.has(stripSectionNumber(entry.heading)));
   if (before < 0) blocks.push(block);
   else blocks.splice(before, 0, block);
-  return joinBlocks(blocks);
+  return renumber(joinBlocks(blocks));
 }
 
 function blockOf(content, headings) {
-  const matches = new Set(headings);
-  return markdownBlocks(content).find((entry) => matches.has(entry.heading)) || null;
+  const matches = new Set(headings.map(stripSectionNumber));
+  return markdownBlocks(content).find((entry) =>
+    entry.heading !== undefined && matches.has(stripSectionNumber(entry.heading))) || null;
 }
 
 // Headings every earlier layout used for the investigation agreement: older
