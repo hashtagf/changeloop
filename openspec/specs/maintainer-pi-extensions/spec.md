@@ -23,7 +23,7 @@ pi-extensions/ SHALL be repository-only: install.sh, install-pi.sh and the Homeb
 
 #### Scenario: Shipping surfaces ignore the folder
 
-- **WHEN** install.sh, install-pi.sh and Formula/claude-foundation.rb are searched for pi-extensions
+- **WHEN** install.sh, install-pi.sh and Formula/cloop.rb are searched for pi-extensions
 - **THEN** none matches, and CLAUDE.md names pi-extensions/ under repository-only development surfaces
 
 ### Requirement: installer
@@ -70,7 +70,7 @@ agent_spawn SHALL accept changeLoopTask {change, task}; agent-team SHALL validat
 #### Scenario: Leased task brief
 
 - **WHEN** a brief is built for change c1 task T002 whose runtime state records a workspace
-- **THEN** the worker cwd is that workspace and the brief names 'claude-foundation packet c1 --task T002' and forbids editing tasks.md and leases
+- **THEN** the worker cwd is that workspace and the brief names 'cloop packet c1 --task T002' and forbids editing tasks.md and leases
 
 #### Scenario: Unknown change is refused
 

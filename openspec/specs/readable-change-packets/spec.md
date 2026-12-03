@@ -113,7 +113,7 @@
 
 ### Requirement: Acceptance traceability uses scenario names grouped by requirement
 
-ระบบ SHALL แสดงตารางเกณฑ์ผ่านด้วยชื่อ scenario จัดกลุ่มตาม requirement เรียง success, boundary แล้ว failure พร้อมชนิด access task check และ decision ที่อ้าง
+ระบบ SHALL แสดงตารางเกณฑ์ผ่าน (หัวข้อ Acceptance criteria ของ proposal) ด้วยชื่อ scenario จัดกลุ่มตาม requirement เรียง success, boundary แล้ว failure พร้อมชนิด access task check และ decision ที่อ้าง
 
 #### Scenario: ใช้ชื่อ scenario
 

@@ -271,7 +271,7 @@ change start SHALL คืน EDIT ที่ระบุ path scratch เมื�
 #### Scenario: พิมพ์ข้อมูลครบ
 
 - **GIVEN** change ระดับ Medium ที่มี draft และ receipt บางส่วน
-- **WHEN** รัน claude-foundation package <change>
+- **WHEN** รัน cloop package <change>
 - **THEN** ได้ JSON ที่มีทุกหัวข้อข้างต้น และไม่มีไฟล์ HTML ถูกเขียนหรือเขียนทับใน .foundation/packages
 
 #### Scenario: ค่าที่ไม่ทราบ
@@ -504,7 +504,7 @@ change start SHALL คืน EDIT ที่ระบุ path scratch เมื�
 #### Scenario: ใช้คำสั่งเดิม
 
 - **GIVEN** ผู้ใช้หรือ script เรียก package ของ change หนึ่ง
-- **WHEN** รัน claude-foundation package <change>
+- **WHEN** รัน cloop package <change>
 - **THEN** คำสั่งไม่ error และพิมพ์ข้อมูลตาม approval-data
 
 ### Requirement: prephase-approval-preview

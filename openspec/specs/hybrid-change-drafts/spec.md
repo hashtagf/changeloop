@@ -5,10 +5,10 @@ draft v5 ที่ส่วน typed เป็น JSON และ prose เป็
 ## Requirements
 ### Requirement: Draft v5 is a folder with typed JSON and authored markdown
 
-ระบบ SHALL รับ draft v5 เป็นโฟลเดอร์ที่มี change.json และ proposal.md กับ design.md ที่คนเขียนตามหัวข้อ outline
+ระบบ SHALL รับ draft v5 เป็นโฟลเดอร์ที่มี change.json และ proposal.md กับ design.md (และ uxui.md สำหรับงาน UI) ที่คนเขียนตามหัวข้อ outline
 
 - change.json มี version 5 และ field typed ทั้งหมด
-- proposal.md และ design.md ใช้หัวข้อ ## ตาม outline ในภาษาของ draft
+- proposal.md, design.md และ uxui.md ใช้หัวข้อ ## ตาม outline เป็นภาษาอังกฤษหรือไทย เรียงลำดับใดก็ได้ ไม่ต้องใส่เลข และหัวข้อที่รุ่นก่อนใช้ยังระบุ section เดิมได้
 - หัวข้อที่ harness สร้างเอง (traceability, file map, test map, appendix ที่ derive) เขียนเองไม่ได้
 
 #### Scenario: คอมไพล์โฟลเดอร์
@@ -45,11 +45,11 @@ draft v5 ที่ส่วน typed เป็น JSON และ prose เป็
 - **WHEN** compile
 - **THEN** ข้อความในหัวข้อนั้นตรงกับต้นฉบับทุกตัวอักษร
 
-#### Scenario: หัวข้อผิดลำดับ
+#### Scenario: หัวข้อเรียงลำดับใดก็ได้
 
 - **GIVEN** design.md มี Risks ก่อนภาพรวม
 - **WHEN** change start
-- **THEN** ได้ EDIT ที่ระบุลำดับที่ถูก
+- **THEN** ไม่มี EDIT เรื่องลำดับ และ packet แสดงทั้งสองหัวข้อตามลำดับ outline
 
 #### Scenario: prose ที่มี TODO
 
@@ -117,7 +117,7 @@ draft v5 ที่ส่วน typed เป็น JSON และ prose เป็
 #### Scenario: CLI เดิมใช้ต่อได้
 
 - **GIVEN** cli.sh และ runtime pin เป็น API 41 เท่ากัน
-- **WHEN** เรียก claude-foundation changes หลังเปลี่ยน
+- **WHEN** เรียก cloop changes หลังเปลี่ยน
 - **THEN** คำสั่งทำงานโดยไม่มีข้อความเรื่อง version ไม่ตรง
 
 #### Scenario: draft version ไม่รู้จัก

@@ -5,9 +5,9 @@
 ## Requirements
 ### Requirement: One outline contract defines every packet section
 
-ระบบ SHALL มี outline contract เดียวที่กำหนดหัวข้อ ลำดับ เงื่อนไข และ field ต้นทางของทุกหัวข้อใน proposal, design, spec และ tasks
+ระบบ SHALL มี outline contract เดียวที่กำหนดหัวข้อ ลำดับ เงื่อนไข และ field ต้นทางของทุกหัวข้อใน proposal, design, uxui, spec และ tasks
 
-- ลำดับตาม openspec/investigations/change-doc-outline.md
+- ลำดับของ proposal และ design ตาม 18 หัวข้อของ template PRD และลำดับของ uxui ตาม template uxui ของ skill ux-design (รายละเอียดใน requirement ของ readable-change-packets) โดยงานวิจัยเดิมใน openspec/investigations/change-doc-outline.md เป็นที่มาเท่านั้น
 - หัวข้อแต่ละอันมี key, heading ตามภาษา, เงื่อนไข และ field ต้นทาง
 - ข้อมูลที่เปลี่ยนหลังอนุมัติ (สถานะ ผู้อนุมัติ ความสดของหลักฐาน) ไม่อยู่ใน packet ก่อน Land
 
@@ -32,7 +32,7 @@
 
 ระบบ SHALL ตรวจว่า draft มี field ของหัวข้อที่ประเภทงานบังคับ และตอบ EDIT ที่ระบุชื่อ field และรูปแบบที่ต้องใส่เมื่อขาด
 
-- หัวข้อบังคับต่อประเภทงานตาม Work type catalog ใน change-doc-outline.md
+- หัวข้อบังคับต่อประเภทงานตาม spec work-type-catalog
 - งานที่ไม่เปลี่ยนพฤติกรรม (refactor, config, docs, test, chore) ไม่ต้องมี failure matrix
 - งาน docs, test, chore ไม่ต้องมี design
 
@@ -72,7 +72,7 @@
 
 - **GIVEN** design.md ของ draft v5 ภาษาไทยเขียนหัวข้อ การตัดสินใจ
 - **WHEN** agent รัน change start
-- **THEN** prose อยู่ในหัวข้อ Decisions ครั้งเดียวและไม่มี EDIT เรื่อง heading
+- **THEN** prose อยู่ในหัวข้อ Decisions (ADR) ครั้งเดียวและไม่มี EDIT เรื่อง heading
 
 #### Scenario: amend หัวข้อที่ harness สร้าง
 

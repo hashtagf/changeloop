@@ -65,7 +65,7 @@ When a guard returns additional context for an agent tool call, the Pi adapter S
 
 ### Requirement: archive-word-not-land
 
-The Pi adapter SHALL treat a bash command as a Land operation only when a Change Loop CLI invocation (claude-foundation or foundation.mjs) runs a Land subcommand or advance --through archived.
+The Pi adapter SHALL treat a bash command as a Land operation only when a Change Loop CLI invocation (cloop, its retired claude-foundation name, or foundation.mjs) runs a Land subcommand or advance --through archived.
 
 #### Scenario: Git on an archived change path runs
 
@@ -74,7 +74,7 @@ The Pi adapter SHALL treat a bash command as a Land operation only when a Change
 
 #### Scenario: CLI archive still needs Land
 
-- **WHEN** the agent runs node .claude/harness/foundation.mjs archive pi-case or claude-foundation sandbox apply pi-case without Land authority
+- **WHEN** the agent runs node .claude/harness/foundation.mjs archive pi-case or cloop sandbox apply pi-case without Land authority
 - **THEN** the result carries the Land warning and the call is not blocked
 
 ### Requirement: natural-land-consent-variants
@@ -98,7 +98,7 @@ The Pi adapter SHALL treat short typed affirmatives such as 'land ได้', 'l
 
 ### Requirement: host-pi-runtime
 
-claude-foundation host pi-runtime --protocol 1 --format json SHALL install the CLI's own package as the current shared Pi bundle in the Pi agent directory and SHALL print protocol-1 JSON with foundationVersion, bundle and path.
+cloop host pi-runtime --protocol 1 --format json SHALL install the CLI's own package as the current shared Pi bundle in the Pi agent directory and SHALL print protocol-1 JSON with foundationVersion, bundle and path.
 
 - The agent directory is --agent-dir, else PI_CODING_AGENT_DIR, else ~/.pi/agent.
 - Installing the same package twice yields the same bundle and changes nothing else.

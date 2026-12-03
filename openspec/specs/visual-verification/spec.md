@@ -18,7 +18,7 @@ Prototype ที่ผูกกับ change กลายเป็น design ref
 - **GIVEN** draft มี prototypeSelection.reference ชี้ไฟล์ HTML ใต้ .foundation/prototypes/<id>/ และ covers มี requirement key ที่มีอยู่
 - **WHEN** รัน change start
 - **THEN** packet มีสำเนาไฟล์ใต้ openspec/changes/<id>/prototype/
-- **AND** design.md หัวข้อ Selected prototype ลิงก์ไปที่สำเนาใน packet พร้อม mode และ requirement ที่ผูก
+- **AND** uxui.md หัวข้อ Screen designs ลิงก์ไปที่สำเนาใน packet พร้อม mode และ requirement ที่ผูก
 
 #### Scenario: อ้างไฟล์ที่ไม่มีหรืออยู่นอกโปรเจกต์
 
@@ -117,7 +117,7 @@ Prototype ที่ผูกกับ change กลายเป็น design ref
 
 - **GIVEN** prototype มี BETA banner และ `prototypeSelection.excludes` ระบุ "BETA banner: ฝ่ายกฎหมายห้าม"
 - **WHEN** provider visual รันกับ UI ที่ไม่มี banner
-- **THEN** การไม่มี banner ไม่ถูกนับเป็นความต่าง และ design.md แสดงรายการที่ไม่รับให้ผู้ใช้อนุมัติ
+- **THEN** การไม่มี banner ไม่ถูกนับเป็นความต่าง และ uxui.md แสดงรายการที่ไม่รับให้ผู้ใช้อนุมัติ
 
 #### Scenario: UI แสดงส่วนที่ agreement ไม่รับ
 

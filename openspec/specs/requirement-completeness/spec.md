@@ -5,7 +5,7 @@ Requirement completeness: the PRD and UX/UI templates read as a checklist of wha
 ## Requirements
 ### Requirement: completeness-from-typed-data
 
-The system SHALL decide which items a draft owes (goal-kpi, pain-points, solution, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, visual-design, responsive, user-flow, navigation) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
+The system SHALL decide which items a draft owes (goal-kpi, pain-points, solution, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, visual-design, responsive, user-flow, navigation, design-objective, personas, information-architecture, user-journey, components, accessibility, input-validation, motion) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
 
 #### Scenario: UI feature owes screen items
 
@@ -38,7 +38,7 @@ For a screen the change creates (a `uiStates` row with `new: true`, or a literal
 
 #### Scenario: sizes and style asked once
 
-- **GIVEN** a draft whose task adds `src/index.html`, with no `responsive`, no `visualDesign`, and no project DESIGN.md
+- **GIVEN** a draft whose task adds a page file the project does not have yet, with no `responsive`, no `visualDesign`, and no project DESIGN.md
 - **WHEN** the draft is inspected
 - **THEN** the action is `ASK_USER` with the `screen-sizes` and `visual-style` items, and no screen-design `EDIT` yet
 

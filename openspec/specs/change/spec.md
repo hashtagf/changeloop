@@ -1147,7 +1147,7 @@ Foundation SHALL บันทึก `change revise` ใน golden public command
 
 #### Scenario: template นำด้วย v5
 
-- **WHEN** agent รัน claude-foundation change start --template
+- **WHEN** agent รัน cloop change start --template
 - **THEN** save บอกให้เขียน .foundation/drafts/<id>/change.json และ proposal.md ด้วย Write tool แล้วรัน change start .foundation/drafts/<id>
 - **AND** minimalDraft มี change.json ที่มี version 5 และ workType
 

@@ -11,7 +11,7 @@ returning a filesystem path.
 
 #### Scenario: Canonical contract is returned
 
-- **WHEN** a host invokes `claude-foundation host agent-contract` with protocol
+- **WHEN** a host invokes `cloop host agent-contract` with protocol
   1 and JSON format
 - **THEN** the response contains protocol 1, the exact package-owned
   `.claude/harness/AGENT.md` text, and the installed Foundation version

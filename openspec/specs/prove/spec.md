@@ -160,7 +160,7 @@ SHALL require its recorded runtime base.
 
 ### Requirement: Exhausted review infrastructure names its supported reset
 
-ระบบ SHALL ระบุ claude-foundation authority reset-infra ใน recovery ของ REPAIR_REVIEW_INFRASTRUCTURE
+ระบบ SHALL ระบุ cloop authority reset-infra ใน recovery ของ REPAIR_REVIEW_INFRASTRUCTURE
 
 #### Scenario: request หมด fallback
 
