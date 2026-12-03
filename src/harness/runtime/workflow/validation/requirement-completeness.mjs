@@ -28,8 +28,12 @@ export function taskPaths(draft) {
   return rows(draft?.tasks).flatMap((task) => Array.isArray(task.paths) ? task.paths.map(str) : []).filter(Boolean);
 }
 
-function facts(draft, level) {
+// `projectDocs`: the product UX documents the project has (DESIGN.md,
+// uxui.md, a design-system HTML); a change relies on them instead of
+// restating personas, the sitemap, journeys, or the design system.
+function facts(draft, level, projectDocs = []) {
   const types = lower(draft?.workType);
+  const docs = Array.isArray(projectDocs) ? projectDocs.map(str) : [];
   const signals = lower(draft?.riskSignals);
   const paths = taskPaths(draft);
   const rank = typeof level === "string" && /^L[1-5]$/.test(level) ? Number(level[1]) : null;
@@ -37,6 +41,8 @@ function facts(draft, level) {
     types, signals, rank,
     impact: str(draft?.impact).toLowerCase(),
     feature: types.includes("feature"),
+    productUx: docs.some((path) => /(?:^|\/)(?:[\w.-]+\.)?uxui\.md$/i.test(path)) || filled(draft?.productHandoff?.uxui),
+    designSystem: docs.some((path) => /(?:^|\/)DESIGN\.md$|design-system[^/]*\.html?$/i.test(path)),
     ui: types.includes("ui") || signals.includes("user-interface") || paths.some((path) => UI_PATH.test(path)),
     type: (...names) => names.some((name) => types.includes(name)),
     signal: (...names) => names.some((name) => signals.includes(name))
@@ -207,10 +213,10 @@ export const REQUIREMENT_ITEMS = Object.freeze([
     id: "visual-design", source: "UX §9 / design system", field: "visualDesign",
     ask: "how the screen looks: colours, type, spacing, and theme, or the design system or prototype it follows",
     required: (f) => f.ui && f.type("feature", "ui"),
-    satisfied: (draft) => {
+    satisfied: (draft, f) => {
       const visual = draft.visualDesign;
       const prototype = draft.prototypeSelection;
-      return filled(prototype?.reference) || filled(prototype?.url) ||
+      return f.designSystem || filled(visual?.style) || filled(visual?.references) || filled(prototype?.reference) || filled(prototype?.url) ||
         rows(prototype?.screens).some((screen) => filled(screen.reference)) || (Boolean(visual) && typeof visual === "object" &&
         (filled(visual.reference) || (filled(visual.colors) && filled(visual.typography) && filled(visual.spacing))));
     },
@@ -245,18 +251,84 @@ export const REQUIREMENT_ITEMS = Object.freeze([
       rows(draft.uiStates).some((row) => filled(row.navigation)),
     example: (key) => ({ flows: [{ key: "reach-orders", name: "Reach the orders screen", entry: "Main menu > Orders",
       steps: ["Open the main menu", "Choose Orders"], errorPath: ["No permission: the menu hides Orders"], covers: [key] }] })
+  },
+  // The change's UX/UI spec (uxui.md). Product-level facts are satisfied by
+  // the project's uxui.md or DESIGN.md; the change states only what it adds.
+  {
+    id: "design-objective", source: "UX §1", field: "designObjective",
+    ask: "the design objective: the business goal, the user goal, and how success is measured",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => filled(draft.designObjective) || prose(draft, "uxui", "designObjective"),
+    example: () => ({ designObjective: { business: "Fewer orders retyped by hand", user: "Import a supplier file in one step",
+      success: "80% of imports finish without help" } })
+  },
+  {
+    id: "personas", source: "UX §2", field: "personas",
+    ask: "who the screens serve (goal, pain point, context, device; [Data] or [Assumption]), unless the project uxui.md has them",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft, f) => f.productUx || filled(draft.personas) || prose(draft, "uxui", "personas"),
+    example: () => ({ personas: [{ name: "Store staff", goal: "Import orders quickly", pain: "Retyping orders",
+      context: "Back office, busy hours", device: "Desktop", basis: "[Assumption]" }] })
+  },
+  {
+    id: "information-architecture", source: "UX §3", field: "informationArchitecture",
+    ask: "where the screens sit in the sitemap and menu, unless the project uxui.md has it",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft, f) => f.productUx || filled(draft.informationArchitecture) || prose(draft, "uxui", "informationArchitecture"),
+    example: () => ({ informationArchitecture: { placement: "Orders section", menu: ["Main menu", "Orders", "Import"] } })
+  },
+  {
+    id: "user-journey", source: "UX §5", field: "userJourney",
+    ask: "the journey: stage, action, thought, emotion, pain point, and opportunity, unless the project uxui.md has it",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft, f) => f.productUx || filled(draft.userJourney) || prose(draft, "uxui", "userJourney"),
+    example: () => ({ userJourney: [{ persona: "Store staff", stage: "Import", action: "Uploads the supplier file",
+      thought: "Will it read every row?", emotion: "Unsure", pain: "Errors show too late", opportunity: "Preview rows first" }] })
+  },
+  {
+    id: "components", source: "UX §9 / design system", field: "ui",
+    ask: "the components the screens use and every state each shows (default, hover, focus, active, disabled, loading, error, success)",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => all(rows(draft.ui?.components), (row) => filled(row.name) && filled(row.states)),
+    example: () => ({ ui: { components: [{ name: "button", change: "reused", source: "DESIGN.md",
+      states: ["default", "hover", "focus", "active", "disabled", "loading"], variants: ["primary", "secondary"] }] } })
+  },
+  {
+    id: "accessibility", source: "UX §9 / WCAG 2.2 AA", field: "ui",
+    ask: "accessibility: contrast, visible focus, keyboard use, 44px targets, accessible names, meaning not by colour alone",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => filled(draft.ui?.accessibility?.rows) || all(rows(draft.uiStates), (row) => filled(row.accessibility)),
+    example: () => ({ ui: { accessibility: { standard: "WCAG 2.2 AA", rows: [
+      { criterion: "Keyboard", kind: "standard", how: "Every control is reachable with Tab and Enter", check: "keyboard e2e" },
+      { criterion: "Contrast", kind: "standard", how: "Text 4.5:1 or more", check: "axe" }] } } })
+  },
+  {
+    id: "input-validation", source: "UX §9 / design system", field: "inputValidation",
+    ask: "what each input accepts, when it is checked (input, blur, submit), and the message; [] when there is no input",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => Array.isArray(draft.inputValidation),
+    example: (key) => ({ inputValidation: [{ field: "Title", rule: "1 to 120 characters", when: ["blur", "submit"],
+      message: "MC-01", covers: [key] }] })
+  },
+  {
+    id: "motion", source: "UX §9 / design system", field: "motion",
+    ask: "each animation (element, trigger, duration, easing) and what prefers-reduced-motion does; [] when there is none",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => Array.isArray(draft.motion),
+    example: () => ({ motion: [{ element: "Toast", trigger: "Item saved", duration: "200ms", easing: "ease-out",
+      reducedMotion: "Appears without sliding" }] })
   }
 ]);
 
 // { level, source, items: [{ id, source, ask, status }], missing, undetermined, satisfied }
 // `level` may be passed directly or come from `classify({ paths, draft })`.
 /** @param {any} draft
- * @param {{ level?: string|null, classify?: (input: any) => any, table?: any }} [options] */
+ * @param {{ level?: string|null, classify?: (input: any) => any, table?: any, projectDocs?: string[] }} [options] */
 export function requirementCompleteness(draft, options = {}) {
-  const { level, classify = classifyChangeRisk, table } = options;
+  const { level, classify = classifyChangeRisk, table, projectDocs = [] } = options;
   const risk = level !== undefined ? { level, source: "caller", missing: [] }
     : classify({ paths: taskPaths(draft), draft, table });
-  const f = facts(draft, risk?.level ?? null);
+  const f = facts(draft, risk?.level ?? null, projectDocs);
   const items = [];
   for (const item of REQUIREMENT_ITEMS) {
     const need = item.required(f);

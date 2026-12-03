@@ -6,6 +6,7 @@ import { DELIVERY_FIELDS } from "./delivery-fields.mjs";
 import { WORK_TYPE_FIELDS } from "./work-type-fields.mjs";
 import { PROCESS_FIELDS } from "./process-fields.mjs";
 import { REQUIREMENT_FIELDS } from "./requirement-fields.mjs";
+import { UXUI_FIELDS } from "./uxui-fields.mjs";
 import { isSemanticVersion } from "./draft-version.mjs";
 import { LIGHT_WORK, WORK_TYPES } from "../../contracts/work-types.mjs";
 
@@ -96,7 +97,7 @@ export function draftWorkTypes(draft) {
 // Design rows render through these; process fields render in the proposal.
 export const DESIGN_FIELDS = Object.freeze({
   ...ARCHITECTURE_FIELDS, ...CONTRACT_FIELDS, ...QUALITY_FIELDS, ...DELIVERY_FIELDS, ...WORK_TYPE_FIELDS,
-  ...REQUIREMENT_FIELDS
+  ...REQUIREMENT_FIELDS, ...UXUI_FIELDS
 });
 const TYPED_FIELDS = Object.freeze({ ...DESIGN_FIELDS, ...PROCESS_FIELDS });
 

@@ -72,6 +72,29 @@
 - **WHEN** compile
 - **THEN** design.md มีหัวข้อ Feature mapping ที่แต่ละ requirement มีแถวบอก story, rule, scenario และ task ที่โยงถึง และฟีเจอร์ใน `feature-map.json` ที่ path ของ task แตะ
 
+### Requirement: A change with UI work has its own UX/UI spec
+
+ระบบ SHALL เขียน `uxui.md` ใน packet ของ change แบบ standard ที่มีงาน UI (workType `ui`, มี field ด้าน UX หรือเป็น feature ที่ task แตะไฟล์ UI) เรียงตาม template uxui ของ skill `ux-design` และใส่เลขแบบเดียวกับไฟล์อื่น: เอกสาร UX/UI ของโปรเจกต์ที่อ้างอิง (ระบุชื่อ ไม่คัดลอก), design objective, persona, information architecture, user journey, flow, รายการหน้าจอ, ขนาดหน้าจอ, design system, component พร้อมสถานะ, แบบหน้าจอ, accessibility, การตรวจข้อมูลที่กรอก, motion และ microcopy ส่วน flow, หน้าจอ, หน้าตา, prototype และ microcopy ของงาน UI SHALL อยู่ใน `uxui.md` ที่เดียว ไม่ซ้ำใน design.md
+
+#### Scenario: งาน UI ได้ uxui.md
+
+- **GIVEN** draft standard ที่มี uiStates, responsive และ microcopy
+- **WHEN** compile
+- **THEN** packet มี `uxui.md` ที่มีหัวข้อรายการหน้าจอ ขนาดหน้าจอ และ microcopy
+- **AND** design.md ไม่มีหัวข้อ UI contract และ Microcopy
+
+#### Scenario: งานที่ไม่มี UI
+
+- **GIVEN** draft standard ของ API ที่ไม่มี field ด้าน UX
+- **WHEN** compile
+- **THEN** packet ไม่มี `uxui.md`
+
+#### Scenario: อ้างเอกสารของโปรเจกต์
+
+- **GIVEN** โปรเจกต์มี `DESIGN.md`
+- **WHEN** compile change ที่มีงาน UI
+- **THEN** `uxui.md` ระบุ `DESIGN.md` ว่าเป็น design system ที่ change นี้ใช้ตาม โดยไม่คัดลอกเนื้อหา
+
 ### Requirement: Investigation context appears once in one appendix
 
 ระบบ SHALL แสดงข้อมูลจาก investigation ใน appendix เดียวโดยแต่ละรายการปรากฏครั้งเดียว

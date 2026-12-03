@@ -21,6 +21,12 @@ artifacts:
     template: design.md
     instruction: Semantic draft v4 creates this only when durable design context exists; record no empty/default design.
     requires: [proposal, specs]
+  - id: uxui
+    generates: uxui.md
+    description: Conditional UX/UI spec of a change with UI work
+    template: uxui.md
+    instruction: Semantic draft v5 creates this only for UI work; it names the project's DESIGN.md and uxui.md instead of copying them.
+    requires: [proposal, specs]
   - id: tasks
     generates: tasks.md
     description: Single implementation ledger

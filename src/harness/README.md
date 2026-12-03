@@ -175,6 +175,9 @@ the upstream repository uses those names for its own maintainer guidance.
 | Workflow | `runtime/workflow/draft/draft-folder.mjs` | Draft v5 folder loader: splits authored `proposal.md`/`design.md` prose by outline heading, checks order, placeholders, and derived headings, and derives grounding NFR/observability from `change.json` |
 | Workflow | `runtime/workflow/validation/outline-contract.mjs` | The versioned outline: each packet section's document, order, heading (en/th) and earlier headings (`aliases`), parent section, owner, feeding fields, and condition |
 | Workflow | `runtime/workflow/draft/prd-sections.mjs` | The derived design.md §10 Functional specification and §16 Feature mapping tables |
+| Workflow | `runtime/workflow/draft/uxui-render.mjs` | A UI change's own UX/UI spec (`uxui.md`): the uxui outline rows, numbered, naming the project's DESIGN.md and uxui.md |
+| Workflow | `runtime/workflow/draft/uxui-spec.mjs` | Project UX documents, new screens, the one `ux-brief` question for sizes and style, and the bound-HTML check for new screens |
+| Workflow | `runtime/workflow/validation/uxui-fields.mjs` | `designObjective`, `personas`, `informationArchitecture`, `userJourney`, `inputValidation`, `motion` field modules and the accessibility and component-state renderers |
 | Workflow | `runtime/workflow/validation/architecture-fields.mjs` | Typed fields `boundaries`, `tenancy`, `domain` |
 | Workflow | `runtime/workflow/validation/contract-fields.mjs` | Typed fields `apiContracts`, `eventContracts`, `dataModel`, `ui`, `configContract` |
 | Workflow | `runtime/workflow/validation/quality-fields.mjs` | Typed fields `nfr`, `threatModel`, `observability`, `trackingPlan`, `capacity` |

@@ -20,7 +20,7 @@
 
 export const VOLATILE_FIELDS = Object.freeze(["status", "approvers", "evidenceFreshness", "reviewRecord"]);
 
-export const OUTLINE_DOCUMENTS = Object.freeze(["proposal", "design", "spec", "tasks"]);
+export const OUTLINE_DOCUMENTS = Object.freeze(["proposal", "design", "uxui", "spec", "tasks"]);
 
 function present(value) {
   if (value === undefined || value === null || value === false) return false;
@@ -81,6 +81,22 @@ function requirementDetailsPresent(draft) {
 }
 
 const always = () => true;
+
+// A change with UI work gets a UX/UI spec (uxui.md) of its own: its screens,
+// sizes, look, components, accessibility, input validation, motion, and copy
+// live there instead of in design.md, and it links the project's DESIGN.md and
+// uxui.md rather than copying them. UI work is declared (workType ui), shown by
+// a UX field, or a feature whose tasks touch UI files.
+const UXUI_TRIGGERS = ["designObjective", "personas", "informationArchitecture", "userJourney", "inputValidation",
+  "motion", "visualDesign", "responsive", "uiStates", "ui", "prototypeSelection"];
+const UI_FILE = /\.(?:tsx|jsx|vue|svelte|astro|html|css|scss|sass|less)$|(?:^|\/)(?:components|pages|screens|views|templates)\//i;
+export function uxuiDocument(draft) {
+  const types = list(draft?.workType ?? draft?.workTypes).map((type) => String(type).trim().toLowerCase());
+  if (types.includes("ui") || UXUI_TRIGGERS.some((field) => has(draft, field) || Array.isArray(draft?.[field]) &&
+    ["inputValidation", "motion"].includes(field))) return true;
+  return types.includes("feature") && list(draft?.tasks).some((task) => list(task?.paths).some((path) => UI_FILE.test(String(path))));
+}
+const notUxui = (when) => (draft, context) => !uxuiDocument(draft) && when(draft, context);
 
 // Feature mapping (§16) renders when a requirement links to anything beyond
 // its scenarios and tasks, or when the change touches a mapped project feature.
@@ -201,9 +217,9 @@ const DESIGN = [
     (draft) => has(draft, "domainLanguage"), { aliases: ["Domain language", "ภาษาของโดเมน"] }),
   row(D, "businessRules", "Business rules", "กฎทางธุรกิจ", ["businessRules"],
     (draft) => has(draft, "businessRules")),
-  row(D, "userFlow", "Flow diagram", "Flow diagram (เส้นทางผู้ใช้)", ["userFlow"], (draft) => has(draft, "userFlow"),
+  row(D, "userFlow", "Flow diagram", "Flow diagram (เส้นทางผู้ใช้)", ["userFlow"], notUxui((draft) => has(draft, "userFlow")),
     { aliases: ["User flow", "เส้นทางผู้ใช้"] }),
-  row(D, "flows", "User flows", "Flow ของผู้ใช้", ["flows"], (draft) => has(draft, "flows"),
+  row(D, "flows", "User flows", "Flow ของผู้ใช้", ["flows"], notUxui((draft) => has(draft, "flows")),
     { parent: "userFlow" }),
   row(D, "stateModel", "State model", "โมเดลสถานะ", ["stateModel"], (draft) => has(draft, "stateModel"),
     { parent: "userFlow" }),
@@ -239,9 +255,9 @@ const DESIGN = [
   row(D, "eventContracts", "Event and job contract", "สัญญา event และ job", ["eventContracts", "jobContract"],
     (draft) => has(draft, "eventContracts", "jobContract")),
   row(D, "uiContract", "UI contract", "สัญญา UI", ["ui", "visualDesign", "responsive", "uiStates"],
-    (draft) => has(draft, "ui", "visualDesign", "responsive", "uiStates")),
+    notUxui((draft) => has(draft, "ui", "visualDesign", "responsive", "uiStates"))),
   row(D, "microcopy", "Microcopy", "ข้อความในหน้าจอ (microcopy)", ["microcopy"],
-    (draft) => has(draft, "microcopy")),
+    notUxui((draft) => has(draft, "microcopy"))),
   row(D, "configContract", "Config contract", "สัญญา config", ["configContract"],
     (draft) => has(draft, "configContract")),
   row(D, "integrations", "Integration contract", "สัญญาการเชื่อมต่อระบบภายนอก", ["integrations"],
@@ -262,7 +278,7 @@ const DESIGN = [
   row(D, "testStrategy", "Test strategy", "กลยุทธ์การทดสอบ", ["testStrategy"], (draft) => has(draft, "testStrategy")),
   row(D, "risks", "Risks", "ความเสี่ยง", ["risks"], (draft) => has(draft, "risks")),
   row(D, "prototype", "Selected prototype", "Prototype ที่เลือก", ["prototypeSelection"],
-    (draft) => has(draft, "prototypeSelection")),
+    notUxui((draft) => has(draft, "prototypeSelection"))),
   row(D, "fileMap", "File map", "แผนที่ไฟล์", ["fileMap"], always, { owner: "derived", appendix: true }),
   row(D, "testMap", "Test map", "แผนที่ test", ["testMap"], (draft) => has(draft, "testMap", "requirements"),
     { owner: "derived", appendix: true })
@@ -280,6 +296,50 @@ const SPEC = [
     (draft) => list(draft?.decisions).some((decision) => decision?.durable === true), { owner: "derived" })
 ];
 
+// uxui.md follows the ux-design skill's uxui template, scoped to the change:
+// what it is for, who it serves, where its screens sit, how users move through
+// them, which screens and sizes, how they look and with which components and
+// states, the approved screen designs, accessibility, input validation,
+// motion, and the exact copy. Rows whose key matches a design row carry the
+// same fields: for UI work they render here and not in design.md.
+const U = "uxui";
+const UXUI = [
+  row(U, "projectDocs", "Project UX/UI documents", "เอกสาร UX/UI ของโปรเจกต์", [],
+    (draft) => list(draft?._designDocs).length > 0, { owner: "derived" }),
+  row(U, "designObjective", "Design objective", "เป้าหมายการออกแบบ (Design objective)", ["designObjective"],
+    (draft) => has(draft, "designObjective")),
+  row(U, "personas", "User personas", "Persona ผู้ใช้", ["personas"], (draft) => has(draft, "personas")),
+  row(U, "informationArchitecture", "Information architecture", "โครงสร้างข้อมูลและเมนู (Information architecture)",
+    ["informationArchitecture"], (draft) => has(draft, "informationArchitecture")),
+  row(U, "userJourney", "User journey", "เส้นทางประสบการณ์ผู้ใช้ (User journey)", ["userJourney"],
+    (draft) => has(draft, "userJourney")),
+  row(U, "userFlow", "Flow diagram", "Flow diagram (เส้นทางผู้ใช้)", ["userFlow"], (draft) => has(draft, "userFlow"),
+    { aliases: ["User flow", "เส้นทางผู้ใช้"] }),
+  row(U, "flows", "User flows", "Flow ของผู้ใช้", ["flows"], (draft) => has(draft, "flows"), { parent: "userFlow" }),
+  row(U, "uiContract", "Screen inventory", "รายการหน้าจอ (Screen inventory)", ["ui", "uiStates"],
+    (draft) => has(draft, "uiStates") || screenContractPresent(draft?.ui), { aliases: ["UI contract", "สัญญา UI"] }),
+  row(U, "responsive", "Responsive", "ขนาดหน้าจอ (Responsive)", ["responsive"], (draft) => has(draft, "responsive")),
+  row(U, "designSystem", "Design system", "Design system", ["visualDesign"], (draft) => has(draft, "visualDesign")),
+  row(U, "components", "Components and states", "Component และสถานะ", ["ui.components"],
+    (draft) => list(draft?.ui?.components).length > 0),
+  row(U, "prototype", "Screen designs", "แบบหน้าจอ (Screen designs)", ["prototypeSelection"],
+    (draft) => has(draft, "prototypeSelection"), { aliases: ["Selected prototype", "Prototype ที่เลือก"] }),
+  row(U, "accessibility", "Accessibility", "การเข้าถึง (Accessibility)", ["ui.accessibility"],
+    (draft) => present(draft?.ui?.accessibility)),
+  row(U, "inputValidation", "Input validation", "การตรวจข้อมูลที่กรอก (Input validation)", ["inputValidation"],
+    (draft) => Array.isArray(draft?.inputValidation)),
+  row(U, "motion", "Animation and motion", "Animation และ motion", ["motion"], (draft) => Array.isArray(draft?.motion)),
+  row(U, "microcopy", "Content and microcopy", "เนื้อหาและข้อความในหน้าจอ (Content & microcopy)", ["microcopy"],
+    (draft) => has(draft, "microcopy"), { aliases: ["Microcopy", "ข้อความในหน้าจอ (microcopy)"] })
+];
+
+// The ui contract minus what uxui.md shows in its own sections.
+function screenContractPresent(ui) {
+  if (!ui || typeof ui !== "object") return false;
+  const { accessibility, components, ...rest } = ui;
+  return present(rest);
+}
+
 // tasks.md is one dependency-ordered ledger without sections.
 const TASKS = [
   row("tasks", "ledger", "Tasks", "Tasks", ["tasks"], always)
@@ -288,6 +348,7 @@ const TASKS = [
 export const OUTLINE = Object.freeze({
   proposal: Object.freeze(PROPOSAL),
   design: Object.freeze(DESIGN),
+  uxui: Object.freeze(UXUI),
   spec: Object.freeze(SPEC),
   tasks: Object.freeze(TASKS)
 });

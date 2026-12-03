@@ -93,6 +93,35 @@ optional in draft v4. Field shapes and one example block per
 work type are in `change start --template` (`workTypeExamples`,
 `draftFolderV5`); the harness guide lists the field modules.
 
+**UX/UI spec (`uxui.md`).** A standard change with UI work (work type `ui`,
+a UX field, or a feature whose tasks touch UI files) gets its own `uxui.md`,
+following the `ux-design` skill's uxui template scoped to the change and
+numbered like the other files: the project's UX/UI documents it relies on
+(`DESIGN.md`, the product `uxui.md`, a `design-system*.html`, named and never
+copied), Design objective (`designObjective`), User personas (`personas`),
+Information architecture (`informationArchitecture`), User journey
+(`userJourney`), Flow diagram and User flows, Screen inventory (`uiStates`
+rows with `new`, `purpose`, `components`, and the `ui` contract),
+Responsive, Design system (`visualDesign`, with `style` and `references`),
+Components and states (`ui.components[].states`), Screen designs (the bound
+prototype), Accessibility (`ui.accessibility`), Input validation
+(`inputValidation`; `[]` states there is no input), Animation and motion
+(`motion`; `[]` states there is none), and Content and microcopy. For UI work
+those flow, screen, look, prototype, and copy sections render in `uxui.md` and
+`design.md` leaves them out. A draft folder may author `uxui.md` prose under
+its headings, and an amendment section may name `document: "uxui"`.
+
+**New screens.** A screen the change creates (a `uiStates` row with `new:
+true`, or a literal page file a task names that the project does not have) is
+designed before the change starts. When the draft does not yet state the
+screen sizes (`responsive`) or the style (`visualDesign`) and the project has
+no `DESIGN.md` or design-system HTML that decides it, inspection returns one
+`ASK_USER` (`kind: ux-brief`) with both questions, recommending desktop 1440,
+tablet 768, and mobile 390; the user may attach images or links for the
+style. Once answered, a new screen without a bound HTML design returns an
+agent `EDIT`: build it with the project's design system (`ux-design` Phase
+3–4) and bind it in `prototypeSelection`.
+
 ## Work types and required sections
 
 `workType` takes any of: feature, bugfix, refactor, api, library, ui, data,
@@ -494,11 +523,15 @@ capability, approval role, or Land stop follows from it.
 `ux-design` skills, read as a checklist (goal-kpi, pain-points, solution, stories,
 acceptance-failure, glossary, business-rules, state-model, nfr-measured,
 data-privacy, permission-matrix, error-messages, open-questions, ui-states,
-microcopy, visual-design, responsive, user-flow, navigation), say what a
+microcopy, visual-design, responsive, user-flow, navigation, design-objective,
+personas, information-architecture, user-journey, components, accessibility,
+input-validation, motion), say what a
 draft's typed facts owe even without a PRD.md: work types, risk signals,
 impact, UI task paths, and the level above, never prose. New or changed UI
 work (`feature` or `ui` with a UI path) owes how the screen looks and the
-screen sizes it supports. Feature work owes every item at every level (pain
+screen sizes it supports, and the UX/UI spec items; personas, information
+architecture, and journey are met by the project's `uxui.md`, and the look by
+its `DESIGN.md` or design-system HTML. Feature work owes every item at every level (pain
 points, solution, and the items other work owes only from L3). `change start` prints `NOTE: requirement
 completeness` with the missing items and copyable JSON for the optional
 fields `kpi`, `pains`, `solution`, `businessRules`, `stateModel`, `permissions`, `flows`,

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { DRAFT_FOLDER_VERSION } from "../draft/draft-folder.mjs";
 import {
@@ -10,6 +10,8 @@ import { FIXES_DIMENSIONS, riskSignalDimensions } from "../validation/semantic-i
 import { materializePrototype } from "../prototype/prototype-binding.mjs";
 import { designLinksByRequirement } from "../prototype/design-links.mjs";
 import { projectFeaturesForDraft } from "../validation/project-feature-map.mjs";
+import { renderDraftUxui } from "../draft/uxui-render.mjs";
+import { projectDesignDocs } from "../draft/uxui-spec.mjs";
 import { handoffRecordFor, writeHandoffRecord } from "../validation/handoff-binding.mjs";
 import { designBlueprintWarnings, verifyCountAdvisories } from "../validation/design-blueprints.mjs";
 import { docsOnlyDraft, withNewPaths } from "../validation/dev-document.mjs";
@@ -126,6 +128,12 @@ export function createChangeMaterializer(ctx) {
     if (state.schema === "foundation-standard")
       writeFileSync(join(basePath, "design.md"), renderDraftDesign(touched.features?.length
         ? { ...documented, _touchedFeatures: touched.features } : documented));
+    // UI work gets its own UX/UI spec; it names the project's DESIGN.md and
+    // uxui.md instead of copying them. A revision without UI work removes it.
+    const uxui = state.schema === "foundation-standard"
+      ? renderDraftUxui({ ...documented, _designDocs: projectDesignDocs(root) }) : "";
+    if (uxui) writeFileSync(join(basePath, "uxui.md"), uxui);
+    else rmSync(join(basePath, "uxui.md"), { force: true });
     const qualityGrounding = v5QualityGrounding(draft, { groundingRequired: state.groundingRequired });
     if (qualityGrounding) writeJson(join(basePath, "grounding.yaml"), qualityGrounding);
     else if (state.groundingRequired && draft.grounding)

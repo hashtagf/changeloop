@@ -12,7 +12,7 @@ import { hasField, markdownCell } from "./amendment-tasks.mjs";
 // proposal.md in place: `sections: [{ document, key, body? | value?, field? }]`.
 // `body` is markdown; `value` is a typed field value rendered by the field's
 // own module (`field` names it when the row is fed by several typed fields).
-const SECTION_DOCUMENTS = ["design", "proposal"];
+const SECTION_DOCUMENTS = ["design", "proposal", "uxui"];
 
 const TYPED_SECTION_FIELDS = Object.freeze({ ...DESIGN_FIELDS, ...PROCESS_FIELDS });
 

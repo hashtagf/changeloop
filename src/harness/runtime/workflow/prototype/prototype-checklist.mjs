@@ -194,7 +194,7 @@ export function checklistNoteLine(draft, /** @type {{ workTypes?: any }} */ { wo
   const bound = Boolean(draft?.prototypeSelection?.reference || draft?.prototypeSelection?.screens?.length);
   if (report.state === "none") return bound
     ? `prototype (advisory): the bound design shows no declared surfaces; a prototype example with covers should show ${names(report.items)}`
-    : `prototype (advisory): no prototype yet; it should show ${names(report.items)}; the prototype skill builds it`;
+    : `prototype (advisory): no prototype yet; it should show ${names(report.items)}; the agent writes it (screens: the ux-design skill, with the project's design system)`;
   if (report.state === "unknown") return `prototype (advisory): the prototype declares no 'covers'; it should show ${names(report.items)}`;
   const missing = report.items.filter((item) => item.status === "missing");
   return missing.length ? `prototype (advisory): the prototype does not yet cover ${names(missing)}` : "";

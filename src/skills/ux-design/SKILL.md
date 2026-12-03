@@ -28,8 +28,8 @@ CONFIRM.
 
 ## Harness
 
-Writes design files only; Change names uxui.md in `productHandoff` and an
-approved artifact in `prototypeSelection`.
+Writes design files only; Change names uxui.md in `productHandoff`, binds an
+approved artifact in `prototypeSelection`, and compiles each UI change's uxui.md.
 Building product code is Change Loop's Build, never this skill.
 
 ## References

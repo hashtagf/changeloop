@@ -23,8 +23,8 @@ import { openSpecStrictLintApplies, assertOpenSpecStrictValid, claimContractIssu
 export function validationDocumentBudgets(state) {
   return ["xs", "s"].includes(String(state.size || "").toLowerCase()) ||
     state.impact === "low"
-    ? { "proposal.md": 1200, "design.md": 2000, "tasks.md": 1200 }
-    : { "proposal.md": 2400, "design.md": 3600, "tasks.md": 2400 };
+    ? { "proposal.md": 1200, "design.md": 2000, "uxui.md": 2000, "tasks.md": 1200 }
+    : { "proposal.md": 2400, "design.md": 3600, "uxui.md": 3600, "tasks.md": 2400 };
 }
 
 export function lockValidatedGrounding(state, grounding, fingerprint, timestamp) {
@@ -291,7 +291,7 @@ export function createChangeValidationRuntime({
     // runtime upgrade into unrelated cleanup work across every active change.
     if (!state.groundingRequired) return;
     const files = [
-      "proposal.md", "design.md", "tasks.md", "evidence.yaml",
+      "proposal.md", "design.md", "uxui.md", "tasks.md", "evidence.yaml",
       "execution.yaml", "repositories.yaml", "handoffs.yaml"
     ];
     if (state.groundingRequired) files.push("grounding.yaml");

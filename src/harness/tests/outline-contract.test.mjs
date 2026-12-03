@@ -10,7 +10,8 @@ import {
   outlineRow,
   outlineSections,
   sectionHeading,
-  stripSectionNumber
+  stripSectionNumber,
+  uxuiDocument
 } from "../runtime/workflow/validation/outline-contract.mjs";
 
 const fullDraft = {
@@ -47,7 +48,7 @@ const fullDraft = {
 const keys = (document, draft, context) => outlineSections(document, draft, context).map((row) => row.key);
 
 test("outline documents are exposed", () => {
-  assert.deepEqual(Object.keys(OUTLINE), ["proposal", "design", "spec", "tasks"]);
+  assert.deepEqual(Object.keys(OUTLINE), ["proposal", "design", "uxui", "spec", "tasks"]);
 });
 
 test("proposal sections follow the PRD order (§1–§6, §13, §18), then the rest, then the appendices", () => {
@@ -72,14 +73,34 @@ test("design sections follow the PRD order (§7–§12, §14–§17), then how t
   assert.deepEqual(keys("design", { ...fullDraft, specs: [{ name: "refunds" }], businessRules: [{ key: "BR-1", covers: ["a"] }] },
     { workTypes: ["api", "library", "migration", "performance",
       "dependency", "deprecation", "infra", "privacy", "experiment", "client-release", "ml"] }), [
-    "overview", "currentState", "domainLanguage", "businessRules", "userFlow", "functional", "nfr", "decisions",
+    // The draft has UI work: its flow, UI contract, and prototype are uxui.md's.
+    "overview", "currentState", "domainLanguage", "businessRules", "functional", "nfr", "decisions",
     "dependencies", "dataModel", "featureMapping", "failureMatrix",
     "assumptions", "workType", "architecture", "tenancy", "runtime", "domainModel", "apiContracts", "eventContracts",
-    "uiContract", "configContract", "integrations", "libraryContract", "migrationPlan", "performanceAnalysis",
+    "configContract", "integrations", "libraryContract", "migrationPlan", "performanceAnalysis",
     "dependencyChange", "deprecationPlan", "infraPlan", "privacyAssessment", "experimentDesign", "releasePlan",
     "modelCard", "bugfix", "refactor", "threatModel", "observability",
-    "rollout", "capacity", "recovery", "testStrategy", "risks", "prototype", "fileMap", "testMap"
+    "rollout", "capacity", "recovery", "testStrategy", "risks", "fileMap", "testMap"
   ]);
+  // Without UI work they stay in design.md.
+  const api = { workType: ["api"], userFlow: "flowchart LR\nA-->B", microcopy: [{ key: "MC-1" }] };
+  assert.ok(!uxuiDocument(api));
+  assert.deepEqual(keys("design", api).filter((key) => ["userFlow", "microcopy"].includes(key)), ["userFlow", "microcopy"]);
+});
+
+test("uxui.md follows the ux-design template: project documents, objective to copy", () => {
+  assert.deepEqual(keys("uxui", { ...fullDraft, _designDocs: ["DESIGN.md"], designObjective: "x", personas: [{ name: "a" }],
+    informationArchitecture: "m", userJourney: [{ stage: "s" }], flows: [{ key: "f" }], responsive: [{ viewport: "p" }],
+    visualDesign: { style: "calm" }, inputValidation: [], motion: [], microcopy: [{ key: "MC" }],
+    ui: { surface: "s", components: [{ name: "b" }], accessibility: { standard: "WCAG" } } }), [
+    "projectDocs", "designObjective", "personas", "informationArchitecture", "userJourney", "userFlow", "flows",
+    "uiContract", "responsive", "designSystem", "components", "prototype", "accessibility", "inputValidation", "motion",
+    "microcopy"]);
+  // UI work: declared, a UX field, or a feature touching UI files; an explicit empty list counts.
+  assert.ok(uxuiDocument({ workType: ["ui"] }));
+  assert.ok(uxuiDocument({ motion: [] }));
+  assert.ok(uxuiDocument({ workType: ["feature"], tasks: [{ paths: ["src/pages/orders.tsx"] }] }));
+  assert.ok(!uxuiDocument({ workType: ["feature"], tasks: [{ paths: ["src/orders.js"] }] }));
 });
 
 test("a heading earlier releases used still names its section", () => {
@@ -147,7 +168,11 @@ test("each fact has one home: keys unique and a field feeds at most one author r
       assert.ok(["author", "derived", "machine"].includes(row.owner));
       if (row.owner !== "author") continue;
       for (const field of row.fields) {
-        assert.ok(!homes.has(field), `${field} feeds ${homes.get(field)} and ${document}.${row.key}`);
+        // A UI field has a design.md row for work without uxui.md and a uxui.md
+        // row for UI work; the conditions exclude each other (design-render test).
+        const earlier = homes.get(field);
+        assert.ok(!earlier || (earlier.startsWith("design.") && document === "uxui"),
+          `${field} feeds ${earlier} and ${document}.${row.key}`);
         homes.set(field, `${document}.${row.key}`);
       }
     }

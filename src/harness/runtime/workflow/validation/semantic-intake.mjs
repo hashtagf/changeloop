@@ -342,9 +342,11 @@ export function semanticIntakeIssues(input = {}) {
 // `userQuestion` ({ key, question, kind }) is one harness-routed user decision
 // outside the requirement frontier (the compliance approver). It is asked once,
 // after every agent repair, and the same resume route continues after it.
+// `uxuiQuestions` ([{ key, question, alternatives, recommended }]) are the
+// screen sizes and style new screens owe; they are asked together, once.
 export function semanticIntakeAction(input = {}, {
   resume = null, additionalIssues = [], sourceFreshnessFindings = [], frontierLimit = 3,
-  userQuestion = null
+  userQuestion = null, uxuiQuestions = []
 } = {}) {
   const source = projectDiscovery(input);
   if (!isSemanticVersion(source.version)) return lifecycleOutcome({
@@ -386,6 +388,22 @@ export function semanticIntakeAction(input = {}, {
       dimensions: investigations.map((row) => ({
         dimension: text(row?.dimension).toLowerCase(),
         sources: unique(strings(row?.sources))
+      }))
+    },
+    resume
+  });
+
+  const brief = (Array.isArray(uxuiQuestions) ? uxuiQuestions : []).filter((row) => text(row?.key) && text(row?.question));
+  if (brief.length) return lifecycleOutcome({
+    action: "ASK_USER", owner: "user", boundary: "consequential-semantics",
+    reason: "New screens need the user's screen sizes and style before they are designed.",
+    decision: {
+      kind: "ux-brief",
+      summary: "Ask the user these together (they may attach images or links for the style), record the answers in " +
+        "responsive and visualDesign, then resume.",
+      items: brief.map((row) => ({
+        key: text(row.key), question: text(row.question),
+        alternatives: unique(strings(row.alternatives)), recommended: text(row.recommended)
       }))
     },
     resume

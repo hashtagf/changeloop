@@ -31,6 +31,23 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   scenarios, and tasks each requirement links to through `covers`, plus the
   `feature-map.json` features its task paths touch).
 
+- A change with UI work gets its own UX/UI spec, `uxui.md`, in the order of
+  the `ux-design` skill's template: the project's DESIGN.md and uxui.md it
+  relies on (named, never copied), design objective, personas, information
+  architecture, journey, flows, screen inventory, responsive sizes, design
+  system, components with their states, screen designs, accessibility, input
+  validation, motion, and content and microcopy. New draft fields
+  `designObjective`, `personas`, `informationArchitecture`, `userJourney`,
+  `inputValidation`, and `motion`; `ui.components[].states`, `uiStates[].new`,
+  and `visualDesign.style`/`references` extend existing ones. For UI work the
+  flow, screen, look, prototype, and copy sections move from design.md to
+  uxui.md; requirement completeness asks the new items (advice only).
+- New screens are briefed and designed before a change starts: inspection
+  asks the user once (`ASK_USER`, kind `ux-brief`) which screen sizes and which
+  style to design for, unless the draft or the project's DESIGN.md already
+  says; the agent then designs the screens as HTML with the design system and
+  binds them in `prototypeSelection` (an agent `EDIT` until it does).
+
 ### Changed
 
 - Change packets follow the order of the PRD template's 18 sections:

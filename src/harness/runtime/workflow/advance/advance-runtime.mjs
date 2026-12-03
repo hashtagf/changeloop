@@ -70,12 +70,12 @@ export function createAdvanceRuntime({
     alongside = bestEffort(() => pendingApprovalDecisions(id) || [], alongside);
     let link = null;
     link = bestEffort(() => approvalPackageLink(id), link);
-    // The page is a file the prototype skill writes; the harness only names it.
+    // The page is a file the agent or the user writes; the harness only names it.
     const pageName = link?.language === "th" ? "หน้าอนุมัติ" : "Approval page";
     const packageNote = link?.path
       ? ` ${pageName}: ${link.path}.${(link.warnings || []).map((line) => ` Warning: ${line}.`).join("")}`
       : link?.missing
-        ? ` No ${pageName} yet; the prototype skill writes it.${
+        ? ` No ${pageName} yet; the agent writes it by hand.${
           link.summary?.length ? ` Summary: ${link.summary.join(" | ")}.` : ""}`
         : link?.error ? ` ${pageName} not checked (${link.error}); review the packet.` : "";
     if (!alongside.length && !packageNote) return advanceFailureAction(id, error, options);

@@ -25,7 +25,8 @@ import {
   renderDefinitionOfDone, renderPacketHeader, renderScope, renderTraceability, reviewTier
 } from "../validation/packet-overview.mjs";
 import {
-  OUTLINE, SECTION_NUMBER_PREFIX, headingNames, numberSections, outlineRow, outlineSections, sectionHeading
+  OUTLINE, SECTION_NUMBER_PREFIX, headingNames, numberSections, outlineRow, outlineSections, sectionHeading,
+  uxuiDocument
 } from "../validation/outline-contract.mjs";
 import { renderFeatureMapping, renderFunctionalSpecification } from "./prd-sections.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
@@ -202,7 +203,7 @@ function amendmentsBody(value) {
 // A v5 draft's authored prose for one author-owned outline row, exactly as
 // written: only the blank lines separating it from its heading and from the
 // next section are dropped. Derived and machine rows never take prose.
-function authoredProse(draft, document, row) {
+export function authoredProse(draft, document, row) {
   if (row.owner !== "author") return "";
   const body = draft?.prose?.[document]?.[row.key];
   if (typeof body !== "string") return "";
@@ -211,7 +212,7 @@ function authoredProse(draft, document, row) {
 
 // The outline rows a document renders, in outline order: those whose
 // condition holds plus any author row the v5 prose fills.
-function outlineRowsWithProse(document, draft, context) {
+export function outlineRowsWithProse(document, draft, context) {
   const included = new Set(outlineSections(document, draft, context).map((row) => row.key));
   return OUTLINE[document].filter((row) => included.has(row.key) || authoredProse(draft, document, row));
 }
@@ -360,7 +361,7 @@ export function proposalOpenQuestions(proposal) {
 // reads "## Decisions". They keep that heading in every packet language.
 const DESIGN_MARKER_ROWS = new Set(["workType", "decisions", "bugfix", "refactor"]);
 
-function designLanguage(draft) {
+export function designLanguage(draft) {
   return /^th\b/i.test(String(draft?.language || "")) ? "th" : "en";
 }
 
@@ -369,6 +370,42 @@ function designText(value) {
   if (typeof value === "object") return renderDecisionOption(value) ||
     Object.values(value).map((item) => String(item ?? "").trim()).filter(Boolean).join(" — ");
   return String(value).trim();
+}
+
+// The selected prototype: its bound files (one Reference line, or one line per
+// screen), the design URL, the mode, the requirements it shows, and what the
+// agreement does not adopt from it.
+export function renderPrototypeBody(prototype) {
+  if (!prototype) return "";
+  const screens = prototypeScreens(prototype);
+  const url = prototypeUrl(prototype);
+  const covers = prototypeCovers(prototype);
+  const excludes = prototypeExcludes(prototype);
+  const taken = new Set();
+  const copyOf = (reference, index) => {
+    const base = String(reference || "").split(/[\\/]/).pop();
+    let name = base === "binding.json" ? "prototype-binding.json" : base;
+    if (taken.has(name)) name = `${index + 1}-${name}`;
+    taken.add(name);
+    return `${PROTOTYPE_DIR}/${name}`;
+  };
+  const keys = (list) => list.map((key) => `\`${key}\``).join(", ");
+  // One file keeps the single Reference line; several list each screen.
+  const files = screens.length > 1 || prototype.screens
+    ? `- **Screens:**\n${screens.map((screen, index) => {
+      const copy = copyOf(screen.reference, index);
+      return `  - ${screen.name || copy.split("/").pop()}: [${copy}](${copy}) (copied from \`${screen.reference}\`)` +
+        (screen.covers.length ? `; ${keys(screen.covers)}` : "") + (screen.url ? `; source ${screen.url}` : "");
+    }).join("\n")}\n`
+    : screens.length ? ((copy) => `- **Reference:** [${copy}](${copy}) (copied from \`${screens[0].reference}\`)\n`)(
+      copyOf(screens[0].reference, 0)) : "";
+  return `- **Selected:** ${prototype.selected}\n` + files +
+    (url ? `- **Design source:** ${url}${screens.length ? " (the bound files above are the approved copy)"
+      : " (not pinned: it can change after approval, and Prove cannot compare against it)"}\n` : "") +
+    `- **Mode:** ${prototypeMode(prototype)}\n` +
+    (covers.length ? `- **Requirements:** ${keys(covers)}\n` : "") +
+    `- **Reason:** ${prototype.reason || "Recorded in the selection reference"}` +
+    (excludes.length ? `\n- **Not adopted from the prototype:**\n${excludes.map((row) => `  - ${row}`).join("\n")}` : "");
 }
 
 function mermaidBlock(value) {
@@ -449,38 +486,7 @@ export function renderDraftDesign(draft) {
     risks: () => risks ? `| Risk | Mitigation | Evidence owner |\n|---|---|---|\n${risks}` : "",
     fileMap: () => renderFileMapBody(authoredFileMap ? fileMapWithTasks(draft.fileMap, draft.tasks)
       : derivedFileMap(draft), { derived: !authoredFileMap, fileTree: renderFileTree(draft) }),
-    prototype: () => {
-      if (!prototype) return "";
-      const screens = prototypeScreens(prototype);
-      const url = prototypeUrl(prototype);
-      const covers = prototypeCovers(prototype);
-      const excludes = prototypeExcludes(prototype);
-      const taken = new Set();
-      const copyOf = (reference, index) => {
-        const base = String(reference || "").split(/[\\/]/).pop();
-        let name = base === "binding.json" ? "prototype-binding.json" : base;
-        if (taken.has(name)) name = `${index + 1}-${name}`;
-        taken.add(name);
-        return `${PROTOTYPE_DIR}/${name}`;
-      };
-      const keys = (list) => list.map((key) => `\`${key}\``).join(", ");
-      // One file keeps the single Reference line; several list each screen.
-      const files = screens.length > 1 || prototype.screens
-        ? `- **Screens:**\n${screens.map((screen, index) => {
-          const copy = copyOf(screen.reference, index);
-          return `  - ${screen.name || copy.split("/").pop()}: [${copy}](${copy}) (copied from \`${screen.reference}\`)` +
-            (screen.covers.length ? `; ${keys(screen.covers)}` : "") + (screen.url ? `; source ${screen.url}` : "");
-        }).join("\n")}\n`
-        : screens.length ? ((copy) => `- **Reference:** [${copy}](${copy}) (copied from \`${screens[0].reference}\`)\n`)(
-          copyOf(screens[0].reference, 0)) : "";
-      return `- **Selected:** ${prototype.selected}\n` + files +
-        (url ? `- **Design source:** ${url}${screens.length ? " (the bound files above are the approved copy)"
-          : " (not pinned: it can change after approval, and Prove cannot compare against it)"}\n` : "") +
-        `- **Mode:** ${prototypeMode(prototype)}\n` +
-        (covers.length ? `- **Requirements:** ${keys(covers)}\n` : "") +
-        `- **Reason:** ${prototype.reason || "Recorded in the selection reference"}` +
-        (excludes.length ? `\n- **Not adopted from the prototype:**\n${excludes.map((row) => `  - ${row}`).join("\n")}` : "");
-    }
+    prototype: () => renderPrototypeBody(prototype)
   };
   const context = { workTypes: declared.length ? declared : inferred, language };
   const sections = [];
@@ -490,7 +496,10 @@ export function renderDraftDesign(draft) {
   const testMap = derivedTestMap(draft);
   bodies.failureMatrix = () => renderFailureMatrixBody(failureMatrix);
   bodies.testMap = () => renderTestMapBody(testMap);
+  // For UI work the rows uxui.md carries never render here, prose included.
+  const moved = uxuiDocument(draft) ? new Set(OUTLINE.uxui.map((row) => row.key)) : new Set();
   for (const row of outlineRowsWithProse("design", { ...draft, decisions, failureMatrix, testMap }, context)) {
+    if (moved.has(row.key)) continue;
     const render = bodies[row.key] || (DESIGN_FIELDS[row.key] ? () => field(row.key) : null);
     const body = [authoredProse(draft, "design", row), render ? String(render() || "").trim() : ""]
       .filter(Boolean).join("\n\n");

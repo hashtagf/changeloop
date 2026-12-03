@@ -140,7 +140,7 @@ export function envelopeContextFiles({
     state.workspace?.path
     ? join(state.workspace.path, "openspec", "changes", basename(packetDir), "tasks.md")
     : null;
-  const packet = ["proposal.md", "design.md", "tasks.md"]
+  const packet = ["proposal.md", "design.md", "uxui.md", "tasks.md"]
     .map((name) => name === "tasks.md" && isolatedLedger && existsSync(isolatedLedger)
       ? isolatedLedger : join(packetDir, name))
     .filter((file) => existsSync(file));

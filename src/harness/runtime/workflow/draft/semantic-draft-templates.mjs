@@ -392,7 +392,7 @@ function workTypeExamples() {
 function draftFolderV5() {
   return {
     layout: "A folder .foundation/drafts/<id>/ with change.json (typed fields, version 5), " +
-      "proposal.md, and design.md; start it with cloop change start " +
+      "proposal.md, design.md, and for UI work uxui.md (the change's UX/UI spec); start it with cloop change start " +
       ".foundation/drafts/<id>",
     headings: "Use only these '## ' headings, in any order and without numbers: the packet renders them in the draft " +
       "language and the PRD's order, numbered. Never write a heading the harness derives (Change, Capabilities, " +
@@ -400,6 +400,7 @@ function draftFolderV5() {
       "no TODO, TBD, or empty section",
     proposalHeadings: outlineAuthorHeadings("proposal"),
     designHeadings: outlineAuthorHeadings("design"),
+    uxuiHeadings: outlineAuthorHeadings("uxui"),
     example: {
       "change.json": {
         version: 5, language: "en", intent: "Filter search results by tag",

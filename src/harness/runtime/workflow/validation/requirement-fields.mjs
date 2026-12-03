@@ -170,18 +170,20 @@ export function renderKpi(value, { language } = /** @type {{ language?: string }
   rows.map((row) => [row.key, row.metric, row.target, row.measure, row.guardrail, names(row.covers).join(", ")]));
 }
 
-// --- visualDesign: { reference, theme, colors: [{ token, value, use }], typography, spacing } --
+// --- visualDesign: { reference, theme, style, references, colors: [{ token, value, use }], typography, spacing } --
 // How the screen looks (UX §9 Design Rules): the design system or prototype it
-// follows, or the colours, type, and spacing it uses. Renders in "UI contract".
-const VISUAL_KEYS = ["reference", "theme", "colors", "typography", "spacing"];
+// follows, or the colours, type, and spacing it uses; `style` is the mood the
+// user asked for and `references` the images or links they gave.
+const VISUAL_KEYS = ["reference", "theme", "colors", "typography", "spacing", "style", "references"];
 export function validateVisualDesign(value, path = "visualDesign") {
   if (value === undefined || value === null) return [];
   if (!isObject(value)) return [`${path} must be an object`];
   const issues = [];
   if (!VISUAL_KEYS.some((key) => present(value[key])))
     issues.push(`${path} needs reference (a design system or prototype file) or colors, typography, and spacing`);
-  for (const key of ["reference", "theme", "typography", "spacing"])
+  for (const key of ["reference", "theme", "typography", "spacing", "style"])
     if (value[key] !== undefined && typeof value[key] !== "string") issues.push(`${path}.${key} must be text`);
+  if (value.references !== undefined) stringList(value.references, `${path}.references`, issues);
   if (value.colors !== undefined)
     for (const [row, at] of objectList(value.colors, `${path}.colors`, issues)) requireFields(row, at, ["token", "value"], issues);
   return issues;
@@ -189,9 +191,11 @@ export function validateVisualDesign(value, path = "visualDesign") {
 export function renderVisualDesign(value, { language } = /** @type {{ language?: string }} */ ({})) {
   if (!isObject(value) || !VISUAL_KEYS.some((key) => present(value[key]))) return "";
   const lines = [`### ${label(language, "Visual design", "หน้าตา")}`];
-  const facts = [["reference", "Follows", "ใช้ตาม"], ["theme", "Theme", "ธีม"], ["typography", "Typography", "ตัวอักษร"],
-    ["spacing", "Spacing", "ระยะห่าง"]].filter(([key]) => present(value[key]))
+  const facts = [["reference", "Follows", "ใช้ตาม"], ["style", "Style", "สไตล์"], ["theme", "Theme", "ธีม"],
+    ["typography", "Typography", "ตัวอักษร"], ["spacing", "Spacing", "ระยะห่าง"]].filter(([key]) => present(value[key]))
     .map(([key, en, thai]) => `- **${label(language, en, thai)}:** ${key === "reference" ? `\`${text(value[key])}\`` : text(value[key])}`);
+  if (names(value.references).length)
+    facts.push(`- **${label(language, "Style references", "ตัวอย่างสไตล์ที่ให้มา")}:** ${names(value.references).join(", ")}`);
   if (facts.length) lines.push(facts.join("\n"));
   const colors = rowsOf(value.colors);
   if (colors.length) lines.push(table([label(language, "Colour", "สี"), label(language, "Value", "ค่า"), label(language, "Used for", "ใช้กับ")],

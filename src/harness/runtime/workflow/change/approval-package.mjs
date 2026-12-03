@@ -13,6 +13,7 @@ import { devDocumentChecklist, inferWorkTypes } from "../validation/dev-document
 import { bestEffort } from "../../core/best-effort.mjs";
 import { projectFeaturesForDraft } from "../validation/project-feature-map.mjs";
 import { requirementCompletenessSection } from "../validation/requirement-completeness.mjs";
+import { projectDesignDocs } from "../draft/uxui-spec.mjs";
 import { readSpecReview, specPacketDigest, specPacketFiles, specReviewSummary } from "./spec-review.mjs";
 
 // Approval data: what the harness computes about a change for the people who
@@ -384,7 +385,7 @@ export function createApprovalPackageRuntime({
   function requirementCompletenessField(draft) {
     if (!draft) return {};
     const section = requirementCompletenessSection(draft, {
-      table: bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null) });
+      table: bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null), projectDocs: projectDesignDocs(root) });
     return section.items.length || section.coverIssues.length ? { requirementCompleteness: section } : {};
   }
 

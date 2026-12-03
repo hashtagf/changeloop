@@ -175,7 +175,21 @@ half: glossary, business rules, flow diagram, functional specification,
 non-functional requirements, decisions (ADR), dependencies and constraints,
 data and permission requirements, feature mapping (what each requirement links
 to, and the project features the change touches), and error handling, followed
-by how the system is built. A section renders only when it has content. A missing summary, or code names in the summary or why, is a
+by how the system is built. A section renders only when it has content.
+
+A change with UI work also gets its own UX/UI spec, `uxui.md`, in the order of
+the `ux-design` skill's template: the project documents it relies on (your
+`DESIGN.md` and product `uxui.md`, named, never copied), design objective,
+personas, information architecture, user journey, user flows, screen
+inventory, responsive sizes, design system, components with every state,
+screen designs, accessibility, input validation, animation and motion, and
+content and microcopy. For new screens, Change asks you once which screen
+sizes (desktop, tablet, mobile) and which style to design for, and you may
+attach images or links; it skips the question when the draft or your design
+system already says. The agent then designs the new screens as HTML with your
+design system and binds them before the change starts.
+
+A missing summary, or code names in the summary or why, is a
 design warning; so is each completeness question the requirements make
 relevant but no scenario, non-goal, or assumption answers (a missing or
 wrong-typed input, a later step failing after an earlier one succeeded,

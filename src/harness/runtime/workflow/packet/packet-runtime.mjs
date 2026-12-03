@@ -398,7 +398,7 @@ export function createPacketRuntime({
   function packetArtifactReferences(activePath) {
     const references = {};
     for (const name of [
-      "proposal.md", "design.md", "tasks.md", "evidence.yaml",
+      "proposal.md", "design.md", "uxui.md", "tasks.md", "evidence.yaml",
       "execution.yaml", "repositories.yaml", "grounding.yaml", "handoffs.yaml"
     ]) {
       const path = join(activePath, name);
@@ -572,7 +572,7 @@ export function createPacketRuntime({
     const groundingValue = grounding ? readJson(join(activePath, "grounding.yaml"), {}) : null;
     const reviewRules = reviewRulesValue(ROOT);
     const reviewArtifactNames = [
-      "proposal.md", "design.md", "tasks.md", "evidence.yaml",
+      "proposal.md", "design.md", "uxui.md", "tasks.md", "evidence.yaml",
       "execution.yaml", "repositories.yaml", "grounding.yaml", "handoffs.yaml", "specs"
     ];
     const {

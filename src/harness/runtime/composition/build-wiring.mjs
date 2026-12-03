@@ -399,7 +399,7 @@ export function composeBuildRuntimes({
     fail: die,
     trap: trapFailures
   });
-  // The approval page is a file the prototype skill writes; the harness only
+  // The approval page is a file the agent or the user writes; the harness only
   // reads it (and records its digest), so the link never writes anything.
   const approvalPackageLink = (id) => trapFailures(() => approvalPackage.approvalPageLink(id));
   const recordPrototypeSync = (id) => trapFailures(() => approvalPackage.recordPrototypeSync(id));

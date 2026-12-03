@@ -240,7 +240,7 @@ authority request operation|node --test "$ROOT/src/harness/tests/authority-reque
 proof request summary|node --test "$ROOT/src/harness/tests/proof-request-summary.test.mjs"
 proof execution boundaries|node --test "$ROOT/src/harness/tests/proof-execution-boundaries.test.mjs" "$ROOT/src/harness/tests/failure-digest.test.mjs"
 durable decision metadata|node --test "$ROOT/src/harness/tests/durable-decision-metadata.test.mjs"
-outline contract|node --test "$ROOT/src/harness/tests/outline-contract.test.mjs" "$ROOT/src/harness/tests/requirement-completeness.test.mjs"
+outline contract|node --test "$ROOT/src/harness/tests/outline-contract.test.mjs" "$ROOT/src/harness/tests/requirement-completeness.test.mjs" "$ROOT/src/harness/tests/uxui-intake.test.mjs"
 required sections|node --test "$ROOT/src/harness/tests/required-sections.test.mjs"
 new evidence capabilities|node --test "$ROOT/src/harness/tests/new-capabilities.test.mjs"
 architecture fields|node --test "$ROOT/src/harness/tests/architecture-fields.test.mjs"

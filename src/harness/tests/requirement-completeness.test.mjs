@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { MINIMAL_DRAFT_WRITING, semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
-import { renderDraftDesign, renderDraftProposal } from "./fixtures/section-numbers.mjs";
+import { renderDraftDesign, renderDraftProposal, renderDraftUxui } from "./fixtures/section-numbers.mjs";
 import { draftNeedsDesign } from "../runtime/workflow/draft/draft-packet-render.mjs";
 import { designBlueprintIssues } from "../runtime/workflow/validation/design-blueprints.mjs";
 import { outlineSections } from "../runtime/workflow/validation/outline-contract.mjs";
@@ -21,11 +21,12 @@ const missing = (draft, options) => requirementCompleteness(draft, options).miss
 // the undetermined state apart from the level the draft would otherwise imply.
 const unknownLevel = { classify: () => ({ level: null, source: null }) };
 
-test("the catalog names the 19 PRD/UX items", () => {
+test("the catalog names the 27 PRD/UX items", () => {
   assert.deepEqual(REQUIREMENT_ITEMS.map((item) => item.id), [
     "goal-kpi", "pain-points", "solution", "stories", "acceptance-failure", "glossary", "business-rules", "state-model", "nfr-measured",
     "data-privacy", "permission-matrix", "error-messages", "open-questions", "ui-states", "microcopy",
-    "visual-design", "responsive", "user-flow", "navigation"]);
+    "visual-design", "responsive", "user-flow", "navigation", "design-objective", "personas", "information-architecture", "user-journey", "components", "accessibility",
+      "input-validation", "motion"]);
 });
 
 test("a draft with no typed facts owes nothing, and prose never triggers an item", () => {
@@ -37,7 +38,23 @@ test("a draft with no typed facts owes nothing, and prose never triggers an item
 test("feature plus a UI path owes ui-states, microcopy, looks, sizes, user-flow, error-messages, navigation, stories", () => {
   const draft = { ...base, workType: ["ui"], tasks: [{ paths: ["src/components/Board.tsx"] }] };
   assert.deepEqual(missing(draft, { level: "L1" }), ["stories", "error-messages", "ui-states", "microcopy", "visual-design",
-    "responsive", "user-flow"]);
+    "responsive", "user-flow", "design-objective", "personas", "information-architecture", "user-journey", "components", "accessibility",
+      "input-validation", "motion"]);
+});
+
+test("UI work owes its UX/UI spec; the project's uxui.md and DESIGN.md meet the product-level items", () => {
+  const draft = { ...base, workType: ["ui"], tasks: [{ paths: ["src/pages/Board.tsx"] }] };
+  const product = missing(draft, { level: "L1", projectDocs: ["DESIGN.md", "design/uxui.md"] });
+  for (const id of ["personas", "information-architecture", "user-journey", "visual-design"]) assert.ok(!product.includes(id), id);
+  for (const id of ["design-objective", "components", "accessibility", "input-validation", "motion"]) assert.ok(product.includes(id), id);
+  // An explicit empty list states there is no input or no animation.
+  const stated = { ...draft, designObjective: { user: "See the board" }, inputValidation: [], motion: [],
+    ui: { components: [{ name: "card", change: "new", states: ["default", "focus"] }],
+      accessibility: { standard: "WCAG 2.2 AA", rows: [{ criterion: "Keyboard", kind: "standard", how: "Tab", check: "e2e" }] } } };
+  const left = missing(stated, { level: "L1", projectDocs: ["DESIGN.md", "design/uxui.md"] });
+  for (const id of ["design-objective", "components", "accessibility", "input-validation", "motion"]) assert.ok(!left.includes(id), id);
+  assert.ok(missing({ ...stated, ui: { components: [{ name: "card", change: "new" }] } }, { level: "L1" }).includes("components"),
+    "a component without its states is not stated");
 });
 
 test("feature work owes every PRD item at every level, including pain, solution, and the formerly L3 items", () => {
@@ -45,7 +62,8 @@ test("feature work owes every PRD item at every level, including pain, solution,
   for (const level of ["L1", "L2", null])
     assert.deepEqual(missing(draft, { level }), ["goal-kpi", "pain-points", "solution", "stories", "acceptance-failure",
       "glossary", "business-rules", "nfr-measured", "error-messages", "open-questions", "ui-states", "microcopy",
-      "visual-design", "responsive", "user-flow", "navigation"], String(level));
+      "visual-design", "responsive", "user-flow", "navigation", "design-objective", "personas", "information-architecture", "user-journey", "components", "accessibility",
+      "input-validation", "motion"], String(level));
   // Authored proposal prose for §3 and §4 states them as well as the typed fields.
   const written = { ...draft, prose: { proposal: { pains: "Staff retype orders.", solution: "An import screen." } } };
   assert.ok(!missing(written, { level: "L1" }).some((id) => ["pain-points", "solution"].includes(id)));
@@ -123,6 +141,11 @@ test("stating the fields satisfies each item", () => {
       { key: "MC-2", kind: "empty", text: "None", covers: ["refund"] }],
     flows: [{ key: "f", name: "F", entry: "Menu", steps: ["a"], errorPath: ["b"], covers: ["refund"] }],
     visualDesign: { reference: "design-system.html" },
+    designObjective: "Refunds in one step", personas: [{ name: "Agent", goal: "Refund fast" }],
+    informationArchitecture: { placement: "Orders > Refund" }, userJourney: [{ stage: "Refund", action: "Clicks refund" }],
+    inputValidation: [], motion: [],
+    ui: { components: [{ name: "button", change: "reused", states: ["default", "disabled"] }],
+      accessibility: { standard: "WCAG 2.2 AA", rows: [{ criterion: "Keyboard", kind: "standard", how: "Tab", check: "e2e" }] } },
     responsive: [{ viewport: "phone", layout: "One column" }]
   };
   assert.deepEqual(missing(draft, { level: "L3" }), []);
@@ -197,13 +220,14 @@ test("field shape issues are blocking, precise, and absent when the field is abs
   assert.deepEqual(REQUIREMENT_FIELDS.responsive.validate([{ viewport: "phone" }]), ["responsive[0].layout is required"]);
 });
 
-test("looks and screen sizes render inside the UI contract, in English and Thai", () => {
+test("looks and screen sizes render in the UX/UI spec, in English and Thai", () => {
   const ui = { workType: ["ui"], visualDesign: { reference: "design-system.html", theme: "light",
     colors: [{ token: "primary", value: "#1D4ED8", use: "MK-color" }], typography: "MK-type", spacing: "MK-space" },
   responsive: [{ viewport: "phone", width: "< 600px", layout: "MK-layout" }] };
-  for (const [language, headings] of [["en", ["## UI contract", "### Visual design", "### Screen sizes"]],
-    ["th", ["## สัญญา UI", "### หน้าตา", "### ขนาดหน้าจอ"]]]) {
-    const design = renderDraftDesign({ ...ui, language });
+  for (const [language, headings] of [["en", ["## Responsive", "## Design system"]],
+    ["th", ["## ขนาดหน้าจอ \\(Responsive\\)", "## Design system"]]]) {
+    assert.doesNotMatch(renderDraftDesign({ ...ui, language }), /MK-layout|MK-color/);
+    const design = renderDraftUxui({ ...ui, language });
     for (const heading of headings) assert.match(design, new RegExp(`^${heading}$`, "m"), `${language} ${heading}`);
     for (const marker of ["MK-color", "MK-type", "MK-space", "MK-layout", "#1D4ED8", "`design-system.html`"])
       assert.equal(design.split(marker).length - 1, 1, `${language} ${marker}`);

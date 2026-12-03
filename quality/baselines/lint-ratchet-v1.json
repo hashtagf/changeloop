@@ -17,7 +17,7 @@
     "src/harness/runtime/workflow/change/change-lifecycle.mjs": 763,
     "src/harness/runtime/workflow/change/change-validation.mjs": 724,
     "src/harness/runtime/workflow/delivery/pull-request-runtime.mjs": 779,
-    "src/harness/runtime/workflow/draft/semantic-amendment.mjs": 707,
+    "src/harness/runtime/workflow/draft/semantic-amendment.mjs": 706,
     "src/harness/runtime/workflow/draft/semantic-draft.mjs": 723,
     "src/harness/runtime/workflow/land/apply-runtime.mjs": 756,
     "src/harness/runtime/workflow/sandbox/sandbox-runtime.mjs": 640

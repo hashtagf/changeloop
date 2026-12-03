@@ -81,6 +81,9 @@ before the final CONFIRM.
 
 ## Change Loop handoff
 
+Each UI change gets its own `uxui.md` (this template, scoped to the change, naming this uxui.md and DESIGN.md); for new
+screens Change asks the Phase 0 sizes and style once (`ux-brief`), then the agent builds them as HTML (Phase 3–4).
+
 An approved artifact is the design reference for implementation: the change
 draft names it in `prototypeSelection` (with `excludes` for anything the
 agreement rejects), names `uxui.md` in `productHandoff` so every Screen

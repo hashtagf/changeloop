@@ -4,7 +4,9 @@
 import {
   renderDraftDesign as renderNumberedDesign, renderDraftProposal as renderNumberedProposal
 } from "../../runtime/workflow/change/change-lifecycle.mjs";
+import { renderDraftUxui as renderNumberedUxui } from "../../runtime/workflow/draft/uxui-render.mjs";
 
 export const unnumbered = (markdown) => String(markdown).replace(/^## \d+(?:\.\d+)*\.? /gm, "## ");
 export const renderDraftDesign = (...args) => unnumbered(renderNumberedDesign(...args));
 export const renderDraftProposal = (...args) => unnumbered(renderNumberedProposal(...args));
+export const renderDraftUxui = (...args) => unnumbered(renderNumberedUxui(...args));

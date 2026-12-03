@@ -321,12 +321,14 @@ function compileFixture(t, fixture) {
   return {
     proposal: read("proposal.md"),
     design: read("design.md"),
+    // UI work moves its screens, flows, and copy into the change's UX/UI spec.
+    uxui: existsSync(join(packet, "uxui.md")) ? read("uxui.md") : "",
     tasks: read("tasks.md"),
     specs: readdirSync(join(packet, "specs")).map((name) => read("specs", name, "spec.md"))
   };
 }
 
-const packetDocuments = (packet) => [packet.proposal, packet.design, packet.tasks, ...packet.specs];
+const packetDocuments = (packet) => [packet.proposal, packet.design, packet.uxui, packet.tasks, ...packet.specs];
 
 function v4Fixture() {
   return JSON.parse(readFileSync(new URL("v4-draft.json", COMPLETE_FIXTURES), "utf8"));

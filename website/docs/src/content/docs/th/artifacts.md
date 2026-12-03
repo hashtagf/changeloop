@@ -176,6 +176,7 @@ design บันทึกเฉพาะการตัดสินใจที�
 | `handoffs.yaml` | Permission-bound external operation และ activation safety | มีเมื่องานแบบนี้มีจริง |
 | `.openspec.yaml` | assurance profile ที่ควบคุม packet นี้ | ทั้งคู่ |
 | `design.md` | ครึ่งระบบของ outline PRD เรียงตามลำดับและมีเลข 1, 2, 3: อภิธานศัพท์ กฎทางธุรกิจ flow, functional specification เป้าคุณภาพ durable decision (รวมคำตอบที่ตกลงระหว่าง intake) สิ่งที่ต้องพึ่งพาและข้อจำกัด ข้อมูลและสิทธิ์ feature mapping การจัดการข้อผิดพลาด แล้วจึงเป็น blueprint แบบ typed, diagram, integration, compatibility และความเสี่ยง โดยไม่แสดงหัวข้อที่ว่าง | standard และมีเมื่อมี design context |
+| `uxui.md` | สเปก UX/UI ของ change แบบมีเลขหัวข้อ: DESIGN.md และ uxui.md ของโปรเจกต์ที่อ้างอิง เป้าหมายการออกแบบ persona, information architecture, journey, flow, รายการหน้าจอ ขนาดหน้าจอ design system, component พร้อมสถานะ แบบหน้าจอ accessibility การตรวจข้อมูลที่กรอก motion เนื้อหาและ microcopy | standard และมีเมื่อเป็นงาน UI |
 | `specs/**/spec.md` | delta ของ requirement — `ADDED`, `MODIFIED`, `REMOVED` | ทั้งคู่ (rapid แบบกระชับ ไม่มีเฉพาะ packet เดิมที่ใช้ `skip_specs`) |
 
 packet แบบ `foundation-rapid` มี spec delta แบบกระชับที่ merge เข้า `openspec/specs`

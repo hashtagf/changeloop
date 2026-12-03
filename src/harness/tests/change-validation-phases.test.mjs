@@ -346,11 +346,11 @@ test("acceptance normalization validates scope and persists resolved policy", ()
 
 test("document budgets follow size and impact policy", () => {
   assert.deepEqual(validationDocumentBudgets({ size: "XS", impact: "high" }),
-    { "proposal.md": 1200, "design.md": 2000, "tasks.md": 1200 });
+    { "proposal.md": 1200, "design.md": 2000, "uxui.md": 2000, "tasks.md": 1200 });
   assert.deepEqual(validationDocumentBudgets({ size: "m", impact: "low" }),
-    { "proposal.md": 1200, "design.md": 2000, "tasks.md": 1200 });
+    { "proposal.md": 1200, "design.md": 2000, "uxui.md": 2000, "tasks.md": 1200 });
   assert.deepEqual(validationDocumentBudgets({ size: "m", impact: "high" }),
-    { "proposal.md": 2400, "design.md": 3600, "tasks.md": 2400 });
+    { "proposal.md": 2400, "design.md": 3600, "uxui.md": 3600, "tasks.md": 2400 });
 });
 
 test("document budget warnings inspect only existing oversized artifacts", () => {
@@ -374,7 +374,7 @@ test("document budget warnings never block validation", () => {
   assert.doesNotThrow(() => warnValidationDocumentBudgets("/packet", { size: "l" },
     () => true, () => Array(5000).fill("word").join(" "),
     (message) => warnings.push(message)));
-  assert.equal(warnings.length, 3);
+  assert.equal(warnings.length, 4);
 });
 
 test("declared surface forecast reports wiring actions and review consequence", () => {

@@ -8,7 +8,7 @@ import { BEHAVIOR_NEUTRAL_WORK, LIGHT_WORK, WORK_TYPES } from "../runtime/contra
 import {
   draftNeedsDesign, semanticDraftKeepsDesign
 } from "../runtime/workflow/change/change-lifecycle.mjs";
-import { renderDraftDesign, renderDraftProposal } from "./fixtures/section-numbers.mjs";
+import { renderDraftDesign, renderDraftProposal, renderDraftUxui } from "./fixtures/section-numbers.mjs";
 import {
   derivedByHarness, derivedFailureMatrix, derivedFileMap, derivedTestMap, devDocumentIssues, devDocumentShapeIssues,
   docsOnlyDraft, inferWorkTypes,
@@ -153,12 +153,16 @@ test("blueprints render into design.md and force its creation", () => {
     decisions: [], risks: [], domainLanguage: [] };
   assert.equal(draftNeedsDesign(value), true);
   const design = renderDraftDesign(value);
-  for (const heading of ["## Work type", "## File map", "## API contract", "## UI contract",
+  for (const heading of ["## Work type", "## File map", "## API contract",
     "## Error handling", "## Test map"])
     assert.ok(design.includes(heading), heading);
   assert.match(design, /### POST \/api\/import/);
   assert.match(design, /\| 400 \| — \| URL rejected by guard \|/);
-  assert.match(design, /\| error \| message \|/);
+  // The UI states are UI work: they render in the change's uxui.md, not design.md.
+  assert.ok(!design.includes("## UI contract"));
+  const uxui = renderDraftUxui(value);
+  assert.match(uxui, /^## Screen inventory$/m);
+  assert.match(uxui, /\| error \| message \|/);
   // Placeholder sections are omitted instead of rendering `none`.
   assert.ok(!design.includes("## Glossary") && !design.includes("## Risks"));
   assert.equal(renderDesignBlueprints({ version: 4 }), "");
@@ -492,9 +496,13 @@ test("design.md reads flow, components, contracts, failures, file map (with its 
   const design = renderDraftDesign({ ...draft(COMPLETE), userFlow: "flowchart LR\n  A --> B",
     componentMap: [{ component: "Import", responsibility: "Dialog" }],
     tasks: [{ id: "T001", outcome: "Import", paths: ["apps/editor/src/app/api/**"], verify: "npm test" }] });
-  const order = ["## Flow diagram", "## Error handling", "## Work type", "## Domain model and modules",
-    "## API contract", "## UI contract", "## File map", "## Test map"].map((heading) => design.indexOf(heading));
+  const order = ["## Error handling", "## Work type", "## Domain model and modules",
+    "## API contract", "## File map", "## Test map"].map((heading) => design.indexOf(heading));
   assert.ok(order.every((index, position) => index > (order[position - 1] ?? -1)), design);
+  // A UI draft's flow and screens are in its uxui.md, flow first.
+  const uxui = renderDraftUxui({ ...draft(COMPLETE), userFlow: "flowchart LR\n  A --> B" });
+  assert.ok(uxui.indexOf("## Flow diagram") < uxui.indexOf("## Screen inventory") && uxui.indexOf("## Flow diagram") >= 0, uxui);
+  assert.ok(!design.includes("## Flow diagram") && !design.includes("## UI contract"));
   assert.ok(!design.includes("## Plan") && !design.includes("## Folder tree"));
   // The derived tree sits inside the file map, before the next section.
   assert.ok(design.indexOf("```text") > design.indexOf("## File map") &&

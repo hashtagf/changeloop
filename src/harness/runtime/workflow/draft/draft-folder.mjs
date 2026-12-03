@@ -16,7 +16,7 @@ import { canonicalDecisionAliases } from "../validation/semantic-intake.mjs";
 import { FOLDER_DRAFT_VERSION } from "../validation/draft-version.mjs";
 
 export const DRAFT_FOLDER_VERSION = FOLDER_DRAFT_VERSION;
-export const DRAFT_FOLDER_PROSE = Object.freeze(["proposal", "design"]);
+export const DRAFT_FOLDER_PROSE = Object.freeze(["proposal", "design", "uxui"]);
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 

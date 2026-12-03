@@ -184,6 +184,7 @@ what a reviewer reads.
 | `handoffs.yaml` | Permission-bound external operations and activation safety | conditional when such work exists |
 | `.openspec.yaml` | Which assurance profile governs the packet | both |
 | `design.md` | The system half of the PRD outline, in its order and numbered 1, 2, 3: glossary, business rules, flows, functional specification, quality targets, durable decisions (including settled intake answers), dependencies and constraints, data and permissions, feature mapping, error handling; then typed blueprints, diagrams, integrations, compatibility, and risks; empty sections are omitted | standard, conditional on design context |
+| `uxui.md` | The change's UX/UI spec, numbered: the project's DESIGN.md and uxui.md it relies on, design objective, personas, information architecture, journey, flows, screen inventory, responsive sizes, design system, components with states, screen designs, accessibility, input validation, motion, content and microcopy | standard, conditional on UI work |
 | `specs/**/spec.md` | Requirement deltas — `ADDED`, `MODIFIED`, `REMOVED` | both (rapid: concise; absent only in legacy `skip_specs` packets) |
 
 A `foundation-rapid` packet has a concise spec delta, merged into `openspec/specs`

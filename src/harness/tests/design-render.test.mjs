@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { proposalOpenQuestions, renderDraftDesign as renderNumbered } from "../runtime/workflow/change/change-lifecycle.mjs";
-import { unnumbered } from "./fixtures/section-numbers.mjs";
+import { renderDraftUxui, unnumbered } from "./fixtures/section-numbers.mjs";
 import { normalizeSemanticDraft } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { designBlueprintIssues } from "../runtime/workflow/validation/design-blueprints.mjs";
 import { packetWorkTypes } from "../runtime/workflow/validation/dev-document.mjs";
@@ -124,15 +124,18 @@ test("a full draft's design headings follow the outline order, each once", () =>
 test("every typed field renders under its own heading exactly once", () => {
   const draft = fullDraft();
   const design = renderDraftDesign(draft);
+  // The draft has UI work: screens, flows, and the prototype render in uxui.md.
+  const uxui = renderDraftUxui(draft);
+  const packet = `${design}\n${uxui}`;
   const sectionOf = (marker) => {
-    const at = design.indexOf(marker);
-    return at < 0 ? null : design.slice(0, at).match(/^## (.+)$/gm).pop().slice(3);
+    const at = packet.indexOf(marker);
+    return at < 0 ? null : packet.slice(0, at).match(/^## (.+)$/gm).pop().slice(3);
   };
   const homes = {
     boundaries: "Architecture", diagram: "Architecture", tenancy: "Tenancy", domain: "Domain model and modules",
     componentMap: "Domain model and modules", apiContracts: "API contract", eventContracts: "Event and job contract",
-    jobContract: "Event and job contract", dataModel: "Data requirements", ui: "UI contract",
-    screenStates: "UI contract", configContract: "Config contract", integrations: "Integration contract",
+    jobContract: "Event and job contract", dataModel: "Data requirements", ui: "Screen inventory",
+    screenStates: "Screen inventory", configContract: "Config contract", integrations: "Integration contract",
     libraryContract: "Public interface contract", migrationPlan: "Migration plan",
     performanceAnalysis: "Performance analysis", dependencyChange: "Dependency change",
     deprecationPlan: "Deprecation plan", infraPlan: "Infrastructure plan",
@@ -143,15 +146,19 @@ test("every typed field renders under its own heading exactly once", () => {
     observability: "Observability and usage", trackingPlan: "Observability and usage",
     compatibility: "Compatibility and rollout", rollout: "Compatibility and rollout",
     capacity: "Capacity and cost", recovery: "Backup and recovery", testStrategy: "Test strategy",
-    dependencies: "Dependencies and constraints", risk: "Risks", testMap: "Test map", prototype: "Selected prototype",
+    dependencies: "Dependencies and constraints", risk: "Risks", testMap: "Test map", prototype: "Screen designs",
     overview: "Overview", currentState: "Current state", glossary: "Glossary",
     assumptions: "Assumptions", userFlow: "Flow diagram", runtimeDiagram: "Runtime behavior"
   };
   for (const [field, heading] of Object.entries(homes)) {
     const marker = `MK-${field}`;
-    assert.equal(count(design, marker), 1, `${field} renders once`);
+    // A screen's name is its identifier: the inventory row and its state details both name it.
+    if (field === "screenStates") assert.equal(count(packet, marker), 2, "screen named in the inventory and its details");
+    else assert.equal(count(packet, marker), 1, `${field} renders once`);
     assert.equal(sectionOf(marker), heading, `${field} renders under ${heading}`);
   }
+  for (const marker of ["MK-ui", "MK-screenStates", "MK-prototype", "MK-userFlow"])
+    assert.equal(count(design, marker), 0, `${marker} is in uxui.md only`);
   assert.doesNotMatch(design, /\[object Object\]/);
   // Open questions live only in the proposal; assumptions stay in design.
   assert.doesNotMatch(design, /MK-openQuestion|Open questions/);

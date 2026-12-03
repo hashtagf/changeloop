@@ -446,6 +446,9 @@ const OPENSPEC_CLI = join(REPOSITORY, "node_modules", ".bin", "openspec");
 test("a rapid minimal draft compiles a delta spec that archive merges into openspec/specs", (t) => {
   if (!existsSync(OPENSPEC_CLI)) return t.skip("repository OpenSpec CLI is not installed");
   const value = fixture(t);
+  // The page exists, so this rapid change edits it; a new screen would first
+  // ask for its sizes and style (uxui-intake tests).
+  writeFileSync(join(value.root, "index.html"), "<main></main>\n");
   writeJson(value.draftPath, {
     intent: "Create kanban board",
     requirements: [{

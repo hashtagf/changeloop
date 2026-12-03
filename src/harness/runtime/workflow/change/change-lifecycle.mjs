@@ -10,6 +10,7 @@ import { expandMinimalSemanticDraft } from "../draft/semantic-draft-minimal.mjs"
 import { unknownTaskFieldWarnings } from "../draft/semantic-draft-tasks.mjs";
 import { isSemanticVersion } from "../validation/draft-version.mjs";
 import { semanticIntakeAction, semanticIntakeIssues } from "../validation/semantic-intake.mjs";
+import { uxuiIntake } from "../draft/uxui-spec.mjs";
 import { inspectSemanticSources } from "../validation/semantic-source-inventory.mjs";
 import {
   PROJECT_GROUNDING_PATHS, declaredSourcesFallback, inspectRepositoryIntelligence,
@@ -564,21 +565,20 @@ export function createChangeLifecycle({
     // The harness records the inventory digest itself. `discovery.sourceDigest`
     // is optional; freshness comes from comparing the selected sources against
     // the previous snapshot, so a correct first draft can reach DONE at once.
-    // Compliance (opt-in per repository): agent repairs join this EDIT batch;
-    // a missing approver is one user question asked after them.
+    // Compliance (opt-in) and new screens: agent repairs join this EDIT batch; their user questions follow.
     const compliance = complianceGate(source);
     if (compliance?.owner === "agent") additionalIssues.push(...compliance.issues);
+    const uxui = uxuiIntake(source, validateCompiledDraft ? root : null); additionalIssues.unshift(...uxui.issues);
     const action = semanticIntakeAction(source, {
       resume, additionalIssues,
       sourceFreshnessFindings: sourceInspection.staleFindings,
       frontierLimit: intelligence.depth.limits.frontierLimit,
       userQuestion: compliance?.owner === "user"
         ? { key: compliance.field, question: compliance.question, kind: "compliance-approver" }
-        : null
+        : null, uxuiQuestions: uxui.questions
     });
-    // Stale sources return one EDIT; the snapshot then adopts the current
-    // inventory so the re-inspect after the agent re-reads can reach DONE.
-    // Retaining the old inventory made every re-inspect stale again.
+    // Stale sources return one EDIT; the snapshot then adopts the current inventory
+    // so a re-inspect can reach DONE (keeping the old one made every re-inspect stale).
     const retainedInventory = sourceInspection.inventory;
     const effectiveness = semanticIntakeEffectivenessSnapshot(source, {
       repository: {

@@ -10,7 +10,8 @@ import {
 import { designLinksByRequirement, relinkArchivedDesign } from "../runtime/workflow/prototype/design-links.mjs";
 import { renderRequirementMarkdown } from "../runtime/workflow/draft/semantic-draft.mjs";
 import { packetIdentity } from "../runtime/core/user-decisions.mjs";
-import { renderDraftDesign } from "../runtime/workflow/change/change-lifecycle.mjs";
+// A UI change shows its bound prototype in its UX/UI spec (uxui.md).
+import { renderDraftUxui as renderDraftDesign } from "../runtime/workflow/draft/uxui-render.mjs";
 
 function project(t) {
   const root = mkdtempSync(join(tmpdir(), "foundation-prototype-binding-"));
@@ -125,7 +126,7 @@ test("a revision without a prototype removes the earlier binding", (t) => {
   assert.equal(readPrototypeBinding(basePath), null);
 });
 
-test("design.md links the packet copy with its mode and requirements", () => {
+test("uxui.md links the packet copy with its mode and requirements", () => {
   const design = renderDraftDesign({
     workType: ["ui"],
     prototypeSelection: {
@@ -231,7 +232,7 @@ test("a URL where a file belongs, an insecure URL, or a strict URL-only selectio
     /screens\[0\]\.covers names unknown requirement keys: ghost[\s\S]*screens\[0\]\.url must be an HTTPS URL/);
 });
 
-test("design.md lists every screen with its copy, requirements, and source", () => {
+test("uxui.md lists every screen with its copy, requirements, and source", () => {
   const design = renderDraftDesign({ workType: ["ui"], tasks: [{ id: "T001", outcome: "Board", paths: ["src/board.js"], verify: "npm test" }],
     prototypeSelection: { selected: "Figma v3", url: "https://www.figma.com/file/abc", mode: "advisory",
       screens: [{ name: "List", reference: "design/list.png", covers: ["board"] },

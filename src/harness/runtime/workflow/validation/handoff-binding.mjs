@@ -128,7 +128,8 @@ function packetText(basePath) {
   const contract = [...readAll(join(basePath, "specs"), /\.md$/), file("tasks.md"), file("evidence.yaml")].join("\n");
   const proposal = file("proposal.md")
     .replace(/^## (?:\d+(?:\.\d+)*\.? )?(?:Handoff coverage|ความครอบคลุมเอกสาร)[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "");
-  return { contract: contract.toLowerCase(), all: [contract, file("design.md"), proposal].join("\n").toLowerCase() };
+  return { contract: contract.toLowerCase(),
+    all: [contract, file("design.md"), file("uxui.md"), proposal].join("\n").toLowerCase() };
 }
 
 const present = (haystack, id) => {
@@ -157,7 +158,7 @@ export function refreshHandoffSection(root, basePath) {
     ? readFileSync(join(root, handoff[field]), "utf8") : null;
   const { rows } = productHandoffCoverage({}, handoff, { prdText: read("prd"), uxuiText: read("uxui") });
   const text = packetText(basePath);
-  const places = [["specs", "specs"], ["tasks.md", "tasks"], ["design.md", "design"]];
+  const places = [["specs", "specs"], ["tasks.md", "tasks"], ["design.md", "design"], ["uxui.md", "uxui"]];
   for (const row of rows) if (row.excluded === null) {
     row.coveredBy = places.filter(([file]) => {
       const part = file === "specs" ? readAll(join(basePath, "specs"), /\.md$/).join("\n")

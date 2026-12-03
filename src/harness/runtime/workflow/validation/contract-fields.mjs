@@ -567,6 +567,10 @@ export function validateUi(value, path = "ui") {
   }
   for (const [component, at] of objectList(value.components, `${path}.components`, issues)) {
     requireFields(component, at, ["name", "change"], issues);
+    // The states the component shows (default, hover, focus, active, disabled,
+    // loading, error, success) and its variants.
+    for (const field of ["states", "variants"])
+      if (component[field] !== undefined) stringList(component[field], `${at}.${field}`, issues);
   }
   const plan = optionalObject(value, "validation", path, issues);
   if (plan) requireFields(plan, `${path}.validation`, ["method", "participants", "task", "pass", "severity"], issues);

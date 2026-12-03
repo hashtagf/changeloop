@@ -646,14 +646,13 @@ export function writeSemanticAmendment(dir, compiled, slugify, /** @type {{ sche
   schema, revision = null, date = null
 } = {}) {
   const proposalPath = join(dir, "proposal.md");
-  const designPath = join(dir, "design.md");
   const writes = new Map();
   const read = (path) => writes.has(path) ? writes.get(path) : readFileSync(path, "utf8");
   const sections = Array.isArray(compiled.sections) ? compiled.sections : [];
   const sectionIssues = amendmentSectionIssues({ sections });
   if (sectionIssues.length) throw new Error(sectionIssues.join("; "));
   for (const section of sections) {
-    const path = section.document === "design" ? designPath : proposalPath;
+    const path = join(dir, `${["design", "uxui"].includes(section.document) ? section.document : "proposal"}.md`);
     if (!existsSync(path))
       throw new Error(`amendment section ${section.document} '${section.key}' needs ` +
         `${section.document}.md, which this change does not have`);

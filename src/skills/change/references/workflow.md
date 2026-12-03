@@ -63,7 +63,7 @@ Keep `fileMap` paths and task tests inside task `paths`.
 Create one semantic draft from `change start --template`: `intent`, semantic
 `requirements`, and `tasks` with `covers`. Write the v5 folder
 (`draftFolderV5`): typed fields in `change.json` (`version: 5`), prose under
-its listed `## ` headings in `proposal.md`/`design.md`, in order; no derived
+its listed `## ` headings in `proposal.md`/`design.md`/`uxui.md`; no derived
 heading, empty section, `TODO`, or `TBD`. v4 JSON stays valid. Its discovery contract is defined once in
 [semantic-intake.md](semantic-intake.md). Put only real complexity in typed extensions:
 

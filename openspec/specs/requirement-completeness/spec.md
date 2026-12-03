@@ -27,6 +27,27 @@ The system SHALL decide which items a draft owes (goal-kpi, pain-points, solutio
 - **WHEN** a draft with work type `feature` has level L1 or no level
 - **THEN** pain-points, solution, goal-kpi, glossary, business-rules, nfr-measured, and open-questions are owed; pain-points and solution are satisfied by the typed fields or by authored proposal prose under their headings
 
+#### Scenario: UI work owes its UX/UI spec items
+
+- **WHEN** a draft with work type `feature` or `ui` has a UI task path
+- **THEN** design-objective, personas, information-architecture, user-journey, components, accessibility, input-validation, and motion are owed; personas, information-architecture, and user-journey are met by the project's uxui.md, visual-design by its DESIGN.md or design-system HTML, and input-validation or motion by an explicit empty list
+
+### Requirement: new-screens-are-briefed-and-designed-before-start
+
+For a screen the change creates (a `uiStates` row with `new: true`, or a literal page file a task names that the project lacks), inspection SHALL return one `ASK_USER` of kind `ux-brief` with the screen-size and style questions the draft and project leave open, and only those; once none is open, a new screen without a bound HTML design SHALL return an agent `EDIT` to design it with the project's design system and bind it in `prototypeSelection`.
+
+#### Scenario: sizes and style asked once
+
+- **GIVEN** a draft whose task adds `src/index.html`, with no `responsive`, no `visualDesign`, and no project DESIGN.md
+- **WHEN** the draft is inspected
+- **THEN** the action is `ASK_USER` with the `screen-sizes` and `visual-style` items, and no screen-design `EDIT` yet
+
+#### Scenario: design system decides the style
+
+- **GIVEN** the same draft in a project with DESIGN.md and a `responsive` list
+- **WHEN** the draft is inspected
+- **THEN** no question is asked and the agent `EDIT` asks for the bound HTML design
+
 ### Requirement: level-gated-items-never-counted-as-met
 
 For work that is not `feature`, items owed only at L3 or above (goal-kpi, glossary, business-rules, nfr-measured, open-questions) SHALL be `undetermined` when the level cannot be determined (the caller passes none and the classifier returns none), and an undetermined item SHALL be counted neither as satisfied nor as missing.

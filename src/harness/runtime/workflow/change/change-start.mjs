@@ -20,6 +20,7 @@ import {
 } from "../draft/draft-packet-render.mjs";
 import { bestEffort } from "../../core/best-effort.mjs";
 import { requirementCompletenessNote } from "../validation/requirement-completeness.mjs";
+import { projectDesignDocs } from "../draft/uxui-spec.mjs";
 import {
   INCOMPLETE_INTAKE, apiContractErrorIssues, atomicStartPreflight, compiledDraftSource,
   draftRequirementFingerprints, openQuestionLines, pathRiskNoteLine, riskSignalValues, scratchNoteLine
@@ -185,7 +186,7 @@ export function createChangeStart(ctx) {
     const pathRisk = pathRiskNoteLine(draft);
     if (pathRisk) console.log(`NOTE: ${pathRisk}`);
     const reviewRules = bestEffort(() => readFileSync(join(root, "REVIEW.md"), "utf8"), null);
-    const completeness = requirementCompletenessNote(draft, { table: reviewRules });
+    const completeness = requirementCompletenessNote(draft, { table: reviewRules, projectDocs: projectDesignDocs(root) });
     if (completeness) console.log(`NOTE: ${completeness}`);
     const filled = derivedByHarness(draft, { standard: !rapid });
     if (filled.length)
