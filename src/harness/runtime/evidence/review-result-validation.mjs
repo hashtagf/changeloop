@@ -104,6 +104,13 @@ export function diagnostic(result) {
     `process exited with status ${result?.status ?? "unknown"}`;
 }
 
+// Why a Claude Code run failed: the CLI states it in its result event ("You've
+// hit your weekly limit"), while stderr may only carry an unrelated warning,
+// such as the ignored allow-list of an untrusted workspace.
+export function claudeFailureReason(result, envelope) {
+  return envelope?.is_error === true && text(envelope.result) ? text(envelope.result) : diagnostic(result);
+}
+
 function validStringList(value) {
   // Uniqueness over trimmed values: the attempt store trims IDs before its
   // own duplicate check, so "F1" and " F1" passing here as distinct would

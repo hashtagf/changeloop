@@ -78,6 +78,11 @@ test("Claude failure classification preserves envelope and process diagnostics",
   assert.equal(claudeReviewerFailure({ status: 0 }, { subtype: "success" }, "x"),
     null);
   assert.equal(claudeReviewerFailure({ status: 0 }, {}, "x"), null);
+  // The result event's reason wins over an unrelated stderr warning.
+  const limited = claudeReviewerFailure({ status: 1, stderr: "Ignoring 22 permissions.allow entries from " +
+    ".claude/settings.json: this workspace has not been trusted." },
+  { is_error: true, subtype: "success", result: "You've hit your weekly limit · resets Dec 5 at 11am" }, "s");
+  assert.equal(limited.summary, "Claude Code reviewer failed: You've hit your weekly limit · resets Dec 5 at 11am");
 });
 
 test("Claude review helpers enforce independent sessions and parse all result forms", () => {

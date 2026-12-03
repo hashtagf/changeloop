@@ -7,7 +7,7 @@ import { REVIEW_FINDING_CODE_INSTRUCTIONS, REVIEW_SKEPTICISM_INSTRUCTIONS, parse
 import { executableIdentity } from "../core/tool-identity.mjs";
 import { deadline, terminateWithGrace } from "../core/timing.mjs";
 import {
-  REVIEW_SCHEMA, text, claudeResultEnvelope, diagnostic, validReview, reviewFindingIssues,
+  REVIEW_SCHEMA, text, claudeResultEnvelope, claudeFailureReason, diagnostic, validReview, reviewFindingIssues,
   reviewPacketIssues, normalizeReviewFindingPaths, parseJson
 } from "./review-result-validation.mjs";
 
@@ -267,7 +267,7 @@ export function claudeReviewerFailure(result, envelope, sessionId) {
       envelope?.subtype && envelope.subtype !== "success")
     return {
       status: "error", sessionId: sessionId || null,
-      summary: `Claude Code reviewer failed: ${diagnostic(result)}`
+      summary: `Claude Code reviewer failed: ${claudeFailureReason(result, envelope)}`
     };
   return null;
 }
