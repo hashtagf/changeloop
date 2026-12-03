@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.14] - 2026-12-03
+
 ### Added
 
 - A feature in `openspec/feature-map.json` that lists `docs` gets doc-drift
@@ -2810,7 +2812,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.13...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.14...HEAD
+[3.7.14]: https://github.com/hashtagf/changeloop/compare/v3.7.13...v3.7.14
 [3.7.13]: https://github.com/hashtagf/changeloop/compare/v3.7.12...v3.7.13
 [3.7.12]: https://github.com/hashtagf/changeloop/compare/v3.7.11...v3.7.12
 [3.7.11]: https://github.com/hashtagf/changeloop/compare/v3.7.10...v3.7.11
