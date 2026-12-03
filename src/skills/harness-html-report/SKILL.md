@@ -1,6 +1,6 @@
 ---
 name: harness-html-report
-description: "Use when asked for an HTML report or dashboard of a Change Loop project's changes, tasks, gates, budgets, or evidence (สรุปงานเป็น HTML). Requires .foundation/ and openspec/. Skip status checks (changes) and anything changing state."
+description: "Use when asked for an HTML report or dashboard of a Change Loop project's changes, tasks, gates, quality lanes, budgets, outcomes, or evidence (สรุปงานเป็น HTML). Requires .foundation/ and openspec/. Skip status checks (changes) and anything changing state."
 ---
 
 # Harness HTML report
@@ -10,12 +10,16 @@ state or create a parallel status store.
 
 ## Steps
 
-1. Read `references/report.md` for the data sources, metrics, and section
-   structure.
-2. Read only the listed sources; treat missing or stale data as unknown, never
-   as a pass.
-3. Render the sections in the report language with evidence freshness shown.
-4. Write the artifact where the request names; publish only with separate
+1. Read `references/report.md` for the commands, records, derived figures,
+   and section structure.
+2. Read the harness's read-only projections first (`feedback`, `metrics`,
+   `outcomes`, `package`, `quality report`); open raw records only for detail
+   they omit. Never run a command that writes or advances state.
+3. Treat missing, stale, or older-schema data as unknown, never as a pass or
+   zero. Never total time, cost, or requests across hosts or source cohorts.
+4. Render the sections in the report language with the source cohort, host,
+   and evidence freshness shown.
+5. Write the artifact where the request names; publish only with separate
    authority.
 
 ## Harness
@@ -26,4 +30,5 @@ publication, or Land authority. Never edit receipts, proof, or journals.
 
 ## References
 
-- `references/report.md` — data sources, metrics, structure, render rules.
+- `references/report.md` — read-only commands, records, derived figures,
+  structure, render rules.

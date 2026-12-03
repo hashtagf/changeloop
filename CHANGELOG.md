@@ -9,6 +9,14 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- The `harness-html-report` skill reads the read-only projections first
+  (`feedback`, `metrics`, `outcomes`, `package`, `features --change`,
+  `quality report`/`readiness`), covers quality lanes, reuse, risk, review
+  independence, and extended budgets, never totals time or cost across hosts
+  or source cohorts, and reads review attempts from `.foundation/reviews/`.
+
 ## [3.7.14] - 2026-12-03
 
 ### Added

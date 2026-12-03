@@ -2,154 +2,150 @@
 
 ## Scope
 
-Default to the active change (`.foundation/runtime/` state; ask which change
-when several exist under `openspec/changes/`). "Latest change" with no active
-one = newest `proof.json` `createdAt` under `.foundation/receipts/`; its packet
-is usually archived at `openspec/changes/archive/<date>-<id>/`. A repo-wide
-report covers every change that has receipts.
+Default to the active change (`cloop current`; ask when several are active).
+"Latest change" with none active = the newest `archivedAt` in `cloop outcomes`;
+its packet is at `openspec/changes/archive/<date>-<id>/`. A repo-wide report
+covers every change `cloop outcomes` lists plus the active ones. The default
+shape is a **round summary**: the newest finished change told as a complete
+story, with the active change appended as "next round" status. Name the report
+after the work it covers (a short product-like name), never "harness report".
 
-The default shape is a **read-only round summary**: the newest finished change told as a
-complete story, with the currently active change appended as "next round"
-status. Name the report after the work it covers (a short product-like name),
-never "harness report".
+## Read the harness projections first
 
-## Data sources (read-only)
+These commands only read; they already join records, attribute time, and mark
+what is unavailable. Run them with `--help` when a field is unclear.
 
-| Section | Source |
+| Need | Command | Fields to use |
+|---|---|---|
+| State, next action | `cloop changes`, `cloop feedback <id>` | `readiness`, `nextAction`, `guards` |
+| Time | `cloop feedback <id>`, `cloop metrics <id>` | `timing` (`wallTimeMs`, `activeTimeMs`, `reviewerExecutionMs`, `repairMs`, `humanWaitMs`, `unattributedMs`); `phases`, `stages`, `ttvo`, `humanWaitSpans` |
+| Usage, cost, budget | `cloop metrics <id>` | `requests`, token fields, `cost`, `byModel`, `byTask`, `byRepository`, `usageAvailability`, `budget` (`lifetime`, `window`), `modelDrift` |
+| Source cohort | `cloop metrics <id>` | `sourceCohort` (`runtimeVersion`, `protocolBundle`, `contentDigest`) |
+| Reuse, rework | `cloop metrics <id>` | `evidenceReuse`, `rework`, `blockers` |
+| Approval data | `cloop package <id>` | `risk` (level, reasons), `domains`, `roles`, `features`, `openQuestions`, `failures`, `approvalPage`; `riskAdvice` and `requirementCompleteness` when present |
+| Features, doc drift | `cloop features --change <id>` | `touched`, `docsToReview` when present |
+| Traceability | `cloop change audit <id> --json` | scenario → claim → task → provider gaps |
+| Across changes | `cloop outcomes` | per change `proofRuns`, `reviewRepairRounds`, `firstProofPass`, `firstProofCauses`, `userDecisions`, `leadTimeHours`, `cost`, `escapedDefects`; `cohorts`, `onboarding` |
+| Quality | `cloop quality report`, `cloop quality readiness` | `lanes`, `summary`; per layer `met`/`measured`/`total`, `next` |
+| Recurring findings | `cloop lessons` | codes recurring across changes |
+| External work | `cloop handoff status <id>`, `cloop product status` | open operations; PRD/UX item progress |
+| Many changes at once | `cloop dashboard snapshot --json` | versioned projection of every change |
+
+Never run a command that writes or advances state (`advance`, `quality
+run|baseline|init|debt`, `authority`, `evidence record`, `change` subcommands
+that start or amend). For debt read `.foundation/quality/results/debt.json`
+and show its `generatedAt`: it is as fresh as the last `quality debt` run.
+
+## Raw records (detail the projections omit)
+
+| Record | Path and fields |
 |---|---|
-| Change intent, tasks ledger | `openspec/changes/<id>/proposal.md`, `tasks.md`, `design.md` |
-| Status, revision, budget used/target | `.foundation/runtime/<id>.json` (`status`, `budget.usedRequests/targetRequests`, `budget.usedTokens/targetTokens`, quote `budget.measures` verbatim) |
-| Gate outcomes | `.foundation/receipts/<id>/*.json` — always `discovery`, `test`, `proof`, `review`; profiles may add more (e.g. `compatibility`, `mutation`) |
-| Evidence runs | `.foundation/evidence/<id>/` (collect/proof run directories) |
-| Review attempts | `.foundation/receipts/<id>/review-attempts/` |
-| Profile and budget config | `openspec/config.yaml`, `foundation.json` |
-| Attestations | `.foundation/attestations/` |
+| Agreement | `openspec/changes/<id>/` `proposal.md`, `design.md`, `tasks.md`, spec deltas; `openspec/investigations/` |
+| Runtime state | `.foundation/runtime/<id>.json`: `status`, `revision`/`contractRevision`/`executionRevision`, `impact`, `riskSignals`, `size`, `specApproval`, `acceptance`, `reviewHistory`, `amendments`, `land`, `archivedAt`, `deliveryIntegrity`, `budget` (quote `measures` and `measurement` verbatim) |
+| Receipts | `.foundation/receipts/<id>/`: always `discovery`, `test`, `proof`, `review`; lanes and profiles add others (`static-analysis` carries the quality-lane summary in `observed`, `accessibility`, `browser`, `compatibility`, `mutation`). Use `status`, `claims`, `observed`, `durationMs` |
+| Review | receipt `review.reviewer` against `review.subjects`, `round`; attempts in `.foundation/reviews/<id>/` (`status`, `findings`, `specGaps`); requests and responses in `.foundation/authority/<id>/` |
+| Logs | `.foundation/logs/<id>/`: `operations.jsonl` (`operation`, `phase`, `durationMs`, `status`, `stageSpans`), `events.jsonl` (per-request model and tokens), `phase-context.jsonl`, `user-transitions.jsonl`, `reuse.jsonl`, `quality-preflight.json`, `land-full-gate.json`, `check-results.json`, `test-discrimination/` |
+| Quality lanes | `.foundation/quality/results/<repo>/<lane>.status.json` (`status`, `assurance`, `durationMs`, `history`), `summary.json`, `debt.json` |
+| Other stores | `amendments/`, `agreement-drift/<id>/`, `deliveries/<id>/`, `packages/<id>.html`, `attestations/`, `transactions/`; the full list is [runtime state](../../../harness/README.md#runtime-state) |
+| Configuration | `foundation.json`, `openspec/config.yaml`, `openspec/repositories.yaml`, `quality/foundation-quality.json`, `quality/baselines/`, `REVIEW.md`, `openspec/feature-map.json`, `openspec/lessons.md` |
 | Code volume | the change's retained Land projection or bounded sandbox diff against its recorded baseline; separate product, tests/fixtures, and docs |
 
-Missing data may be not-run, unavailable, or not retained. Establish the reason
-before labeling it; never turn absence into zero, pass, or a guessed lifecycle state.
-Land preserves HEAD/index and creates no commit. Existing commits can be a
-separately attributed source only when they are verified to belong to this change.
+Missing data may be not-run, unavailable, or not retained, and older installs
+lack newer fields. Establish the reason before labeling it; never turn absence
+into zero, pass, or a guessed lifecycle state.
+Land preserves HEAD/index and creates no commit; existing commits count only
+when verified to belong to this change.
 
-## Metrics sources (read-only)
+## Derived figures (compute, do not store)
 
-Per-change telemetry lives in `.foundation/logs/<id>/`:
-
-| Metric | Source |
-|---|---|
-| Walltime + duration per phase/operation | `operations.jsonl` — `phase`, `startedAt`, `finishedAt`, `durationMs`, `exitCode`, `status` |
-| Tokens and cost per request/model | `events.jsonl` — `modelId`, input/output/cache tokens; group by `operationId` for per-phase totals; aggregates in `operations.jsonl` (`requests`, `cost`) |
-| Phase transitions, model tier, context mode | `phase-context.jsonl` |
-| Human wait time | `user-transitions.jsonl` |
-| Cause-aware timing, blocker coverage, reuse, next action | `cloop feedback <change>` |
-| Exact runtime source cohort | `cloop metrics <change>` — `sourceCohort.runtimeVersion`, `sourceCohort.protocolBundle`, and `sourceCohort.contentDigest` |
-| Command duration per evidence run | receipt `observed` field (e.g. `exit 0; 19425ms`) |
-| Quality / defects | `review.json` verdicts and findings, `review-attempts/` retry count, failed test claims |
-
-Derived figures (compute, do not store):
-
-- **Source cohort** = runtime semantic version + the complete protocol bundle +
-  the content digest emitted by `cloop metrics`. Show all three in
-  the report. If two reports have different source cohorts, label any KPI
-  comparison as cross-cohort and do not attribute the delta solely to product
-  behavior.
-
-- **Span** = first `startedAt` → last `finishedAt`; say explicitly it includes
-  human wait. **Busy** = sum of `durationMs`; give it as % of span.
-- **Phase attribution is non-overlapping**: phases interleave, so assign each
-  wall-clock span to the phase of the most recent command at that moment;
-  the per-phase times must sum exactly to the span. Note the longest single
-  unattributed interval and what command preceded it.
-- **Inspect behavior before naming a gap**: read the preceding receipt/review
-  findings, the later workspace hash, relevant task state, and the code paths
-  that own the command. Prefer the structured `feedback` classification. An
-  interval after a failed review with blocker/major findings is **repair** only
-  when a later changed workspace and proof resume provide evidence; it is not
-  reviewer wait or human wait. If the evidence is insufficient, say
-  "ยังระบุสาเหตุไม่ได้" rather than calling it quiet, idle, or agent delay.
-- **Prove timing**: report reviewer execution, evidenced repair, human wait,
-  and unattributed time separately. Do not compare Prove with Build until the
-  repair component has been separated; explain when Prove is larger because it
-  contains product repair triggered by review findings.
-- **Harness interventions**: `status == "blocked"` rows grouped by what the
-  guard was preventing (same operation + adjacent timestamps = one story).
-  For each group: count, timestamps, what the harness prevented (the risk,
-  in plain language), and what it took to pass.
-- **Budget**: used vs target requests/tokens from the runtime state file.
-
-Token/cost fields in `operations.jsonl` are `null` when host telemetry is
-unavailable — report the `measurement` note verbatim, never a bare made-up
-number. When `events.jsonl` still has per-request tokens, a cost estimate is
-allowed only if every derived figure is marked "ประมาณการ" and the assumed
-per-MTok rates are stated inline next to it.
+- **Comparability.** Show the source cohort (runtime, protocol bundle,
+  digest) and the host (`budget.measurement`, e.g. `host-events:pi`, and the
+  reviewer identity). Label a comparison across cohorts as cross-cohort;
+  never total time, cost, or requests across hosts. On Pi the main session
+  reviews, so review time counts as agent time there.
+- **Span** = first `startedAt` → last `finishedAt`, including human wait;
+  **busy** = sum of `durationMs`, as % of span. Phase attribution is
+  non-overlapping: prefer `metrics.phases`; otherwise give each wall-clock
+  span to the phase of the latest command so phases sum to the span, and name
+  the longest unattributed interval and the command before it.
+- **Name a gap from evidence.** Prefer the `feedback` classification. Repair
+  needs a failed review or check, then a changed workspace and resumed proof;
+  otherwise write "ยังระบุสาเหตุไม่ได้", never idle or agent delay.
+- **Prove.** Rounds = `prove.execute` spans (or `proofRuns`); first-proof
+  pass from `outcomes`. Report reviewer execution, evidenced repair, human
+  wait, and unattributed time apart; compare Prove with Build only after
+  separating repair.
+- **Reuse.** Checks reused (`reuse.jsonl` reasons, lane `assurance: reused`)
+  are saved work, not new passes.
+- **Quality lanes.** Lanes run/failed/unavailable/reduced and the slowest; a
+  lane `deferred` in Prove (`schedule: land`) runs once in the Land gate
+  (`land-full-gate.json`). Reduced or deferred assurance is not a Prove pass.
+- **Risk.** Package `risk.level` and the advisory L1–L5 `riskAdvice` are
+  advice, never gates; show the missing checklist items.
+- **Interventions.** `blocked` operations grouped by what the guard prevented
+  (same operation, adjacent timestamps = one story): count, timestamps, the
+  risk in plain language, what it took to pass.
+- **Budget.** Used against target requests and tokens; lifetime against the
+  current window when the budget was extended.
+- **Cost.** A `null` cost shows the `measurement` note verbatim. An estimate
+  from per-request tokens is marked "ประมาณการ" with its per-MTok rates inline.
 
 ## Report structure
 
-Write all report prose in Thai. Keep identifiers, file paths, and receipt
-verdicts verbatim in their original language, with a Thai explanation beside
-any quoted verdict. Paraphrase harness jargon into plain Thai on first use
-(sandbox → พื้นที่แยก, receipt → ใบเสร็จ/ใบรับรอง, land → ปิดงาน/เก็บเข้าคลัง)
-and keep using the Thai term. Every claim traces to a file above; quote
-verdicts verbatim; never summarize a failure into a pass.
+Write prose in Thai; keep identifiers, paths, and verdicts verbatim with a Thai
+gloss. Paraphrase jargon on first use (sandbox → พื้นที่แยก, receipt →
+ใบรับรอง, land → ปิดงาน) and keep that term. Every claim traces to a source
+above; never summarize a failure into a pass.
 
-1. **Header**: eyebrow (`Change Loop · รายงานรอบงาน`), report name, a
-   2–3 line Thai lede saying what the round fixed/built and how it ended, and
-   chips: overall verdict, change id, profile, land/archive date, active next
-   round + its task progress, report update date, runtime version, abbreviated
-   source digest, and protocol bundle identity.
-2. **KPI scorecard** directly under the header — one card per dimension, each
-   named Thai + English keyword, each with its evidence in the subline:
-   Quality (gates/claims passed), Bug (found → fixed / open), Time (span),
-   Speed (busy time + % of span, slowest command), Token (output + cache
-   write, requests, model), Cost (real, or "ไม่มีข้อมูล" with the verbatim
-   `measurement` note), Harness (blocked/total commands), Code (+/− lines,
-   prod vs test split), Docs (observed openspec/documentation +/− lines), Well (overall health verdict with its evidence). Never bury
-   these inside prose tables only.
-3. **Timeline**: per-phase bars using the non-overlapping attribution (time +
-   % of round, with the rule stated), then a per-phase table — commands,
-   blocked count, busy time, requests, output/cache-write/cache-read tokens,
-   cost — plus a totals row and a busy-share bar.
-4. **Harness interventions**: the grouped blocked-command table (count · what
-   was stopped with timestamps · what the harness prevented · what it took to
-   pass), then up to three cards: the clearest win (a guard that prevented a
-   real mistake), what the harness did **not** catch (name the disabled or
-   missing policy), and the price paid (rework the strictness forced).
-5. **What took time**: slowest commands table plus the cause-aware timing from
-   `feedback` (reviewer execution, evidenced repair, human wait, unattributed),
-   with command, phase, duration, outcome tag, cause, and evidence basis.
-6. **Code volume**: KPI mini-cards (added/removed, prod, test+fixtures), a
-   per-file table from the same bounded change projection, with separate
-   documentation volume. A live worktree diff may contain unrelated changes;
-   do not attribute those to the round.
-7. **Gate table**: every receipt provider with status tag, claim counts,
-   duration, and the `observed` value quoted verbatim + Thai gloss.
-8. **Tasks**: done/total cards from `tasks.md` for the finished round and the
-   active round, listing unfinished scope in prose.
-9. **Bugs**: review findings and failed claims — found/fixed/open, each with
-   its measured downstream effect (numbers from the round's own measurement
-   notes, e.g. a revenue delta or a forced re-proof).
-10. **Risks and waivers**: cards for anything a receipt flags — waived review
-    independence, acceptance limits, attestations — each citing the receipt
-    field verbatim.
-11. **Improvement candidates**: numbered table — observation, proposal,
-    source row cited.
-12. **Footer**: the read-only statement plus one totals line (commands,
-    requests, model; the active round's usage so far).
+1. **Header**: eyebrow `Change Loop · รายงานรอบงาน`, report name, a 2–3 line
+   lede (what the round built or fixed, how it ended), and chips: verdict,
+   change id, profile, risk level, host and model, archive date, next round
+   and its task progress, report date, runtime version, short digest.
+2. **KPI scorecard** (Thai + English keyword, evidence in each subline):
+   Quality (gates and claims), Bug (found → fixed/open), Time (span), Speed
+   (busy and % of span, slowest command), Prove (rounds, first-proof pass),
+   Reuse, Token, Cost, Harness (blocked/total), Code (+/−, prod vs test),
+   Docs, Risk (advisory), Well (overall verdict with its evidence).
+3. **Timeline**: per-phase bars with the attribution rule, then a table of
+   commands, blocked, busy, requests, tokens, cost, with totals.
+4. **Harness interventions**: the grouped table, then up to three cards: the
+   clearest win, what the harness did **not** catch (name the missing or
+   disabled policy), and the price paid.
+5. **What took time**: slowest commands and the cause-aware timing, each with
+   phase, duration, outcome, cause, and evidence basis.
+6. **Quality lanes**: lane table (status, assurance, duration), readiness per
+   layer, CRAP debt, lanes deferred to Land, and features in `docsToReview`.
+7. **Code volume**: added/removed, prod, tests; per-file table from the same
+   bounded projection, docs separate. A live worktree diff may hold unrelated
+   work; do not attribute it.
+8. **Gates**: every receipt with status tag, claims, duration, `observed`
+   verbatim + Thai gloss; the reviewer and whether it is independent of the
+   author session.
+9. **Tasks**: done/total for the finished and the active round; unfinished
+   scope in prose.
+10. **Bugs**: review findings and failed claims, found/fixed/open, each with
+    its measured downstream effect.
+11. **Risks and waivers**: waived or non-independent review, reduced
+    assurance, unavailable measurements, owed requirement fields, open
+    handoffs, attestations; each cites its field verbatim.
+12. **Improvement candidates**: numbered observation, proposal, source row.
+13. **Footer**: the read-only statement and one totals line.
 
-Sections whose data is absent are dropped, not faked; renumber accordingly.
+A repo-wide report replaces 3–10 with `outcomes` per change and cohort
+(first-proof pass, lead time, decisions, cost, escaped defects, before/after
+onboarding) and states each cohort's n. Drop sections without data, never fake
+them, and renumber.
 
 ## Render and presentation
 
 Write the self-contained HTML only in an allowed artifact path: the returned
 Build scope for an active change, or the host-provided report scope for a
-standalone request. The report is a projection, never a second status ledger.
-Share a local artifact by default. An available Artifact tool does not grant
-upload/publication authority; publish only when requested and permitted by
-host policy. Preserve an existing authorized artifact identity when updating it.
+standalone request. Share a local artifact by default; an available Artifact
+tool does not grant upload/publication authority. Preserve an existing
+authorized artifact identity when updating it.
 
-HTML constraints either way: fully self-contained (inline CSS, no external
-requests), theme-aware light/dark, wide tables scroll in their own container,
-under 16 MB. This is a scanned dashboard-document: status reads from tags and
-tone (pass/warn/stop), numbers are tabular, KPI cards and chips carry the
-summary before any table. Prose style:
-[writing](../../init-project-docs/references/writing.md).
+Fully self-contained (inline CSS, no external requests), light/dark aware,
+wide tables scroll in their own container, under 16 MB. A scanned
+dashboard-document: status reads from tags and tone (pass/warn/stop), numbers
+are tabular, KPI cards and chips carry the summary before any table. Prose
+style: [writing](../../init-project-docs/references/writing.md).
