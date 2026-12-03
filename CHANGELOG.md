@@ -16,6 +16,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   `quality report`/`readiness`), covers quality lanes, reuse, risk, review
   independence, and extended budgets, never totals time or cost across hosts
   or source cohorts, and reads review attempts from `.foundation/reviews/`.
+- Releases (maintainers): a green full CI run of the dispatched commit is
+  reused instead of running the whole suite twice more; the release gate then
+  runs only the release-only rows (`run-all.sh --release-only`).
 
 ## [3.7.14] - 2026-12-03
 

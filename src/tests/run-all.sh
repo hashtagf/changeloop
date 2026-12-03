@@ -48,8 +48,9 @@ export GIT_OPTIONAL_LOCKS
 # every row except SLOW, exclusive, and RELEASE_ONLY rows (`--quick` is the
 # same gate under its older name). `--full` runs every row except RELEASE_ONLY
 # and is what CI runs on every push and pull request; `--release` adds the
-# RELEASE_ONLY rows. `--affected` runs what the selector picks for changed
-# files, slow rows included.
+# RELEASE_ONLY rows, and `--release-only` runs just those (a release whose
+# commit already has a green `--full` CI run). `--affected` runs what the
+# selector picks for changed files, slow rows included.
 selection_mode="fast"
 list_mode=0
 skip_mutation=0
@@ -69,6 +70,7 @@ while [ "$#" -gt 0 ]; do
     --quick) selection_mode="fast"; shift ;;
     --full) selection_mode="full"; shift ;;
     --release) selection_mode="release"; shift ;;
+    --release-only) selection_mode="release-only"; shift ;;
     --list) list_mode=1; shift ;;
     # The repository's test lane: the selected tier without the MUTATION rows,
     # which the automated-mutation lane runs (scripts/quality/repository-mutation.mjs).
@@ -310,7 +312,7 @@ upgrade from 3.7.0|sh "$HERE/harness/run-upgrade-from-3.7-tests.sh" default
 upgrade from 3.7.0 (legacy review)|sh "$HERE/harness/run-upgrade-from-3.7-tests.sh" legacy
 dashboard contracts|npm --prefix "$ROOT/dashboard" test
 quality tooling|node --test "$ROOT"/scripts/quality/test/*.test.mjs
-release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.mjs"
+release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.mjs" "$ROOT/scripts/release/test/ci-reuse.test.mjs"
 consumer quality protocols|node --test "$HERE/harness/run-quality-protocol-tests.mjs"
 consumer quality policy|node --test "$HERE/harness/run-quality-policy-tests.mjs"
 consumer quality discovery|node --test "$HERE/harness/run-quality-discovery-tests.mjs"
@@ -554,6 +556,7 @@ in_mode() {
     fast) ! exclusive "$2" && ! named_in "$RELEASE_ONLY" "$_mode_label" &&
       { ! named_in "$SLOW" "$_mode_label" || named_in "$PROMOTED_LABELS" "$_mode_label"; } ;;
     full) ! named_in "$RELEASE_ONLY" "$_mode_label" ;;
+    release-only) named_in "$RELEASE_ONLY" "$_mode_label" ;;
     *) return 0 ;;
   esac
 }

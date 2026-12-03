@@ -113,6 +113,9 @@ if grep -vFx 'openspec native sentinel' "$WORK/release-list.out" |
   cmp -s - "$WORK/full-list.out"; then :; else
   echo "FAIL: --release is not the full gate plus the sentinel"; exit 1
 fi
+# A release whose commit has a green --full CI run reruns only the rest.
+[ "$(sh "$RUN_ALL" --release-only --list)" = 'openspec native sentinel' ] || {
+  echo "FAIL: --release-only is not exactly the release-only rows"; exit 1; }
 bench_affected="$(FOUNDATION_CHANGED_FILES='src/tests/bench/openspec-native/sentinel.mjs' \
   sh "$RUN_ALL" --affected --list)"
 printf '%s\n' "$bench_affected" | grep -qFx 'openspec native sentinel' || {

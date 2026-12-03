@@ -48,6 +48,10 @@ concurrency:
 # The expensive evidence runs in parallel jobs after a fast validation: the
 # release-only deterministic gate in four Ubuntu shards, dashboard mutation,
 # and the upgrade matrix in four shards against the same rewritten candidate.
+# RELEASING.md already requires a green full CI run on the candidate; when
+# validate finds one that passed every job (scripts/release/ci-reuse.mjs), the
+# release skips its own `ci` call and the gate runs only the release-only rows
+# instead of the whole suite a third time.
 # Only the release job needs macOS (the bottle, which brew installs and tests
 # there): a rehearsal holding five macOS runners at once was cancelled when one
 # shard waited out GitHub's macOS arm64 capacity. The release job tags only after every one of
@@ -55,6 +59,10 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      ci_green: ${{ steps.reuse.outputs.ci_green }}
+      ci_run: ${{ steps.reuse.outputs.ci_run }}
+      gate_shards: ${{ steps.reuse.outputs.gate_shards }}
     env:
       NEW: ${{ github.event.inputs.version }}
       DRY: ${{ github.event.inputs.dry_run }}
@@ -101,10 +109,21 @@ jobs:
           command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
           echo "PREV=$PREV NEW=$NEW DRY=$DRY REHEARSAL_RUN_ID=${REHEARSAL_RUN_ID:-none}"
 
+      # Reuse the green full CI run of this exact commit when one passed every
+      # job; an unreadable API or any failed, skipped, or missing shard runs
+      # every check again.
+      - name: Reuse the CI run of this commit
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/ci-reuse.mjs --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
 
   ci:
     needs: validate
-    # The same CI suites a pull request runs, on the exact pinned candidate.
+    # The same CI suites a pull request runs, on the exact pinned candidate,
+    # unless validate found a green run of them on this commit.
+    if: needs.validate.outputs.ci_green != 'true'
     uses: ./.github/workflows/workflow-tests.yml
     with:
       release_candidate: true
@@ -116,8 +135,10 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        shard: [1, 2, 3, 4]
-    name: release gate (${{ matrix.shard }}/4)
+        # ["1".."4"] for the whole --release set, or ["release-only"] after a
+        # green CI run of this commit already covered --full.
+        shard: ${{ fromJSON(needs.validate.outputs.gate_shards) }}
+    name: release gate (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v6
         with:
@@ -141,7 +162,15 @@ jobs:
           # --release adds the zero-cost benchmark sentinel the default gate skips;
           # the four shards together are the whole --release set.
           command -v jq >/dev/null || { sudo apt-get update && sudo apt-get install -y jq; }
-          sh src/tests/run-all.sh --release --shard ${{ matrix.shard }}/4
+          if [ "$SHARD" = release-only ]; then
+            echo "CI run $CI_RUN passed --full on this commit; running the release-only rows"
+            sh src/tests/run-all.sh --release-only
+          else
+            sh src/tests/run-all.sh --release --shard ${{ matrix.shard }}/4
+          fi
+        env:
+          SHARD: ${{ matrix.shard }}
+          CI_RUN: ${{ needs.validate.outputs.ci_run }}
 
   mutation:
     needs: validate
@@ -207,7 +236,8 @@ jobs:
     # Fresh evidence must pass; with a reusable rehearsal the evidence jobs are
     # skipped and the rehearsal step below verifies the rehearsal instead.
     if: >-
-      !cancelled() && needs.validate.result == 'success' && needs.ci.result == 'success' &&
+      !cancelled() && needs.validate.result == 'success' &&
+      (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && needs.validate.outputs.ci_green == 'true')) &&
       ((needs.gate.result == 'success' && needs.mutation.result == 'success' && needs.upgrade.result == 'success') ||
       (github.event.inputs.rehearsal_run_id != '' && needs.gate.result == 'skipped' &&
       needs.mutation.result == 'skipped' && needs.upgrade.result == 'skipped'))

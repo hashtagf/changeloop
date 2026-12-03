@@ -133,6 +133,12 @@ test("release workflow binds publishing and reusable rehearsal evidence to a pin
   assert.match(workflow, /ref: v\$\{\{ github\.event\.inputs\.version \}\}/);
   assert.match(workflow, /actions: read/);
   assert.match(workflow, /rehearsal_run_id:/);
+  // A green full CI run of the same commit is reused instead of run twice more.
+  assert.match(workflow, /scripts\/release\/ci-reuse\.mjs --repo "\$GITHUB_REPOSITORY" --sha "\$GITHUB_SHA"/);
+  assert.match(workflow, /if: needs\.validate\.outputs\.ci_green != 'true'\n\s+uses: \.\/\.github\/workflows\/workflow-tests\.yml/);
+  assert.match(workflow, /shard: \$\{\{ fromJSON\(needs\.validate\.outputs\.gate_shards\) \}\}/);
+  assert.match(workflow, /run-all\.sh --release-only/);
+  assert.match(workflow, /needs\.ci\.result == 'skipped' && needs\.validate\.outputs\.ci_green == 'true'/);
   assert.match(workflow, /\.conclusion == "success"/);
   assert.match(workflow, /\.head_branch == "main"/);
   assert.match(workflow, /\.head_sha == \$source/);
