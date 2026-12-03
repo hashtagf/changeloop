@@ -7,9 +7,10 @@ import { mainSessionEnvironment } from "../authority/session-provenance.mjs";
 import { reviewModelClass } from "../../evidence/review-diff.mjs";
 import {
   claudeReviewerArguments, claudeReviewerEnvironment, claudeReviewerFailure, claudeStructuredReview,
-  reviewerConfigValue, reviewerSessionIsForbidden, validReviewerConfig
+  driveReviewSteps, reviewerConfigValue, reviewerSessionIsForbidden, validReviewerConfig
 } from "../../evidence/configured-reviewer.mjs";
 import { claudeResultEnvelope, diagnostic, parseJson, text } from "../../evidence/review-result-validation.mjs";
+import { piReviewSteps } from "../../evidence/pi-reviewer.mjs";
 
 // On-demand pre-approval spec review (Elephant-Goldfish "goldfish" review):
 // three fresh, read-only reviewer sessions each read only the compiled packet
@@ -223,6 +224,12 @@ export function createPromptReviewer({
       } finally {
         rmSync(scratch, { recursive: true, force: true });
       }
+    } else if (config.adapter === "pi-cli") {
+      const done = driveReviewSteps(piReviewSteps(config, { prompt, schema, workspace, env, changeId,
+        timeoutMs: options.timeout }), run);
+      sessionId = done.sessionId;
+      if (done.failure) return { ok: false, ...identity, sessionId, detail: done.failure.summary };
+      output = done.envelope.structured_output || null;
     } else {
       const result = run(config.executable, claudeReviewerArguments(config, null, uuid(), { prompt, schema }),
         { ...options, env: claudeReviewerEnvironment(env, changeId) });

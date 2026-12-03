@@ -270,10 +270,42 @@ provenance or the receipt fails closed.
 
 Reviewer definitions live under `review.reviewers`. A configured reviewer must:
 
-- use adapter `claude-cli` or `codex-cli` with the matching provider family;
+- use adapter `claude-cli` or `codex-cli` with the matching provider family,
+  or `pi-cli` with the provider family of the model Pi runs;
 - name an installed executable and model ID;
 - use `reasoningEffort: "high"` (the low-risk fast tier runs at medium);
 - use `sandbox: "read-only"` and `ephemeral: true`.
+
+A `pi-cli` reviewer runs Pi once per review with only its read tools (`read`,
+`grep`, `find`, `ls`), no session, and no MCP servers, skills, prompt templates,
+context files, or project-local resources. `provider` names Pi's provider and
+`extensions` lists any Pi extension paths that provider needs (for example a
+subscription provider):
+
+```json
+{
+  "review": {
+    "defaultReviewer": "pi-sonnet",
+    "visualReviewer": "pi-sonnet",
+    "reviewers": {
+      "pi-sonnet": {
+        "adapter": "pi-cli",
+        "executable": "pi",
+        "provider": "anthropic",
+        "providerFamily": "anthropic",
+        "modelFamily": "claude",
+        "modelId": "claude-sonnet-5-5",
+        "reasoningEffort": "high",
+        "sandbox": "read-only",
+        "ephemeral": true
+      }
+    }
+  }
+}
+```
+
+`visualReviewer` picks who compares screenshots with a bound prototype: a
+`claude-cli` or `pi-cli` reviewer. Unset, Claude Code does it.
 
 Do not put credentials, tokens, or login commands in `foundation.json`. Install
 and authenticate the selected CLI through its normal user-level setup, then use

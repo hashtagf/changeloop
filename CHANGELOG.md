@@ -48,6 +48,20 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   says; the agent then designs the screens as HTML with the design system and
   binds them in `prototypeSelection` (an agent `EDIT` until it does).
 
+- Reviewers can run on Pi: a configured reviewer with `adapter: "pi-cli"`
+  (optional `provider` and `extensions`) runs AI review and spec review on Pi,
+  read-only (`read`, `grep`, `find`, `ls`), ephemeral, with no MCP, skills,
+  or project-local resources, and its JSON result is validated like the other
+  adapters'. `review.visualReviewer` names a `claude-cli` or `pi-cli` reviewer
+  for the visual check (unset keeps Claude Code), so a team on Pi alone can
+  compare screens with a bound prototype.
+
+### Fixed
+
+- A Claude Code reviewer that fails (for example at its usage limit) reports
+  the reason the CLI gave instead of an unrelated stderr warning about an
+  untrusted workspace.
+
 ### Changed
 
 - Change packets follow the order of the PRD template's 18 sections:

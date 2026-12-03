@@ -742,6 +742,15 @@ the retained packet and rejected result. It may restore missing control-workspac
 location metadata without widening scope. Only a now-valid binding with a ready
 reviewer reopens the request; unchanged failures stay stopped, inspection is
 read-only, and the immutable error attempt still consumes infrastructure budget.
+A `pi-cli` reviewer runs Pi once in JSON print mode with only read tools
+(`read,grep,find,ls`), `--no-session`, and no MCP, skills, prompt templates,
+context files, or project-local resources; the prompt goes on stdin and asks for
+the JSON object the schema describes, which is validated like any adapter's
+result. Its readiness probe checks the CLI flags and `pi auth check` (a
+provider an extension registers is proved on dispatch), and a failed model
+request reports Pi's own reason. Claude Code failures likewise report the reason
+in the CLI's result event before stderr.
+
 A configured reviewer whose CLI is not installed is recorded as an
 infrastructure failure (`reviewer CLI not installed: <name>`) without being
 spawned, so a host with no reviewer CLI reaches the `main-session` fallback; with
@@ -989,7 +998,8 @@ screenshots and asks the agent to set `screenshots`.
 
 With several bound screens (`prototypeSelection.screens`) every copy is an
 input, each must match its own digest, and the reviewer sees each with the
-requirements it shows. An agent reviewer reads the packet's prototype copy and those screenshots,
+requirements it shows. An agent reviewer (Claude Code, or the `claude-cli` or
+`pi-cli` reviewer that `review.visualReviewer` names) reads the packet's prototype copy and those screenshots,
 with the approved scenario of each bound claim and the binding's `excludes`
 (prototype elements the agreement does not adopt; the agreement wins where it
 and the picture disagree, an excluded element is never asked for, and one the

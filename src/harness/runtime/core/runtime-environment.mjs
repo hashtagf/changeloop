@@ -347,16 +347,17 @@ export function createRuntimeEnvironment({
   }
 
   function validateReviewer(name, reviewer) {
-    if (!["codex-cli", "claude-cli"].includes(reviewer.adapter))
-      fail(`foundation.json review.reviewers.${name}.adapter must be codex-cli|claude-cli`);
+    if (!["codex-cli", "claude-cli", "pi-cli"].includes(reviewer.adapter))
+      fail(`foundation.json review.reviewers.${name}.adapter must be codex-cli|claude-cli|pi-cli`);
     for (const field of [
       "executable", "providerFamily", "modelFamily", "modelId",
       "reasoningEffort", "sandbox"
     ])
       if (!String(reviewer[field] || "").trim())
         fail(`foundation.json review.reviewers.${name}.${field} is required`);
-    const expectedProvider = reviewer.adapter === "codex-cli" ? "openai" : "anthropic";
-    if (String(reviewer.providerFamily).toLowerCase() !== expectedProvider)
+    // Pi routes to many providers, so its family is the one the reviewer names.
+    const expectedProvider = { "codex-cli": "openai", "claude-cli": "anthropic" }[reviewer.adapter];
+    if (expectedProvider && String(reviewer.providerFamily).toLowerCase() !== expectedProvider)
       fail(`foundation.json review.reviewers.${name}.providerFamily must be ${expectedProvider} for ${reviewer.adapter}`);
     if (reviewer.reasoningEffort !== "high")
       fail(`foundation.json review.reviewers.${name}.reasoningEffort must be high`);
@@ -364,7 +365,10 @@ export function createRuntimeEnvironment({
       fail(`foundation.json review.reviewers.${name} must use read-only sandbox and ephemeral true`);
     if (reviewer.auth !== undefined && reviewer.auth !== "skip")
       fail(`foundation.json review.reviewers.${name}.auth must be "skip" when set`);
-    for (const field of ["fastModelId", "fastModelFamily", "standardModelId", "standardModelFamily"])
+    if (reviewer.extensions !== undefined && (!Array.isArray(reviewer.extensions) ||
+        reviewer.extensions.some((path) => typeof path !== "string" || !path.trim())))
+      fail(`foundation.json review.reviewers.${name}.extensions must be a list of Pi extension paths`);
+    for (const field of ["provider", "fastModelId", "fastModelFamily", "standardModelId", "standardModelFamily"])
       if (reviewer[field] !== undefined &&
           (typeof reviewer[field] !== "string" || !reviewer[field].trim()))
         fail(`foundation.json review.reviewers.${name}.${field} must be a non-empty string`);
@@ -390,6 +394,10 @@ export function createRuntimeEnvironment({
     normalizeReviewFallbacks(policy, configured);
     for (const [name, reviewer] of Object.entries(policy.review.reviewers))
       validateReviewer(name, reviewer);
+    // The visual reviewer reads screenshots: Claude Code or Pi (default Claude Code).
+    const visual = policy.review.visualReviewer;
+    if (visual !== undefined && !["claude-cli", "pi-cli"].includes(policy.review.reviewers[visual]?.adapter))
+      fail("foundation.json review.visualReviewer must name a configured claude-cli or pi-cli reviewer");
   }
 
   function validateModelPolicy(policy) {

@@ -10,8 +10,8 @@ import {
   REVIEW_SCHEMA, text, claudeResultEnvelope, claudeFailureReason, diagnostic, validReview, reviewFindingIssues,
   reviewPacketIssues, normalizeReviewFindingPaths, parseJson
 } from "./review-result-validation.mjs";
-
-const ADAPTERS = new Set(["codex-cli", "claude-cli"]);
+import { piStatusSteps, runPiReviewSteps } from "./pi-reviewer.mjs";
+const ADAPTERS = new Set(["codex-cli", "claude-cli", "pi-cli"]);
 export const CLAUDE_READ_ONLY_TOOLS = "Read,Glob,Grep";
 
 // A project's REVIEW.md is advisory reviewer guidance. The packet carries its
@@ -233,7 +233,7 @@ export function reviewerConfigValue(context, name = null, modelTier = null) {
   if (!identity || !config)
     context.fail(`unknown configured reviewer '${identity || ""}'`);
   if (!validReviewerConfig(config))
-    context.fail(`configured reviewer '${identity}' must pin codex-cli|claude-cli, executable, provider/model identity, high reasoning, read-only sandbox, and ephemeral sessions`);
+    context.fail(`configured reviewer '${identity}' must pin codex-cli|claude-cli|pi-cli, executable, provider/model identity, high reasoning, read-only sandbox, and ephemeral sessions`);
   return reviewerModelForTier({ identity, ...config }, modelTier, policy);
 }
 
@@ -506,16 +506,16 @@ export function createConfiguredReviewerRuntime({
   function* reviewerStatusSteps(name = null) {
     const config = reviewerConfig(name);
     if (!commandExists(config.executable, root)) {
-      const install = config.adapter === "codex-cli"
-        ? "npm install -g @openai/codex && codex login"
-        : "npm install -g @anthropic-ai/claude-code && claude auth login";
+      const install = { "codex-cli": "npm install -g @openai/codex && codex login",
+        "pi-cli": "curl -fsSL https://pi.dev/install.sh | sh && pi auth login <provider>" }[config.adapter] ||
+        "npm install -g @anthropic-ai/claude-code && claude auth login";
       return {
         ok: false, reviewer: config.identity, check: "executable",
         detail: `${config.executable} is not installed; run '${install}'`
       };
     }
-    const failure = yield* (config.adapter === "codex-cli"
-      ? codexStatusSteps(config) : claudeStatusSteps(config));
+    const failure = yield* (config.adapter === "codex-cli" ? codexStatusSteps(config)
+      : config.adapter === "pi-cli" ? piStatusSteps(config, root) : claudeStatusSteps(config));
     if (failure) return failure;
     return {
       ok: true, reviewer: config.identity, check: "ready",
@@ -530,18 +530,16 @@ export function createConfiguredReviewerRuntime({
     return driveReviewSteps(reviewerStatusSteps(name), spawn);
   }
 
-  // Within one process, a reviewer that already proved ready is not
-  // re-probed before a later dispatch (an escalated or follow-up review),
+  // Within one process a ready reviewer is not re-probed before a later dispatch
   // while its executable bytes and authentication environment are unchanged.
-  // Failures are never retained; dispatch still surfaces any later failure as
-  // a durable infrastructure result.
+  // Failures are never retained; dispatch surfaces them as infrastructure results.
   const readyReviewers = new Map();
   function reviewerReadyKey(name) {
     const config = reviewerConfig(name);
     const executable = executableIdentity(config.executable, process.env, root);
     if (!executable) return null;
     const environment = Object.entries(process.env)
-      .filter(([key]) => key === "HOME" || /^(ANTHROPIC|CLAUDE|CODEX|OPENAI|OPENROUTER)_/.test(key))
+      .filter(([key]) => key === "HOME" || /^(ANTHROPIC|CLAUDE|CODEX|OPENAI|OPENROUTER|PI)_/.test(key))
       .sort(([left], [right]) => left.localeCompare(right));
     return createHash("sha256").update(JSON.stringify([
       config.identity, config.adapter, config.executable, executable, environment,
@@ -691,6 +689,8 @@ export function createConfiguredReviewerRuntime({
   const runClaude = runClaudeReviewSteps.bind(null, {
     env: process.env, uuid, persist, normalizeReview, recordUsage: collectUsage
   });
+  const runPi = (config, changeId, workspace, packet, forbidden) => runPiReviewSteps({ env: process.env, persist,
+    normalizeReview, recordUsage: collectUsage }, config, changeId, workspace, packet, forbidden, configuredReviewPrompt(packet));
 
   function runReview(request) {
     return driveReviewSteps(reviewSteps(request), spawn);
@@ -734,9 +734,8 @@ export function createConfiguredReviewerRuntime({
       status: "error", summary: "The shared review deadline expired during reviewer preparation"
     }), retryable: false };
     config.timeoutMs = Math.min(config.timeoutMs, remaining);
-    return yield* (config.adapter === "codex-cli"
-      ? runCodex(config, changeId, workspace, packet, forbiddenSessionIds)
-      : runClaude(config, changeId, workspace, packet, forbiddenSessionIds));
+    const run = { "codex-cli": runCodex, "pi-cli": runPi }[config.adapter] || runClaude;
+    return yield* run(config, changeId, workspace, packet, forbiddenSessionIds);
   }
 
   // Presence only, without login probes: routing skips a reviewer this host

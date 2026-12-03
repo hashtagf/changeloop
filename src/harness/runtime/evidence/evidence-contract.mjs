@@ -8,7 +8,7 @@ import { memoizeByGitIndex } from "../core/tool-identity.mjs";
 import { classifyReviewRisk } from "./review-routing.mjs";
 import { unobservedAliasConfig } from "./provider-catalog.mjs";
 import {
-  VISUAL_CAPABILITY, readVisualBinding, reconcileVisualBinding, visualProviderConfig,
+  VISUAL_CAPABILITY, readVisualBinding, reconcileVisualBinding, visualProviderConfig, visualReviewerSpec,
   withVisualRequirement
 } from "./visual-review.mjs";
 import { relativeInside } from "../core/paths.mjs";
@@ -577,7 +577,7 @@ export function createEvidenceContract({
     return visualProviderConfig({
       changeId: id, packetPath: dir, packetRelative: packetRelativePath(id, dir), binding,
       scriptPath: projectResource(ROOT, ".claude", "harness", "runtime", "evidence", "visual-review.mjs"),
-      base
+      base, reviewer: visualReviewerSpec(bestEffort(() => foundationPolicy().review, null))
     });
   }
 

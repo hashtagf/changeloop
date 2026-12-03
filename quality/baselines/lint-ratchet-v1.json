@@ -5,7 +5,7 @@
   "sizes": {
     "src/harness/foundation.mjs": 747,
     "src/harness/runtime/evidence/adapter-runtime.mjs": 782,
-    "src/harness/runtime/evidence/configured-reviewer.mjs": 750,
+    "src/harness/runtime/evidence/configured-reviewer.mjs": 749,
     "src/harness/runtime/evidence/evidence-contract.mjs": 790,
     "src/harness/runtime/evidence/proof-execution-runtime.mjs": 789,
     "src/harness/runtime/evidence/proof-readiness.mjs": 786,

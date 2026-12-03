@@ -263,10 +263,41 @@ receipt จะ fail closed
 
 reviewer definition อยู่ใต้ `review.reviewers` โดย reviewer ที่ตั้งค่าต้อง:
 
-- ใช้ adapter `claude-cli` หรือ `codex-cli` คู่กับ provider family ที่ถูกต้อง;
+- ใช้ adapter `claude-cli` หรือ `codex-cli` คู่กับ provider family ที่ถูกต้อง
+  หรือ `pi-cli` คู่กับ provider family ของโมเดลที่ Pi ใช้;
 - ระบุ executable ที่ติดตั้งแล้วและ model ID;
 - ใช้ `reasoningEffort: "high"` (fast tier ของงานความเสี่ยงต่ำรันที่ medium);
 - ใช้ `sandbox: "read-only"` และ `ephemeral: true`
+
+reviewer แบบ `pi-cli` รัน Pi หนึ่งครั้งต่อการรีวิว ใช้ได้แค่เครื่องมืออ่าน (`read`,
+`grep`, `find`, `ls`) ไม่เก็บ session และไม่โหลด MCP server, skill, prompt template,
+context file หรือไฟล์ของโปรเจกต์ `provider` คือ provider ของ Pi และ `extensions` คือ
+path ของ Pi extension ที่ provider นั้นต้องใช้ (เช่น provider แบบ subscription):
+
+```json
+{
+  "review": {
+    "defaultReviewer": "pi-sonnet",
+    "visualReviewer": "pi-sonnet",
+    "reviewers": {
+      "pi-sonnet": {
+        "adapter": "pi-cli",
+        "executable": "pi",
+        "provider": "anthropic",
+        "providerFamily": "anthropic",
+        "modelFamily": "claude",
+        "modelId": "claude-sonnet-5-5",
+        "reasoningEffort": "high",
+        "sandbox": "read-only",
+        "ephemeral": true
+      }
+    }
+  }
+}
+```
+
+`visualReviewer` เลือกว่าใครเทียบภาพหน้าจอกับ prototype ที่ผูกไว้ ใช้ reviewer แบบ
+`claude-cli` หรือ `pi-cli` ถ้าไม่ตั้งไว้ Claude Code เป็นผู้ตรวจ
 
 อย่าใส่ credential, token หรือ login command ใน `foundation.json` ให้ติดตั้งและ
 login CLI ตามปกติ แล้วใช้ `doctor --stage prove` ตรวจ readiness

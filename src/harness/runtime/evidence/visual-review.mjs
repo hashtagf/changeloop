@@ -13,6 +13,7 @@ import {
   CLAUDE_READ_ONLY_TOOLS, claudeReviewerEnvironment, claudeReviewerFailure, claudeStructuredReview
 } from "./configured-reviewer.mjs";
 import { claudeResultEnvelope } from "./review-result-validation.mjs";
+import { piVisualRunner } from "./pi-reviewer.mjs";
 import { unique } from "../core/values.mjs";
 
 export const VISUAL_CAPABILITY = "visual";
@@ -149,8 +150,18 @@ function screenshotPatterns(values) {
 // packet copy and the screenshots, so an unchanged pair reuses the receipt
 // without asking the reviewer again; the prototype digest in the command
 // changes the provider fingerprint whenever the bound file changes.
+// The reviewer fields the visual provider passes to its runner: the policy's
+// `review.visualReviewer` (Claude Code or Pi), else none (Claude Code).
+export function visualReviewerSpec(review) {
+  const config = review?.visualReviewer ? review.reviewers?.[review.visualReviewer] : null;
+  if (!config || !["claude-cli", "pi-cli"].includes(config.adapter)) return null;
+  const pick = ["adapter", "executable", "modelId", "provider", "extensions", "reasoningEffort", "timeoutMs"];
+  return Object.fromEntries(pick.filter((key) => config[key] !== undefined).map((key) => [key, config[key]]));
+}
+
 export function visualProviderConfig({
-  changeId, packetPath, packetRelative, binding, scriptPath, base = /** @type {Record<string, any>} */ ({})
+  changeId, packetPath, packetRelative, binding, scriptPath, base = /** @type {Record<string, any>} */ ({}),
+  reviewer = null
 }) {
   const screenshots = screenshotPatterns(base.screenshots);
   const report = visualReportPath(changeId);
@@ -171,7 +182,8 @@ export function visualProviderConfig({
     ...(binding.excludes?.length ? { excludes: binding.excludes } : {}),
     screenshots,
     report,
-    ...(text(base.model) ? { model: text(base.model) } : {})
+    ...(text(base.model) ? { model: text(base.model) } : {}),
+    ...(reviewer ? { reviewer } : {})
   };
   return {
     ...base,
@@ -528,7 +540,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
       claimIds: spec.claims || [],
       agreement: spec.agreement || [],
       excludes: spec.excludes || [],
-      runner: claudeVisualRunner({ model: spec.model || null })
+      runner: spec.reviewer?.adapter === "pi-cli"
+        ? piVisualRunner({ config: spec.reviewer, spawn: spawnSync })
+        : claudeVisualRunner({ executable: spec.reviewer?.executable || "claude",
+          model: spec.model || spec.reviewer?.modelId || null })
     });
   } catch (error) {
     result = { status: "error", summary: error.message, findings: [], screenshots: [] };
