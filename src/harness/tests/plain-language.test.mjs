@@ -35,7 +35,7 @@ test("scope splits business and technical parts, in Thai too, and PR bodies stil
     tasks: [{ paths: ["btw/index.ts"] }] };
   const business = renderScope(draft, { part: "business", language: "th" });
   assert.match(business, /\*\*อยู่ในขอบเขต:\*\* ผู้ใช้ถาม \/btw ได้ทุกโมเดล/);
-  assert.match(business, /\*\*นอกขอบเขต:\*\* สิ่งที่ไม่ทำ \(Non-goals\) ด้านล่าง/);
+  assert.match(business, /\*\*นอกขอบเขต:\*\* รายการนอกขอบเขตด้านล่าง/);
   assert.doesNotMatch(business, /btw\/index\.ts/);
   const technical = renderScope(draft, { part: "technical", language: "th",
     selectedRepositories: ["pi"], hasUnselectedRepositories: true });

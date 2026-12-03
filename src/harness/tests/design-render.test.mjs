@@ -127,21 +127,21 @@ test("every typed field renders under its own heading exactly once", () => {
   const homes = {
     boundaries: "Architecture", diagram: "Architecture", tenancy: "Tenancy", domain: "Domain model and modules",
     componentMap: "Domain model and modules", apiContracts: "API contract", eventContracts: "Event and job contract",
-    jobContract: "Event and job contract", dataModel: "Data model and migration", ui: "UI contract",
+    jobContract: "Event and job contract", dataModel: "15.1 Data requirements", ui: "UI contract",
     screenStates: "UI contract", configContract: "Config contract", integrations: "Integration contract",
     libraryContract: "Public interface contract", migrationPlan: "Migration plan",
     performanceAnalysis: "Performance analysis", dependencyChange: "Dependency change",
     deprecationPlan: "Deprecation plan", infraPlan: "Infrastructure plan",
     privacyAssessment: "Privacy assessment", experimentDesign: "Experiment design",
     releasePlan: "Client release plan", modelCard: "Model card and evaluation plan",
-    bugfix: "Bugfix analysis", refactor: "Refactor invariants", decision: "Decisions",
-    nfr: "Quality attributes", threatModel: "Threat model", failureMatrix: "Failure matrix",
+    bugfix: "Bugfix analysis", refactor: "Refactor invariants", decision: "12. Decisions (ADR)",
+    nfr: "11. Non-functional requirements (NFR)", threatModel: "Threat model", failureMatrix: "17. Error handling",
     observability: "Observability and usage", trackingPlan: "Observability and usage",
     compatibility: "Compatibility and rollout", rollout: "Compatibility and rollout",
     capacity: "Capacity and cost", recovery: "Backup and recovery", testStrategy: "Test strategy",
-    dependencies: "Dependencies", risk: "Risks", testMap: "Test map", prototype: "Selected prototype",
-    overview: "Overview", currentState: "Current state", glossary: "Domain language",
-    assumptions: "Assumptions", userFlow: "User flow", runtimeDiagram: "Runtime behavior"
+    dependencies: "14. Dependencies and constraints", risk: "Risks", testMap: "Test map", prototype: "Selected prototype",
+    overview: "Overview", currentState: "Current state", glossary: "7. Glossary",
+    assumptions: "Assumptions", userFlow: "9. Flow diagram", runtimeDiagram: "Runtime behavior"
   };
   for (const [field, heading] of Object.entries(homes)) {
     const marker = `MK-${field}`;
@@ -167,7 +167,7 @@ test("Thai design headings come from the outline; parser markers stay English", 
   assert.match(design, /^## ภาพรวม$/m);
   assert.match(design, /^## สัญญา API$/m);
   assert.match(design, /^## Work type$/m);
-  assert.match(design, /^## Decisions$/m);
+  assert.match(design, /^## 12\. Decisions \(ADR\)$/m);
 });
 
 const semanticBase = (overrides = {}) => ({
@@ -239,4 +239,65 @@ test("open questions are read back from the proposal for approval", () => {
     "- **store:** postgres — fits\n- Keep deleted cards? (owner: user)\n\n## Acceptance traceability\n\n- y\n";
   assert.deepEqual(proposalOpenQuestions(proposal), ["Keep deleted cards? (owner: user)"]);
   assert.deepEqual(proposalOpenQuestions("# Change: x\n\n## Summary\n\n- a\n"), []);
+});
+
+// ---- PRD outline: §3 pains, §4 solution, §10 functional spec, §16 mapping ----
+
+const mappedDraft = (overrides = {}) => ({
+  language: "en", workType: ["feature"],
+  specs: [
+    { name: "cards", operation: "added", requirement: "Add a card", description: "The board SHALL add a card",
+      scenarios: [{ name: "Add" }, { name: "Blank title" }] },
+    { name: "cards", operation: "modified", requirement: "Move a card", description: "The board SHALL move a card",
+      scenarios: [{ name: "Move" }] }
+  ],
+  _requirementKeys: ["add-card", "move-card"],
+  claims: [{ id: "add-card-1", requirementKey: "add-card" }, { id: "add-card-2", requirementKey: "add-card" },
+    { id: "move-card", requirementKey: "move-card" }],
+  tasks: [{ id: "T001", claims: ["add-card-1", "add-card-2"] }, { id: "T002", claims: ["move-card"] }],
+  userStories: [{ key: "US-01", asA: "user", iWant: "add cards", covers: ["add-card"] }],
+  businessRules: [{ key: "BR-01", rule: "Titles are not blank", covers: ["add-card"] }],
+  ...overrides
+});
+
+test("design §10 lists each requirement once and §16 maps it to what covers it", () => {
+  const design = renderDraftDesign(mappedDraft());
+  const functional = design.split("## 10. Functional specification\n\n")[1].split("\n## ")[0];
+  assert.match(functional, /^\| add-card \| cards \| added \| The board SHALL add a card \| 2 \|$/m);
+  assert.match(functional, /^\| move-card \| cards \| modified \| The board SHALL move a card \| 1 \|$/m);
+  const mapping = design.split("## 16. Feature mapping\n\n")[1].split("\n## ")[0];
+  // Only columns some requirement links to; scenarios and tasks always.
+  assert.match(mapping, /^\| Requirement \| Stories \| Scenarios \| Rules \| Tasks \|$/m);
+  assert.match(mapping, /^\| add-card \| US-01 \| 2 \| BR-01 \| T001 \|$/m);
+  assert.match(mapping, /^\| move-card \| — \| 1 \| — \| T002 \|$/m);
+  assert.doesNotMatch(mapping, /Features touched/);
+  // A story without a key is named by what the user wants, never by a position.
+  const unkeyed = renderDraftDesign(mappedDraft({ userStories: [
+    { asA: "user", iWant: "move cards", covers: ["move-card"] }, { asA: "user", iWant: "add cards", covers: ["add-card"] }] }));
+  assert.match(unkeyed, /^\| add-card \| add cards \| 2 \| BR-01 \| T001 \|$/m);
+  assert.match(unkeyed, /^\| move-card \| move cards \| 1 \| — \| T002 \|$/m);
+  // Touched project features join the section; nothing mapped and nothing touched omits it.
+  const touched = renderDraftDesign(mappedDraft({ _touchedFeatures: [{ id: "board", name: "Board" }] }));
+  assert.match(touched, /### Features touched\n\n- Board \(`board`\)/);
+  assert.doesNotMatch(renderDraftDesign(mappedDraft({ userStories: [], businessRules: [] })), /Feature mapping/);
+  const thai = renderDraftDesign(mappedDraft({ language: "th" }));
+  assert.match(thai, /^## 16\. Feature mapping \(การโยงความต้องการ\)$/m);
+  assert.match(thai, /^\| Requirement \| User story \| Scenario \| กฎ \| Task \|$/m);
+});
+
+test("pains and solution render as proposal §3 and §4, validate their shape, and stay out of design.md", async () => {
+  const { renderDraftProposal } = await import("../runtime/workflow/change/change-lifecycle.mjs");
+  const draft = { ...mappedDraft(), why: "Work gets lost",
+    pains: [{ pain: "Cards vanish", who: "Team leads", evidence: "[Data] 5 reports" }],
+    solution: ["A shared board", "Saved cards"] };
+  const proposal = renderDraftProposal(draft, { intent: "Board", schema: "foundation-standard" });
+  assert.match(proposal, /## 3\. Pain points\n\n\| Pain \| Who \| Evidence \|\n\|---\|---\|---\|\n\| Cards vanish \| Team leads \| \[Data\] 5 reports \|/);
+  assert.match(proposal, /## 4\. Solution and output\n\n- A shared board\n- Saved cards/);
+  assert.ok(proposal.indexOf("## 2. Problem") < proposal.indexOf("## 3. Pain") &&
+    proposal.indexOf("## 3. Pain") < proposal.indexOf("## 4. Solution"));
+  assert.doesNotMatch(renderDraftDesign(draft), /Cards vanish|A shared board/);
+  assert.deepEqual(designBlueprintIssues({ pains: [{ pain: "x" }] }).filter((issue) => issue.startsWith("pains")),
+    ["pains[0].who is required"]);
+  assert.deepEqual(designBlueprintIssues({ solution: "" }).filter((issue) => issue.startsWith("solution")),
+    ["solution must not be empty"]);
 });

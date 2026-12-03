@@ -33,16 +33,18 @@ agreement, and installs it. `change start` creates no sandbox: the first
 A draft v5 is a folder, started with `cloop change start <folder>`
 (`new --draft` accepts it too). `change.json` declares `version: 5` and holds every typed field;
 `proposal.md` and `design.md` hold the author's prose under `## ` headings from
-the outline, in English or Thai. One versioned outline contract
+the outline, in English or Thai and in any order; a heading an earlier release
+used (such as Summary, Why, Failure matrix, Decisions) still names its section.
+One versioned outline contract
 (`validation/outline-contract.mjs`) fixes every section's document, order,
 owner, feeding fields, and condition, so a section renders once in one place.
 The compiler keeps authored prose byte-for-byte and merges it with the derived
-sections in outline order. One EDIT names, per file, a missing `change.json`, a
-heading the outline does not have (with the accepted headings), a heading the
-harness derives (such as Change, Capabilities, Acceptance traceability,
-Definition of done, Work type, File map, Test map), a heading out of outline order
-(with the right order), an empty section, and a section containing `TODO` or
-`TBD`. v5 passes the same semantic intake gate and discovery coverage as v4.
+sections in outline order, under the draft language's heading. One EDIT names,
+per file, a missing `change.json`, a heading the outline does not have (with
+the accepted headings), a heading the harness derives (such as Change,
+Capabilities, Acceptance criteria, Definition of done, Functional
+specification, Feature mapping, Work type, File map, Test map), an empty
+section, and a section containing `TODO` or `TBD`. v5 passes the same semantic intake gate and discovery coverage as v4.
 `nfr` and `observability` live only in `change.json`; the harness derives
 grounding's NFR and observability rows from them. `revise` and `amend` of a v5
 change keep the folder's prose; an amendment may replace one authored outline
@@ -52,23 +54,36 @@ the packet unchanged. Volatile data (status, approvers, evidence freshness,
 review record) never renders in the packet before Land, because the approval
 identity covers every packet file; read it with `cloop changes`.
 
-Proposal order: header, Summary, Why, User stories, Success criteria, Scope,
-Capabilities (derived, more than one capability), Impact and risk, Decisions to
-ratify and open questions, Decision log, Communication/support/release note, How
-to verify, Acceptance traceability and Definition of done (derived), then the
-appendices (Investigation, Discovery coverage, Derived by the harness,
-Provenance, Amendment history; Review record and Compliance change record only
-at archive). Design order: Overview, Current state, Domain language,
-Assumptions, Work type (derived), Architecture, Tenancy, User flow, Runtime
-behavior, Domain model and modules, the contract sections (API, event and job,
-data model and migration, UI, config, integration), the work-type sections
-(public interface, migration plan, performance analysis, dependency change,
-deprecation plan, infrastructure plan, privacy assessment, experiment design,
-client release plan, model card, bugfix analysis, refactor invariants),
-Decisions, Quality attributes, Threat model, Failure matrix, Observability and
-usage, Compatibility and rollout, Capacity and cost, Backup and recovery, Test
-strategy, Dependencies, Risks, then the derived File map and Test map. Only
-sections whose fields are present render. Every new typed field is also
+Sections carry the numbers of the PRD template's 18 sections, so a business
+reader and a developer find the same thing in the same place. Proposal order:
+header, 1. Goal (with 1.1 Success criteria and 1.2 Success targets), 2. Problem
+and goal (Why), 3. Pain points (`pains`), 4. Solution and output
+(`solution`) with 4.1 Definition of done (derived), 5. User stories, 6.
+Acceptance criteria (derived from the scenarios), 13. Scope and out of scope
+(`nonGoals` as its Out of scope list), 18. Open questions and decisions to
+ratify, then Impact and risk, Decision log, Communication/support/release note,
+How to verify, Technical details, Capabilities (derived, more than one
+capability), Handoff coverage, and the appendices (Investigation, Discovery
+coverage, Derived by the harness, Provenance, Amendment history; Review record
+and Compliance change record only at archive). Design order: Overview, Current
+state, 7. Glossary, 8. Business rules, 9. Flow diagram (9.1 User flows, 9.2
+State model), 10. Functional specification (derived: one row per
+requirement), 11. Non-functional requirements (11.1 Requirement details), 12.
+Decisions (ADR), 14. Dependencies and constraints, 15.1 Data requirements,
+15.2 Permission requirements, 16. Feature mapping (derived: what each
+requirement links to through `covers`, and the project features from
+`feature-map.json` its task paths touch), 17. Error handling, then
+Assumptions, Work type (derived), Architecture, Tenancy, Runtime behavior,
+Domain model and modules, the contract sections (API, event and job, UI,
+microcopy, config, integration), the work-type sections (public interface,
+migration plan, performance analysis, dependency change, deprecation plan,
+infrastructure plan, privacy assessment, experiment design, client release
+plan, model card, bugfix analysis, refactor invariants), Threat model,
+Observability and usage, Compatibility and rollout, Capacity and cost, Backup
+and recovery, Test strategy, Risks, Selected prototype, then the derived File
+map and Test map. A rapid packet, which has no `design.md`, keeps its
+constraints after the Out of scope list. Only sections whose fields are present
+render. Every new typed field is also
 optional in draft v4. Field shapes and one example block per
 work type are in `change start --template` (`workTypeExamples`,
 `draftFolderV5`); the harness guide lists the field modules.
@@ -163,7 +178,7 @@ skills and evidence capabilities (below and in
 A decision may carry `status` (`proposed`, `accepted`, `superseded`; absent
 means accepted), `drivers`, `options` with pros and cons, `confirmation`,
 `supersedes`, `durable`, and `requirements`. A proposed decision renders only in
-the proposal's Decisions to ratify section, so the user ratifies or changes it
+the proposal's §18 Open questions and decisions to ratify, so the user ratifies or changes it
 with approval; `design.md` records accepted and superseded decisions. An
 accepted `durable: true` decision adds a `Rationale` line under each
 requirement it names, so the reason survives archive into the living spec; an
@@ -471,16 +486,17 @@ with a present/missing checklist of that level's controls. It is advisory: no
 capability, approval role, or Land stop follows from it.
 
 **Requirement completeness.** The PRD and UX/UI templates of the `prd` and
-`ux-design` skills, read as a checklist (goal-kpi, stories,
+`ux-design` skills, read as a checklist (goal-kpi, pain-points, solution, stories,
 acceptance-failure, glossary, business-rules, state-model, nfr-measured,
 data-privacy, permission-matrix, error-messages, open-questions, ui-states,
 microcopy, visual-design, responsive, user-flow, navigation), say what a
 draft's typed facts owe even without a PRD.md: work types, risk signals,
 impact, UI task paths, and the level above, never prose. New or changed UI
 work (`feature` or `ui` with a UI path) owes how the screen looks and the
-screen sizes it supports. `change start` prints `NOTE: requirement
+screen sizes it supports. Feature work owes every item at every level (pain
+points, solution, and the items other work owes only from L3). `change start` prints `NOTE: requirement
 completeness` with the missing items and copyable JSON for the optional
-fields `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
+fields `kpi`, `pains`, `solution`, `businessRules`, `stateModel`, `permissions`, `flows`,
 `microcopy`, `visualDesign` (a design system or prototype `reference`, or
 `colors`, `typography`, and `spacing`), `responsive` (viewport and layout
 rows; both render in the UI contract) (and `nfr` target, `dataModel`

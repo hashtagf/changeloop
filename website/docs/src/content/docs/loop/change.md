@@ -158,24 +158,33 @@ folder that `change start <folder>` accepts like a JSON draft:
 ```
 
 `proposal.md` and `design.md` use only `## ` headings from one versioned
-outline, in outline order, in English or Thai. The harness writes the derived
-sections itself (Change header, Capabilities, Acceptance traceability,
-Definition of done, Work type, File map, Test map) and merges them with your
-prose, kept byte for byte, in outline order. The proposal has two halves. The
-top is for whoever decides, in business language: summary, why, user stories,
-success criteria, scope, impact and risk (with one plain risk sentence),
-decisions to ratify, and how to verify. A Technical details divider then holds
-what developers and reviewers need: files and repositories, the technical
-analysis, capabilities, acceptance, and the definition of done, then
-appendices. A missing summary, or code names in the summary or why, is a
+outline, in any order, in English or Thai. The harness writes the derived
+sections itself (Change header, Capabilities, Acceptance criteria, Definition
+of done, Functional specification, Feature mapping, Work type, File map, Test
+map) and merges them with your prose, kept byte for byte, in outline order.
+Sections carry the numbers of the PRD template's 18 sections, so a business
+reader and a developer find the same thing in the same place. The proposal
+holds the business half in number order: 1. Goal (with success criteria and
+targets), 2. Problem and goal, 3. Pain points, 4. Solution and output (with the
+definition of done), 5. User stories, 6. Acceptance criteria, 13. Scope and
+out of scope, 18. Open questions and decisions to ratify; then impact and risk
+(with one plain risk sentence) and how to verify. A Technical details divider
+then holds files and repositories, the technical analysis, and capabilities,
+then appendices. `design.md` holds the system half: 7. Glossary, 8. Business
+rules, 9. Flow diagram, 10. Functional specification, 11. Non-functional
+requirements, 12. Decisions (ADR), 14. Dependencies and constraints, 15. Data
+and permission requirements, 16. Feature mapping (what each requirement links
+to, and the project features the change touches), and 17. Error handling,
+followed by how the system is built. A section renders only when it has
+content. A missing summary, or code names in the summary or why, is a
 design warning; so is each completeness question the requirements make
 relevant but no scenario, non-goal, or assumption answers (a missing or
 wrong-typed input, a later step failing after an earlier one succeeded,
 corrupt stored data, a size limit, the order of ties, an unsupported
 request); the design reads from current state
 and architecture through contracts, work-type sections, decisions, quality,
-rollout, and tests. One `EDIT` names any unknown, derived, out-of-order, empty,
-or `TODO`/`TBD` section. `change start --template` prints the accepted headings
+rollout, and tests. One `EDIT` names any unknown, derived, empty, or
+`TODO`/`TBD` section. `change start --template` prints the accepted headings
 as `draftFolderV5`. Status, approvers, evidence freshness, and the review
 record never render before Land; read them with `cloop changes`.
 The full order and rules live in `.claude/harness/lifecycle/change.md` under "Draft v5 folder and
@@ -233,21 +242,23 @@ touches UI owes screen states, microcopy, error messages, a user flow, how the
 screen looks (colours, type, and spacing, or the design system or prototype it
 follows), and the screen sizes it supports;
 `access-control` owes a permission matrix; stored data owes its personal-data
-flag and retention and, with a lifecycle, a state model; level L3 and above
-owes a measurable goal, business rules, a glossary, numbered quality targets,
-and open questions with who answers them. Only typed facts decide (work types,
+flag and retention and, with a lifecycle, a state model; feature work at any
+level, and other work at level L3 and above, owes a measurable goal, business
+rules, a glossary, numbered quality targets, and open questions with who
+answers them; feature work also owes its pain points and solution. Only typed facts decide (work types,
 risk signals, impact, UI paths, the advisory level), never prose. The result
 is one `NOTE: requirement completeness` with copyable JSON for the optional
-fields `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
-`microcopy`, `visualDesign`, and `responsive`; the last two render in the UI
-contract, and the rows name the requirements whose scenarios prove them. It never
-blocks, and a draft that uses none of these compiles exactly as before.
+fields `kpi`, `pains`, `solution`, `businessRules`, `stateModel`,
+`permissions`, `flows`, `microcopy`, `visualDesign`, and `responsive`;
+`visualDesign` and `responsive` render in the UI contract, and the rows name
+the requirements whose scenarios prove them. It never blocks, and a draft that
+uses none of these compiles exactly as before.
 
 ## Decisions
 
 A decision may carry `status` (`proposed`, `accepted`, `superseded`; absent
 means accepted), drivers, options, and the requirements it explains. A proposed
-decision appears only under the proposal's Decisions to ratify, so you ratify
+decision appears only under the proposal's §18 decisions to ratify, so you ratify
 or change it with approval; `design.md` records accepted and superseded ones.
 An accepted `durable: true` decision adds a `Rationale` line under each named
 requirement, so the reason survives archive into the living spec. See

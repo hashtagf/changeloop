@@ -36,6 +36,7 @@ function facts(draft, level) {
   return {
     types, signals, rank,
     impact: str(draft?.impact).toLowerCase(),
+    feature: types.includes("feature"),
     ui: types.includes("ui") || signals.includes("user-interface") || paths.some((path) => UI_PATH.test(path)),
     type: (...names) => names.some((name) => types.includes(name)),
     signal: (...names) => names.some((name) => signals.includes(name))
@@ -56,7 +57,10 @@ function dataEntities(draft) {
 // Item: { id, source, ask, field, required(facts) -> true|false|"level", satisfied(draft, facts) -> boolean,
 //         example(key) -> JSON to copy }
 // `required` returns "level" when only a risk level could decide it and none is known.
-const level3 = (f, ...others) => others.some(Boolean) ? true : f.rank === null ? "level" : f.rank >= 3;
+// Feature work owes every item at every level; other work owes the
+// level-gated ones from L3, or by a signal that makes them relevant.
+const level3 = (f, ...others) => others.some(Boolean) || f.feature ? true : f.rank === null ? "level" : f.rank >= 3;
+const prose = (draft, document, key) => typeof draft?.prose?.[document]?.[key] === "string" && draft.prose[document][key].trim() !== "";
 
 export const REQUIREMENT_ITEMS = Object.freeze([
   {
@@ -66,6 +70,20 @@ export const REQUIREMENT_ITEMS = Object.freeze([
     satisfied: (draft) => all(rows(draft.kpi), (row) => filled(row.target) && filled(row.measure) && covers(row)),
     example: (key) => ({ kpi: [{ key: "KPI-01", metric: "Checkout completion", target: ">= 2.5%",
       measure: "Analytics event checkout_done / sessions, weekly", guardrail: "Refund rate does not rise", covers: [key] }] })
+  },
+  {
+    id: "pain-points", source: "PRD §3", field: "pains",
+    ask: "who has which problem today and what shows it ([Data] observed or [Assumption])",
+    required: (f) => f.feature,
+    satisfied: (draft) => prose(draft, "proposal", "pains") || all(rows(draft.pains), (row) => filled(row.pain) && filled(row.who)),
+    example: () => ({ pains: [{ pain: "Orders are retyped by hand", who: "Store staff", evidence: "[Data] 40 tickets a week" }] })
+  },
+  {
+    id: "solution", source: "PRD §4", field: "solution",
+    ask: "the solution and what it delivers",
+    required: (f) => f.feature,
+    satisfied: (draft) => prose(draft, "proposal", "solution") || filled(draft.solution),
+    example: () => ({ solution: ["An import screen that reads the supplier file", "A summary of the imported orders"] })
   },
   {
     id: "stories", source: "PRD §5", field: "userStories",
@@ -78,7 +96,8 @@ export const REQUIREMENT_ITEMS = Object.freeze([
   {
     id: "acceptance-failure", source: "PRD §6",
     ask: "failure scenarios (and boundary scenarios for input) next to the success scenario",
-    required: (f) => f.impact === "high" || f.signal("input-domain", "financial") ? true : f.rank === null ? false : f.rank >= 3,
+    required: (f) => f.impact === "high" || f.feature || f.signal("input-domain", "financial") ? true
+      : f.rank === null ? false : f.rank >= 3,
     satisfied: (draft, f) => {
       const kinds = scenarioKinds(draft);
       return kinds.has("failure") && (!f.signal("input-domain") || kinds.has("boundary"));

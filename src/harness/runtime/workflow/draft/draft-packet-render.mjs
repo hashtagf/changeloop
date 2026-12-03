@@ -24,7 +24,8 @@ import {
 import {
   renderDefinitionOfDone, renderPacketHeader, renderScope, renderTraceability, reviewTier
 } from "../validation/packet-overview.mjs";
-import { OUTLINE, outlineRow, outlineSections, sectionHeading } from "../validation/outline-contract.mjs";
+import { OUTLINE, headingNames, outlineRow, outlineSections, sectionHeading } from "../validation/outline-contract.mjs";
+import { renderFeatureMapping, renderFunctionalSpecification } from "./prd-sections.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
 import { REQUIREMENT_FIELDS, renderRequirementDetails } from "../validation/requirement-fields.mjs";
 import { riskLabel } from "../validation/draft-risk.mjs";
@@ -241,13 +242,15 @@ export function renderDraftProposal(draft, state, context = {}) {
   const bodies = {
     summary: () => String(draft.summary || "").trim(),
     why: () => String(draft.why || "").trim(),
+    pains: () => REQUIREMENT_FIELDS.pains.render(draft.pains, { language }),
+    solution: () => REQUIREMENT_FIELDS.solution.render(draft.solution),
     userStories: () => renderUserStories(draft, language),
     successCriteria: () => renderSuccessCriteria(draft),
     kpi: () => REQUIREMENT_FIELDS.kpi.render(draft.kpi, { language }),
     scope: () => sectionBody(renderScope(draft, { ...context, part: "business", language })),
     technical: () => [language === "th"
-      ? "ส่วนนี้สำหรับนักพัฒนาและผู้รีวิว: ไฟล์ที่แตะ, การวิเคราะห์ทางเทคนิค, เกณฑ์ผ่าน และนิยามของงานเสร็จ"
-      : "For developers and reviewers: files touched, technical analysis, acceptance, and done criteria.",
+      ? "ส่วนนี้สำหรับนักพัฒนาและผู้รีวิว: ไฟล์ที่แตะและการวิเคราะห์ทางเทคนิค"
+      : "For developers and reviewers: files touched and technical analysis.",
     (() => { const files = sectionBody(renderScope(draft, { ...context, part: "technical", language }));
       return files ? `### ${language === "th" ? "ไฟล์และ repository" : "Files and repositories"}\n\n${files}` : ""; })()]
       .filter(Boolean).join("\n\n"),
@@ -271,14 +274,17 @@ export function renderDraftProposal(draft, state, context = {}) {
     provenance: () => provenanceBody(draft.provenance),
     amendments: () => amendmentsBody(draft.amendments ?? context.amendments)
   };
-  // Content the outline places right after a row: authored Constraints and
-  // Non-goals close Scope (their headings are what Land and PR readers find),
-  // the rapid compact dev document follows them, and a rapid packet's
-  // decisions follow Impact.
+  // Content the outline places right after a row: the out-of-scope list
+  // closes Scope (§13), a rapid packet, which has no design.md, keeps its
+  // constraints there too (a standard one states them in design.md §14), the
+  // rapid compact dev document follows the technical divider, and a rapid
+  // packet's decisions follow Impact.
   const after = {
     scope: () => [
-      (draft.constraints || []).length ? `## Constraints\n\n${draftBullets(draft.constraints)}` : "",
-      (draft.nonGoals || []).length ? `## Non-goals\n\n${draftBullets(draft.nonGoals)}` : ""],
+      (draft.nonGoals || []).length
+        ? `### ${language === "th" ? "นอกขอบเขต (Out of scope)" : "Out of scope"}\n\n${draftBullets(draft.nonGoals)}` : "",
+      rapid && (draft.constraints || []).length
+        ? `### ${language === "th" ? "ข้อจำกัด (Constraints)" : "Constraints"}\n\n${draftBullets(draft.constraints)}` : ""],
     // The rapid compact dev document is technical: it follows the divider.
     technical: () => compact ? compactPlan() : [],
     impact: () => [rapid ? renderRapidDecisions(draft.decisions) : ""]
@@ -340,7 +346,7 @@ function meaningful(value) {
 // the bold-keyed bullets beside them).
 export function proposalOpenQuestions(proposal) {
   const row = outlineRow("proposal", "decisionsToRatify");
-  const headings = [row.heading.en, row.heading.th].map((heading) =>
+  const headings = headingNames(row).map((heading) =>
     heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   const section = String(proposal || "")
     .match(new RegExp(`^## (?:${headings})\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m"))?.[1] || "";
@@ -412,6 +418,10 @@ export function renderDraftDesign(draft) {
   const prototype = draft.prototypeSelection;
   const bodies = {
     overview: () => meaningful(designText(draft.overview)),
+    functional: () => renderFunctionalSpecification(draft, language),
+    featureMapping: () => renderFeatureMapping(draft, language),
+    dependencies: () => joinParts(field("dependencies"), (draft.constraints || []).length
+      ? `### ${language === "th" ? "ข้อจำกัด (Constraints)" : "Constraints"}\n\n${draftBullets(draft.constraints)}` : ""),
     currentState: () => meaningful(draft.currentState),
     requirementDetails: () => renderRequirementDetails(draft, { language }),
     domainLanguage: () => (draft.domainLanguage || []).length
@@ -543,8 +553,10 @@ const RAPID_DESCRIPTIVE_SECTIONS = Object.freeze([
   "bugfix"
 ]);
 
-// kpi renders in the proposal, which a rapid change has; the rest live in design.md.
-const REQUIREMENT_FIELD_KEYS = Object.keys(REQUIREMENT_FIELDS).filter((key) => key !== "kpi");
+// kpi, pains, and solution render in the proposal, which a rapid change has;
+// the rest live in design.md.
+const PROPOSAL_REQUIREMENT_FIELDS = new Set(["kpi", "pains", "solution"]);
+const REQUIREMENT_FIELD_KEYS = Object.keys(REQUIREMENT_FIELDS).filter((key) => !PROPOSAL_REQUIREMENT_FIELDS.has(key));
 const hasValue = (value) => Array.isArray(value) ? value.length > 0
   : value !== null && typeof value === "object" ? Object.keys(value).length > 0 : Boolean(value);
 

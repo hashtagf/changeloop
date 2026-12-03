@@ -9,13 +9,17 @@ const DURABLE_DECISION_FIELDS = [
   "Context", "Decided by", "Decision ref"
 ];
 
+// The design.md Decisions heading: "12. Decisions (ADR)" (PRD §12), or the
+// plain "Decisions" of packets compiled before it.
+const DECISIONS_HEADING = String.raw`^## (?:12\. )?Decisions(?: \(ADR\))?\s*$`;
+
 export function durableDecisionSection(content) {
   const text = String(content || "");
   // A compiled design omits the section when the change records no durable
   // decision; a hand-authored one may still end it with the next heading.
-  if (!/^## Decisions\s*$/m.test(text)) return { issues: [] };
+  if (!new RegExp(DECISIONS_HEADING, "m").test(text)) return { issues: [] };
   const rawSection = text.match(
-    /^## Decisions\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m
+    new RegExp(`${DECISIONS_HEADING}([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m")
   )?.[1]?.trim();
   if (!rawSection)
     return { issues: ["design.md Decisions section is empty; list decisions or `none`"] };

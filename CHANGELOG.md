@@ -24,8 +24,30 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   `typography`, and `spacing`) and `responsive` (viewport and layout rows),
   both rendered in the UI contract. Advice only; a draft without them
   compiles as before.
+- Draft fields `pains` (who has which problem, with evidence) and `solution`
+  render as proposal §3 and §4. `design.md` gains two derived sections:
+  §10 Functional specification (one row per requirement) and §16 Feature
+  mapping (the stories, rules, quality targets, errors, screens, flows, KPIs,
+  scenarios, and tasks each requirement links to through `covers`, plus the
+  `feature-map.json` features its task paths touch).
 
 ### Changed
+
+- Change packets follow the PRD template's 18 numbered sections, so a
+  business reader and a developer find the same thing in the same place:
+  `proposal.md` holds §1–§6, §13, and §18 (Goal, Problem, Pain points,
+  Solution with the Definition of done, User stories, Acceptance criteria,
+  Scope with its Out of scope list, Open questions), `design.md` holds
+  §7–§12 and §14–§17 (Glossary, Business rules, Flows, Functional
+  specification, NFR, Decisions, Dependencies and constraints, Data and
+  permission requirements, Feature mapping, Error handling), each followed by
+  the sections the PRD has no number for. Headings in a draft folder may come
+  in any order, and the headings earlier releases used still name their
+  sections, so existing drafts and packets keep working; a compiled packet's
+  headings and order change.
+- Requirement completeness: feature work owes every item at every level,
+  including pain points and solution (other work still owes the level-gated
+  items from L3). Advice only.
 
 - The `harness-html-report` skill reads the read-only projections first
   (`feedback`, `metrics`, `outcomes`, `package`, `features --change`,

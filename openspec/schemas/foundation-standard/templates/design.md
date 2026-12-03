@@ -8,20 +8,21 @@
 
 <Only load-bearing brownfield facts, verified against code.>
 
-<!-- Sections follow the outline in this order, rendered only when the draft's
-work type (declared or inferred from task paths) or fields need them:
-Overview, Current state, Domain language, Assumptions, Work type, Architecture,
-Tenancy, User flow, Runtime behavior, Domain model and modules, API contract,
-Event and job contract, Data model and migration, UI contract, Config contract,
-Integration contract, Public interface contract, Migration plan, Performance
-analysis, Dependency change, Deprecation plan, Infrastructure plan, Privacy
-assessment, Experiment design, Client release plan, Model card and evaluation
-plan, Bugfix analysis, Refactor invariants, Decisions, Quality attributes,
-Threat model, Failure matrix, Observability and usage, Compatibility and
-rollout, Capacity and cost, Backup and recovery, Test strategy, Dependencies,
-Risks, Selected prototype; appendices File map and Test map. The harness
-derives Work type, File map, and Test map; never author those headings. Thai
-headings from the outline are accepted. Empty sections are omitted. -->
+<!-- Compiled packets number the sections after the PRD template (§7–§12,
+§14–§17), rendered only when the draft's work type (declared or inferred from
+task paths) or fields need them: Overview, Current state, 7. Glossary, 8.
+Business rules, 9. Flow diagram (9.1 User flows, 9.2 State model), 10.
+Functional specification, 11. Non-functional requirements (11.1 Requirement
+details), 12. Decisions (ADR), 14. Dependencies and constraints, 15.1 Data
+requirements, 15.2 Permission requirements, 16. Feature mapping, 17. Error
+handling; then Assumptions, Work type, Architecture, Tenancy, Runtime
+behavior, Domain model and modules, the contracts, the work-type plans,
+Threat model, Observability and usage, Compatibility and rollout, Capacity and
+cost, Backup and recovery, Test strategy, Risks, Selected prototype; appendices
+File map and Test map. The harness derives Functional specification, Feature
+mapping, Work type, File map, and Test map; never author those headings. Thai
+headings and the earlier unnumbered headings below are accepted. Empty
+sections are omitted. -->
 
 ## Domain language
 

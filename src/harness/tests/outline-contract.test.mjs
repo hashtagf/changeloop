@@ -4,6 +4,7 @@ import {
   OUTLINE,
   VOLATILE_FIELDS,
   derivedSectionKeys,
+  headingNames,
   outlineRow,
   outlineSections,
   sectionHeading
@@ -46,28 +47,40 @@ test("outline documents are exposed", () => {
   assert.deepEqual(Object.keys(OUTLINE), ["proposal", "design", "spec", "tasks"]);
 });
 
-test("proposal sections follow the reader order with appendices after Definition of done", () => {
-  assert.deepEqual(keys("proposal", fullDraft, { workTypes: ["api"], archived: true }), [
-    "header", "summary", "why", "userStories", "successCriteria", "scope", "impact",
-    "decisionsToRatify", "decisionLog", "communication", "demo", "technical", "capabilities", "acceptance",
-    "definitionOfDone",
-    "investigation", "discovery", "derived", "provenance", "amendments", "reviewRecord", "complianceRecord"
+test("proposal sections follow the PRD numbers (§1–§6, §13, §18), then the rest, then the appendices", () => {
+  assert.deepEqual(keys("proposal", { ...fullDraft, kpi: [{ key: "K" }], pains: [{ pain: "p" }], solution: "s" },
+    { workTypes: ["api"], archived: true }), [
+    "header", "summary", "successCriteria", "kpi", "why", "pains", "solution", "definitionOfDone", "userStories",
+    "acceptance", "scope", "decisionsToRatify", "impact", "decisionLog", "communication", "demo", "technical",
+    "capabilities", "investigation", "discovery", "derived", "provenance", "amendments", "reviewRecord", "complianceRecord"
   ]);
   const rows = outlineSections("proposal", fullDraft, { archived: true });
-  const done = rows.findIndex((row) => row.key === "definitionOfDone");
-  rows.forEach((row, index) => assert.equal(Boolean(row.appendix), index > done, row.key));
+  const lastBody = rows.findLastIndex((row) => !row.appendix);
+  rows.forEach((row, index) => assert.equal(Boolean(row.appendix), index > lastBody, row.key));
+  const numbered = OUTLINE.proposal.map((row) => row.heading.en.match(/^(\d+(?:\.\d+)?)\. |^(\d+\.\d+) /))
+    .filter(Boolean).map((match) => Number(match[1] || match[2]));
+  assert.deepEqual(numbered, [...numbered].sort((left, right) => left - right), "numbers ascend");
 });
 
-test("design sections follow the outline order for a draft with every field", () => {
-  assert.deepEqual(keys("design", fullDraft, { workTypes: ["api", "library", "migration", "performance",
-    "dependency", "deprecation", "infra", "privacy", "experiment", "client-release", "ml"] }), [
-    "overview", "currentState", "domainLanguage", "assumptions", "workType", "architecture", "tenancy",
-    "userFlow", "runtime", "domainModel", "apiContracts", "eventContracts", "dataModel", "uiContract",
-    "configContract", "integrations", "libraryContract", "migrationPlan", "performanceAnalysis",
+test("design sections follow the PRD numbers (§7–§12, §14–§17), then how the system is built", () => {
+  assert.deepEqual(keys("design", { ...fullDraft, specs: [{ name: "refunds" }], businessRules: [{ key: "BR-1", covers: ["a"] }] },
+    { workTypes: ["api", "library", "migration", "performance",
+      "dependency", "deprecation", "infra", "privacy", "experiment", "client-release", "ml"] }), [
+    "overview", "currentState", "domainLanguage", "businessRules", "userFlow", "functional", "nfr", "decisions",
+    "dependencies", "dataModel", "featureMapping", "failureMatrix",
+    "assumptions", "workType", "architecture", "tenancy", "runtime", "domainModel", "apiContracts", "eventContracts",
+    "uiContract", "configContract", "integrations", "libraryContract", "migrationPlan", "performanceAnalysis",
     "dependencyChange", "deprecationPlan", "infraPlan", "privacyAssessment", "experimentDesign", "releasePlan",
-    "modelCard", "bugfix", "refactor", "decisions", "nfr", "threatModel", "failureMatrix", "observability",
-    "rollout", "capacity", "recovery", "testStrategy", "dependencies", "risks", "fileMap", "testMap", "prototype"
+    "modelCard", "bugfix", "refactor", "threatModel", "observability",
+    "rollout", "capacity", "recovery", "testStrategy", "risks", "fileMap", "testMap", "prototype"
   ]);
+});
+
+test("a heading earlier releases used still names its section", () => {
+  assert.deepEqual(headingNames(outlineRow("proposal", "why")), ["2. Problem and goal (Why)", "2. ปัญหาและเป้าหมาย (Why)", "Why", "เหตุผล"]);
+  assert.ok(headingNames(outlineRow("design", "failureMatrix")).includes("Failure matrix"));
+  assert.ok(headingNames(outlineRow("design", "decisions")).includes("Decisions"));
+  assert.deepEqual(headingNames(outlineRow("design", "tenancy")), ["Tenancy", "การแยก tenant"]);
 });
 
 test("spec follows Purpose then ADDED, MODIFIED, REMOVED, and tasks is one ledger", () => {
@@ -113,10 +126,10 @@ test("headings localize to Thai and default to English", () => {
     assert.ok(row.heading.en && row.heading.th, `${row.document}.${row.key}`);
   }
   const why = outlineRow("proposal", "why");
-  assert.equal(sectionHeading(why, "th"), "เหตุผล");
-  assert.equal(sectionHeading(why, "en"), "Why");
-  assert.equal(sectionHeading(why, "fr"), "Why");
-  assert.equal(sectionHeading(why), "Why");
+  assert.equal(sectionHeading(why, "th"), "2. ปัญหาและเป้าหมาย (Why)");
+  assert.equal(sectionHeading(why, "en"), "2. Problem and goal (Why)");
+  assert.equal(sectionHeading(why, "fr"), "2. Problem and goal (Why)");
+  assert.equal(sectionHeading(why), "2. Problem and goal (Why)");
 });
 
 test("each fact has one home: keys unique and a field feeds at most one author row", () => {
@@ -138,7 +151,7 @@ test("each fact has one home: keys unique and a field feeds at most one author r
 test("lookup helpers", () => {
   assert.equal(outlineRow("design", "nope"), null);
   assert.equal(outlineRow("design", "tenancy").heading.en, "Tenancy");
-  assert.deepEqual(derivedSectionKeys("design"), ["workType", "requirementDetails", "fileMap", "testMap"]);
+  assert.deepEqual(derivedSectionKeys("design"), ["functional", "requirementDetails", "featureMapping", "workType", "fileMap", "testMap"]);
   assert.ok(derivedSectionKeys("proposal").includes("acceptance"));
   assert.ok(!derivedSectionKeys("proposal").includes("summary"));
   assert.throws(() => outlineSections("readme", {}), /unknown outline document/);

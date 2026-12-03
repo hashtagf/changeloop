@@ -724,10 +724,10 @@ test("the template describes the v5 draft folder with an example that splits cle
   assert.match(folder.layout, /change\.json/);
   assert.match(folder.layout, /proposal\.md/);
   assert.match(folder.layout, /design\.md/);
-  assert.match(folder.headings, /English or Thai/);
+  assert.match(folder.headings, /in any order/);
   assert.match(folder.headings, /Never write a heading the harness derives/);
-  assert.ok(folder.proposalHeadings.some((row) => row.startsWith("Why |")));
-  assert.ok(folder.designHeadings.some((row) => row.startsWith("Decisions |")));
+  assert.ok(folder.proposalHeadings.includes("2. Problem and goal (Why)"));
+  assert.ok(folder.designHeadings.includes("12. Decisions (ADR)"));
   assert.ok(!folder.designHeadings.some((row) => /^(?:Work type|File map|Test map) \|/.test(row)));
   assert.equal(folder.example["change.json"].version, 5);
   for (const document of ["proposal", "design"]) {

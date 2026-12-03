@@ -85,7 +85,7 @@ test("settled intake answers become durable decisions a validator accepts", () =
   const compiled = compile();
   assert.ok(draftNeedsDesign(compiled));
   const design = renderDraftDesign(compiled);
-  assert.match(design, /## Decisions[\s\S]*DEC-STACK[\s\S]*Context:\*\* Which stack\?/);
+  assert.match(design, /## 12\. Decisions \(ADR\)[\s\S]*DEC-STACK[\s\S]*Context:\*\* Which stack\?/);
   assert.match(design, /\*\*Decision:\*\* Vite \+ React/);
   assert.match(design, /\*\*Rejected:\*\* Plain HTML/);
   assert.match(design, /\*\*Decided by:\*\* user/);
@@ -96,7 +96,7 @@ test("settled intake answers become durable decisions a validator accepts", () =
 
 test("design omits placeholder sections and fills the file map task column", () => {
   const design = renderDraftDesign(compile());
-  for (const placeholder of ["## Current state", "## Domain language", "## Risks",
+  for (const placeholder of ["## Current state", "## 7. Glossary", "## Risks",
     "## Compatibility and migration", "| none | none | none |", "`none`"])
     assert.ok(!design.includes(placeholder), `unexpected ${placeholder}`);
   assert.match(design, /\| src\/board\/reducer\.ts \| added \| State \| T001 \|/);
@@ -120,9 +120,9 @@ test("proposal leads with summary, stories, criteria, and a capability index", (
     successCriteria: ["A card is added in under 3 actions", { criterion: "Reload keeps cards", measure: "100% of cards" }]
   });
   const proposal = renderDraftProposal(compiled, { intent: compiled.intent });
-  const order = ["## Summary", "## Why", "## User stories", "## Success criteria",
-    "## Scope", "## Impact and risk", "## Technical details", "## Capabilities", "## Acceptance traceability",
-    "## Definition of done",
+  const order = ["## 1. Goal", "## 1.1 Success criteria", "## 2. Problem and goal (Why)", "## 4.1 Definition of done",
+    "## 5. User stories", "## 6. Acceptance criteria", "## 13. Scope and out of scope", "## Impact and risk",
+    "## Technical details", "## Capabilities",
     "## Appendix: Discovery coverage"].map((heading) =>
     proposal.indexOf(heading));
   assert.ok(order.every((index, position) => index > (order[position - 1] ?? -1)), proposal);
@@ -133,7 +133,7 @@ test("proposal leads with summary, stories, criteria, and a capability index", (
   assert.match(proposal, /\| board \| .+ \| T001 \|/);
   assert.match(proposal, /\| storage \| .+ \| T002 \|/);
   assert.match(proposal, /Security triggers:\*\* none detected/);
-  assert.doesNotMatch(proposal, /## Non-goals/);
+  assert.doesNotMatch(proposal, /## Non-goals|### Out of scope/);
   // The appendix drops `none` rationale instead of repeating it.
   assert.match(proposal, /\| compatibility \| covered \| add-card \| {2}\| {2}\|/);
 });
@@ -283,7 +283,7 @@ test("every proposal header states only stable facts: id, lane and one reason, r
   assert.match(bare, /\*\*Owner:\*\* unassigned/);
 });
 
-const tableOf = (markdown) => markdown.split("## Acceptance traceability")[1].split("\n## ")[0];
+const tableOf = (markdown) => markdown.split("## 6. Acceptance criteria")[1].split("\n## ")[0];
 const bodyRows = (table) => table.split("\n").filter((line) => line.startsWith("| ") && !/^\| (Requirement|---)/.test(line));
 
 test("the acceptance table names each scenario under its requirement, never by claim id", () => {
@@ -369,14 +369,15 @@ test("out of scope is derived from enforced boundaries and is never empty or inv
   assert.match(proposal, /^- \*\*Out of scope:\*\* edits outside `src\/money\.js`, `test\/money\.test\.js`, `src\/pad\.js`$/m);
   // Authored non-goals keep their own section and Scope points at it once.
   const goals = renderDraftProposal({ ...compiled, nonGoals: ["No rounding modes"] }, RAPID);
-  assert.match(goals, /the authored Non-goals below/);
+  assert.match(goals, /the out-of-scope list below/);
+  assert.match(goals, /^### Out of scope\n\n- No rounding modes$/m);
   assert.equal(goals.split("No rounding modes").length - 1, 1);
   // No task paths, no non-goals, no repositories: no Out of scope line at all.
   const none = renderDraftProposal({ ...compiled, tasks: compiled.tasks.map((task) => ({ ...task, paths: [] })) }, RAPID);
   assert.doesNotMatch(none, /Out of scope/);
-  assert.match(none, /^## Scope\n\n- \*\*In scope/m);
+  assert.match(none, /^## 13\. Scope and out of scope\n\n- \*\*In scope/m);
   const empty = renderDraftProposal({ ...compiled, changes: [], specs: [], tasks: [] }, RAPID);
-  assert.doesNotMatch(empty, /## Scope/);
+  assert.doesNotMatch(empty, /## 13\. Scope/);
 });
 
 function materializedProposal(t, declared, selected = [], taskRepository) {
@@ -402,7 +403,7 @@ test("a proposal lists the selected repository, not 820 unselected names", (t) =
   assert.match(proposal, /^- \*\*Repositories in scope:\*\* `billing`$/m);
   // The business Scope keeps the Non-goals pointer; file and repository
   // boundaries move under Technical details.
-  assert.match(proposal, /^- \*\*Out of scope:\*\* the authored Non-goals below$/m);
+  assert.match(proposal, /^- \*\*Out of scope:\*\* the out-of-scope list below$/m);
   assert.match(proposal, /^- \*\*Out of scope:\*\* edits outside `src\/money\.js`; all other declared repositories$/m);
   assert.ok(proposal.indexOf("## Technical details") < proposal.indexOf("edits outside"));
   assert.match(proposal, /^- No rounding modes$/m);
@@ -427,7 +428,7 @@ test("the definition of done states only what the policy enforces, per lane", ()
   });
   const quiet = label({});
   const dod = (draft, reviewLabel) => renderDraftProposal(draft, RAPID, { reviewLabel })
-    .split("## Definition of done\n\n")[1].split("\n\n")[0];
+    .split("## 4.1 Definition of done\n\n")[1].split("\n\n")[0];
   const quietDone = dod(compiled, quiet);
   assert.match(quietDone, /Review: not required \(rapid lane, low tier: deterministic evidence only\)\./);
   assert.doesNotMatch(quietDone, /risk-tiered AI review/);
@@ -456,7 +457,7 @@ test("the success line is the authored measure, a pointer to authored criteria, 
     /^- Success: Totals match the ledger to the cent\.$/m);
   assert.match(renderDraftProposal({ ...compiled, successCriteria: ["Under 3 clicks"] }, RAPID),
     /^- Success: the Success criteria above hold\.$/m);
-  assert.match(renderDraftProposal(compiled, RAPID), /^- Success: acceptance scenarios above pass\.$/m);
+  assert.match(renderDraftProposal(compiled, RAPID), /^- Success: the acceptance scenarios pass\.$/m);
   const bad = normalizeSemanticDraft({ version: 4, intent: "x", successMeasure: 5 }, slugify);
   assert.equal(bad.issues.filter((issue) => /successMeasure/.test(issue)).length, 1);
 });
@@ -566,22 +567,24 @@ function fullDraft(overrides = {}) {
 
 const STANDARD = { schema: "foundation-standard", id: "kanban-board", createdAt: "2026-10-07T01:00:00.000Z", intent: "Kanban board" };
 
-test("a full proposal renders every section in outline order with appendices after Definition of done", () => {
+test("a full proposal renders every section in PRD order with the appendices last", () => {
   const proposal = renderDraftProposal(fullDraft(), STANDARD, { reviewLabel: "risk-tiered AI review (medium tier, fast model)" });
-  const order = ["## Summary", "## Why", "## User stories", "## Success criteria", "## Scope",
-    "## Constraints", "## Non-goals", "## Impact and risk",
-    "## Decisions to ratify and open questions", "## Decision log", "## Communication, support, and release note",
-    "## How to verify", "## Technical details", "## Capabilities", "## Acceptance traceability", "## Definition of done",
+  const order = ["## 1. Goal", "## 1.1 Success criteria", "## 2. Problem and goal (Why)", "## 4.1 Definition of done",
+    "## 5. User stories", "## 6. Acceptance criteria", "## 13. Scope and out of scope", "### Out of scope",
+    "## 18. Open questions and decisions to ratify", "## Impact and risk", "## Decision log",
+    "## Communication, support, and release note", "## How to verify", "## Technical details", "## Capabilities",
     "## Appendix: Investigation", "## Appendix: Discovery coverage"].map((heading) => proposal.indexOf(heading));
   assert.ok(order.every((index, position) => index > (order[position - 1] ?? -1)), proposal);
-  const done = proposal.indexOf("## Definition of done");
-  for (const match of proposal.matchAll(/^## Appendix/gm)) assert.ok(match.index > done, proposal);
+  // A standard packet states its constraints in design.md (§14), not the proposal.
+  assert.doesNotMatch(proposal, /### Constraints/);
+  const capabilities = proposal.indexOf("## Capabilities");
+  for (const match of proposal.matchAll(/^## Appendix/gm)) assert.ok(match.index > capabilities, proposal);
   // Process records render from their typed fields.
   assert.match(proposal, /\| 2026-10-01 \| Which board\? \| one; many \| one \| user \|/);
   assert.match(proposal, /\| Team \| Slack \| On release \|/);
   assert.match(proposal, /### Release note\n\n\*\*Added\*\*\n\n- Kanban board/);
   assert.match(proposal, /## How to verify\n\n1\. Open the board\n2\. Drag a card/);
-  assert.match(proposal, /## Decisions to ratify and open questions\n\n- Archive old cards\?/);
+  assert.match(proposal, /## 18\. Open questions and decisions to ratify\n\n- Archive old cards\?/);
   // Archive-only rows never render before Land.
   assert.doesNotMatch(proposal, /Review record|Compliance change record/);
   // Parser-required markers stay.
@@ -592,8 +595,8 @@ test("a full proposal renders every section in outline order with appendices aft
 
 test("absent sections are omitted: no constraints, no investigation, no process records", () => {
   const proposal = renderDraftProposal(compile(), STANDARD);
-  for (const heading of ["## Constraints", "## Appendix: Investigation", "## Decision log",
-    "## How to verify", "## Decisions to ratify", "Status:"])
+  for (const heading of ["### Constraints", "## Appendix: Investigation", "## Decision log",
+    "## How to verify", "## 18. Open questions", "Status:"])
     assert.ok(!proposal.includes(heading), heading);
 });
 
@@ -628,7 +631,7 @@ test("user stories and headings follow the document language", () => {
   const thai = renderDraftProposal(fullDraft({ language: "th", userStories: [story] }), STANDARD);
   assert.match(thai, /ในฐานะ ผู้อนุมัติ ฉันต้องการ อ่านขอบเขต เพื่อ อนุมัติได้เร็ว/);
   assert.doesNotMatch(thai, /As ผู้อนุมัติ|## User stories/);
-  assert.match(thai, /^## สรุป$/m);
+  assert.match(thai, /^## 1\. เป้าหมาย \(Goal\)$/m);
   assert.match(thai, /^## ภาคผนวก: การสืบค้น$/m);
   const english = renderDraftProposal(fullDraft({ userStories: [{ ...story, asA: "an approver",
     iWant: "to read the scope", soThat: "I approve quickly" }] }), STANDARD);

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { headingNames, outlineRow } from "../validation/outline-contract.mjs";
 
 const TYPE_LABELS = {
   "feature-frontend": "Feature — Frontend",
@@ -117,10 +118,13 @@ export function followUpDeliveryCandidates({ changeId, proposal = "", design = "
     cited.has(pullRequestUrlKey(receipt.pullRequest.url)));
 }
 
+// The first section of the packet found under any heading it has had.
+const firstSection = (source, headings) => headings.map((heading) => markdownSection(source, heading)).find(Boolean) || "";
+
 export function pullRequestNarrative({ changeId, state, proposal, design, tasks, proof, paths }) {
-  const why = markdownSection(proposal, "Why") || clean(state.intent) || `Deliver ${changeId}`;
+  const why = firstSection(proposal, headingNames(outlineRow("proposal", "why"))) || clean(state.intent) || `Deliver ${changeId}`;
   const changes = markdownSection(proposal, "What changes") || markdownSection(proposal, "What Changes");
-  const nonGoals = markdownSection(proposal, "Non-goals") || markdownSection(proposal, "Non-Goals");
+  const nonGoals = firstSection(proposal, ["Out of scope", "นอกขอบเขต (Out of scope)", "Non-goals", "Non-Goals"]);
   // Older proposals list "What changes"; the current layout states the same
   // requirement titles once, in Scope.
   const scoped = String(proposal || "").match(/^\s*-\s*\*\*(?:In scope|อยู่ในขอบเขต)(?: \([^)]*\))?:\*\*\s*(.+)$/m)?.[1]

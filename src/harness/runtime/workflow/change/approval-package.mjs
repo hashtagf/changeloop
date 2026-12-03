@@ -197,7 +197,8 @@ export function scopeCounts(draft) {
 function proposalSummary(path) {
   let text = "";
   try { text = readFileSync(path, "utf8"); } catch { return ""; }
-  const match = text.match(/^## (?:Summary|สรุป)\s*\n+([\s\S]*?)(?=\n## |$)/m);
+  // "1. Goal" (PRD §1), or the "Summary" of packets compiled before it.
+  const match = text.match(/^## (?:1\. Goal|1\. เป้าหมาย \(Goal\)|Summary|สรุป)\s*\n+([\s\S]*?)(?=\n## |$)/m);
   return (match ? match[1] : "").trim();
 }
 

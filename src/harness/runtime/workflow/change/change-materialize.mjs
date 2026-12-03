@@ -9,6 +9,7 @@ import { isRecordedSemanticVersion, isSemanticVersion } from "../validation/draf
 import { FIXES_DIMENSIONS, riskSignalDimensions } from "../validation/semantic-intake.mjs";
 import { materializePrototype } from "../prototype/prototype-binding.mjs";
 import { designLinksByRequirement } from "../prototype/design-links.mjs";
+import { projectFeaturesForDraft } from "../validation/project-feature-map.mjs";
 import { handoffRecordFor, writeHandoffRecord } from "../validation/handoff-binding.mjs";
 import { designBlueprintWarnings, verifyCountAdvisories } from "../validation/design-blueprints.mjs";
 import { docsOnlyDraft, withNewPaths } from "../validation/dev-document.mjs";
@@ -120,9 +121,11 @@ export function createChangeMaterializer(ctx) {
       renderDraftProposal(documented, state, proposalContext(draft, state)));
     // A standard v4 change is built from its dev document, so design.md is
     // always written; v3 keeps writing it only for authored design content.
-    if (state.schema === "foundation-standard" &&
-        true)
-      writeFileSync(join(basePath, "design.md"), renderDraftDesign(documented));
+    // Feature mapping (§16) lists the project features the task scopes touch.
+    const touched = projectFeaturesForDraft(root, draft);
+    if (state.schema === "foundation-standard")
+      writeFileSync(join(basePath, "design.md"), renderDraftDesign(touched.features?.length
+        ? { ...documented, _touchedFeatures: touched.features } : documented));
     const qualityGrounding = v5QualityGrounding(draft, { groundingRequired: state.groundingRequired });
     if (qualityGrounding) writeJson(join(basePath, "grounding.yaml"), qualityGrounding);
     else if (state.groundingRequired && draft.grounding)

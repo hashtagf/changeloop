@@ -153,13 +153,13 @@ test("blueprints render into design.md and force its creation", () => {
   assert.equal(draftNeedsDesign(value), true);
   const design = renderDraftDesign(value);
   for (const heading of ["## Work type", "## File map", "## API contract", "## UI contract",
-    "## Failure matrix", "## Test map"])
+    "## 17. Error handling", "## Test map"])
     assert.ok(design.includes(heading), heading);
   assert.match(design, /### POST \/api\/import/);
   assert.match(design, /\| 400 \| — \| URL rejected by guard \|/);
   assert.match(design, /\| error \| message \|/);
   // Placeholder sections are omitted instead of rendering `none`.
-  assert.ok(!design.includes("## Domain language") && !design.includes("## Risks"));
+  assert.ok(!design.includes("## 7. Glossary") && !design.includes("## Risks"));
   assert.equal(renderDesignBlueprints({ version: 4 }), "");
   assert.equal(draftNeedsDesign({ workType: ["docs"] }), false);
   assert.match(renderDraftDesign({ ...value, decisions: [{ choice: "a", reason: "b" }] }),
@@ -238,8 +238,8 @@ test("a rapid proposal carries the compact dev document and keeps the rapid lane
   };
   const proposal = renderDraftProposal(value, { schema: "foundation-rapid" });
   // Business first; the compact dev document follows the Technical details divider.
-  const order = ["## Summary", "## Scope", "## Impact and risk", "## Technical details",
-    "## User flow", "## Failure matrix", "## Definition of done"].map((heading) => proposal.indexOf(heading));
+  const order = ["## 1. Goal", "## 4.1 Definition of done", "## 13. Scope and out of scope", "## Impact and risk",
+    "## Technical details", "## User flow", "## Failure matrix"].map((heading) => proposal.indexOf(heading));
   assert.ok(order.every((index, position) => index > (order[position - 1] ?? -1)), proposal);
   // Plan, What changes, and Folder tree have one home each elsewhere.
   for (const heading of ["## Plan", "## What changes", "## Folder tree"])
@@ -312,7 +312,7 @@ test("the dev document fills its failure matrix and lead from facts already writ
   assert.deepEqual(devDocumentIssues({ ...bare, summary: "s", failureMatrix: authored }), []);
 
   const design = renderDraftDesign({ ...value, workType: ["feature"], tasks: [] });
-  assert.match(design, /## Failure matrix[\s\S]*\| Non-number \| an error is shown \| Re-enter a number \| sum \|/);
+  assert.match(design, /## 17\. Error handling[\s\S]*\| Non-number \| an error is shown \| Re-enter a number \| sum \|/);
   const proposal = renderDraftProposal({ ...value, _semanticVersion: 4, claims: [], changes: [],
     tasks: [{ id: "T001", outcome: "Sum", paths: ["src/sum.js"], verify: "npm test" }] },
   { schema: "foundation-rapid" });
@@ -491,8 +491,8 @@ test("design.md reads flow, components, contracts, failures, file map (with its 
   const design = renderDraftDesign({ ...draft(COMPLETE), userFlow: "flowchart LR\n  A --> B",
     componentMap: [{ component: "Import", responsibility: "Dialog" }],
     tasks: [{ id: "T001", outcome: "Import", paths: ["apps/editor/src/app/api/**"], verify: "npm test" }] });
-  const order = ["## Work type", "## User flow", "## Domain model and modules", "## API contract",
-    "## UI contract", "## Failure matrix", "## File map", "## Test map"].map((heading) => design.indexOf(heading));
+  const order = ["## 9. Flow diagram", "## 17. Error handling", "## Work type", "## Domain model and modules",
+    "## API contract", "## UI contract", "## File map", "## Test map"].map((heading) => design.indexOf(heading));
   assert.ok(order.every((index, position) => index > (order[position - 1] ?? -1)), design);
   assert.ok(!design.includes("## Plan") && !design.includes("## Folder tree"));
   // The derived tree sits inside the file map, before the next section.

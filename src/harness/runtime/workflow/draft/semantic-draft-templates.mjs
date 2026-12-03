@@ -35,8 +35,8 @@ export function minimalDraftFolderTemplate() {
   const { intent, requirements, tasks } = minimalSemanticDraftTemplate();
   return {
     "change.json": { version: 5, language: "en", intent, workType: ["feature"], requirements, tasks },
-    "proposal.md": "## Summary\n\nIn 1-2 business sentences: what users can do after this change, or which problem stops. " +
-      "No file or function names.\n\n## Why\n\nWho has the problem, how often, and the evidence " +
+    "proposal.md": "## 1. Goal\n\nIn 1-2 business sentences: what users can do after this change, or which problem stops. " +
+      "No file or function names.\n\n## 2. Problem and goal (Why)\n\nWho has the problem, how often, and the evidence " +
       "([Data] observed, [Assumption] guessed).\n"
   };
 }
@@ -394,9 +394,10 @@ function draftFolderV5() {
     layout: "A folder .foundation/drafts/<id>/ with change.json (typed fields, version 5), " +
       "proposal.md, and design.md; start it with cloop change start " +
       ".foundation/drafts/<id>",
-    headings: "Use only '## ' headings from the outline, in outline order, in English or Thai. " +
-      "Never write a heading the harness derives (Change, Capabilities, Acceptance traceability, " +
-      "Definition of done, Work type, File map, Test map); no TODO, TBD, or empty section",
+    headings: "Use only these '## ' headings, in any order: the packet renders them in the draft language and the " +
+      "PRD's numbered order. Never write a heading the harness derives (Change, Capabilities, " +
+      "Acceptance criteria, Definition of done, Functional specification, Feature mapping, Work type, File map, Test map); " +
+      "no TODO, TBD, or empty section",
     proposalHeadings: outlineAuthorHeadings("proposal"),
     designHeadings: outlineAuthorHeadings("design"),
     example: {
@@ -417,6 +418,5 @@ function draftFolderV5() {
 }
 
 function outlineAuthorHeadings(document) {
-  return OUTLINE[document].filter((row) => row.owner === "author")
-    .map((row) => `${row.heading.en} | ${row.heading.th}`);
+  return OUTLINE[document].filter((row) => row.owner === "author").map((row) => row.heading.en);
 }

@@ -222,10 +222,10 @@ test("a proposed decision is listed for the user to ratify, not recorded in desi
     status: "proposed", options: [{ option: "CSV" }, { option: "XLSX", cons: "library" }] }]);
   assert.deepEqual(issues, []);
   const proposal = renderDraftProposal(draft, { intent: draft.intent, schema: "foundation-standard" });
-  assert.match(proposal, /## Decisions to ratify and open questions\n\n- \*\*format:\*\* CSV — Spreadsheets open it \(options: CSV; XLSX: cons: library\)/);
+  assert.match(proposal, /## 18\. Open questions and decisions to ratify\n\n- \*\*format:\*\* CSV — Spreadsheets open it \(options: CSV; XLSX: cons: library\)/);
   assert.doesNotMatch(renderDraftDesign(draft), /Decision ID/);
   const thai = renderDraftProposal({ ...draft, language: "th" }, { intent: draft.intent, schema: "foundation-standard" });
-  assert.match(thai, /## สิ่งที่ต้องตัดสินใจและคำถามที่ยังเปิด/);
+  assert.match(thai, /## 18\. คำถามที่ยังเปิดและสิ่งที่ต้องตัดสินใจ/);
 });
 
 test("an unknown decision status or malformed metadata is rejected", () => {

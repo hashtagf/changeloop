@@ -118,7 +118,7 @@ export function renderScope(draft, { selectedRepositories = [], hasUnselectedRep
   if (technical && hasUnselectedRepositories)
     out.push(th ? "repository อื่นที่ประกาศไว้ทั้งหมด" : "all other declared repositories");
   if (business && strings(draft?.nonGoals).length)
-    out.push(th ? "สิ่งที่ไม่ทำ (Non-goals) ด้านล่าง" : "the authored Non-goals below");
+    out.push(th ? "รายการนอกขอบเขตด้านล่าง" : "the out-of-scope list below");
   const repositories = technical ? selectedRepositories : [];
   const shown = business ? inScope : [];
   if (!shown.length && !repositories.length && !out.length) return "";
@@ -251,7 +251,7 @@ export function successMeasureText(draft) {
   if (text(draft?.successMeasure)) return text(draft.successMeasure).replace(/\s+/g, " ");
   if (Array.isArray(draft?.successCriteria) && draft.successCriteria.length)
     return "the Success criteria above hold";
-  return "acceptance scenarios above pass";
+  return "the acceptance scenarios pass";
 }
 
 const BOUNDARY_WORDS = new RegExp("\\b(?:empty|blank|zero|none|null|missing|max(?:imum)?|min(?:imum)?|" +

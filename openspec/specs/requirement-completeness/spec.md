@@ -5,7 +5,7 @@ Requirement completeness: the PRD and UX/UI templates read as a checklist of wha
 ## Requirements
 ### Requirement: completeness-from-typed-data
 
-The system SHALL decide which items a draft owes (goal-kpi, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, visual-design, responsive, user-flow, navigation) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
+The system SHALL decide which items a draft owes (goal-kpi, pain-points, solution, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, visual-design, responsive, user-flow, navigation) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
 
 #### Scenario: UI feature owes screen items
 
@@ -22,9 +22,14 @@ The system SHALL decide which items a draft owes (goal-kpi, stories, acceptance-
 - **WHEN** the draft carries the `access-control` risk signal
 - **THEN** permission-matrix is owed and is satisfied only by rows with an action, an allow or deny role, and a scenario cover
 
+#### Scenario: feature work owes every item at every level
+
+- **WHEN** a draft with work type `feature` has level L1 or no level
+- **THEN** pain-points, solution, goal-kpi, glossary, business-rules, nfr-measured, and open-questions are owed; pain-points and solution are satisfied by the typed fields or by authored proposal prose under their headings
+
 ### Requirement: level-gated-items-never-counted-as-met
 
-Items owed only at L3 or above (goal-kpi, glossary, business-rules, nfr-measured, open-questions) SHALL be `undetermined` when the level cannot be determined (the caller passes none and the classifier returns none), and an undetermined item SHALL be counted neither as satisfied nor as missing.
+For work that is not `feature`, items owed only at L3 or above (goal-kpi, glossary, business-rules, nfr-measured, open-questions) SHALL be `undetermined` when the level cannot be determined (the caller passes none and the classifier returns none), and an undetermined item SHALL be counted neither as satisfied nor as missing.
 
 #### Scenario: no level
 

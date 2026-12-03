@@ -73,7 +73,7 @@ test("a v5 folder revise keeps unchanged prose byte-identical and reports the re
   const packet = join(value.changes, "revisable-change");
   const proposalBefore = readFileSync(join(packet, "proposal.md"), "utf8");
   const designBefore = readFileSync(join(packet, "design.md"), "utf8");
-  assert.ok(proposalBefore.includes(`## Summary\n\n${FOLDER_SUMMARY}\n\n`), proposalBefore);
+  assert.ok(proposalBefore.includes(`## 1. Goal\n\n${FOLDER_SUMMARY}\n\n`), proposalBefore);
 
   const second = writeFolder(value.root, "revisable-change-2",
     folderDraft("The service accepts 50 messages per second"));
@@ -84,7 +84,7 @@ test("a v5 folder revise keeps unchanged prose byte-identical and reports the re
   assert.match(output.join("\n"), /revised: throughput/);
   const proposal = readFileSync(join(packet, "proposal.md"), "utf8");
   const design = readFileSync(join(packet, "design.md"), "utf8");
-  assert.equal(section(proposal, "Summary"), section(proposalBefore, "Summary"));
+  assert.equal(section(proposal, "1. Goal"), section(proposalBefore, "1. Goal"));
   assert.equal(section(design, "Overview"), section(designBefore, "Overview"));
   assert.equal(section(design, "Risks"), section(designBefore, "Risks"));
   assert.ok(design.includes(`## Overview\n\n${FOLDER_OVERVIEW}`), design);

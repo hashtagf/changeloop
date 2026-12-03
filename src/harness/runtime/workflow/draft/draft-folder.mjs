@@ -1,14 +1,15 @@
 // Draft v5 folder loader: typed fields live in change.json and authored prose
 // lives in proposal.md and design.md under the outline's "## " headings.
-// This module reads, splits, and checks the folder (outline order, no TODO
+// This module reads, splits, and checks the folder (known headings, no TODO
 // or TBD, no empty section); renderDraftProposal and renderDraftDesign merge
-// the prose with the derived sections. nfr and observability live only in
+// the prose with the derived sections in outline order, whatever order the
+// author wrote them in. nfr and observability live only in
 // change.json and derive grounding v2's sections (one home).
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  OUTLINE, derivedSectionKeys, sectionHeading
+  OUTLINE, derivedSectionKeys, headingNames, sectionHeading
 } from "../validation/outline-contract.mjs";
 import { groundingFromQuality } from "../validation/quality-fields.mjs";
 import { canonicalDecisionAliases } from "../validation/semantic-intake.mjs";
@@ -23,7 +24,7 @@ function headingIndex(document) {
   const derived = new Set(derivedSectionKeys(document));
   const index = new Map();
   for (const row of OUTLINE[document])
-    for (const heading of [row.heading.en, row.heading.th])
+    for (const heading of headingNames(row))
       if (!index.has(heading)) index.set(heading, { row, derived: derived.has(row.key) });
   return index;
 }
@@ -92,7 +93,6 @@ export function splitProse(document, text, /** @type {{ language?: string, file?
   }
   if (preamble.trim())
     issues.push(`${file} has text before the first ## heading; move it under an outline heading`);
-  issues.push(...orderIssues(document, Object.values(sections), file));
   const prose = {};
   for (const [key, section] of Object.entries(sections)) {
     if (!section.body.trim()) {
@@ -109,22 +109,6 @@ export function splitProse(document, text, /** @type {{ language?: string, file?
 
 const PLACEHOLDER = /(?<![A-Za-z0-9_])(TODO|TBD)(?![A-Za-z0-9_])/i;
 
-
-// Authored headings must follow the outline's reader order.
-function orderIssues(document, sections, file) {
-  const rank = new Map(OUTLINE[document].map((row, index) => [row.key, index]));
-  const issues = [];
-  let latest = null;
-  for (const section of sections) {
-    if (latest && rank.get(section.key) < rank.get(latest.key))
-      issues.push(`${file}: '${latest.heading}' must come after '${section.heading}'`);
-    else latest = section;
-  }
-  if (!issues.length) return [];
-  const order = [...sections].sort((a, b) => rank.get(a.key) - rank.get(b.key))
-    .map((section) => section.heading).join(", ");
-  return issues.map((issue) => `${issue}; outline order is ${order}`);
-}
 
 // A v5 draft keeps nfr and observability only in change.json; grounding v2's
 // nfrAssessment and observability are derived from them and replace what the

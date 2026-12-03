@@ -149,20 +149,27 @@ task ถ้ายังไม่ครบจะคืนงานซ่อมข
 ```
 
 `proposal.md` และ `design.md` ใช้เฉพาะหัวข้อ `## ` จาก outline ที่มีเวอร์ชันชุดเดียว
-เรียงตามลำดับ outline เป็นภาษาอังกฤษหรือไทยก็ได้ Harness เขียน section ที่ derive
-เอง (Change header, Capabilities, Acceptance traceability, Definition of done,
-Work type, File map, Test map) แล้วรวมกับเนื้อความของคุณซึ่งคงไว้ทุก byte ตามลำดับ
-outline Proposal แบ่งเป็นสองส่วน ส่วนบนสำหรับคนตัดสินใจ เขียนเป็นภาษาธุรกิจ ได้แก่ สรุป
-เหตุผล user story, success criteria, ขอบเขต, ผลกระทบและความเสี่ยง (มีประโยคความเสี่ยงแบบภาษาคน
-หนึ่งประโยค), decision ที่รอ ratify และวิธีตรวจด้วยตัวเอง จากนั้นหัวข้อรายละเอียดทางเทคนิคเก็บสิ่งที่
-นักพัฒนาและผู้รีวิวต้องใช้ ได้แก่ ไฟล์และ repository, การวิเคราะห์ทางเทคนิค, capability, เกณฑ์ผ่าน
-และนิยามของงานเสร็จ แล้วตามด้วย appendix ถ้าไม่มีสรุป หรือสรุปและเหตุผลมีชื่อโค้ด จะได้
+เรียงลำดับใดก็ได้ เป็นภาษาอังกฤษหรือไทยก็ได้ Harness เขียน section ที่ derive
+เอง (Change header, Capabilities, Acceptance criteria, Definition of done,
+Functional specification, Feature mapping, Work type, File map, Test map) แล้วรวมกับ
+เนื้อความของคุณซึ่งคงไว้ทุก byte ตามลำดับ outline หัวข้อมีเลขตาม 18 หัวข้อของ
+template PRD เพื่อให้ฝั่งธุรกิจและนักพัฒนาหาเรื่องเดียวกันเจอที่เดียวกัน Proposal เก็บ
+ครึ่งธุรกิจเรียงตามเลข ได้แก่ 1. เป้าหมาย (พร้อมเกณฑ์และเป้าความสำเร็จ), 2. ปัญหาและเป้าหมาย,
+3. Pain point, 4. Solution และสิ่งที่ส่งมอบ (พร้อมนิยามของงานเสร็จ), 5. User story,
+6. เกณฑ์การยอมรับ, 13. ขอบเขต (Scope / Out of scope), 18. คำถามที่ยังเปิดและสิ่งที่ต้องตัดสินใจ
+แล้วจึงเป็นผลกระทบและความเสี่ยง (มีประโยคความเสี่ยงแบบภาษาคนหนึ่งประโยค) และวิธีตรวจด้วยตัวเอง
+จากนั้นหัวข้อรายละเอียดทางเทคนิคเก็บไฟล์และ repository, การวิเคราะห์ทางเทคนิค และ
+capability แล้วตามด้วย appendix ส่วน `design.md` เก็บครึ่งระบบ ได้แก่ 7. อภิธานศัพท์,
+8. กฎทางธุรกิจ, 9. Flow diagram, 10. Functional specification, 11. คุณภาพที่ต้องการ (NFR),
+12. การตัดสินใจ (ADR), 14. สิ่งที่ต้องพึ่งพาและข้อจำกัด, 15. ข้อมูลและสิทธิ์, 16. Feature
+mapping (แต่ละ requirement โยงไปถึงอะไร และฟีเจอร์ของโปรเจกต์ที่ change แตะ) และ
+17. การจัดการข้อผิดพลาด แล้วตามด้วยวิธีสร้างระบบ section แสดงเมื่อมีเนื้อหาเท่านั้น ถ้าไม่มีสรุป หรือสรุปและเหตุผลมีชื่อโค้ด จะได้
 design warning เช่นเดียวกับคำถามความครบของ requirement ที่เกี่ยวกับงานแต่ยังไม่มี scenario, non-goal
 หรือ assumption ตอบ (input หายหรือผิดชนิด, ขั้นหลังล้มหลังขั้นแรกสำเร็จ, ข้อมูลที่เก็บไว้เสีย, ขีดจำกัดขนาด,
 ลำดับเมื่อค่าเท่ากัน, คำขอที่ไม่รองรับ) ส่วน design
 เรียงจาก current state และ architecture ผ่าน contract, section ตามชนิดงาน, decision,
 quality, rollout ไปจนถึง test `EDIT` เดียวระบุ section ที่ outline ไม่รู้จัก, ที่ harness
-derive เอง, ที่ผิดลำดับ, ที่ว่าง หรือที่มี `TODO`/`TBD` คำสั่ง `change start --template`
+derive เอง, ที่ว่าง หรือที่มี `TODO`/`TBD` คำสั่ง `change start --template`
 แสดงหัวข้อที่รับได้ใน `draftFolderV5` ส่วน status, approver, ความสดของ evidence และ
 review record ไม่แสดงก่อน Land ให้อ่านด้วย `cloop changes` ลำดับและกฎ
 ฉบับเต็มอยู่ใน `.claude/harness/lifecycle/change.md` หัวข้อ "Draft v5 folder and outline"
@@ -210,12 +217,14 @@ skill ที่อ้างถึง `workType`, `riskSignals`, requirement แ�
 จาก template ของ skill `prd` และ `ux-design`: feature ที่แตะ UI ควรมีสถานะหน้าจอ microcopy
 ข้อความ error, user flow, หน้าตาของหน้าจอ (สี ตัวอักษร และระยะห่าง หรือ design system หรือ prototype
 ที่ใช้ตาม) และขนาดหน้าจอที่รองรับ, `access-control` ควรมีตารางสิทธิ์, ข้อมูลที่เก็บควรบอกว่าเป็นข้อมูล
-ส่วนบุคคลไหมและเก็บนานเท่าไร และถ้ามีวงจรสถานะควรมี state model, level L3 ขึ้นไปควรมีเป้าหมาย
-ที่วัดได้ business rules glossary เป้าคุณภาพที่เป็นตัวเลข และคำถามที่ยังเปิดพร้อมผู้ตอบ ตัดสินจาก
+ส่วนบุคคลไหมและเก็บนานเท่าไร และถ้ามีวงจรสถานะควรมี state model, งาน feature ทุก level และงานอื่นที่ level L3 ขึ้นไปควรมีเป้าหมาย
+ที่วัดได้ business rules glossary เป้าคุณภาพที่เป็นตัวเลข และคำถามที่ยังเปิดพร้อมผู้ตอบ
+และงาน feature ควรบอก pain point และ solution ด้วย ตัดสินจาก
 ข้อมูลที่มีชนิดเท่านั้น (work type, risk signal, impact, path ที่เป็น UI และ level แบบคำแนะนำ)
 ไม่อ่านข้อความอิสระ ผลคือ `NOTE: requirement completeness` หนึ่งบรรทัดพร้อม JSON ให้ copy
-สำหรับฟิลด์ที่ใส่หรือไม่ใส่ก็ได้ `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
-`microcopy`, `visualDesign` และ `responsive` สองฟิลด์หลังแสดงในสัญญา UI และแต่ละแถวระบุ
+สำหรับฟิลด์ที่ใส่หรือไม่ใส่ก็ได้ `kpi`, `pains`, `solution`, `businessRules`, `stateModel`,
+`permissions`, `flows`, `microcopy`, `visualDesign` และ `responsive` โดย `visualDesign` และ
+`responsive` แสดงในสัญญา UI และแต่ละแถวระบุ
 requirement ที่ scenario พิสูจน์ ไม่ block งาน และ draft ที่ไม่ใช้ฟิลด์
 เหล่านี้จะ compile ได้ผลเหมือนเดิมทุกอย่าง
 
@@ -223,7 +232,7 @@ requirement ที่ scenario พิสูจน์ ไม่ block งาน �
 
 Decision มี `status` ได้ (`proposed`, `accepted`, `superseded` ถ้าไม่ระบุถือว่า accepted)
 พร้อม driver, ตัวเลือก และ requirement ที่มันอธิบาย Decision ที่ proposed แสดงเฉพาะใต้
-Decisions to ratify ของ proposal เพื่อให้คุณ ratify หรือแก้พร้อมการอนุมัติ ส่วน
+§18 สิ่งที่ต้องตัดสินใจของ proposal เพื่อให้คุณ ratify หรือแก้พร้อมการอนุมัติ ส่วน
 `design.md` บันทึก decision ที่ accepted และ superseded Decision ที่ accepted และ
 `durable: true` จะเพิ่มบรรทัด `Rationale` ใต้ requirement แต่ละข้อที่ระบุ เหตุผลจึงอยู่รอด
 ผ่าน archive เข้า living spec ดู `.claude/harness/lifecycle/change.md` หัวข้อ "Decisions"

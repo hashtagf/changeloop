@@ -129,7 +129,7 @@ test("materializeDraft writes rapid artifacts without standard-only files", (t) 
 test("materializeDraft writes standard design, grounding, repositories and specs", (t) => {
   const { root, lifecycle } = lifecycleFixture(t, "foundation-standard");
   lifecycle.materializeDraft("change", draft());
-  assert.match(readFileSync(join(root, "design.md"), "utf8"), /## Decisions/);
+  assert.match(readFileSync(join(root, "design.md"), "utf8"), /## 12\. Decisions \(ADR\)/);
   assert.equal(JSON.parse(readFileSync(join(root, "grounding.yaml"), "utf8")).version, 2);
   assert.equal(JSON.parse(readFileSync(join(root, "execution.yaml"), "utf8")).version, 1);
   assert.equal(JSON.parse(readFileSync(join(root, "repositories.yaml"), "utf8")).version, 1);
@@ -370,9 +370,9 @@ test("completeness: every authored item and prose line of the v5 folder appears 
 test("completeness: a renderer that drops the non-goals fails naming the dropped item", (t) => {
   const items = authoredItems(v4Fixture());
   const packet = compileFixture(t, "v4-draft.json");
-  // A broken proposal renderer: same output without the Non-goals section.
-  const broken = packet.proposal.replace(/\n## Non-goals\n[\s\S]*?(?=\n## )/, "\n");
-  assert.notEqual(broken, packet.proposal, "the fixture renders a Non-goals section");
+  // A broken proposal renderer: same output without the out-of-scope list.
+  const broken = packet.proposal.replace(/\n### (?:Out of scope|นอกขอบเขต \(Out of scope\))\n[\s\S]*?(?=\n#{2,3} )/, "\n");
+  assert.notEqual(broken, packet.proposal, "the fixture renders an out-of-scope list");
   const missing = missingAuthoredItems(items, packetDocuments({ ...packet, proposal: broken }));
   assert.deepEqual(missing.map(({ path }) => path), ["nonGoals[0]", "nonGoals[1]"]);
   assert.throws(() => assertPacketComplete(items, packetDocuments({ ...packet, proposal: broken })),

@@ -21,9 +21,9 @@ const missing = (draft, options) => requirementCompleteness(draft, options).miss
 // the undetermined state apart from the level the draft would otherwise imply.
 const unknownLevel = { classify: () => ({ level: null, source: null }) };
 
-test("the catalog names the 17 PRD/UX items", () => {
+test("the catalog names the 19 PRD/UX items", () => {
   assert.deepEqual(REQUIREMENT_ITEMS.map((item) => item.id), [
-    "goal-kpi", "stories", "acceptance-failure", "glossary", "business-rules", "state-model", "nfr-measured",
+    "goal-kpi", "pain-points", "solution", "stories", "acceptance-failure", "glossary", "business-rules", "state-model", "nfr-measured",
     "data-privacy", "permission-matrix", "error-messages", "open-questions", "ui-states", "microcopy",
     "visual-design", "responsive", "user-flow", "navigation"]);
 });
@@ -35,9 +35,22 @@ test("a draft with no typed facts owes nothing, and prose never triggers an item
 });
 
 test("feature plus a UI path owes ui-states, microcopy, looks, sizes, user-flow, error-messages, navigation, stories", () => {
+  const draft = { ...base, workType: ["ui"], tasks: [{ paths: ["src/components/Board.tsx"] }] };
+  assert.deepEqual(missing(draft, { level: "L1" }), ["stories", "error-messages", "ui-states", "microcopy", "visual-design",
+    "responsive", "user-flow"]);
+});
+
+test("feature work owes every PRD item at every level, including pain, solution, and the formerly L3 items", () => {
   const draft = { ...base, workType: ["feature"], tasks: [{ paths: ["src/components/Board.tsx"] }] };
-  assert.deepEqual(missing(draft), ["stories", "error-messages", "ui-states", "microcopy", "visual-design", "responsive",
-    "user-flow", "navigation"]);
+  for (const level of ["L1", "L2", null])
+    assert.deepEqual(missing(draft, { level }), ["goal-kpi", "pain-points", "solution", "stories", "acceptance-failure",
+      "glossary", "business-rules", "nfr-measured", "error-messages", "open-questions", "ui-states", "microcopy",
+      "visual-design", "responsive", "user-flow", "navigation"], String(level));
+  // Authored proposal prose for §3 and §4 states them as well as the typed fields.
+  const written = { ...draft, prose: { proposal: { pains: "Staff retype orders.", solution: "An import screen." } } };
+  assert.ok(!missing(written, { level: "L1" }).some((id) => ["pain-points", "solution"].includes(id)));
+  assert.ok(!missing({ ...draft, pains: [{ pain: "p", who: "w" }], solution: ["s"] }, { level: "L1" })
+    .some((id) => ["pain-points", "solution"].includes(id)));
 });
 
 test("looks and screen sizes are owed by new or changed UI work, not by a fix that only touches a UI file", () => {
@@ -92,6 +105,7 @@ test("level L3+ owes goal, glossary, rules, NFR, open questions; unknown level i
 test("stating the fields satisfies each item", () => {
   const draft = {
     ...base, workType: ["feature", "ui"], riskSignals: ["access-control", "persisted-data-change", "financial"], impact: "high",
+    pains: [{ pain: "Refunds are slow", who: "agents" }], solution: "A refund button",
     userStories: [{ priority: "P1", asA: "agent" }],
     requirements: [{ key: "refund", scenarios: [{ kind: "failure" }, { kind: "success" }] }],
     kpi: [{ key: "K", metric: "m", target: ">= 2%", measure: "analytics", covers: ["refund"] }],
@@ -217,11 +231,11 @@ test("new fields render once each; the extensions render in one details section"
     assert.equal(design.split(marker).length - 1, 1, marker);
   // Open questions stay in the proposal; design.md never lists them.
   assert.equal(design.split("MK-owner").length - 1, 0);
-  for (const heading of ["Business rules", "Permission matrix", "User flows", "State model", "Microcopy",
-    "Requirement details"]) assert.match(design, new RegExp(`^## ${heading}$`, "m"), heading);
+  for (const heading of ["8\\. Business rules", "15\\.2 Permission requirements", "9\\.1 User flows", "9\\.2 State model",
+    "Microcopy", "11\\.1 Requirement details"]) assert.match(design, new RegExp(`^## ${heading}$`, "m"), heading);
   const proposal = renderDraftProposal({ ...FIELD_DRAFT, _semanticVersion: 4 }, { intent: "x", schema: "foundation-standard" });
   assert.equal(proposal.split("MK-kpi").length - 1, 1);
-  assert.match(proposal, /^## Success targets \(KPI\)$/m);
+  assert.match(proposal, /^## 1\.2 Success targets \(KPI\)$/m);
 });
 
 test("a draft without the new fields renders byte-identically and adds no outline rows", () => {

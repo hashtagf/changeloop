@@ -14,7 +14,8 @@ import { expandMinimalSemanticDraft } from "../runtime/workflow/draft/semantic-d
 import { MINIMAL_DRAFT_WRITING, semanticDraftTemplate } from "../runtime/workflow/draft/semantic-draft-templates.mjs";
 import { SEMANTIC_DRAFT_VERSIONS, isSemanticVersion } from "../runtime/workflow/validation/draft-version.mjs";
 import {
-  createChangeLifecycle, renderDraftProposal, renderDraftTask, semanticDraftKeepsDesign, synchronizeProposalClassification
+  createChangeLifecycle, renderDraftDesign, renderDraftProposal, renderDraftTask, semanticDraftKeepsDesign,
+  synchronizeProposalClassification
 } from "../runtime/workflow/change/change-lifecycle.mjs";
 import { declaredDraftRisk, deriveDraftRisk, riskLabel, withDerivedRisk } from "../runtime/workflow/validation/draft-risk.mjs";
 import { compileSemanticAmendment, writeSemanticAmendment } from "../runtime/workflow/draft/semantic-amendment.mjs";
@@ -271,11 +272,11 @@ test("a proposal without a stated why does not repeat the intent", () => {
     { defaultRapidEvidence: true });
   const proposal = renderDraftProposal(draft, { intent: "Export invoices as CSV", schema: "foundation-rapid" });
   assert.match(proposal, /^# Change: Export invoices as CSV\n/);
-  assert.doesNotMatch(proposal, /## Why/);
+  assert.doesNotMatch(proposal, /\(Why\)/);
   assert.equal(proposal.split("Export invoices as CSV").length - 1, 1);
   const stated = renderDraftProposal({ ...draft, why: "Accountants reconcile invoices in spreadsheets" },
     { intent: "Export invoices as CSV", schema: "foundation-rapid" });
-  assert.match(stated, /## Why\n\nAccountants reconcile invoices in spreadsheets/);
+  assert.match(stated, /## 2\. Problem and goal \(Why\)\n\nAccountants reconcile invoices in spreadsheets/);
 });
 
 test("a partial draft merges by identity, deletes with null, and drops removed links", () => {
@@ -533,7 +534,7 @@ test("semantic amendments cannot orphan a retained investigation requirement", (
 
 const TWO_CONSTRAINTS = ["Keep the existing payment table", "Respond within 200 ms"];
 
-test("draft constraints render as a proposal section before Non-goals", () => {
+test("draft constraints render under design §14, or after the out-of-scope list in a rapid proposal", () => {
   const state = { intent: "Keep payment retries safe", schema: "foundation-standard" };
   const plain = normalizeSemanticDraft(semanticDraftV4({ nonGoals: ["No refunds"] }), slugify);
   const constrained = normalizeSemanticDraft(semanticDraftV4({
@@ -541,15 +542,19 @@ test("draft constraints render as a proposal section before Non-goals", () => {
   }), slugify);
   assert.deepEqual(constrained.issues, []);
   assert.deepEqual(constrained.draft.constraints, TWO_CONSTRAINTS);
-  const proposal = renderDraftProposal(constrained.draft, state);
-  const section = "\n\n## Constraints\n\n- Keep the existing payment table\n- Respond within 200 ms";
-  assert.ok(proposal.includes(section));
-  assert.ok(proposal.indexOf("## Constraints") < proposal.indexOf("## Non-goals"));
+  const section = "### Constraints\n\n- Keep the existing payment table\n- Respond within 200 ms";
+  // Standard: one home in design.md; the proposal is unchanged by them.
+  assert.equal(renderDraftProposal(constrained.draft, state), renderDraftProposal(plain.draft, state));
+  assert.ok(renderDraftDesign(constrained.draft).includes(`## 14. Dependencies and constraints\n\n${section}`));
+  // Rapid has no design.md: they close Scope, after the out-of-scope list.
+  const rapid = renderDraftProposal(constrained.draft, { ...state, schema: "foundation-rapid" });
+  assert.ok(rapid.includes(`\n\n${section}`), rapid);
+  assert.ok(rapid.indexOf("### Out of scope") < rapid.indexOf("### Constraints"));
   // Without constraints there is no section and every other line is unchanged.
   assert.equal(Object.hasOwn(plain.draft, "constraints"), false);
-  const unconstrained = renderDraftProposal(plain.draft, state);
-  assert.doesNotMatch(unconstrained, /## Constraints/);
-  assert.equal(proposal.replace(section, ""), unconstrained);
+  const unconstrained = renderDraftProposal(plain.draft, { ...state, schema: "foundation-rapid" });
+  assert.doesNotMatch(unconstrained, /### Constraints/);
+  assert.equal(rapid.replace(`\n\n${section}`, ""), unconstrained);
 });
 
 test("constraints must be an array of non-empty strings", () => {

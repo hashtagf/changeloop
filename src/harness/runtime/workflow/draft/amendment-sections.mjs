@@ -1,7 +1,7 @@
 import {
   coverageRationale, coverageStatus, investigationAppendixBody
 } from "../validation/reader-guide.mjs";
-import { OUTLINE, outlineRow, sectionHeading } from "../validation/outline-contract.mjs";
+import { OUTLINE, headingNames, outlineRow, sectionHeading } from "../validation/outline-contract.mjs";
 import { DESIGN_FIELDS } from "../validation/design-blueprints.mjs";
 import { PROCESS_FIELDS } from "../validation/process-fields.mjs";
 import { hasField, markdownCell } from "./amendment-tasks.mjs";
@@ -121,7 +121,7 @@ function sectionLanguage(language) {
   return /^th\b/i.test(String(language || "")) ? "th" : "en";
 }
 
-const rowHeadings = (row) => [row.heading.en, row.heading.th];
+const rowHeadings = (row) => headingNames(row);
 
 // Replace every block whose heading is in `headings` with `block` (placed where
 // the first one stood), or insert `block` before the first section the outline

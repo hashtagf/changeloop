@@ -34,16 +34,37 @@
 
 ระบบ SHALL เรียง proposal ให้เนื้อหาสำหรับการตัดสินใจอยู่ก่อนข้อมูลอ้างอิงและข้อมูลสำหรับเครื่อง
 
-#### Scenario: ไม่มี appendix ก่อน Definition of done
+#### Scenario: ไม่มี appendix ก่อนเนื้อหาหลัก
 
 - **WHEN** compile draft ที่มีทุกส่วน
-- **THEN** appendix ทุกอันอยู่หลัง Definition of done
+- **THEN** appendix ทุกอันอยู่ท้าย proposal หลังทุกส่วนที่ไม่ใช่ appendix
 
 #### Scenario: ส่วนที่ไม่มีข้อมูลไม่แสดง
 
 - **GIVEN** draft ไม่มี constraints และไม่มี investigation
 - **WHEN** compile
 - **THEN** ไม่มีหัวข้อข้อจำกัดหรือ appendix investigation
+
+### Requirement: Packet sections follow the PRD template's numbered outline
+
+ระบบ SHALL ตั้งชื่อและเรียงหัวข้อของ proposal และ design ตามเลข 18 หัวข้อของ template PRD (proposal: §1–§6, §13, §18; design: §7–§12, §14–§17) แล้วจึงตามด้วยหัวข้อที่ PRD ไม่มีเลข และแสดงเฉพาะหัวข้อที่มีเนื้อหา Draft v5 SHALL เขียนหัวข้อเรียงลำดับใดก็ได้ และหัวข้อที่รุ่นก่อนใช้ (เช่น Summary, Why, Failure matrix, Decisions) ยังระบุ section เดิมได้ ส่วน packet ที่ compile ด้วยรุ่นก่อนยังอ่าน, amend และเปิด PR ได้
+
+#### Scenario: เรียงตามเลข PRD
+
+- **WHEN** compile draft ที่มี goal, why, pain, solution, user story, scope และคำถามที่ยังเปิด
+- **THEN** proposal มีหัวข้อ 1. Goal, 2. Problem and goal (Why), 3. Pain points, 4. Solution and output, 5. User stories, 6. Acceptance criteria, 13. Scope and out of scope และ 18. Open questions and decisions to ratify ตามลำดับนี้
+
+#### Scenario: หัวข้อเดิมใน draft
+
+- **GIVEN** design.md ของ draft เขียน `## Risks` ก่อน `## Overview` และใช้หัวข้อ `## Failure matrix`
+- **WHEN** compile
+- **THEN** ไม่มี EDIT และ design.md ของ packet แสดงเนื้อหานั้นใต้ 17. Error handling ตามลำดับ outline
+
+#### Scenario: Feature mapping จาก covers
+
+- **GIVEN** draft มี business rule หรือ user story ที่ `covers` requirement
+- **WHEN** compile
+- **THEN** design.md มี 16. Feature mapping ที่แต่ละ requirement มีแถวบอก story, rule, scenario และ task ที่โยงถึง และฟีเจอร์ใน `feature-map.json` ที่ path ของ task แตะ
 
 ### Requirement: Investigation context appears once in one appendix
 

@@ -214,6 +214,34 @@ export function renderResponsive(value, { language } = /** @type {{ language?: s
       rows.map((row) => [row.viewport, row.width, row.layout]));
 }
 
+// --- pains: [{ pain, who, evidence }] (PRD §3) ----------------------------
+// Who has which problem today, and what shows it: `[Data]` observed or
+// `[Assumption]` guessed.
+export function validatePains(value, path = "pains") {
+  const issues = [];
+  for (const [row, at] of objectList(value, path, issues)) requireFields(row, at, ["pain", "who"], issues);
+  return issues;
+}
+export function renderPains(value, { language } = /** @type {{ language?: string }} */ ({})) {
+  const rows = rowsOf(value);
+  if (!rows.length) return "";
+  return table([label(language, "Pain", "ปัญหา"), label(language, "Who", "ใครเจอ"), label(language, "Evidence", "หลักฐาน")],
+    rows.map((row) => [row.pain, row.who, row.evidence]));
+}
+
+// --- solution: "text" or ["deliverable", ...] (PRD §4) --------------------
+export function validateSolution(value, path = "solution") {
+  if (value === undefined || value === null) return [];
+  if (typeof value === "string") return value.trim() ? [] : [`${path} must not be empty`];
+  const issues = [];
+  stringList(value, path, issues, { nonEmpty: true });
+  return issues;
+}
+export function renderSolution(value) {
+  if (typeof value === "string") return value.trim();
+  return names(value).map((item) => `- ${item}`).join("\n");
+}
+
 // Details the existing tables do not show: nfr target, dataModel personal, failureMatrix userSees.
 // Open questions (with owner and affects) stay in the proposal only: design.md
 // never lists them, so drafts that already name an owner render unchanged. Renders
@@ -244,5 +272,7 @@ export const REQUIREMENT_FIELDS = Object.freeze({
   flows: Object.freeze({ validate: validateFlows, render: renderFlows }),
   kpi: Object.freeze({ validate: validateKpi, render: renderKpi }),
   visualDesign: Object.freeze({ validate: validateVisualDesign, render: renderVisualDesign }),
+  pains: Object.freeze({ validate: validatePains, render: renderPains }),
+  solution: Object.freeze({ validate: validateSolution, render: renderSolution }),
   responsive: Object.freeze({ validate: validateResponsive, render: renderResponsive })
 });
