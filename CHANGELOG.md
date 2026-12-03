@@ -9,6 +9,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- Requirement completeness asks new or changed UI work (`feature` or `ui`
+  with a UI path) how the screen looks and which screen sizes it supports:
+  `visualDesign` (a design system or prototype `reference`, or `colors`,
+  `typography`, and `spacing`) and `responsive` (viewport and layout rows),
+  both rendered in the UI contract. Advice only; a draft without them
+  compiles as before.
+
 ### Changed
 
 - The `harness-html-report` skill reads the read-only projections first

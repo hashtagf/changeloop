@@ -1,5 +1,5 @@
 // Requirement completeness: the PRD template (18 sections) and the UX/UI
-// template read as a checklist of what a change's requirements owe, so a
+// template (screens, sizes, and design rules included) read as a checklist of what a change's requirements owe, so a
 // project without PRD.md or uxui.md still drafts complete OpenSpec. Each item
 // applies from typed draft data only (declared workType, riskSignals, impact,
 // task paths, and an optional risk level); it never reads prose. It is
@@ -183,6 +183,30 @@ export const REQUIREMENT_ITEMS = Object.freeze([
     example: (key) => ({ microcopy: [
       { key: "MC-01", kind: "error", where: "Orders", text: "Could not load orders. Try again.", covers: [key] },
       { key: "MC-02", kind: "empty", where: "Orders", text: "No orders yet.", covers: [key] }] })
+  },
+  {
+    id: "visual-design", source: "UX §9 / design system", field: "visualDesign",
+    ask: "how the screen looks: colours, type, spacing, and theme, or the design system or prototype it follows",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => {
+      const visual = draft.visualDesign;
+      return filled(draft.prototypeSelection?.reference) || (Boolean(visual) && typeof visual === "object" &&
+        (filled(visual.reference) || (filled(visual.colors) && filled(visual.typography) && filled(visual.spacing))));
+    },
+    example: () => ({ visualDesign: { theme: "light",
+      colors: [{ token: "primary", value: "#1D4ED8", use: "Primary buttons, links, focus ring" },
+        { token: "error", value: "#B42318", use: "Error text and borders, with an icon" }],
+      typography: "system-ui with Noto Sans Thai; 16px body, 28px title; line-height 1.6",
+      spacing: "4/8/12/16/24/32px; radius 8px controls, 12px cards" } })
+  },
+  {
+    id: "responsive", source: "UX §7", field: "responsive",
+    ask: "the screen sizes it supports and the layout at each",
+    required: (f) => f.ui && f.type("feature", "ui"),
+    satisfied: (draft) => all(rows(draft.responsive), (row) => filled(row.viewport) && filled(row.layout)),
+    example: () => ({ responsive: [
+      { viewport: "phone", width: "< 600px", layout: "Single column, full-width card, 16px side margin" },
+      { viewport: "desktop", width: ">= 1024px", layout: "Centered card, at most 560px wide" }] })
   },
   {
     id: "user-flow", source: "UX §6 / PRD §9", field: "flows",

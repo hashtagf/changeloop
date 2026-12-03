@@ -1,5 +1,6 @@
 // Optional typed requirement fields drawn from the PRD and UX/UI templates:
-// businessRules, stateModel, permissions, microcopy, flows, kpi. A project
+// businessRules, stateModel, permissions, microcopy, flows, kpi, visualDesign,
+// responsive. A project
 // without a PRD.md or uxui.md states them in the draft; a draft that omits
 // them compiles exactly as before (every render is empty for an absent field).
 // Each row points at the requirement keys whose scenarios prove it (`covers`).
@@ -169,6 +170,50 @@ export function renderKpi(value, { language } = /** @type {{ language?: string }
   rows.map((row) => [row.key, row.metric, row.target, row.measure, row.guardrail, names(row.covers).join(", ")]));
 }
 
+// --- visualDesign: { reference, theme, colors: [{ token, value, use }], typography, spacing } --
+// How the screen looks (UX §9 Design Rules): the design system or prototype it
+// follows, or the colours, type, and spacing it uses. Renders in "UI contract".
+const VISUAL_KEYS = ["reference", "theme", "colors", "typography", "spacing"];
+export function validateVisualDesign(value, path = "visualDesign") {
+  if (value === undefined || value === null) return [];
+  if (!isObject(value)) return [`${path} must be an object`];
+  const issues = [];
+  if (!VISUAL_KEYS.some((key) => present(value[key])))
+    issues.push(`${path} needs reference (a design system or prototype file) or colors, typography, and spacing`);
+  for (const key of ["reference", "theme", "typography", "spacing"])
+    if (value[key] !== undefined && typeof value[key] !== "string") issues.push(`${path}.${key} must be text`);
+  if (value.colors !== undefined)
+    for (const [row, at] of objectList(value.colors, `${path}.colors`, issues)) requireFields(row, at, ["token", "value"], issues);
+  return issues;
+}
+export function renderVisualDesign(value, { language } = /** @type {{ language?: string }} */ ({})) {
+  if (!isObject(value) || !VISUAL_KEYS.some((key) => present(value[key]))) return "";
+  const lines = [`### ${label(language, "Visual design", "หน้าตา")}`];
+  const facts = [["reference", "Follows", "ใช้ตาม"], ["theme", "Theme", "ธีม"], ["typography", "Typography", "ตัวอักษร"],
+    ["spacing", "Spacing", "ระยะห่าง"]].filter(([key]) => present(value[key]))
+    .map(([key, en, thai]) => `- **${label(language, en, thai)}:** ${key === "reference" ? `\`${text(value[key])}\`` : text(value[key])}`);
+  if (facts.length) lines.push(facts.join("\n"));
+  const colors = rowsOf(value.colors);
+  if (colors.length) lines.push(table([label(language, "Colour", "สี"), label(language, "Value", "ค่า"), label(language, "Used for", "ใช้กับ")],
+    colors.map((row) => [row.token, row.value, row.use])));
+  return lines.join("\n\n");
+}
+
+// --- responsive: [{ viewport, width, layout }] ----------------------------
+// The screen sizes the change supports and the layout at each (UX §7).
+export function validateResponsive(value, path = "responsive") {
+  const issues = [];
+  for (const [row, at] of objectList(value, path, issues)) requireFields(row, at, ["viewport", "layout"], issues);
+  return issues;
+}
+export function renderResponsive(value, { language } = /** @type {{ language?: string }} */ ({})) {
+  const rows = rowsOf(value);
+  if (!rows.length) return "";
+  return `### ${label(language, "Screen sizes", "ขนาดหน้าจอ")}\n\n` +
+    table([label(language, "Screen", "หน้าจอ"), label(language, "Width", "ความกว้าง"), label(language, "Layout", "การจัดวาง")],
+      rows.map((row) => [row.viewport, row.width, row.layout]));
+}
+
 // Details the existing tables do not show: nfr target, dataModel personal, failureMatrix userSees.
 // Open questions (with owner and affects) stay in the proposal only: design.md
 // never lists them, so drafts that already name an owner render unchanged. Renders
@@ -197,5 +242,7 @@ export const REQUIREMENT_FIELDS = Object.freeze({
   permissions: Object.freeze({ validate: validatePermissions, render: renderPermissions }),
   microcopy: Object.freeze({ validate: validateMicrocopy, render: renderMicrocopy }),
   flows: Object.freeze({ validate: validateFlows, render: renderFlows }),
-  kpi: Object.freeze({ validate: validateKpi, render: renderKpi })
+  kpi: Object.freeze({ validate: validateKpi, render: renderKpi }),
+  visualDesign: Object.freeze({ validate: validateVisualDesign, render: renderVisualDesign }),
+  responsive: Object.freeze({ validate: validateResponsive, render: renderResponsive })
 });

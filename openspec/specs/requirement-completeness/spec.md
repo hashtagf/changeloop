@@ -5,12 +5,17 @@ Requirement completeness: the PRD and UX/UI templates read as a checklist of wha
 ## Requirements
 ### Requirement: completeness-from-typed-data
 
-The system SHALL decide which items a draft owes (goal-kpi, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, user-flow, navigation) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
+The system SHALL decide which items a draft owes (goal-kpi, stories, acceptance-failure, glossary, business-rules, state-model, nfr-measured, data-privacy, permission-matrix, error-messages, open-questions, ui-states, microcopy, visual-design, responsive, user-flow, navigation) only from typed draft data: `workType`, `riskSignals`, `impact`, task paths, and the advisory risk level. It SHALL NOT read prose.
 
 #### Scenario: UI feature owes screen items
 
 - **WHEN** a feature draft has a task path ending in `.tsx`
 - **THEN** ui-states, microcopy, and user-flow are owed
+
+#### Scenario: UI work owes its looks and screen sizes
+
+- **WHEN** a draft with work type `feature` or `ui` has a UI task path
+- **THEN** visual-design and responsive are owed; visual-design is satisfied by a design system or prototype reference, or by colours, typography, and spacing, and responsive by rows with a viewport and a layout
 
 #### Scenario: access control owes a permission matrix
 

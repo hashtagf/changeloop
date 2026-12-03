@@ -36,7 +36,8 @@ help you check it, and neither blocks:
 - **Requirement completeness.** Read from the PRD and UX templates, the page
   lists what the change's own facts say it should state but the draft does
   not yet, such as who may do each action, the messages users see on errors,
-  empty and loading screens, or a measurable goal.
+  empty and loading screens, how a new screen looks and which screen sizes it
+  supports, or a measurable goal.
 - **Risk level L1–L5.** With a `## Risk levels` table in `REVIEW.md` (the
   installed template is L1 Minimal to L5 Critical), the page shows the
   change's level and which of that level's controls are present or missing.

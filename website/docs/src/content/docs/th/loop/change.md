@@ -208,13 +208,15 @@ skill ที่อ้างถึง `workType`, `riskSignals`, requirement แ�
 
 แม้ไม่มีเอกสาร PRD หรือ UX `change start` ก็ยังบอกได้ว่าข้อมูลใน draft บ่งว่าควรมีอะไร โดยอ่าน
 จาก template ของ skill `prd` และ `ux-design`: feature ที่แตะ UI ควรมีสถานะหน้าจอ microcopy
-ข้อความ error และ user flow, `access-control` ควรมีตารางสิทธิ์, ข้อมูลที่เก็บควรบอกว่าเป็นข้อมูล
+ข้อความ error, user flow, หน้าตาของหน้าจอ (สี ตัวอักษร และระยะห่าง หรือ design system หรือ prototype
+ที่ใช้ตาม) และขนาดหน้าจอที่รองรับ, `access-control` ควรมีตารางสิทธิ์, ข้อมูลที่เก็บควรบอกว่าเป็นข้อมูล
 ส่วนบุคคลไหมและเก็บนานเท่าไร และถ้ามีวงจรสถานะควรมี state model, level L3 ขึ้นไปควรมีเป้าหมาย
 ที่วัดได้ business rules glossary เป้าคุณภาพที่เป็นตัวเลข และคำถามที่ยังเปิดพร้อมผู้ตอบ ตัดสินจาก
 ข้อมูลที่มีชนิดเท่านั้น (work type, risk signal, impact, path ที่เป็น UI และ level แบบคำแนะนำ)
 ไม่อ่านข้อความอิสระ ผลคือ `NOTE: requirement completeness` หนึ่งบรรทัดพร้อม JSON ให้ copy
-สำหรับฟิลด์ที่ใส่หรือไม่ใส่ก็ได้ `kpi`, `businessRules`, `stateModel`, `permissions`, `flows` และ
-`microcopy` แต่ละแถวระบุ requirement ที่ scenario พิสูจน์ ไม่ block งาน และ draft ที่ไม่ใช้ฟิลด์
+สำหรับฟิลด์ที่ใส่หรือไม่ใส่ก็ได้ `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
+`microcopy`, `visualDesign` และ `responsive` สองฟิลด์หลังแสดงในสัญญา UI และแต่ละแถวระบุ
+requirement ที่ scenario พิสูจน์ ไม่ block งาน และ draft ที่ไม่ใช้ฟิลด์
 เหล่านี้จะ compile ได้ผลเหมือนเดิมทุกอย่าง
 
 ## Decision

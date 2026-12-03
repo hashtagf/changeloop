@@ -474,14 +474,18 @@ capability, approval role, or Land stop follows from it.
 `ux-design` skills, read as a checklist (goal-kpi, stories,
 acceptance-failure, glossary, business-rules, state-model, nfr-measured,
 data-privacy, permission-matrix, error-messages, open-questions, ui-states,
-microcopy, user-flow, navigation), say what a draft's typed facts owe even
-without a PRD.md: work types, risk signals, impact, UI task paths, and the
-level above, never prose. `change start` prints `NOTE: requirement
+microcopy, visual-design, responsive, user-flow, navigation), say what a
+draft's typed facts owe even without a PRD.md: work types, risk signals,
+impact, UI task paths, and the level above, never prose. New or changed UI
+work (`feature` or `ui` with a UI path) owes how the screen looks and the
+screen sizes it supports. `change start` prints `NOTE: requirement
 completeness` with the missing items and copyable JSON for the optional
 fields `kpi`, `businessRules`, `stateModel`, `permissions`, `flows`,
-`microcopy` (and `nfr` target, `dataModel` personal/retention,
-`openQuestions` owner/affects); each row `covers` requirement keys so a
-scenario proves it. The package carries `requirementCompleteness`. It never
+`microcopy`, `visualDesign` (a design system or prototype `reference`, or
+`colors`, `typography`, and `spacing`), `responsive` (viewport and layout
+rows; both render in the UI contract) (and `nfr` target, `dataModel`
+personal/retention, `openQuestions` owner/affects); each row `covers`
+requirement keys so a scenario proves it. The package carries `requirementCompleteness`. It never
 blocks; a draft without the fields compiles byte-identically.
 
 **What the prototype should show.** `prototype.checklist` lists the surfaces the prototype

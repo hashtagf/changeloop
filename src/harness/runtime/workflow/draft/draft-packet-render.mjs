@@ -426,7 +426,7 @@ export function renderDraftDesign(draft) {
     apiContracts: () => Array.isArray(draft.apiContracts) ? field("apiContracts") : "",
     eventContracts: () => joinParts(field("eventContracts"), renderJobContractBody(draft.jobContract)),
     dataModel: () => field("dataModel"),
-    uiContract: () => joinParts(field("ui"), renderUiStatesBody(draft.uiStates)),
+    uiContract: () => joinParts(field("ui"), field("visualDesign"), field("responsive"), renderUiStatesBody(draft.uiStates)),
     configContract: () => field("configContract"),
     integrations: () => field("integrations"),
     decisions: () => decisions.length ? renderDraftDecisions(decisions) : "",

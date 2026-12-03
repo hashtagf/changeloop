@@ -19,11 +19,11 @@ const missing = (draft, options) => requirementCompleteness(draft, options).miss
 // the undetermined state apart from the level the draft would otherwise imply.
 const unknownLevel = { classify: () => ({ level: null, source: null }) };
 
-test("the catalog names the 15 PRD/UX items", () => {
+test("the catalog names the 17 PRD/UX items", () => {
   assert.deepEqual(REQUIREMENT_ITEMS.map((item) => item.id), [
     "goal-kpi", "stories", "acceptance-failure", "glossary", "business-rules", "state-model", "nfr-measured",
     "data-privacy", "permission-matrix", "error-messages", "open-questions", "ui-states", "microcopy",
-    "user-flow", "navigation"]);
+    "visual-design", "responsive", "user-flow", "navigation"]);
 });
 
 test("a draft with no typed facts owes nothing, and prose never triggers an item", () => {
@@ -32,9 +32,34 @@ test("a draft with no typed facts owes nothing, and prose never triggers an item
   assert.equal(requirementCompleteness(prose).items.length, requirementCompleteness(base).items.length);
 });
 
-test("feature plus a UI path owes ui-states, microcopy, user-flow, error-messages, navigation, stories", () => {
+test("feature plus a UI path owes ui-states, microcopy, looks, sizes, user-flow, error-messages, navigation, stories", () => {
   const draft = { ...base, workType: ["feature"], tasks: [{ paths: ["src/components/Board.tsx"] }] };
-  assert.deepEqual(missing(draft), ["stories", "error-messages", "ui-states", "microcopy", "user-flow", "navigation"]);
+  assert.deepEqual(missing(draft), ["stories", "error-messages", "ui-states", "microcopy", "visual-design", "responsive",
+    "user-flow", "navigation"]);
+});
+
+test("looks and screen sizes are owed by new or changed UI work, not by a fix that only touches a UI file", () => {
+  const ui = (workType) => ({ ...base, workType, tasks: [{ paths: ["src/styles.css"] }] });
+  for (const workType of [["ui"], ["feature"]])
+    for (const id of ["visual-design", "responsive"]) assert.ok(missing(ui(workType)).includes(id), `${workType}: ${id}`);
+  for (const workType of [["bugfix"], ["feature"]]) {
+    const draft = workType[0] === "bugfix" ? ui(workType) : { ...base, workType, tasks: [{ paths: ["src/api/orders.js"] }] };
+    for (const id of ["visual-design", "responsive"]) assert.ok(!missing(draft).includes(id), `${workType}: ${id}`);
+  }
+});
+
+test("a design system or prototype reference, or colours with type and spacing, states the looks", () => {
+  const draft = { ...base, workType: ["ui"], tasks: [{ paths: ["src/styles.css"] }] };
+  const owes = (extra) => missing({ ...draft, ...extra }).includes("visual-design");
+  assert.equal(owes({}), true);
+  assert.equal(owes({ visualDesign: { reference: "docs/design-system.html" } }), false);
+  assert.equal(owes({ prototypeSelection: { reference: ".foundation/previews/x/prototype.html" } }), false);
+  assert.equal(owes({ visualDesign: { colors: [{ token: "primary", value: "#1D4ED8" }] } }), true, "colours alone are not enough");
+  assert.equal(owes({ visualDesign: { colors: [{ token: "primary", value: "#1D4ED8" }], typography: "system-ui 16px",
+    spacing: "8px grid" } }), false);
+  const sizes = (responsive) => missing({ ...draft, responsive }).includes("responsive");
+  assert.equal(sizes([{ viewport: "desktop", layout: "Desktop only; phones are out of scope" }]), false);
+  assert.equal(sizes([{ viewport: "phone" }]), true);
 });
 
 test("risk signals select permission, privacy, state model; heavy ones also failure scenarios", () => {
@@ -80,7 +105,9 @@ test("stating the fields satisfies each item", () => {
       .map((state) => ({ state })) }],
     microcopy: [{ key: "MC-1", kind: "error", text: "Failed", covers: ["refund"] },
       { key: "MC-2", kind: "empty", text: "None", covers: ["refund"] }],
-    flows: [{ key: "f", name: "F", entry: "Menu", steps: ["a"], errorPath: ["b"], covers: ["refund"] }]
+    flows: [{ key: "f", name: "F", entry: "Menu", steps: ["a"], errorPath: ["b"], covers: ["refund"] }],
+    visualDesign: { reference: "design-system.html" },
+    responsive: [{ viewport: "phone", layout: "One column" }]
   };
   assert.deepEqual(missing(draft, { level: "L3" }), []);
   assert.deepEqual(requirementCompletenessNote(draft, { level: "L3" }), "");
@@ -146,6 +173,26 @@ test("field shape issues are blocking, precise, and absent when the field is abs
   assert.deepEqual(REQUIREMENT_FIELDS.kpi.validate([{ key: "K", metric: "m" }]),
     ["kpi[0].target is required", "kpi[0].measure is required"]);
   assert.deepEqual(designBlueprintIssues({ ...base, flows: "x" }), ["flows must be a list"]);
+  assert.deepEqual(REQUIREMENT_FIELDS.visualDesign.validate({}),
+    ["visualDesign needs reference (a design system or prototype file) or colors, typography, and spacing"]);
+  assert.deepEqual(REQUIREMENT_FIELDS.visualDesign.validate("blue"), ["visualDesign must be an object"]);
+  assert.deepEqual(REQUIREMENT_FIELDS.visualDesign.validate({ colors: [{ token: "primary" }], spacing: 8 }),
+    ["visualDesign.spacing must be text", "visualDesign.colors[0].value is required"]);
+  assert.deepEqual(REQUIREMENT_FIELDS.responsive.validate([{ viewport: "phone" }]), ["responsive[0].layout is required"]);
+});
+
+test("looks and screen sizes render inside the UI contract, in English and Thai", () => {
+  const ui = { workType: ["ui"], visualDesign: { reference: "design-system.html", theme: "light",
+    colors: [{ token: "primary", value: "#1D4ED8", use: "MK-color" }], typography: "MK-type", spacing: "MK-space" },
+  responsive: [{ viewport: "phone", width: "< 600px", layout: "MK-layout" }] };
+  for (const [language, headings] of [["en", ["## UI contract", "### Visual design", "### Screen sizes"]],
+    ["th", ["## สัญญา UI", "### หน้าตา", "### ขนาดหน้าจอ"]]]) {
+    const design = renderDraftDesign({ ...ui, language });
+    for (const heading of headings) assert.match(design, new RegExp(`^${heading}$`, "m"), `${language} ${heading}`);
+    for (const marker of ["MK-color", "MK-type", "MK-space", "MK-layout", "#1D4ED8", "`design-system.html`"])
+      assert.equal(design.split(marker).length - 1, 1, `${language} ${marker}`);
+  }
+  assert.equal(draftNeedsDesign({ responsive: [{ viewport: "phone", layout: "One column" }] }), true);
 });
 
 const FIELD_DRAFT = {
@@ -181,8 +228,11 @@ test("a draft without the new fields renders byte-identically and adds no outlin
     nfr: [{ key: "n", characteristic: "time behaviour", stimulus: "s", response: "r", measure: "m" }],
     dataModel: [{ entity: "Order", fields: ["id"], migration: "m" }] };
   const keys = outlineSections("design", plain, { workTypes: ["feature"] }).map((row) => row.key);
-  for (const key of ["businessRules", "permissions", "flows", "stateModel", "microcopy", "requirementDetails"])
+  for (const key of ["businessRules", "permissions", "flows", "stateModel", "microcopy", "requirementDetails", "uiContract"])
     assert.ok(!keys.includes(key), key);
+  // A screen with states but no looks or sizes renders its UI contract as before.
+  const states = { workType: ["ui"], uiStates: [{ screen: "Board", states: [{ state: "empty", shows: "Nothing yet" }] }] };
+  assert.doesNotMatch(renderDraftDesign(states), /Visual design|Screen sizes/);
   assert.ok(!outlineSections("proposal", plain, {}).some((row) => row.key === "kpi"));
   assert.doesNotMatch(renderDraftDesign(plain), /Requirement details|Business rules|State model/);
   assert.equal(draftNeedsDesign({ requirements: [] }), false);
