@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.16] - 2026-12-06
+
 ### Fixed
 
 - Upgrading no longer reformats `foundation.json` when no value changes. The
@@ -2902,7 +2904,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.15...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.16...HEAD
+[3.7.16]: https://github.com/hashtagf/changeloop/compare/v3.7.15...v3.7.16
 [3.7.15]: https://github.com/hashtagf/changeloop/compare/v3.7.14...v3.7.15
 [3.7.14]: https://github.com/hashtagf/changeloop/compare/v3.7.13...v3.7.14
 [3.7.13]: https://github.com/hashtagf/changeloop/compare/v3.7.12...v3.7.13
