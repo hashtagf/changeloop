@@ -1,0 +1,28 @@
+{
+  "version": "3.7.16",
+  "protocol": "changeloop-lane-results-v1",
+  "commits": [
+    "ff603d9ac527c1392099ca694a4eb47496c1c08d"
+  ],
+  "lanes": [
+    {
+      "lane": "interactive-ui-states",
+      "fixtureDigest": "sha256:61963ec43581d83a1899e75e00e46c7bf6ab369eecdbea8b6b45919cf938a253",
+      "promptDigest": "sha256:191f74e889c1c655da626496e5d9817feb30ddf31d2e6ae277e993403602fa3e",
+      "commit": "ff603d9ac527c1392099ca694a4eb47496c1c08d",
+      "host": "pi",
+      "runId": "interactive-ui-states-pi-ff60",
+      "at": "2026-12-06T15:08:41.221Z",
+      "passed": true,
+      "workflow": "archived",
+      "failure": null,
+      "decision": null,
+      "oracleScore": 10,
+      "oracleMax": 10,
+      "wallMin": 1.59,
+      "costUsd": 0.196,
+      "costMeasurement": "measured",
+      "modelRequests": 7
+    }
+  ]
+}

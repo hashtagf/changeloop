@@ -18,6 +18,18 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.16 candidate — 2026-12-06 (one-lane paid smoke on Pi)
+
+Clean `ff603d9a` (CI green) ran `interactive-ui-states` on the Pi host with
+`claude-sonnet-5-5`: archived with a passing pre-Land oracle (10/10). Against
+3.7.15 on the same host: wall +7%, cost −29%, requests −42%, one run each and
+driven by the review route (this time the independent Claude Code reviewer ran;
+in the 3.7.15 run it was at its weekly limit), so not a speed or cost claim. The
+only change since 3.7.15, the installer no longer reformatting `foundation.json`,
+is covered by the installer suite, not by a lane; the other twelve lanes were not
+rerun. See the [2026-12-06 smoke](scenario-smoke-candidate-ff603d9a-2026-12-06.md)
+and [`benchmarks/3.7.16.json`](benchmarks/3.7.16.json). Repeated assurance is not claimed.
+
 ### v3.7.15 candidate — 2026-12-03 (thirteen-lane paid smoke on Pi)
 
 Clean `894eca1e` (CI green) ran ten of the lanes recorded for v3.7.14 and the
