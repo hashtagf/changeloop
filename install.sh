@@ -452,7 +452,14 @@ elif command -v jq >/dev/null 2>&1; then
     # missing key to false, the runtime default it already ran with.
     (if (.models // {} | has("routing")) then . else .models.routing = false end)
   ' "$TARGET_PATH/foundation.json" > "$tmp"
-  mv "$tmp" "$TARGET_PATH/foundation.json"
+  # jq re-prints the whole file, so an upgrade that changes no value would still
+  # reformat a project-owned file and fail the project's formatter check. Write
+  # it only when a value actually changed.
+  if [ "$(jq -S . "$tmp")" = "$(jq -S . "$TARGET_PATH/foundation.json")" ]; then
+    rm -f "$tmp"
+  else
+    mv "$tmp" "$TARGET_PATH/foundation.json"
+  fi
   printf '✓ installed risk-tiered workflow and configured reviewer defaults; existing explicit review waivers were preserved\n'
 else
   printf '⚠ jq unavailable; make sure execution.packetBytes in foundation.json is a { task, review, repository, global } object\n' >&2

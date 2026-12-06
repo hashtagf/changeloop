@@ -9,8 +9,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
 # Host adapter installs (Cursor, OpenCode, Codex), OpenSpec offline and online
-# installs, and permission allowlist upgrades. Split from run-installer-tests.sh
-# (file-size ceiling); each case installs into its own target under $TMP.
+# installs, permission allowlist upgrades, and foundation.json formatting on
+# upgrade. Split from run-installer-tests.sh (file-size ceiling); each case
+# installs into its own target under $TMP.
 SHIPPED_ALLOW="$(jq -c '.permissions.allow' "$ROOT/src/settings.json")"
 SHIPPED_DENY="$(jq -c '.permissions.deny' "$ROOT/src/settings.json")"
 
@@ -358,5 +359,20 @@ assert_cmd_zero "a fresh opt-out install seeds no permission rules" \
 assert_contains "host adapters pass the allowlist opt-out to the shared installer" \
   "$(bash "$ROOT/install-cursor.sh" "$TMP/cursor-opt-out-dry" --source "$ROOT" --yes --dry-run --no-permission-allowlist)" \
   "permission allowlist skipped"
+
+# An upgrade that changes no value must leave the project's own formatting of
+# foundation.json byte-identical, or a project formatter check fails on the
+# upgrade commit.
+FORMATTED="$TMP/foundation-formatted"
+mkdir -p "$FORMATTED"
+printf '{"version":1}\n' > "$FORMATTED/foundation.json"
+assert_cmd_zero "an upgrade over a minimal foundation.json applies" \
+  bash "$ROOT/install.sh" "$FORMATTED" --source "$ROOT" --yes
+jq -c . "$FORMATTED/foundation.json" > "$TMP/foundation-compact.json"
+cp "$TMP/foundation-compact.json" "$FORMATTED/foundation.json"
+assert_cmd_zero "an upgrade over an already current foundation.json applies" \
+  bash "$ROOT/install.sh" "$FORMATTED" --source "$ROOT" --yes
+assert_cmd_zero "an upgrade with no value change keeps foundation.json byte-identical" \
+  cmp -s "$TMP/foundation-compact.json" "$FORMATTED/foundation.json"
 
 finish "installer host adapters"

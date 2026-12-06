@@ -1,7 +1,8 @@
 // The installer smoke suite runs two files since the host-adapter half moved
 // out of run-installer-tests.sh (file-size ceiling). Before the split the one
 // file ran 436 assertions; the two halves together must still run all of them
-// (441 since the five shim-fallback assertions).
+// (441 since the five shim-fallback assertions, 444 since the three
+// foundation.json formatting assertions).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -36,5 +37,5 @@ test("the two halves run every installer assertion the single file ran", {
   const main = run("run-installer-tests.sh");
   const hosts = run("run-installer-host-tests.sh");
   assert.equal(main.fail + hosts.fail, 0);
-  assert.equal(main.pass + hosts.pass, 441);
+  assert.equal(main.pass + hosts.pass, 444);
 });

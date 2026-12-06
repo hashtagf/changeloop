@@ -9,6 +9,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- Upgrading no longer reformats `foundation.json` when no value changes. The
+  installer re-printed the file through jq on every upgrade, so a project that
+  checks formatting (for example `prettier --check`) failed on each upgrade
+  commit; it now writes the file only when a value changed.
+
 ## [3.7.15] - 2026-12-03
 
 ### Added
