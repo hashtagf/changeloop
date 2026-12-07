@@ -4,6 +4,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { bestEffort } from "../../core/best-effort.mjs";
+import { arenaGrafts, arenaScorecard } from "./investigation-arena.mjs";
 
 const MARKER = "<!-- change-loop:generated-investigation-report:v1 -->";
 const rows = (value) => Array.isArray(value) ? value : [];
@@ -48,7 +49,8 @@ const labels = {
     research: "Continue investigating", user: "User decision required", findings: "Findings",
     tradeoffs: "Tradeoffs", prototype: "Prototype (not proof)",
     unread: "Discovered sources not cited by a fact (hashed, not yet read)",
-    nextCheck: "Next check", noNextCheck: "No next check yet"
+    nextCheck: "Next check", noNextCheck: "No next check yet",
+    scorecard: "Scorecard (observations, not proof)", unmeasured: "unmeasured", grafts: "Taken from other options"
   },
   th: {
     title: "รายงานการสำรวจปัญหา", status: "สถานะ", current: "ข้อสรุปปัจจุบัน",
@@ -64,7 +66,8 @@ const labels = {
     research: "ต้องสำรวจต่อ", user: "ต้องการการตัดสินใจจากผู้ใช้", findings: "ข้อค้นพบ",
     tradeoffs: "ข้อแลกเปลี่ยน", prototype: "ต้นแบบ (ไม่ใช่หลักฐานพิสูจน์)",
     unread: "แหล่งที่ค้นพบแต่ยังไม่มีข้อเท็จจริงอ้างอิง (hash แล้ว ยังไม่ได้อ่าน)",
-    nextCheck: "ตรวจต่อ", noNextCheck: "ยังไม่มีการตรวจต่อ"
+    nextCheck: "ตรวจต่อ", noNextCheck: "ยังไม่มีการตรวจต่อ",
+    scorecard: "ตารางคะแนน (ผลสังเกต ไม่ใช่หลักฐานพิสูจน์)", unmeasured: "ยังไม่ได้วัด", grafts: "ส่วนที่นำมาจากทางเลือกอื่น"
   }
 };
 
@@ -140,7 +143,8 @@ export function renderInvestigationReport({ record, state, projectRoot, sourceRo
   output += section(l.current, escape(state.conclusion?.summary || l.none));
   output += section(l.recommendation, state.selection
     ? `${escape(state.selection.optionKey)} — ${escape(state.selection.reason)}\n\n` +
-      list(rows(state.selection.rejected).map((row) => `${l.rejected}: ${escape(row.optionKey)} — ${escape(row.reason)}`))
+      list(rows(state.selection.rejected).map((row) => `${l.rejected}: ${escape(row.optionKey)} — ${escape(row.reason)}`)) +
+      (arenaGrafts(state.selection).length ? `\n\n${l.grafts}:\n\n${list(arenaGrafts(state.selection).map(escape))}` : "")
     : escape(state.changeIntent || state.conclusion?.summary || l.none));
   output += section(factsValid ? l.facts : l.unverified, list(rows(state.facts).map((fact) =>
     `**${escape(fact.key)}:** ${escape(fact.statement)} (${rows(fact.sources).map(link).join(", ")})`)));
@@ -153,7 +157,8 @@ export function renderInvestigationReport({ record, state, projectRoot, sourceRo
     `${l.tradeoffs}:\n\n${list(rows(option.tradeoffs).map(escape))}\n\n` +
     `${l.sources}: ${rows(option.sources).map(link).join(", ")}\n\n` +
     `${l.prototype}: ${rows(option.prototypePaths).map(escape).join(", ") || l.none}`
-  ).join("\n\n"));
+  ).join("\n\n") + (arenaScorecard(state.options) ? `\n\n### ${l.scorecard}\n\n${arenaScorecard(state.options,
+    { unmeasured: l.unmeasured, base: state.selection?.optionKey || null })}` : ""));
   output += section(l.decisions, list(rows(state.decisions).map((row) =>
     `**${escape(row.key)} — ${l[row.status] || escape(row.status)}:** ${escape(row.question || row.choice)}\n` +
     `  ${l.choice}: ${rows(row.alternatives).map(escape).join(" / ") || escape(row.choice)}; ` +

@@ -33,6 +33,9 @@ Ask all at once; build nothing until answered:
 Missing information is asked, not guessed. Only persona and journey items may
 be assumed, and each carries `[Assumption]`.
 
+When scope must give, recommend fewer finished journeys over more rough ones,
+and the user's experience over implementation convenience; the user decides.
+
 ## Phase 1 — uxui.md
 
 Write `uxui.md` with the sections in `uxui-template.md` for the work type

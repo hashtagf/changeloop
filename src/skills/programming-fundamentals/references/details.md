@@ -29,6 +29,10 @@ application check gets forgotten or written five ways.
   `Loading | Error(e) | Ready(data)` instead of `{ isLoading, error, data }`.
 - Replace conditionally-nullable fields with explicit states:
   `Unverified(email?) | Verified(email, at)`.
+- Parse JSON, RPC payloads, CLI args, config, environment, and rows into the
+  typed model at the boundary; keep transport types out of the public API.
+- When a schema file owns a shape (OpenAPI, protobuf, GraphQL, migration),
+  derive the type from it instead of hand-writing a parallel one.
 
 ## Pure core, effectful shell
 

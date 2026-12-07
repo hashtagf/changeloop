@@ -1,7 +1,7 @@
 // What an executed provider's report proves: required critical cases,
 // evaluation scores, mutation kills, and the discovery-count repair for a
 // runner whose output cannot be counted.
-import { evaluationResult } from "./provider-catalog.mjs";
+import { evaluationResult, formalVerificationResult } from "./provider-catalog.mjs";
 
 // The receipt vocabulary, ordered. An adapter that runs more than one provider
 // has to report the worst thing that happened — not the last one in the array,
@@ -69,6 +69,18 @@ export function evaluationAdapterResult(result, report, config = {}) {
     return { ...evaluation, status: "fail",
       observed: `${evaluation.observed}; command exited ${result?.status ?? "error"}` };
   return evaluation;
+}
+
+// A scored capability's result from the command's machine-readable report:
+// evaluation (score >= threshold) or formal-verification (properties hold,
+// bounded, discriminating, no gaps). A nonzero exit never passes.
+export function scoredAdapterResult(capability, result, report, config = {}) {
+  if (capability === "evaluation") return { kind: "evaluation", ...evaluationAdapterResult(result, report, config) };
+  if (capability !== "formal-verification") return null;
+  const formal = formalVerificationResult(report || {});
+  if (result?.status !== 0 && formal.status === "pass")
+    return { ...formal, status: "fail", observed: `${formal.observed}; command exited ${result?.status ?? "error"}` };
+  return formal;
 }
 
 export function enforceCriticalCases(baseStatus, critical) {

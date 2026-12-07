@@ -26,6 +26,14 @@ When the harness workflow is active, bind source facts through the canonical
 [investigation workflow](workflow.md). A research result does not approve
 implementation, amend an agreement, or establish runtime proof.
 
+When the user cannot yet name what they are building, start from their files
+and words. If the description fits more than one problem, list the two or three
+it could be with the sign that tells each apart, and pick the likeliest. Give
+the expert terms that would most change what gets built, each tied to the part
+of the description it names and to a real system whose use you confirmed, plus
+where a neighboring field's analogy breaks. Restate the goal with those terms
+for the user to confirm before Change; never invent a citation.
+
 For option comparison, define distinct mechanisms and common acceptance criteria
 before experiments. Use the same fixture, workload, and budget for every option;
 record correctness, costs, failure modes, and unavailable measurements. Use only

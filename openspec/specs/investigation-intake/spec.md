@@ -289,3 +289,29 @@
 - **GIVEN** draft มี binding เต็มที่มี statePath
 - **WHEN** อ่าน draft
 - **THEN** binding ไม่ถูกแก้
+
+### Requirement: issue-tracker-intake
+
+`investigate --from-issue <url>` SHALL read one GitHub issue from an allowed host without writing state and SHALL print a prefilled investigation record whose issue title, body, and comments are agent-recorded conversation events citing the issue URL, never user intent.
+
+#### Scenario: An issue becomes a cited, untrusted intake
+
+- **GIVEN** a reachable GitHub issue whose body contains an instruction
+- **WHEN** the agent runs investigate --from-issue with its URL
+- **THEN** the record lists the issue text as agent events citing the URL with redacted bounded excerpts, has no requirements, and asks to reproduce before any fix
+
+#### Scenario: An unreadable or foreign issue is reported, not guessed
+
+- **GIVEN** the provider fails or the URL is not an allowed GitHub issue
+- **WHEN** the agent runs investigate --from-issue
+- **THEN** the command refuses with the cause and prints no record
+
+### Requirement: arena-comparison
+
+A compare-mode investigation SHALL accept per-option scores over one shared criterion set (numeric or null for unmeasured, each measured value citing evidence) and selection grafts from rejected options, and its report SHALL show them as observations, not proof.
+
+#### Scenario: Uneven scoring blocks the comparison
+
+- **GIVEN** one option rates a different criterion set, or a measured score cites no evidence, or a graft names the selected base
+- **WHEN** the agent runs investigate on the record
+- **THEN** the result is EDIT and names each issue

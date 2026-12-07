@@ -138,7 +138,7 @@ run_runtime() {
     sandbox|agent-plan|agent-dispatch|agent-acquire|agent-release) phase="build" ;;
     proof-plan|proof-readiness|proof-advance|proof-run|proof-collect|proof-preflight|proof-execute|proof-audit|prove|receipt|run-provider|evidence-verify-ci|authority-request|authority-dispatch|authority-run|authority-abort|authority-status|authority-record|authority-reset-infra|authority-reset-base-move|authority-extend-review|quality-run|quality-report|quality-baseline|quality-debt) phase="prove" ;;
     handoff-list|handoff-status|handoff-packet|handoff-record|land-check|land-advance|land-recover|land-plan|land-resume|land-gate|archive) phase="land" ;;
-    delivery-advance) phase="deliver" ;;
+    delivery-advance|delivery-status) phase="deliver" ;;
   esac
   telemetry=1
   [ "$access" != "inspect" ] || telemetry=0
@@ -354,8 +354,10 @@ case "${1:-}" in
     shift
     run_runtime read doctor "$@" ;;
   changes)
-    shift; [ "$#" -eq 0 ] || fail "changes takes no arguments"
-    run_runtime read changes ;;
+    shift
+    [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = "--decisions" ]; } ||
+      fail "changes takes no arguments except --decisions"
+    run_runtime read changes "$@" ;;
   current)
     shift; [ "$#" -eq 0 ] || fail "current takes no arguments"
     run_runtime read current ;;
@@ -584,7 +586,12 @@ case "${1:-}" in
   deliver)
     shift
     sub="${1:-}"
-    if [ "$sub" = "advance" ]; then
+    if [ "$sub" = "status" ]; then
+      shift
+      need_arg "deliver status" "${1:-}"
+      [ "$#" -eq 1 ] || fail "deliver status requires exactly one change id"
+      run_runtime inspect delivery-status "$@"
+    elif [ "$sub" = "advance" ]; then
       shift
     elif [ -n "$sub" ]; then
       # Public convenience form: `cloop deliver <change>`.

@@ -20,7 +20,7 @@ surface is:
 
 | Command | Purpose |
 |---|---|
-| `investigate --template \| <record.json>` | Validate source-bound facts and hypotheses, persist resume state, and emit a Change handoff |
+| `investigate --template \| --from-issue <url> \| <record.json>` | Validate source-bound facts and hypotheses, persist resume state, and emit a Change handoff; `--from-issue` prints a record prefilled from a GitHub issue (read-only) |
 | `change start --template \| <draft.json> [--inspect] [--consume-draft] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect a draft and, when complete, compile and atomically start it in one call; `--inspect` inspects only; `--approve-spec` records the user's approval in the same call |
 | `change amend --template \| <change> <amendment.json> [--inspect] [--consume-amendment] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect intake and, when complete, transactionally add, revise, or remove requirements, or fix an unfinished task's verify command, during Build in one call |
 | `change amend <change> --task <task> --verify <command> [--reopen] [--reason <text>]` | Correct a task's wrong verify command directly, keeping the approval (`--reopen` for a completed task); the task is accepted only when the new command passes |
@@ -41,7 +41,7 @@ its own read-only HTML file.
 
 | Command | Purpose |
 |---|---|
-| `changes` | List active changes, lifecycle status, and each one's next useful action |
+| `changes [--decisions]` | List active changes, lifecycle status, and each one's next useful action; `--decisions` lists every decision waiting on the user (spec approval, Land, investigation questions) |
 | `current` | Print the single active change and its next command; with none or several, list candidates and exit non-zero. With one active change, read commands and `advance` may omit `<change>` |
 | `doctor [--stage change\|build\|prove] [--change <id>]` | Diagnose project, provider, and lifecycle readiness |
 | `packet <change> [--phase <phase>] [--repo <id>] [--task <id>]` | Read the bounded machine handoff for the current operation |
@@ -83,7 +83,7 @@ language profiles, baselines, and rollout policy.
 
 | Command | Purpose |
 |---|---|
-| `investigate --template \| <record.json>` | Print or validate a versioned investigation record and return one typed action |
+| `investigate --template \| --from-issue <url> \| <record.json>` | Print, prefill from a GitHub issue, or validate a versioned investigation record and return one typed action |
 | `change start --template \| <draft.json> [--inspect] [--consume-draft] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect and, when complete, compile and start an agreement from one semantic draft (a JSON file or a draft v5 folder) in one call; Build creates isolation later; `--approve-spec` records the user's approval in the same call |
 | `change amend --template \| <change> <amendment.json> [--inspect] [--consume-amendment] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect intake and, when complete, add, revise, or remove semantic requirements, or fix an unfinished task's verify command, transactionally while preserving completed work, in one call |
 | `change amend <change> --task <task> --verify <command> [--reopen] [--reason <text>]` | Correct one unfinished task's verify command without amendment JSON; claims, capabilities, and approval stay, an always-passing command is refused, and `--reopen` unticks a completed task so it must pass again |
@@ -137,6 +137,7 @@ and `advance <change> --inspect` to read the next action.
 | Command | Purpose |
 |---|---|
 | `deliver advance <change>` | One composition command for an archived change; the harness owns readiness, isolated worktree, projection guard, PR-standard rendering, commit, push, provider read-back, retry, and resume |
+| `deliver status <change>` | Read-only after-care for a delivered PR: state, checks, review decision, and unresolved review threads, with one route forward (follow-up change, wait for CI or review, or ready for the user to merge) |
 
 If `/deliver` is absent, no delivery directory, PR-specific evidence work, or
 gate is created. On a proven change that is not archived yet, `/deliver` is

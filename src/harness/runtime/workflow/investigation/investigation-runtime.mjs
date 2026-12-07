@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { sortedJson } from "../../core/trust.mjs";
@@ -14,6 +15,9 @@ import {
   intakeTemplate, intakeSnapshot, intakeIssues, intakeFrontier, intakeReadinessIssues
 } from "../validation/investigation-intake.mjs";
 import { pathInside } from "../../core/paths.mjs";
+import { arenaIssues } from "./investigation-arena.mjs";
+import { lineSecret } from "../../core/secret-lines.mjs";
+import { issueInvestigationTemplate } from "./investigation-issue.mjs";
 
 export const INVESTIGATION_STATE_VERSION = 2;
 const OUTCOMES = new Set([
@@ -238,6 +242,7 @@ function recordIssues(record) {
         if (!optionKeys.has(text(row?.optionKey)) || !text(row?.reason))
           issues.push(`selection.rejected[${index}] requires a known option and reason`);
     }
+    issues.push(...arenaIssues(record));
   }
   return unique(issues);
 }
@@ -475,8 +480,8 @@ export function validateInvestigationBinding(/** @type {{ projectRoot?: string, 
     /mismatched|does not match machine state/.test(issue) ? `${issue}${BIND_BY_ID}` : issue);
 }
 
-export function createInvestigationRuntime(/** @type {{ root?: string, readJson?: any, writeJson?: any, now?: any, fail?: any, git?: any, setOperationChangeId?: any }} */ {
-  root, readJson, writeJson, now, fail, git = null, setOperationChangeId = null
+export function createInvestigationRuntime(/** @type {{ root?: string, readJson?: any, writeJson?: any, now?: any, fail?: any, git?: any, setOperationChangeId?: any, run?: any, policy?: any, containsSecret?: any }} */ {
+  root, readJson, writeJson, now, fail, git = null, setOperationChangeId = null, run = spawnSync, policy = () => ({}), containsSecret = (value) => String(value || "").split(/\r?\n/).some((line) => Boolean(lineSecret(line)))
 } = {}) {
   const projectRoot = realpathSync(resolve(root));
   const statePath = (id) => join(projectRoot, ".foundation", "investigations",
@@ -758,5 +763,12 @@ export function createInvestigationRuntime(/** @type {{ root?: string, readJson?
     return result;
   }
 
-  return { inspectInvestigation, investigationRecordTemplate };
+  // A GitHub issue as a prefilled record (read-only provider call).
+  function issueTemplate(url) {
+    const hosts = policy()?.deliver?.allowedHosts;
+    return issueInvestigationTemplate(url, { run, root: projectRoot, template: investigationRecordTemplate(), containsSecret,
+      ...(Array.isArray(hosts) ? { allowedHosts: hosts.map((host) => String(host).toLowerCase()) } : {}) });
+  }
+
+  return { inspectInvestigation, investigationRecordTemplate, issueTemplate };
 }

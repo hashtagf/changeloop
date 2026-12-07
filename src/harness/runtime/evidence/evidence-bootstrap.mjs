@@ -21,7 +21,8 @@ const PROVIDER_SCRIPT_ALIASES = {
   "dependency-supply-chain": ["supply-chain", "dependencies:audit", "audit:dependencies"],
   evaluation: ["test:eval", "eval", "evaluate"],
   parity: ["test:parity", "parity"],
-  "plan-check": ["plan:check", "plan"]
+  "plan-check": ["plan:check", "plan"],
+  "formal-verification": ["verify:formal", "test:formal", "formal"]
 };
 
 export function readJsonCandidate(path, warnings, source) {

@@ -9,6 +9,40 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- `cloop deliver status <change>` reads a delivered pull request's state,
+  checks, review decision, and unresolved review threads, and returns one
+  route: a follow-up change that cites the pull request, a wait for CI or
+  review, or ready for the user to merge. It is read-only: it never pushes,
+  merges, comments, or resolves threads. Checks or threads it cannot read stay
+  unknown and never count as passing.
+- A `formal-verification` evidence capability: a model checker or prover
+  prints a `foundation-formal-v1` result, and the receipt passes only when every
+  property holds within stated bounds, the checker caught a seeded bug, and no
+  unproven gap (axiom, `sorry`, trusted call) remains. Missing fields fail
+  closed. Bootstrap finds `verify:formal`, `test:formal`, or `formal` scripts.
+- Arena comparison in compare-mode investigations: options carry scores over
+  one shared criterion set (null for unmeasured, never zero) and the selection
+  records grafts from rejected options; the report shows a scorecard marked as
+  observations, not proof.
+- `cloop investigate --from-issue <url>` prints an investigation record
+  prefilled from a GitHub issue. Issue text is cited reporter data, never user
+  intent, and the record asks to reproduce the report before any fix.
+- A review follow-up of a delivered pull request that stays within the
+  original change's approved requirements carries that approval at
+  `change start`, so fixing review comments needs no second approval. New or
+  removed requirements, open questions, or approval lanes still ask.
+- `cloop changes --decisions` lists every decision waiting on the user (spec
+  approval, Land, investigation questions) across changes, from durable state.
+- Skill guidance from the fourth pstack review (cursor/plugins@dc596cc): a
+  pre-registered prose ablation scorer in `skill-evaluation`
+  (`scripts/ablation.mjs`), a formal verification reference in
+  `testing-fundamentals` (property choice, seeded-bug discrimination, model
+  drift), vocabulary reframing in `investigate`, trace forensics in
+  `performance-investigation`, and principle updates for separate state,
+  boundary parsing, schema-derived types, and experience-first scoping.
+
 ## [3.7.16] - 2026-12-06
 
 ### Fixed

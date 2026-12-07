@@ -1,6 +1,6 @@
 ---
 title: Claims and capabilities
-description: How an observable scenario becomes a stable claim, and which of the 28 capabilities can actually demonstrate it.
+description: How an observable scenario becomes a stable claim, and which of the 29 capabilities can actually demonstrate it.
 ---
 
 <!-- docs-audience: agents-integrators -->
@@ -74,10 +74,11 @@ Select only what the claim needs — never the full catalog by default.
 | `evaluation` | A model or ranking evaluation scores at or above its threshold |
 | `parity` | The new implementation matches the reference on the declared comparison set |
 | `plan-check` | An infrastructure or migration plan contains only the declared changes |
+| `formal-verification` | A model checker or prover shows each property holds within stated bounds, catches a seeded bug, and leaves no unproven gap |
 | `release-health` | Crash, error, and adoption signals stay healthy during rollout (post-release) |
 | `experiment-guardrail` | Guardrail metrics stay within bounds after release (post-release) |
 
-Twenty-eight capabilities. Most changes use two or three. The last two are
+Twenty-nine capabilities. Most changes use two or three. The last two are
 post-release rollout gates: they are listed in the archived proposal and never
 block proof or Land. The work types that require the specialist capabilities
 (for example `ml` → `evaluation`, `infra` → `plan-check`) are listed in the

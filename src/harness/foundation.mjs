@@ -127,7 +127,7 @@ const READ_ONLY_OPERATIONS = new Set([
   "metrics", "feedback", "outcomes", "lessons", "features", "context", "hash", "changes", "current", "providers", "repos", "models", "describe",
   "package", "budget-checkpoint",
   "packet", "agent-task", "audit-change", "authority-status",
-  "handoff-list", "handoff-status", "handoff-packet", "evidence-detect", "evidence-doctor",
+  "handoff-list", "handoff-status", "handoff-packet", "delivery-status", "evidence-detect", "evidence-doctor",
   "doctor", "quality-discover", "quality-doctor", "quality-report", "quality-readiness", "product-status",
   "api-version", "version"
 ]);
@@ -594,11 +594,11 @@ const {
   decisionGateNotice
 });
 const amendTaskVerify = amendTaskVerifyOperation.bind(null, { root: ROOT, amendChange });
-const { inspectInvestigation, investigationRecordTemplate } = createInvestigationRuntime({
+const { inspectInvestigation, investigationRecordTemplate, issueTemplate } = createInvestigationRuntime({
   root: ROOT,
   readJson,
   writeJson,
-  now,
+  now, policy: foundationPolicy,
   git,
   setOperationChangeId: operation.setChangeId,
   fail: die
@@ -611,7 +611,7 @@ const {
   guardedRunAuthorityReviewer, guardedRunProvider, landCheck, landGrantRuntime, proofAdvance,
   proofAudit, proofCollect, proofExecute, proofFinalize, proofRun, prove,
   pyramidReadinessCommand, recordTargetRestore, recoverLand, resumeLand, runLandGate, sessionLeases,
-  showAdvance, showChanges, showCurrent, showDeliveryAdvance, showFeatures, showContext, showFeedback,
+  showAdvance, showChanges, showCurrent, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext, showFeedback,
   showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders, undoLand, usage, values
 } = composeLifecycleRuntimes({
   ACCEPTANCE_PROTOCOL_VERSION, ADAPTER_PROTOCOL_VERSION, AGENT_PLAN_SCHEMA_VERSION,
@@ -701,7 +701,7 @@ if (command === "budget-continue" && telemetryWritable(operationChangeId))
 
 await routeRuntimeCommand(command, values, {
   parseFlags, parseStrictCommandFlags, createChange, inspectInvestigation,
-  investigationRecordTemplate, rapidStartTemplate, amendmentTemplate, inspectDraft,
+  investigationRecordTemplate, issueTemplate, rapidStartTemplate, amendmentTemplate, inspectDraft,
   inspectAmendment, startAtomic, inspectRevision, reviseChange, amendChange, amendTaskVerify,
   resolveChange, abandonChange, waiveGate, showChanges, showCurrent, showProviders,
   showRepositories, foundationPolicy, showAgentPlan, showAgentDispatch, showAgentTask,
@@ -711,7 +711,7 @@ await routeRuntimeCommand(command, values, {
   showTraceabilityAudit, relevantHash, providerWorkspaceHash, proofPlan, proofReadiness,
   proofAdvance, proofRun, proofCollect, proofPreflight, proofExecute, proofAudit, proofFinalize,
   showEvidenceDetection, initializeEvidence, showEvidenceDoctor, showAuthorityStatus, prove,
-  landCheck, advanceLand, recoverLand, showLandPlan, resumeLand, runLandGate, showDeliveryAdvance,
+  landCheck, advanceLand, recoverLand, showLandPlan, resumeLand, runLandGate, showDeliveryAdvance, showDeliveryStatus,
   showHandoffStatus, showHandoffPacket, recordHandoff, createAttestationChallenge,
   showSandboxInspection, createSandbox, syncSandbox, applySandbox, archive, recordEvent,
   syncClaudeTelemetry, importTelemetry, importHostExecution, usage, describeCommand,

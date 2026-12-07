@@ -22,12 +22,33 @@ pinned source only. Upstream skills without a row are listed, not adopted:
 `statechart`, `create-formal-verification-skill`,
 `maintain-formal-verification-skill`.
 
-Adopted into `coding-discipline` from this review, independently rewritten in
+Adopted into `coding-discipline` from the third review, independently rewritten in
 its [details](../../coding-discipline/references/details.md): treating the request's premise as a hypothesis;
 root-cause tracing to the first wrong state, legitimacy judgment, and a
 regression pin; a behavior-preserving preparatory refactor as its own slice;
 durable follow-up routing for unrelated findings; and verification on the real
 artifact, one unit at a time, without weakening a gate.
+
+Fourth review, 2026-12-07: `cursor/plugins` at commit
+[dc596cc050ee187d0a3d67360e764e4c8238f543](https://github.com/cursor/plugins/tree/dc596cc050ee187d0a3d67360e764e4c8238f543/pstack)
+(pstack 0.15.51). Upstream added `no-prose` and `reframe`, gave `statechart`
+Lean 4 support, removed the `orchestrate` playbook, and shortened the
+principles without changing their rules. Adopted from it, each in one owner:
+`no-prose` blinded ablation as a pre-registered scorer in
+[skill evaluation](../../skill-evaluation/references/procedure.md);
+`reframe` vocabulary in
+[source reconstruction](../../investigate/references/source-reconstruction.md);
+`create-formal-verification-skill`, `maintain-formal-verification-skill`,
+and `statechart` in
+[formal verification](../../testing-fundamentals/references/formal-verification.md);
+the Babysit playbook's PR read as the read-only `deliver status` command;
+`arena` as scored compare-mode options with grafts; the benny triage pack as
+`investigate --from-issue`; `ketchup`'s waiting list as `changes --decisions`;
+`statechart` checks as the `formal-verification` capability;
+trace forensics in [measurement](../../performance-investigation/references/measurement.md);
+and separate-before-serializing, boundary parsing, schema-derived types, and
+experience-first in their owner references. Not adopted: `worker.md`'s ban on
+user questions, `autopilot-full` merging, and per-vendor model setup.
 
 ## Disposition
 
@@ -139,6 +160,8 @@ Operational procedures supplement the concept map:
   [CI and review repair](../../delivery-engineering/references/ci-and-review-repair.md).
 - Real-surface driver creation, failure discrimination, and maintenance:
   [verification drivers](../../testing-fundamentals/references/verification-drivers.md).
+- Property choice, seeded-bug discrimination, and model drift:
+  [formal verification](../../testing-fundamentals/references/formal-verification.md).
 - Bounded optimization attempts with a frozen harness and plateau stop:
   [hillclimb](../../performance-investigation/references/hillclimb.md).
 - Stopping repeated failed fixes until a falsifiable premise is tested:

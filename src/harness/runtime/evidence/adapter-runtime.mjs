@@ -10,7 +10,7 @@ import {
   taskCheckExecutionPath, taskCheckReuseRefusal, writeTaskCheckExecution
 } from "./task-check-evidence.mjs";
 import { providerTimeoutDetail, providerTimeoutMs } from "./provider-catalog.mjs";
-import { criticalCaseResult, evaluationAdapterResult, enforceCriticalCases, mutationV2Result, mutationReceiptClassification } from "./adapter-results.mjs";
+import { criticalCaseResult, scoredAdapterResult, enforceCriticalCases, mutationV2Result, mutationReceiptClassification } from "./adapter-results.mjs";
 import { createAdapterReports } from "./adapter-reports.mjs";
 
 export function serviceStartBatch(entries, maxParallel, conflicts,
@@ -634,8 +634,8 @@ export function createAdapterRuntime({
     const legacy = capability === "mutation" &&
         config.resultProtocol === "foundation-mutation-v1"
       ? mutationProtocolResult(result.stdout) : null;
-    const evaluation = capability === "evaluation"
-      ? evaluationAdapterResult(result, report || parseLastJsonLine(result.stdout), config) : null;
+    const evaluation = scoredAdapterResult(capability, result,
+      report || parseLastJsonLine(result.stdout), config);
     return { capability, v2, legacy, evaluation };
   }
 
@@ -689,8 +689,8 @@ export function createAdapterRuntime({
     return evidenceResultValue({
       provider, status,
       observations: [
-        ...(mutation.evaluation ? [{ kind: "evaluation", status: mutation.evaluation.status,
-          score: mutation.evaluation.score, threshold: mutation.evaluation.threshold }] : []),
+        // The scored result minus its prose: evaluation score/threshold or formal properties/gaps.
+        ...(mutation.evaluation ? [Object.fromEntries(Object.entries(mutation.evaluation).filter(([key]) => key !== "observed"))] : []),
         ...evidenceRow.critical.observations.map((row) => ({
           kind: "critical-case", ...row
         }))

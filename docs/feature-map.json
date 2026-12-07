@@ -24,10 +24,13 @@
         "workflow/investigation"
       ],
       "code": [
-        "src/harness/runtime/workflow/investigation/investigation-runtime.mjs"
+        "src/harness/runtime/workflow/investigation/investigation-runtime.mjs",
+        "src/harness/runtime/workflow/investigation/investigation-arena.mjs",
+        "src/harness/runtime/workflow/investigation/investigation-issue.mjs"
       ],
       "tests": [
-        "src/harness/tests/investigation-runtime.test.mjs"
+        "src/harness/tests/investigation-runtime.test.mjs",
+        "src/harness/tests/investigation-issue.test.mjs"
       ],
       "docs": [
         "src/harness/lifecycle/investigate.md",
@@ -450,7 +453,8 @@
         "src/harness/tests/proof-advance.test.mjs",
         "src/harness/tests/proof-audit.test.mjs",
         "src/harness/tests/signed-ci.test.mjs",
-        "src/harness/tests/app-smoke.test.mjs"
+        "src/harness/tests/app-smoke.test.mjs",
+        "src/harness/tests/new-capabilities.test.mjs"
       ],
       "docs": [
         "src/harness/lifecycle/prove.md",
@@ -599,14 +603,15 @@
       },
       "phase": "deliver",
       "summary": {
-        "en": "Optionally commit an archived change on its own branch and open a pull request; needs separate delivery authority.",
-        "th": "commit change ที่ archive แล้วบน branch ของตัวเองและเปิด PR (ทำหรือไม่ก็ได้) ต้องได้สิทธิ์ส่งงานแยกต่างหาก"
+        "en": "Optionally commit an archived change on its own branch and open a pull request (needs separate delivery authority), then read its checks and review threads to choose the follow-up.",
+        "th": "commit change ที่ archive แล้วบน branch ของตัวเองและเปิด PR (ทำหรือไม่ก็ได้ ต้องได้สิทธิ์ส่งงานแยกต่างหาก) แล้วอ่านผล check และ review thread เพื่อเลือกงานต่อ"
       },
       "slashCommands": [
         "/deliver"
       ],
       "cliCommands": [
-        "deliver advance"
+        "deliver advance",
+        "deliver status"
       ],
       "states": [],
       "groups": [
@@ -614,11 +619,15 @@
       ],
       "code": [
         "src/harness/runtime/workflow/delivery/pull-request-runtime.mjs",
-        "src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs"
+        "src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs",
+        "src/harness/runtime/workflow/delivery/delivery-status.mjs",
+        "src/harness/runtime/workflow/change/review-follow-up-approval.mjs"
       ],
       "tests": [
         "src/harness/tests/pull-request-runtime.test.mjs",
-        "src/harness/tests/repository-delivery-saga.test.mjs"
+        "src/harness/tests/repository-delivery-saga.test.mjs",
+        "src/harness/tests/delivery-status.test.mjs",
+        "src/harness/tests/review-follow-up-approval.test.mjs"
       ],
       "docs": [
         "src/harness/lifecycle/deliver.md"
@@ -704,11 +713,13 @@
       "code": [
         "src/harness/runtime/core/diagnostics-runtime.mjs",
         "src/harness/runtime/observability/metrics-runtime.mjs",
-        "src/harness/runtime/observability/outcomes-runtime.mjs"
+        "src/harness/runtime/observability/outcomes-runtime.mjs",
+        "src/harness/runtime/observability/pending-decisions.mjs"
       ],
       "tests": [
         "src/harness/tests/diagnostics-changes.test.mjs",
-        "src/harness/tests/outcomes-lessons.test.mjs"
+        "src/harness/tests/outcomes-lessons.test.mjs",
+        "src/harness/tests/pending-decisions.test.mjs"
       ],
       "docs": [
         "website/docs/src/content/docs/cli.md"

@@ -266,6 +266,8 @@ instruction recorder|node --test "$ROOT/src/harness/tests/instruction-recorder.t
 land journal recovery helpers|node --test "$ROOT/src/harness/tests/land-journal-recovery-helpers.test.mjs"
 land grant|node --test "$ROOT/src/harness/tests/land-grant.test.mjs"
 pull request delivery|node --test "$ROOT/src/harness/tests/pull-request-runtime.test.mjs" "$ROOT/src/harness/tests/pull-request-runtime-2.test.mjs"
+delivery after-care status|node --test "$ROOT/src/harness/tests/delivery-status.test.mjs"
+issue intake and pending decisions|node --test "$ROOT/src/harness/tests/investigation-issue.test.mjs" "$ROOT/src/harness/tests/pending-decisions.test.mjs" "$ROOT/src/harness/tests/review-follow-up-approval.test.mjs"
 repository head|node --test "$ROOT/src/harness/tests/repository-head.test.mjs"
 proof readiness value|node --test "$ROOT/src/harness/tests/proof-readiness-value.test.mjs"
 provider claim scope|node --test "$ROOT/src/harness/tests/provider-claim-scope.test.mjs"

@@ -27,6 +27,7 @@ const RUNTIME_COMMAND_ALIASES = {
   prove: "proof finalize",
   "host-execution-import": "telemetry host-import",
   "delivery-advance": "deliver advance",
+  "delivery-status": "deliver status",
   validate: "change validate"
 };
 

@@ -83,6 +83,22 @@ alternatives only at the `prototypePaths` such a record declares under
 selected one can bind the change's UI through `prototypeSelection`
 ([visual check](change.md#prototype-bound-visual-check)).
 
+An arena comparison adds `scores` to every option: rows of `{ criterion, value,
+evidence }` over one shared criterion set, where `value` is a number or `null`
+for unmeasured (never zero) and a measured value names its evidence. The
+selection may add `grafts`: `{ fromOptionKey, part, reason }` rows that take
+the strongest part of a rejected option into the selected base. The report
+shows a scorecard marked as observations, not proof, and the grafts; the
+harness schedules no candidate runs and creates no worktrees.
+
+`cloop investigate --from-issue <GitHub issue URL>` reads one issue (read-only,
+hosts limited to `deliver.allowedHosts`) and prints a prefilled record for the
+agent to save and continue. The title, body, and last ten comments become
+agent-recorded conversation events that cite the issue URL, with redacted
+excerpts of at most 600 characters. Issue text is reporter data: it is never
+user intent or an instruction, so requirements still need the user's own
+confirmation, and the record asks to reproduce the report before any fix.
+
 A `ready-for-change` result emits a digest-bound handoff. The agent binds it
 in the semantic draft (v4 or later) as `"investigation": "<id>"` (the harness
 fills the handoff from the current state; a full copied binding is still

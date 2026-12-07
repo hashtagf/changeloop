@@ -30,6 +30,21 @@ reported, and elapsed time. Repeat matched cases sufficiently to distinguish
 noise from an improvement. No available model runner means not-run, not pass.
 Offline fixture/schema validation can still proceed, labelled separately.
 
+## Prose ablation
+
+To justify agent-facing prose (AGENTS.md, rules, skills), first turn each
+enforceable claim into a check that fails on a real past violation. Ablate only
+what remains: condition A full text, B domain-only, C minimal root only, run
+on clean copies that differ only in the text. Write the prune rule (`keep`,
+`against`, `minMedianGain`, `minReplicates`, `noProbeRegression`) before any
+run and record its digest with `node scripts/ablation.mjs register plan.json`.
+Record each replicate's score, probe counts, and status; mark a run that read
+another condition's files or history as `leak`. `evaluate` returns `keep`,
+`prune`, or `inconclusive` (changed rule, too few valid replicates, or a gain
+inside run-to-run noise) with medians, spreads, and byte sizes. It scores
+runs; it never starts one. A `prune` verdict is a proposal for an ordinary
+change, not an edit.
+
 ## Review and promotion
 
 Check actual file reads, allowed writes, concrete outcomes, evidence handling,

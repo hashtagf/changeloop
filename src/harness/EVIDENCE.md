@@ -285,7 +285,7 @@ project's own browser tests (Playwright with claim annotations, above), and a
 project-owned browser provider replaces the built-in. Without a servable app
 or Chrome there is no built-in check, and `browser` stays an advisory.
 
-Six capabilities exist for these work types:
+Seven capabilities exist for these work types:
 
 | Capability | Proves | Default adapter | Phase | Bootstrap scripts |
 |---|---|---|---|---|
@@ -293,6 +293,7 @@ Six capabilities exist for these work types:
 | `evaluation` | A model or ranking evaluation scores at or above its threshold | `command` | pre-land | `test:eval`, `eval`, `evaluate` |
 | `parity` | The new implementation matches the reference on the declared comparison set | `command` | pre-land | `test:parity`, `parity` |
 | `plan-check` | An infrastructure or migration plan contains only the declared changes | `command` | pre-land | `plan:check`, `plan` |
+| `formal-verification` | Each declared property holds within stated bounds, a seeded bug is caught, and no gap is unproven | `command` | pre-land | `verify:formal`, `test:formal`, `formal` |
 | `release-health` | Crash, error, and adoption signals stay healthy during rollout | `external` | post-release | none |
 | `experiment-guardrail` | Guardrail metrics stay within bounds after release | `external` | post-release | none |
 
@@ -309,6 +310,26 @@ one. A missing or non-numeric score or threshold fails closed. When stdout
 holds log lines before the result, the last line that is a JSON object is the
 result. A result whose `protocol` names another protocol fails, naming both. The receipt
 observation records `{kind: "evaluation", status, score, threshold}`.
+
+A `formal-verification` command (TLC, Apalache, Kani, Lean, Dafny, or a
+wrapper) prints a `foundation-formal-v1` result the same way:
+
+```json
+{ "protocol": "foundation-formal-v1", "tool": "tlc",
+  "properties": [{ "id": "single-owner", "status": "holds",
+    "bounds": "3 workers, 2 crashes", "seededBugDetected": true }],
+  "gaps": [] }
+```
+
+It passes only when the command exits 0, at least one property is declared,
+every property `holds`, states its `bounds`, and reports
+`seededBugDetected: true` (the checker caught a deliberately reintroduced bug,
+so it can fail; for a prover, a deliberately false variant of the property or
+code that it rejects), and `gaps` (axioms, `sorry`, `admit`, `native_decide`, trusted
+calls) is an empty list. A missing `gaps` list fails closed. The receipt
+observation records `{kind: "formal-verification", status, properties, gaps}`.
+Mermaid state diagrams of the model belong in the draft's `diagrams`, which
+the approval page already shows.
 
 Post-release capabilities exist only after the change ships. They are rollout
 gates: deferred (neither failed nor pending), excluded from the providers that

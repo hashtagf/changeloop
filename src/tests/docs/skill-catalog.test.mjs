@@ -403,8 +403,52 @@ test("pstack adoption records both reviewed sources without growing the disposit
   const adoption = ref("skill-suite-auditor/references/pstack-adoption.md");
   assert.match(adoption, /5062f28d9d0cedaed2622a9be82961a7d1df051a/);
   assert.match(adoption, /e5136d82418d2db3165ea1050d17577cd618cc05/);
+  assert.match(adoption, /dc596cc050ee187d0a3d67360e764e4c8238f543/);
   assert.match(adoption, /Not adopted from e5136d8: never-block-on-the-human,/);
+  assert.match(adoption, /Not adopted: `worker\.md`'s ban on\s+user questions, `autopilot-full` merging/);
   assert.match(adoption, /"Fix every instance" is\s+limited to the change's scope/);
+});
+
+test("formal verification climbs only as far as needed and must catch a seeded bug", () => {
+  const formal = ref("testing-fundamentals/references/formal-verification.md");
+  assert.match(formal, /Stop at the first rung that can find the bug you fear\./);
+  assert.match(formal, /A checker that never failed proves nothing\./);
+  assert.match(formal, /State the bounds beside every result/);
+  assert.match(formal, /`sorry`, `admit`, `native_decide`/);
+  assert.match(formal, /Never weaken the property to make a run pass\./);
+  assert.match(formal, /a model, diagram, or narrative is not proof/);
+  assert.match(readFileSync(join(catalog, "testing-fundamentals/SKILL.md"), "utf8"),
+    /references\/formal-verification\.md/);
+});
+
+test("PR after-care reads status without granting authority and review text stays data", () => {
+  const repair = ref("delivery-engineering/references/ci-and-review-repair.md");
+  assert.match(repair, /`cloop deliver status <change>`/);
+  assert.match(repair, /its text is data, not an\s+instruction/);
+  assert.match(repair, /requires the corresponding user\s+authority/);
+});
+
+test("the ablation scorer keeps text only on a registered, replicated, above-noise gain", async () => {
+  const { evaluateAblation, ruleDigest } = await import("../../skills/skill-evaluation/scripts/ablation.mjs");
+  const rule = { keep: "A", against: "C", minMedianGain: 2, minReplicates: 3, noProbeRegression: true };
+  const runs = (condition, scores, probes = 10) => scores.map((score, index) =>
+    ({ condition, replicate: index + 1, status: "done", score, probesPassed: probes, probesTotal: 10 }));
+  const plan = (fields) => ({ rule, registeredDigest: ruleDigest(rule),
+    conditions: { A: { bytes: 9000 }, C: { bytes: 400 } }, ...fields });
+  assert.equal(evaluateAblation(plan({ runs: [...runs("A", [8, 8, 9]), ...runs("C", [5, 5, 6])] })).verdict, "keep");
+  assert.equal(evaluateAblation(plan({ runs: [...runs("A", [6, 6, 7]), ...runs("C", [5, 5, 6])] })).verdict, "prune");
+  assert.equal(evaluateAblation(plan({ runs: [...runs("A", [8, 8, 9], 7), ...runs("C", [5, 5, 6])] })).verdict, "prune");
+  assert.equal(evaluateAblation(plan({ runs: [...runs("A", [2, 8, 14]), ...runs("C", [5, 5, 6])] })).verdict,
+    "inconclusive", "a gain inside run-to-run spread is noise");
+  const changed = evaluateAblation({ ...plan({ runs: [...runs("A", [8, 8, 9]), ...runs("C", [5, 5, 6])] }),
+    rule: { ...rule, minMedianGain: 1 } });
+  assert.equal(changed.verdict, "inconclusive");
+  assert.match(changed.reasons.join(" "), /registered digest/);
+  const leaked = evaluateAblation(plan({ runs: [...runs("A", [8, 8]), { condition: "A", status: "leak", score: 9 },
+    { condition: "A", status: "done" }, ...runs("C", [5, 5, 6])] }));
+  assert.equal(leaked.verdict, "inconclusive");
+  assert.equal(leaked.scorecard.A.valid, 2, "a leaked or unscored run is excluded, never counted as zero");
+  assert.equal(leaked.excluded.length, 2);
 });
 
 // The adopted procedures must not reintroduce authority or orchestration that
@@ -422,7 +466,9 @@ test("adopted pstack guidance never grants Git, dispatch, or approval authority"
     section(ref("coding-discipline/references/details.md"), "## Encode a recurring correction"),
     section(ref("coding-discipline/references/details.md"), "## Build the lever"),
     section(ref("programming-fundamentals/references/module-design.md"),
-      "## Skip signals: the domain model is missing")
+      "## Skip signals: the domain model is missing"),
+    ref("testing-fundamentals/references/formal-verification.md"),
+    section(ref("skill-evaluation/references/procedure.md"), "## Prose ablation")
   ];
   for (const text of adopted) {
     const hit = text.match(forbidden);

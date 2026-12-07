@@ -1,5 +1,6 @@
 import { LIFECYCLE_PHASES } from "./lifecycle-phase.mjs";
 import { evidenceRoutes } from "./cli-routes-evidence.mjs";
+import { followThroughRoutes, printIssueRecord as issueRecord } from "./cli-routes-follow-through.mjs";
 export async function routeRuntimeCommand(command, values, api) {
   const {
     parseFlags,
@@ -8,6 +9,7 @@ export async function routeRuntimeCommand(command, values, api) {
     createChange,
     inspectInvestigation,
     investigationRecordTemplate,
+    issueTemplate,
     rapidStartTemplate,
     amendmentTemplate,
     inspectDraft,
@@ -23,7 +25,6 @@ export async function routeRuntimeCommand(command, values, api) {
     undoLand = null,
     abandonChange,
     waiveGate,
-    showChanges,
     showCurrent,
     showProviders,
     showRepositories,
@@ -134,8 +135,9 @@ export async function routeRuntimeCommand(command, values, api) {
   const handlers = {
     "investigate": async () => {
       const { flags, rest } = parseStrictCommandFlags(values, "investigate", {
-        boolean: ["template"]
+        boolean: ["template"], value: ["from-issue"]
       });
+      if (flags["from-issue"]) return issueRecord({ issueTemplate, die }, flags, rest);
       if (flags.template) {
         if (rest.length) die("investigate --template takes no record path");
         console.log(JSON.stringify(investigationRecordTemplate(), null, 2));
@@ -284,9 +286,6 @@ export async function routeRuntimeCommand(command, values, api) {
       describeCommand(values.find(value => !value.startsWith("-")) || null, {
         json: values.includes("--json")
       });
-    },
-    "changes": async () => {
-      showChanges();
     },
     "current": async () => {
       showCurrent();
@@ -660,6 +659,7 @@ export async function routeRuntimeCommand(command, values, api) {
       console.log(values[1] ? providerWorkspaceHash(values[0], values[1]) : relevantHash(values[0]));
     },
     ...evidenceRoutes({ values, die }, api),
+    ...followThroughRoutes({ values, die }, api),
     "land-check": async () => {
       // The same pre-mutation preflight Land runs, read-only.
       landCheck(values[0], { preflight: "inspect" });

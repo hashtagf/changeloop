@@ -78,3 +78,41 @@ Deliver SHALL NOT merge a multi-repository delivery and SHALL report that merge 
 - **GIVEN** deliver.merge is after-checks and the change spans several repositories
 - **WHEN** Deliver opens the pull requests
 - **THEN** it reaches pr-opened, sends no merge request, and includes a notice that merge is single-repository only
+
+### Requirement: delivery-after-care-status
+
+`deliver status <change>` SHALL read each pull request in the change's delivery receipt (state, checks, review decision, unresolved review threads) without pushing, merging, commenting, resolving threads, or writing delivery state, and SHALL return one next route chosen from the worst pull request.
+
+#### Scenario: Failing checks or open threads route to a follow-up change
+
+- **GIVEN** a delivered pull request with a failed check or an unresolved review thread
+- **WHEN** the agent runs deliver status
+- **THEN** the route is follow-up-change and its prompt cites the pull-request URL so Deliver updates that pull request
+
+#### Scenario: Unreadable provider answers are not passing
+
+- **GIVEN** the provider does not return checks or review threads
+- **WHEN** the agent runs deliver status
+- **THEN** checks or threads are reported as unknown and the route waits instead of reporting ready-to-merge
+
+#### Scenario: Green and approved stays the user's merge
+
+- **GIVEN** checks passed, nothing is requested, and deliver.merge is not after-checks
+- **WHEN** the agent runs deliver status
+- **THEN** the route is ready-to-merge, owned by the user, and no merge command is sent
+
+### Requirement: review-follow-up-keeps-approval
+
+`change start` SHALL carry the original change's spec approval to a review follow-up that cites exactly one pull request this project delivered and whose spec deltas name only requirements the original change approved, remove none, leave no open design question, and run without approval lanes; otherwise it SHALL ask for approval as usual.
+
+#### Scenario: Fixing review comments needs no second approval
+
+- **GIVEN** a delivered pull request for an approved change and a follow-up change citing it that modifies only that change's requirements
+- **WHEN** the agent runs change start
+- **THEN** the follow-up is approved with carriedFrom naming the original change and pull request, and Build proceeds without a user question
+
+#### Scenario: New scope still asks
+
+- **GIVEN** the follow-up adds a requirement the original change did not approve
+- **WHEN** the agent runs change start
+- **THEN** the follow-up awaits the user's approval

@@ -21,6 +21,13 @@ plan and rows; for memory include allocation, retained objects, GC, and restart.
 Watch the load generator as well as the service. Profiles inform the hypothesis
 but must not contaminate reported timing.
 
+For a captured artifact (CPU profile, trace, spindump, heap snapshot), confirm
+first that it covers the symptom window and the right process. Rank by
+self time, then follow the heaviest stack to the first frame you own; for
+memory, diff two snapshots and follow the retainer path of what grew. Name
+the artifact, capture conditions, and frames in the finding; one capture is a
+hypothesis until a before/after measurement confirms it.
+
 ## Explain the number
 
 Write the claim sentence before measuring: metric, workload, expected direction,

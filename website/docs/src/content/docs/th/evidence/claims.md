@@ -1,6 +1,6 @@
 ---
 title: Claim และ capability
-description: scenario ที่สังเกตได้กลายเป็น claim ที่มี ID คงที่อย่างไร และ capability ตัวไหนใน 28 ตัวที่พิสูจน์มันได้จริง
+description: scenario ที่สังเกตได้กลายเป็น claim ที่มี ID คงที่อย่างไร และ capability ตัวไหนใน 29 ตัวที่พิสูจน์มันได้จริง
 ---
 
 <!-- docs-audience: agents-integrators -->
@@ -73,10 +73,11 @@ override อยู่ใน [`execution.yaml`](/docs/th/evidence/adapters/) แ�
 | `evaluation` | การประเมินโมเดลหรือการจัดอันดับได้คะแนนไม่ต่ำกว่า threshold |
 | `parity` | implementation ใหม่ให้ผลตรงกับ reference บนชุดเปรียบเทียบที่ประกาศไว้ |
 | `plan-check` | plan ของ infra หรือ migration มีเฉพาะการเปลี่ยนแปลงที่ประกาศไว้ |
+| `formal-verification` | model checker หรือ prover แสดงว่าทุก property เป็นจริงภายในขอบเขตที่ระบุ จับบั๊กที่ฝังไว้ได้ และไม่มีช่องว่างที่ยังไม่พิสูจน์ |
 | `release-health` | สัญญาณ crash, error และ adoption ยังปกติระหว่าง rollout (หลัง release) |
 | `experiment-guardrail` | metric guardrail อยู่ในกรอบหลัง release |
 
-รวม 28 ตัว change ส่วนใหญ่ใช้แค่สองสามตัว สองตัวสุดท้ายเป็นด่าน rollout หลัง release
+รวม 29 ตัว change ส่วนใหญ่ใช้แค่สองสามตัว สองตัวสุดท้ายเป็นด่าน rollout หลัง release
 ที่ถูกบันทึกใน proposal ที่ archive และไม่เคยบล็อก proof หรือ Land work type ที่ต้องใช้
 capability เฉพาะทาง (เช่น `ml` → `evaluation`, `infra` → `plan-check`) ดูที่
 [evidence contract](https://github.com/hashtagf/changeloop/blob/main/src/harness/EVIDENCE.md#work-type-capabilities)

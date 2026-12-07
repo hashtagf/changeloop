@@ -19,7 +19,7 @@ agent ของคุณเป็นคนรันคำสั่งเหล�
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `investigate --template \| <record.json>` | ตรวจ fact และ hypothesis ที่ผูก source เก็บ resume state และสร้าง Change handoff |
+| `investigate --template \| --from-issue <url> \| <record.json>` | ตรวจ fact และ hypothesis ที่ผูก source เก็บ resume state และสร้าง Change handoff; `--from-issue` พิมพ์ record ที่เติมจาก GitHub issue ให้ (อ่านอย่างเดียว) |
 | `change start --template \| <draft.json> [--inspect] [--consume-draft] [--approve-spec --decision-ref <ref> [--through <target>]]` | ตรวจ draft และถ้าครบจะ compile และเริ่ม agreement แบบ atomic ในคำสั่งเดียว; `--inspect` ตรวจอย่างเดียว; `--approve-spec` บันทึก approval ของผู้ใช้ในคำสั่งเดียวกัน |
 | `change amend --template \| <change> <amendment.json> [--inspect] [--consume-amendment] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect intake และถ้าครบจะเพิ่ม แก้ หรือลบ requirement หรือแก้ verify command ของ task ที่ยังไม่เสร็จ ระหว่าง Build แบบ transaction ในคำสั่งเดียว |
 | `change amend <change> --task <task> --verify <command> [--reopen] [--reason <text>]` | แก้ verify command ที่ผิดของ task ได้ตรง ๆ โดยคง approval ไว้ (ใช้ `--reopen` กับ task ที่เสร็จแล้ว) task จะถูกรับเมื่อคำสั่งใหม่ผ่านเท่านั้น |
@@ -40,7 +40,7 @@ recovery, administration และ host integration ด้านล่าง
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `changes` | แสดง change ที่ active สถานะ lifecycle และ action ถัดไปของแต่ละตัว |
+| `changes [--decisions]` | แสดง change ที่ active สถานะ lifecycle และ action ถัดไปของแต่ละตัว; `--decisions` แสดงทุกเรื่องที่รอผู้ใช้ตัดสินใจ (อนุมัติ spec, Land, คำถามของ investigation) |
 | `current` | แสดง change ที่ active ตัวเดียวพร้อมคำสั่งถัดไป ถ้าไม่มีหรือมีหลายตัวจะแสดงตัวเลือกแล้ว exit ไม่เป็นศูนย์ เมื่อมี change active ตัวเดียว คำสั่งอ่านและ `advance` เว้น `<change>` ได้ |
 | `doctor [--stage change\|build\|prove] [--change <id>]` | วินิจฉัยความพร้อมของโปรเจกต์ provider และ lifecycle |
 | `packet <change> [--phase <phase>] [--repo <id>] [--task <id>]` | อ่าน handoff ของ operation ปัจจุบัน |
@@ -82,7 +82,7 @@ recovery, administration และ host integration ด้านล่าง
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `investigate --template \| <record.json>` | พิมพ์หรือตรวจ investigation record แล้วคืน typed action หนึ่งรายการ |
+| `investigate --template \| --from-issue <url> \| <record.json>` | พิมพ์ เติมจาก GitHub issue หรือตรวจ investigation record แล้วคืน typed action หนึ่งรายการ |
 | `change start --template \| <draft.json> [--inspect] [--consume-draft] [--approve-spec --decision-ref <ref> [--through <target>]]` | ตรวจและถ้าครบจะ compile และเริ่ม agreement จาก semantic draft (ไฟล์ JSON หรือ folder ของ draft v5) ในคำสั่งเดียว โดยพื้นที่แยกจะสร้างภายหลังใน Build; `--approve-spec` บันทึก approval ของผู้ใช้ในคำสั่งเดียวกัน |
 | `change amend --template \| <change> <amendment.json> [--inspect] [--consume-amendment] [--approve-spec --decision-ref <ref> [--through <target>]]` | Inspect intake และถ้าครบจะเพิ่ม แก้ หรือลบ semantic requirement หรือแก้ verify command ของ task ที่ยังไม่เสร็จ แบบ transaction และรักษางานที่เสร็จแล้ว ในคำสั่งเดียว |
 | `change amend <change> --task <task> --verify <command> [--reopen] [--reason <text>]` | แก้ verify command ของ task ที่ยังไม่เสร็จหนึ่งตัวโดยไม่ต้องเขียน amendment JSON claim, capability และ approval คงเดิม คำสั่งที่ผ่านเสมอจะถูกปฏิเสธ และ `--reopen` เอาเครื่องหมายเสร็จของ task ที่เสร็จแล้วออกเพื่อให้ต้องผ่านใหม่ |
@@ -136,6 +136,7 @@ harness และเทส และ runtime จะไม่ส่งเป็�
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
 | `deliver advance <change>` | Composition command เดียวสำหรับ archived change โดย harness เป็นเจ้าของ readiness, isolated worktree, projection guard, PR-standard rendering, commit, push, provider read-back, retry และ resume |
+| `deliver status <change>` | อ่านสถานะ PR ที่ส่งแล้วแบบอ่านอย่างเดียว: state, check, review decision และ review thread ที่ยังไม่ resolve พร้อม route ถัดไปหนึ่งทาง (follow-up change, รอ CI หรือ reviewer หรือพร้อมให้ผู้ใช้ merge) |
 
 ถ้าไม่เรียก `/deliver` จะไม่สร้าง delivery directory, งาน evidence เฉพาะ PR หรือ
 gate เพิ่ม ถ้า change prove แล้วแต่ยังไม่ archive การเรียก `/deliver` ถือเป็นอำนาจ

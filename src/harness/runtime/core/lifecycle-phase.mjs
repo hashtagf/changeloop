@@ -89,6 +89,7 @@ export const PHASE_BY_COMMAND = {
   archive: "land",
 
   "delivery-advance": "deliver",
+  "delivery-status": "deliver",
 
   "budget-continue": "meta",
   "budget-checkpoint": "meta",

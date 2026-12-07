@@ -121,3 +121,19 @@ capability ใหม่สำหรับ evaluation, release health, parity, pl
 - **GIVEN** change ประกาศ workType deprecation
 - **WHEN** harness คำนวณหลักฐานที่ต้องมี
 - **THEN** compatibility อยู่ในหลักฐานที่ต้องมีพร้อม trigger work-type:deprecation
+
+### Requirement: formal-verification-capability
+
+The provider catalog SHALL include a pre-land formal-verification capability whose command result (foundation-formal-v1) passes only when the command exits 0, every declared property holds with stated bounds and a detected seeded bug, and the unproven-gap list is present and empty.
+
+#### Scenario: A discriminating bounded proof passes
+
+- **GIVEN** a formal-verification provider prints a foundation-formal-v1 result whose properties hold, state bounds, detected a seeded bug, and lists no gaps
+- **WHEN** the provider runs and exits 0
+- **THEN** the receipt passes and records each property and an empty gap list
+
+#### Scenario: An undiscriminating or gapped result fails closed
+
+- **GIVEN** a property never caught a seeded bug, omits its bounds, or the result lists an unproven gap or omits the gap list
+- **WHEN** the provider runs
+- **THEN** the receipt fails and names the property or gap

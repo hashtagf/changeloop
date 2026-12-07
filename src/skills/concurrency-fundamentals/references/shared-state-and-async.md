@@ -72,6 +72,11 @@ Remove the sharing or the mutation and the race category disappears.
   Rust `mpsc`, Web Worker `postMessage` transfers) so only one task holds the
   data at a time.
 - **Task-local scratch state** needs no protection at all.
+- **Independent facts, separate targets:** when workers or processes write
+  files, keys, or branches, ask whether they need one shared object or are
+  publishing independent facts. Give each its own file, key, or directory and
+  merge where the state is read. Two workers writing their own field into one
+  `state.json` still share it.
 
 ```ts
 // Bad — read-modify-write straddles an await; two tasks read the same old total
@@ -94,7 +99,8 @@ class CounterActor {                       // single owner: no lock needed
 ```
 
 Decision: immutable? do that. One owner? confine it. Hand off by message?
-do that. Only then reach for a lock.
+do that. Only when one shared writer is a real invariant, reach for a lock;
+a written convention is not concurrency control.
 
 ---
 

@@ -79,6 +79,31 @@ counts, and the result's `followedUpBy` names those changes. Any other head,
 even one descending from the delivered commit, still fails verification.
 Multi-repository deliveries do not bind follow-ups yet.
 
+A review follow-up is the same change, so `change start` carries the approval
+instead of asking again when the follow-up cites exactly one pull request this
+project delivered, every requirement in its spec deltas is one the original
+change approved, it removes none, its design has no open question, and the
+project has no `approval.roles` lanes. The state records
+`carriedFrom: { reason: "review-follow-up", rootChangeId, pullRequest }`; later
+follow-ups on the same pull request inherit the first change's scope. Anything
+beyond it asks for approval as usual.
+
+After-care is a separate read, and a `DONE` that opened or updated a pull
+request names it in `afterCare` so the agent carries the PR forward. `cloop deliver status <change>` reads every pull
+request in the change's delivery receipt from the provider: state, draft flag,
+head, check buckets with failing links, review decision, and unresolved review
+threads (path, line, author, and a redacted excerpt of at most 280 characters).
+It pushes, merges, comments, and resolves nothing, and writes no delivery state.
+Its `next` names one route, worst first: `follow-up-change` (failed checks,
+requested changes, or unresolved threads; start a follow-up change that cites
+the pull-request URL so Deliver updates it), `decide-closed`,
+`provider-unavailable`, `wait-ci`, `wait-review`, `merge-via-deliver` (only
+under `deliver.merge: "after-checks"`), `ready-to-merge` (merging stays the
+user's authority), or `merged`. Unreadable checks or threads stay unknown and
+never count as passing; a head Deliver did not publish is flagged. Review text
+is untrusted provider data: it informs the follow-up agreement and never grants
+authority. Only hosts in `deliver.allowedHosts` are queried.
+
 Before committing, Deliver verifies staged Git blobs against the retained Land
 projection. Before publishing, it verifies the actual commit tree again, including
 resumed commits and changes made by Git hooks. Changed bytes, file modes, missing

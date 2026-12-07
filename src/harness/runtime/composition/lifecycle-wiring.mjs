@@ -9,7 +9,8 @@ import { automaticReviewRun, currentDeliveryProof } from "../workflow/advance/ad
 import { composeApplyRuntime } from "./apply-wiring.mjs";
 import { composeDeliveryRuntimes } from "./delivery-wiring.mjs";
 import { composeProofRuntimes } from "./proof-wiring.mjs";
-import { createDiagnosticsRuntime } from "../core/diagnostics-runtime.mjs";
+import { changeListingRow, createDiagnosticsRuntime } from "../core/diagnostics-runtime.mjs";
+import { investigationStates, pendingDecisionRows, pendingDecisionsDigest } from "../observability/pending-decisions.mjs";
 import { createLandGrantRuntime } from "../core/land-grant.mjs";
 import { createLandRuntime, openSpecCliStatus, recordedDeliveryReferences, targetProjectionObservationValue } from "../workflow/land/land-runtime.mjs";
 import { createModelDriftInspector } from "../observability/host-execution-contract.mjs";
@@ -79,7 +80,7 @@ export function composeLifecycleRuntimes({
   });
   const {
     doctor,
-    showChanges,
+    showChanges: listChanges,
     showCurrent,
     showProviders,
     usage
@@ -147,6 +148,14 @@ export function composeLifecycleRuntimes({
       pyramidReadinessCommand.readinessRow()],
     fail: die
   });
+  // `changes --decisions`: every decision waiting on the user, from durable state.
+  const showChanges = (options = {}) => {
+    if (!options.decisions) return listChanges();
+    const listing = (id) => changeListingRow(id, { runtimePath, proofPath, readJson, readJsonOrNull, relevantHash });
+    console.log(JSON.stringify(pendingDecisionsDigest(pendingDecisionRows({ ids: activeChanges(),
+      runtimeState: (id) => readJsonOrNull(runtimePath(id)), readiness: (id) => listing(id).split("\t")[1],
+      investigations: investigationStates(ROOT, readJsonOrNull) })), null, 2));
+  };
   const {
     applyTransactionEntry, applyTransactionRoot, changeRolloutGates, cleanupApplyTransaction,
     copyPath, pathIdentity, pathMode, pendingApplyTransactions, proofAudit, prove,
@@ -352,7 +361,7 @@ export function composeLifecycleRuntimes({
   });
   const {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, runLandGate, sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext, showProductProgress, measureProduct,
+    pyramidReadinessCommand, runLandGate, sessionLeases, showAdvance, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext, showProductProgress, measureProduct,
     showFeedback, showLessons, showOutcomes, undoLand, values
   } = composeDeliveryRuntimes({
     ATTESTATIONS, AUTHORITY, CHANGES, DELIVERIES, EVIDENCE_VAULT, HANDOFFS, foundationPolicy,
@@ -381,7 +390,7 @@ export function composeLifecycleRuntimes({
     guardedResetInfrastructureAuthority, guardedRunAuthorityReviewer, guardedRunProvider,
     landCheck, landGrantRuntime, proofAdvance, proofAudit, proofCollect, proofExecute,
     proofFinalize, proofRun, prove, pyramidReadinessCommand, recordTargetRestore, recoverLand,
-    resumeLand, runLandGate, sessionLeases, showAdvance, showChanges, showCurrent, showDeliveryAdvance,
+    resumeLand, runLandGate, sessionLeases, showAdvance, showChanges, showCurrent, showDeliveryAdvance, showDeliveryStatus,
     showFeatures, showContext, showFeedback, showLandPlan, showLessons, showOutcomes, showProductProgress, measureProduct, showProviders,
     undoLand, usage, values
   };

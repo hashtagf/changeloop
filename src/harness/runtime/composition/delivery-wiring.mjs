@@ -26,6 +26,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { providerCapability } from "../evidence/provider-catalog.mjs";
 import { spawnSync } from "node:child_process";
+import { createDeliveryStatus, deliveryReceiptStore } from "../workflow/delivery/delivery-status.mjs";
 import { transactionJournals as readTransactionJournals } from "../workflow/transaction/land-journal.mjs";
 import { relatedFiles } from "../quality/related-files.mjs";
 import { withQualityContext } from "../quality/quality-context.mjs";
@@ -52,7 +53,19 @@ export function composeDeliveryRuntimes({
   rollbackApplyTransaction, safeRootPath, sandboxRuntime, saveRuntime, selectedRepositories,
   stableHash, syncSandbox, transactionJournalPath, trapFailures, trapFailuresAsync, writeJson
 }) {
-  const { showAdvance: showDeliveryAdvance } = pullRequestRuntime;
+  // A verified pull request is not the end of the work: DONE names the
+  // read-only after-care route so the agent follows checks and review.
+  const showDeliveryAdvance = async (id) => {
+    const value = await pullRequestRuntime.advance(id);
+    const open = value?.action === "DONE" && ["pr-opened", "pr-updated"].includes(value.reached);
+    console.log(JSON.stringify(open ? { ...value, afterCare: { command: `cloop deliver status ${id}`,
+      purpose: "Read checks and unresolved review threads; follow its next route." } } : value, null, 2));
+    return value;
+  };
+  const { readReceipt, followUpHeads } = deliveryReceiptStore(DELIVERIES);
+  const deliveryStatus = createDeliveryStatus({ run: spawnSync, root: ROOT, policy: foundationPolicy,
+    readReceipt, followUpHeads });
+  const showDeliveryStatus = (id) => console.log(JSON.stringify(deliveryStatus.status(id), null, 2));
   const { qualityPreflight, landFullGate } = createQualityGates({ root: ROOT, loadRuntime, logs: LOGS,
     contentHash: (id) => relevantHash(id), run: (options) => trapFailures(() => runQuality(options)) });
   const advanceLand = advanceLandOperation.bind(null, {
@@ -349,7 +362,7 @@ export function composeDeliveryRuntimes({
   const [command, ...values] = process.argv.slice(2);
   return {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
-    pyramidReadinessCommand, runLandGate: landGateCommand(landFullGate, { fail: die }), sessionLeases, showAdvance, showDeliveryAdvance, showFeatures, showContext,
+    pyramidReadinessCommand, runLandGate: landGateCommand(landFullGate, { fail: die }), sessionLeases, showAdvance, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext,
     showFeedback, showLessons, showOutcomes, showProductProgress, measureProduct, undoLand, values
   };
 }

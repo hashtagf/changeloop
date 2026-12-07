@@ -122,3 +122,36 @@ test("a missing provider for a new capability yields agent-owned setup", () => {
     assert.match(row.next, new RegExp(`configure a project-owned ${row.capability}`));
   }
 });
+
+test("formal verification passes only for bounded, discriminating, gap-free properties", async () => {
+  const { FORMAL_PROTOCOL, formalVerificationResult } = await import("../runtime/evidence/provider-catalog.mjs");
+  const { scoredAdapterResult } = await import("../runtime/evidence/adapter-results.mjs");
+  const holds = { id: "single-owner", status: "holds", bounds: "3 workers, 2 crashes", seededBugDetected: true };
+  const report = (fields = {}) => ({ protocol: FORMAL_PROTOCOL, properties: [holds], gaps: [], ...fields });
+  assert.equal(PROVIDERS.has("formal-verification"), true);
+  assert.equal(capabilityPhase("formal-verification"), "pre-land");
+  const pass = formalVerificationResult(report());
+  assert.equal(pass.status, "pass");
+  assert.match(pass.observed, /single-owner holds \(3 workers, 2 crashes\)/);
+  const failing = [
+    [report({ properties: [{ ...holds, status: "violated" }] }), /single-owner violated/],
+    [report({ properties: [{ ...holds, bounds: "" }] }), /states no bounds/],
+    [report({ properties: [{ ...holds, seededBugDetected: false }] }), /never caught a seeded bug/],
+    [report({ gaps: ["sorry in lemma step"] }), /unproven gaps: sorry in lemma step/],
+    [report({ gaps: undefined }), /does not list its unproven gaps/],
+    [report({ properties: [] }), /declares no property/],
+    [report({ protocol: "acme-proof-v1" }), /is not foundation-formal-v1/],
+    [null, /declares no property/]
+  ];
+  for (const [input, message] of failing) {
+    const result = formalVerificationResult(input);
+    assert.equal(result.status, "fail", String(message));
+    assert.match(result.observed, message);
+  }
+  assert.equal(scoredAdapterResult("formal-verification", { status: 0 }, report()).status, "pass");
+  const crashed = scoredAdapterResult("formal-verification", { status: 1 }, report());
+  assert.equal(crashed.status, "fail");
+  assert.match(crashed.observed, /command exited 1/);
+  assert.equal(scoredAdapterResult("evaluation", { status: 0 }, { score: 1, threshold: 1 }).kind, "evaluation");
+  assert.equal(scoredAdapterResult("test", { status: 0 }, {}), null);
+});

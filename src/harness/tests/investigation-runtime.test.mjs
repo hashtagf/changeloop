@@ -537,6 +537,44 @@ test("comparison requires grounded options, a selection, and bounded prototype p
   assert.match(readFileSync(join(value.root, blocked.report.path), "utf8"), /Incomplete/);
 });
 
+test("an arena comparison scores every option on shared criteria and records grafts", (t) => {
+  const value = fixture(t);
+  value.record.mode = "compare";
+  const score = (latency, loss) => [
+    { criterion: "p95-ms", value: latency, evidence: "bench run 1-3" },
+    { criterion: "lost-writes", value: loss, evidence: loss === null ? "" : "fault script" }];
+  value.record.options = [["optimistic", 40, 0], ["last-write", 25, 3], ["merge", 90, null]].map(([key, latency, loss]) => ({
+    key, summary: key, findings: [`${key} is viable`], tradeoffs: [`${key} tradeoff`],
+    sources: ["evidence.md"], scores: score(latency, loss)
+  }));
+  value.record.selection = {
+    optionKey: "optimistic", reason: "No lost writes at acceptable latency.",
+    rejected: [
+      { optionKey: "last-write", reason: "Loses writes." },
+      { optionKey: "merge", reason: "Too slow." }
+    ],
+    grafts: [{ fromOptionKey: "last-write", part: "single round-trip write path", reason: "Halves latency." }]
+  };
+  writeFileSync(value.recordPath, `${JSON.stringify(value.record, null, 2)}\n`);
+  const result = quiet(() => value.runtime.inspectInvestigation("openspec/investigations/retry-race.json"));
+  assert.equal(result.action, "DONE");
+  const report = readFileSync(join(value.root, result.report.path), "utf8");
+  assert.match(report, /Scorecard \(observations, not proof\)/);
+  assert.match(report, /\| optimistic \(base\) \| 0 \| 40 \|/);
+  assert.match(report, /\| merge \| unmeasured \| 90 \|/);
+  assert.match(report, /last-write: single round-trip write path — Halves latency\./);
+
+  value.record.options[2].scores = [{ criterion: "p95-ms", value: 0, evidence: "" }];
+  value.record.selection.grafts = [{ fromOptionKey: "optimistic", part: "x", reason: "y" }];
+  writeFileSync(value.recordPath, `${JSON.stringify(value.record, null, 2)}\n`);
+  const blocked = quiet(() => value.runtime.inspectInvestigation("openspec/investigations/retry-race.json"));
+  assert.equal(blocked.action, "EDIT");
+  const issues = blocked.investigation.issues.join("\n");
+  assert.match(issues, /options\[2\]\.scores must rate the same criteria/);
+  assert.match(issues, /'p95-ms' needs the evidence that measured it/);
+  assert.match(issues, /other than the selected base/);
+});
+
 test("report represents pending user choices and a no-change conclusion without automatic Change", (t) => {
   const value = fixture(t);
   value.record.decisions = [{ key: "policy", status: "open", question: "Which policy?",

@@ -19,6 +19,8 @@ import {
   approvalPackageLine, draftChangeId, draftNameFromPath, semanticDraftKeepsDesign
 } from "../draft/draft-packet-render.mjs";
 import { bestEffort } from "../../core/best-effort.mjs";
+import { agreementIdentity } from "../../core/user-decisions.mjs";
+import { reviewFollowUpDecision, reviewFollowUpInputs } from "./review-follow-up-approval.mjs";
 import { requirementCompletenessNote } from "../validation/requirement-completeness.mjs";
 import { projectDesignDocs } from "../draft/uxui-spec.mjs";
 import {
@@ -254,9 +256,23 @@ export function createChangeStart(ctx) {
         }
         if (completedIntakeEffectiveness)
           pending.semanticIntakeEffectiveness = completedIntakeEffectiveness;
-        saveRuntime(pending);
         const openQuestions = designOpenQuestions(id, root);
+        // A review follow-up inside the delivered change's approved scope is
+        // the same change: its approval carries instead of being asked again.
+        const followUp = reviewFollowUpDecision({ changeId: id, ...reviewFollowUpInputs(root, id), openQuestions,
+          lanes: workflowPolicy()?.approval?.roles || [] });
+        if (followUp.carry) pending.specApproval = { required: true, identity: agreementIdentity(root, id),
+          revision: Number(pending.contractRevision || 0), approvedAt: new Date().toISOString(),
+          decisionRef: `review-follow-up:${followUp.origin.rootChangeId}:${followUp.origin.pullRequest}`,
+          carriedFrom: { reason: "review-follow-up", ...followUp.origin } };
+        saveRuntime(pending);
         bestEffort(() => recordPrototypeSync(id)); // advisory
+        if (followUp.carry) {
+          console.log(`AGREED ${id}\n  inspect: openspec/changes/${id}/\n` + packetFileLines(id) +
+            `  approval carried from ${followUp.origin.rootChangeId}: review follow-up of ${followUp.origin.pullRequest} within its approved requirements\n` +
+            `  next: cloop advance ${id} --through proven`);
+          return;
+        }
         console.log(`AGREED ${id}\n  inspect: openspec/changes/${id}/\n` + packetFileLines(id) +
           "  awaiting user approval before Build\n" +
           approvalPackageLine(approvalPackageLink(id)) +

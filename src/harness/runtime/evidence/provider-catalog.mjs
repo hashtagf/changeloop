@@ -36,6 +36,7 @@ export const PROVIDER_CONTRACTS = {
   "release-health": "Post-release crash, error, and adoption signals stay healthy during rollout.",
   "parity": "The new implementation matches the reference behavior on the declared comparison set.",
   "plan-check": "An infrastructure or migration plan contains only the declared changes.",
+  "formal-verification": "A model checker or prover shows each declared property holds within stated bounds, catches a seeded bug, and leaves no unproven gap.",
   "experiment-guardrail": "Experiment guardrail metrics stay within their declared bounds after release."
 };
 
@@ -104,6 +105,41 @@ export function evaluationResult(report, config = {}) {
   const status = score >= threshold ? "pass" : "fail";
   return { status, score, threshold,
     observed: `evaluation score ${score} ${status === "pass" ? ">=" : "<"} threshold ${threshold}` };
+}
+
+// Machine-readable formal verification result (foundation-formal-v1). Each
+// property passes only when it holds, states its bounds, and the checker
+// caught a seeded bug for it: a checker that never failed proves nothing.
+// Missing fields, an unproven gap (axiom, sorry, trusted call), or another
+// protocol fail closed.
+export const FORMAL_PROTOCOL = "foundation-formal-v1";
+
+export function formalVerificationResult(report) {
+  const fail = (observed) => ({ kind: "formal-verification", status: "fail", properties: [],
+    gaps: null, observed });
+  if (report?.protocol !== undefined && report.protocol !== FORMAL_PROTOCOL)
+    return fail(`formal result protocol '${report.protocol}' is not ${FORMAL_PROTOCOL}`);
+  const rows = Array.isArray(report?.properties) ? report.properties : [];
+  if (!rows.length) return fail("formal result declares no property");
+  if (!Array.isArray(report?.gaps)) return fail("formal result does not list its unproven gaps");
+  const properties = rows.map((row) => ({
+    id: String(row?.id || "").trim() || "unnamed",
+    status: String(row?.status || "unknown").toLowerCase(),
+    bounds: String(row?.bounds || "").trim() || null,
+    seededBugDetected: row?.seededBugDetected === true
+  }));
+  const problems = properties.flatMap((row) => [
+    ...(row.status === "holds" ? [] : [`${row.id} ${row.status}`]),
+    ...(row.bounds ? [] : [`${row.id} states no bounds`]),
+    ...(row.seededBugDetected ? [] : [`${row.id} never caught a seeded bug`])
+  ]);
+  const gaps = report.gaps.map((gap) => String(gap?.id || gap?.name || gap || "").trim()).filter(Boolean);
+  if (gaps.length) problems.push(`unproven gaps: ${gaps.join(", ")}`);
+  const status = problems.length ? "fail" : "pass";
+  return { kind: "formal-verification", status, properties, gaps,
+    observed: status === "pass"
+      ? `formal: ${properties.map((row) => `${row.id} holds (${row.bounds})`).join("; ")}; seeded bugs caught; no gaps`
+      : `formal: ${problems.join("; ")}` };
 }
 
 export const PROVIDERS = new Set(Object.keys(PROVIDER_CONTRACTS));

@@ -50,8 +50,8 @@ Research a problem, a bug's mechanics, or bounded alternatives without editing p
 | CLI commands | `investigate` |
 | User states | — |
 | Runtime groups | `workflow/investigation` |
-| Code | `src/harness/runtime/workflow/investigation/investigation-runtime.mjs` |
-| Tests | `src/harness/tests/investigation-runtime.test.mjs` |
+| Code | `src/harness/runtime/workflow/investigation/investigation-runtime.mjs`, `src/harness/runtime/workflow/investigation/investigation-arena.mjs`, `src/harness/runtime/workflow/investigation/investigation-issue.mjs` |
+| Tests | `src/harness/tests/investigation-runtime.test.mjs`, `src/harness/tests/investigation-issue.test.mjs` |
 | Docs | `src/harness/lifecycle/investigate.md`, `website/docs/src/content/docs/loop/investigate.md` |
 | Specs | `openspec/specs/investigation-intake/spec.md` |
 
@@ -219,7 +219,7 @@ Run the project's own checks for every claim and bind each result to the exact c
 | User states | — |
 | Runtime groups | `evidence` |
 | Code | `src/harness/runtime/evidence/proof-execution-runtime.mjs`, `src/harness/runtime/evidence/evidence-contract.mjs`, `src/harness/runtime/evidence/receipt-runtime.mjs`, `src/harness/runtime/evidence/app-smoke-check.mjs` |
-| Tests | `src/harness/tests/proof-advance.test.mjs`, `src/harness/tests/proof-audit.test.mjs`, `src/harness/tests/signed-ci.test.mjs`, `src/harness/tests/app-smoke.test.mjs` |
+| Tests | `src/harness/tests/proof-advance.test.mjs`, `src/harness/tests/proof-audit.test.mjs`, `src/harness/tests/signed-ci.test.mjs`, `src/harness/tests/app-smoke.test.mjs`, `src/harness/tests/new-capabilities.test.mjs` |
 | Docs | `src/harness/lifecycle/prove.md`, `src/harness/EVIDENCE.md`, `website/docs/src/content/docs/loop/prove.md`, `website/docs/src/content/docs/evidence/receipts.md` |
 | Specs | `openspec/specs/prove/spec.md`, `openspec/specs/evidence-proof/spec.md`, `openspec/specs/evidence-providers/spec.md`, `openspec/specs/evidence-capabilities/spec.md`, `openspec/specs/evidence-quality/spec.md`, `openspec/specs/test/spec.md` |
 
@@ -271,18 +271,18 @@ On the user's explicit instruction, apply the proven change to the target as an 
 
 **Phase:** deliver
 
-Optionally commit an archived change on its own branch and open a pull request; needs separate delivery authority.
+Optionally commit an archived change on its own branch and open a pull request (needs separate delivery authority), then read its checks and review threads to choose the follow-up.
 
-commit change ที่ archive แล้วบน branch ของตัวเองและเปิด PR (ทำหรือไม่ก็ได้) ต้องได้สิทธิ์ส่งงานแยกต่างหาก
+commit change ที่ archive แล้วบน branch ของตัวเองและเปิด PR (ทำหรือไม่ก็ได้ ต้องได้สิทธิ์ส่งงานแยกต่างหาก) แล้วอ่านผล check และ review thread เพื่อเลือกงานต่อ
 
 | | |
 |---|---|
 | Slash commands | `/deliver` |
-| CLI commands | `deliver advance` |
+| CLI commands | `deliver advance`, `deliver status` |
 | User states | — |
 | Runtime groups | `workflow/delivery` |
-| Code | `src/harness/runtime/workflow/delivery/pull-request-runtime.mjs`, `src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs` |
-| Tests | `src/harness/tests/pull-request-runtime.test.mjs`, `src/harness/tests/repository-delivery-saga.test.mjs` |
+| Code | `src/harness/runtime/workflow/delivery/pull-request-runtime.mjs`, `src/harness/runtime/workflow/delivery/repository-delivery-saga.mjs`, `src/harness/runtime/workflow/delivery/delivery-status.mjs`, `src/harness/runtime/workflow/change/review-follow-up-approval.mjs` |
+| Tests | `src/harness/tests/pull-request-runtime.test.mjs`, `src/harness/tests/repository-delivery-saga.test.mjs`, `src/harness/tests/delivery-status.test.mjs`, `src/harness/tests/review-follow-up-approval.test.mjs` |
 | Docs | `src/harness/lifecycle/deliver.md` |
 | Specs | `openspec/specs/deliver-merge/spec.md` |
 
@@ -323,8 +323,8 @@ See active changes and their next step, diagnose readiness, and read measured co
 | CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `describe`, `help`, `version`, `update check` |
 | User states | — |
 | Runtime groups | `observability` |
-| Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs` |
-| Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs` |
+| Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs`, `src/harness/runtime/observability/pending-decisions.mjs` |
+| Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs`, `src/harness/tests/pending-decisions.test.mjs` |
 | Docs | `website/docs/src/content/docs/cli.md` |
 | Specs | `openspec/specs/observability/spec.md`, `openspec/specs/runtime-observability/spec.md`, `openspec/specs/harness-behavior/spec.md`, `openspec/specs/lesson-loop/spec.md` |
 

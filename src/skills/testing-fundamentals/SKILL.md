@@ -16,12 +16,12 @@ the real user path.
    integration for real boundaries, contract tests between independently
    evolving components, a few e2e tests for critical journeys.
 3. Cover the contract, boundaries, failure paths, concurrency where relevant,
-   and every shipped bug. Skip framework behavior and trivial accessors.
+   and every shipped bug. Skip framework behavior.
 4. Double only at a real seam when the collaborator is slow, costly,
    nondeterministic, or out of scope; use the real DB/protocol in the focused
    integration test that claims that boundary.
 5. Keep tests isolated and deterministic: own state, inject time/randomness/IDs,
-   no sleeps or order dependence, one behavioral reason to fail.
+   no sleeps or order dependence.
 6. Confirm the test fails for the intended reason on the old behavior and stays
    green through a behavior-preserving refactor. Use coverage to find untested
    critical branches, never as a target.
@@ -38,3 +38,4 @@ Never claim completion by hand.
 - `references/test-doubles-and-levels.md` — choosing level and seam.
 - `references/coverage.md` — reading coverage.
 - `references/verification-drivers.md` — executable surface checks.
+- `references/formal-verification.md` — model checking and proofs.

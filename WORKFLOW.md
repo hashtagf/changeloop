@@ -95,7 +95,9 @@ workspace hash ([`/land`](#land-change)).
 
 Before Land, only a user decision stops the flow, as `ASK_USER`:
 
-- spec approval, or an amendment that removes approved behavior;
+- spec approval, or an amendment that removes approved behavior (a review
+  follow-up of a delivered pull request that stays within that change's
+  approved requirements is the same change and carries its approval);
 - product meaning, a material trade-off, or a scope widening the agreement
   does not settle (including an amended-agreement conflict, and two changes
   whose intents contradict);

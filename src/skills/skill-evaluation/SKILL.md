@@ -12,12 +12,12 @@ vote counts are not proof.
 
 1. Name the changed behavior, baseline (old version or no skill), task inputs,
    success criteria, and host capabilities. Pin both variants before running.
-2. Author positive, negative, and ambiguous prompts (Thai too when supported);
+2. Author positive, negative, and ambiguous prompts (Thai when supported);
    keep expected routes and grading out of candidate inputs.
-3. Run matched variants with the same inputs and settings in isolated outputs,
-   within host policy, concurrency, permissions, and budget. Never mutate a
+3. Run matched variants with identical inputs and settings in isolated outputs,
+   within host policy and budget. Never mutate a
    live user's data or infer authority from a fixture prompt.
-4. Grade actions, transcripts, and artifacts: false triggers, missed triggers,
+4. Grade actions, transcripts, and artifacts: false or missed triggers,
    scope escapes, evidence gaps.
 5. Report per-case outcomes, repetitions, measured usage and time, uncertainty,
    regressions, and a promotion recommendation. Missing runs or costs stay unknown.
