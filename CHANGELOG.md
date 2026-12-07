@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.17] - 2026-12-07
+
 ### Fixed
 
 - A semantic amendment that adds no task (for example rewording a scenario)
@@ -2953,7 +2955,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.16...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.17...HEAD
+[3.7.17]: https://github.com/hashtagf/changeloop/compare/v3.7.16...v3.7.17
 [3.7.16]: https://github.com/hashtagf/changeloop/compare/v3.7.15...v3.7.16
 [3.7.15]: https://github.com/hashtagf/changeloop/compare/v3.7.14...v3.7.15
 [3.7.14]: https://github.com/hashtagf/changeloop/compare/v3.7.13...v3.7.14
