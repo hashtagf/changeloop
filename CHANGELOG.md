@@ -9,6 +9,21 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- A semantic amendment that adds no task (for example rewording a scenario)
+  no longer stops on "cannot choose which provider proves capability 'test'"
+  when each repository has its own test provider: it reuses the provider of
+  the repository whose tasks carry the claims. When it still cannot choose,
+  the message names a provider to declare in the amendment. In the paid
+  `order-inventory` lane the old refusal left the agent with no route and it
+  stopped to ask the user.
+- The base run of the test discrimination check is bounded by how long the
+  same tests took on the change (20 times, at least 15 s, at most the previous
+  two minutes). A test file held open by code the base lacks no longer costs
+  two minutes of Prove (paid lane `feature-experiment`: 0.1 s on the change,
+  120 s on base).
+
 ### Added
 
 - `cloop deliver status <change>` reads a delivered pull request's state,

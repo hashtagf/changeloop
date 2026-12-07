@@ -159,6 +159,11 @@ test("discrimination-no-verdict-visible-verdict: a verdict leaves no no-verdict 
 test("discrimination-hung-base-run: a base run is capped and partial output is not a verdict", (t) => {
   assert.equal(baseRunTimeoutMs({ timeoutMs: 600000 }), BASE_RUN_TIMEOUT_MS, "a base run does not inherit the ten-minute provider timeout");
   assert.equal(baseRunTimeoutMs({ timeoutMs: 30000 }), 30000);
+  // Bounded by the head run of the same tests, never below the 15 s floor.
+  assert.equal(baseRunTimeoutMs({ timeoutMs: 600000 }, 109), 15000, "a 0.1 s head run does not wait two minutes on base");
+  assert.equal(baseRunTimeoutMs({ timeoutMs: 600000 }, 3000), 60000);
+  assert.equal(baseRunTimeoutMs({ timeoutMs: 600000 }, 30000), BASE_RUN_TIMEOUT_MS);
+  assert.equal(baseRunTimeoutMs({ timeoutMs: 600000 }, null), BASE_RUN_TIMEOUT_MS);
   assert.equal(baseRunOutcome({ error: { code: "ETIMEDOUT" }, status: null,
     stdout: "not ok 1 - register\n" }), "timed-out");
   // A test that never settles while a server keeps the process alive.

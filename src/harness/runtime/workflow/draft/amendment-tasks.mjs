@@ -285,3 +285,27 @@ export function updateDerivedProviderCommands(providers, tasksContent, nextTasks
 export function amendmentList(amendment, field) {
   return Array.isArray(amendment?.[field]) ? amendment[field] : [];
 }
+
+// The one repository whose tasks carry these claims in the amended task list,
+// or null when the claims span repositories or no task names them.
+export function claimsRepository(tasksContent, claimIds) {
+  const wanted = new Set(stringList(claimIds));
+  if (!wanted.size) return null;
+  const repositories = new Set(String(tasksContent).split("\n")
+    .filter((line) => taskClaims(line).some((id) => wanted.has(id)))
+    .map((line) => line.match(/\[repo:([^\]]+)\]/i)?.[1]?.trim() || "root"));
+  return repositories.size === 1 ? [...repositories][0] : null;
+}
+
+// The existing provider an amendment's derived provider for one capability
+// reuses: the only one serving it, the only one in the same repository, or,
+// for a derived provider without a repository, the only one in the repository
+// whose tasks carry its claims. Null when it is not exactly one.
+export function owningProvider(serving, providers, config, tasksContent, claimIds) {
+  if (serving.length === 1) return serving[0];
+  const same = serving.filter((name) => (providers[name]?.repository || null) === (config?.repository || null));
+  if (same.length === 1) return same[0];
+  const owning = config?.repository ? null : claimsRepository(tasksContent, claimIds);
+  const owned = owning ? serving.filter((name) => (providers[name]?.repository || "root") === owning) : [];
+  return owned.length === 1 ? owned[0] : null;
+}

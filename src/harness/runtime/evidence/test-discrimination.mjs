@@ -129,9 +129,17 @@ export function scopedTestCommand(built, files) {
 // provider timeout). Bound this advisory check independently. Output before
 // a timeout is diagnostic only: it cannot establish the runner's verdict.
 export const BASE_RUN_TIMEOUT_MS = 120000;
+// The same tests already ran on the change: a base run that takes many times
+// longer than that is held open by a handle the missing code would close, not
+// still producing a verdict (paid lane feature-experiment: 0.1 s on head, two
+// minutes on base). Bound it by the head run, never below the floor.
+export const BASE_RUN_FLOOR_MS = 15000;
+export const BASE_RUN_HEAD_FACTOR = 20;
 
-export function baseRunTimeoutMs(config) {
-  return Math.min(providerTimeoutMs(config), BASE_RUN_TIMEOUT_MS);
+export function baseRunTimeoutMs(config, headMs = null) {
+  const bound = Math.min(providerTimeoutMs(config), BASE_RUN_TIMEOUT_MS);
+  return Number.isFinite(headMs) && headMs > 0
+    ? Math.min(bound, Math.max(BASE_RUN_FLOOR_MS, Math.ceil(headMs * BASE_RUN_HEAD_FACTOR))) : bound;
 }
 
 // A run is one verdict (one file, or one repository): any failing test makes
@@ -405,8 +413,9 @@ export function createTestDiscriminationRuntime({
         continue;
       }
       if (!own) continue;
-      if (receiptValidity(id, provider, hash).validity !== "valid") return { pending: provider };
-      return { provider, config };
+      const validity = receiptValidity(id, provider, hash);
+      if (validity.validity !== "valid") return { pending: provider };
+      return { provider, config, headMs: Number(validity.receipt?.durationMs) || null };
     }
     return ineligible ? { ineligible } : null;
   }
@@ -446,7 +455,7 @@ export function createTestDiscriminationRuntime({
     if (selected.ineligible)
       return { ...base, provider: selected.ineligible, outcome: "test-provider-not-runnable-on-base" };
     if (selected.pending) return { ...base, provider: selected.pending, outcome: "test-evidence-pending" };
-    const { provider, config } = selected;
+    const { provider, config, headMs } = selected;
     const workspace = repository.workspacePath;
     // An isolated copy of a project without Git has no base head; its baseline
     // manifest and captured base bytes describe the base instead.
@@ -506,7 +515,7 @@ export function createTestDiscriminationRuntime({
     /** @type {import("node:child_process").SpawnSyncOptionsWithStringEncoding} */
     const options = {
       cwd: prepared.tree, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
-      timeout: baseRunTimeoutMs(config),
+      timeout: baseRunTimeoutMs(config, headMs),
       env: providerExecutionEnvironment(environment, additions, prepared.tree)
     };
     const finish = (job, result) => {

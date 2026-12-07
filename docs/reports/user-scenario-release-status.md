@@ -18,6 +18,19 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.17 candidate — 2026-12-07 (all-lane paid checkpoint on Claude Code)
+
+Clean `f285c783` (CI green) ran all 37 paid lanes once on Claude Code with
+`claude-sonnet-5-5`: 36 archived with a passing oracle on the first run;
+`order-inventory` stopped when an amendment could not choose a test provider and
+passed on its rerun (19/19). On the 31 lanes shared with the v3.6.11 checkpoint
+(same host and model): 30/31 in both, cost −32% and host wall time −45%, one run
+each, with a newer Claude Code host. Two harness fixes followed: amendment
+provider reuse and a head-bounded test-discrimination base run. See the
+[2026-12-07 checkpoint](scenario-checkpoint-candidate-f285c783-2026-12-07.md) and
+[`benchmarks/3.7.17.json`](benchmarks/3.7.17.json). US$18.24 measured. Repeated
+assurance is not claimed.
+
 ### v3.7.16 candidate — 2026-12-06 (one-lane paid smoke on Pi)
 
 Clean `ff603d9a` (CI green) ran `interactive-ui-states` on the Pi host with

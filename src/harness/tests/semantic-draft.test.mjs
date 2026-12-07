@@ -672,6 +672,35 @@ test("an amendment reuses the provider that already serves a capability", () => 
   assert.equal(none.providers.test.repository, "svc");
 });
 
+// Rewording a scenario adds no task, so the derived provider names no
+// repository; the existing task that carries the claim still has one owner.
+test("an amendment without new tasks reuses the provider of the repository owning its claims", () => {
+  const tasksContent = [
+    "# Tasks", "",
+    "- [ ] **T001** SDK client [key:sdk] [repo:sdk] [paths:src/**] [claims:c1] — verify: `npm test`",
+    "- [ ] **T002** Web page [key:web] [repo:web] [paths:src/**] [claims:c2] — verify: `npm test`",
+    ""
+  ].join("\n");
+  const provider = (repository) => ({ adapter: "test-discovery", capability: "test", repository,
+    command: ["sh", "-c", "npm test"], claims: "declared" });
+  const compiled = compileSemanticAmendment({
+    amendment: {
+      version: 1, reason: "The SDK scenario names a stand-in server",
+      addRequirements: [{ key: "sdk-errors", capability: "sdk", operation: "added",
+        scenarios: [{ name: "Errors", when: "the server refuses", then: "the client surfaces it" }],
+        outcome: "Errors surface" }],
+      updateTasks: [{ key: "sdk", covers: ["sdk-client", "sdk-errors"] }],
+      evidence: { "sdk-errors": { capabilities: ["test"] } }
+    },
+    contract: { version: 1, providers: { "test-sdk": provider("sdk"), "test-web": provider("web") },
+      claims: [{ id: "c1", requirementKey: "sdk-client", scenario: "S", capabilities: ["test"] },
+        { id: "c2", requirementKey: "web-page", scenario: "W", capabilities: ["test"] }] },
+    tasksContent, slugify, renderTask: renderDraftTask
+  });
+  assert.deepEqual(compiled.issues, []);
+  assert.deepEqual(Object.keys(compiled.providers).sort(), ["test-sdk", "test-web"]);
+});
+
 test("semantic amendment preserves completed tasks and custom spec sections", () => {
   const tasksContent = [
     "# Tasks", "",

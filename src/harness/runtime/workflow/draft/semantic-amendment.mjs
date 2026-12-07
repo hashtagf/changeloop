@@ -10,7 +10,7 @@ import {
 import { amendmentCompileVersion, isRecordedSemanticVersion } from "../validation/draft-version.mjs";
 import { unique } from "../../core/values.mjs";
 import {
-  TASK_CONTRACT_FIELDS, amendmentList, appendRequirementToSpec, combinedChain,
+  TASK_CONTRACT_FIELDS, amendmentList, appendRequirementToSpec, owningProvider, combinedChain,
   hasField, keyOf, missingEvidenceIssue, removalRef, renderRequirement, reopenTask,
   replaceRequirementBlock, replaceTaskDepends, replaceTaskPaths, replaceTaskVerify,
   requirementBlocks, semanticTaskKey, stringList, taskClaims, taskCompleted,
@@ -492,10 +492,8 @@ export function compileSemanticAmendment({
     const capability = providerCapability(name, config);
     const serving = Object.keys(providers).filter((other) =>
       providerCapability(other, providers[other]) === capability);
-    const sameRepository = serving.filter((other) =>
-      (providers[other].repository || null) === (config.repository || null));
-    const reused = serving.length === 1 ? serving[0]
-      : sameRepository.length === 1 ? sameRepository[0] : null;
+    const reused = owningProvider(serving, providers, config, nextTasks, replaceClaimIds(normalized.draft.claims
+      .filter((claim) => (claim.capabilities || []).includes(capability)).map((claim) => claim.id)));
     if (reused) {
       if (Array.isArray(providers[reused].claims))
         providers[reused] = { ...providers[reused], claims: unique([
@@ -507,8 +505,7 @@ export function compileSemanticAmendment({
     }
     if (serving.length) {
       issues.push(`amendment cannot choose which provider proves capability '${capability}': ` +
-        `${serving.join(", ")} all serve it; declare the provider for these claims in the ` +
-        "change's execution providers, then amend again");
+        `${serving.join(", ")} all serve it; name one in this amendment's execution providers or set its 'repository'`);
       continue;
     }
     providers[name] = config.command && config.repository
