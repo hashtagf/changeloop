@@ -1,34 +1,9 @@
 // Oracle calibration answer. Repository-only; never copied into a lab seed.
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
 import { initializeLegacy } from './database.mjs';
-
-// The seed's transport spawns python for every call and blocks the server
-// while it runs; a burst of 50 reservations then queued past the oracle's
-// 10 s client timeout on a loaded CI runner. Same contract in process: one
-// BEGIN IMMEDIATE transaction per call, a row-count guard per statement, and
-// a rollback on any failure.
-const connections = new Map();
-function query(dbFile, statements) {
-  let db = connections.get(dbFile);
-  if (!db) { db = new DatabaseSync(dbFile, { timeout: 20000 }); connections.set(dbFile, db); }
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const rows = statements.map(({ sql, params = [], changes, error }) => {
-      const prepared = db.prepare(sql);
-      if (/^\s*(SELECT|.*\bRETURNING\b)/is.test(sql)) return prepared.all(...params).map((row) => ({ ...row }));
-      const result = prepared.run(...params);
-      if (changes !== undefined && Number(result.changes) !== changes) throw new Error(error || 'CONFLICT');
-      return [];
-    });
-    db.exec('COMMIT');
-    return rows;
-  } catch (failure) {
-    db.exec('ROLLBACK');
-    throw failure;
-  }
-}
+// In-process SQLite, not the seed's per-call python spawn (see query.mjs).
+import { query } from './query.mjs';
 
 class Failure extends Error {
   constructor(status, code) { super(code); this.status = status; }

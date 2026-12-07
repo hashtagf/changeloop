@@ -3,7 +3,10 @@
 // Repository-only; never copied into a lab seed.
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { query, initializeLegacy } from './database.mjs';
+import { initializeLegacy } from './database.mjs';
+// In-process SQLite, not the seed's per-call python spawn (see query.mjs): with
+// that spawn a burst of 50 reservations outlasted the oracle's 10 s timeout.
+import { query } from './query.mjs';
 
 class Failure extends Error {
   constructor(status, code) { super(code); this.status = status; }

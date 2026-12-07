@@ -9,6 +9,25 @@ import { repairOrderInventory } from "./fixtures/order-inventory-repair.mjs";
 import { repairOrderInventoryLifecycle } from "./fixtures/order-inventory-lifecycle-repair.mjs";
 import { TASKS, write, verifyWorkload } from "./fixtures/openspec-native-workloads-fixture.mjs";
 
+// The seed's database.mjs spawns python for every query and blocks the server
+// while it runs; a calibration answer that queries through it lets the 50-call
+// CASE_CONCURRENT_STOCK burst outlast the oracle's 10 s client timeout on a
+// loaded CI runner. Both answers must query in process.
+test("both order/inventory calibration answers query SQLite in process", () => {
+  for (const [task, repair] of [["24-order-inventory", repairOrderInventory],
+    ["25-order-inventory-lifecycle", repairOrderInventoryLifecycle]]) {
+    const project = mkdtempSync(join(tmpdir(), "order-transport-"));
+    try {
+      cpSync(join(TASKS, task, "seed"), project, { recursive: true });
+      repair(project);
+      const server = readFileSync(join(project, "backend/server.mjs"), "utf8");
+      assert.match(server, /^import \{ query \} from '\.\/query\.mjs';$/m, task);
+      assert.doesNotMatch(server, /\bquery\b[^;]*from '\.\/database\.mjs'/, task);
+      assert.doesNotMatch(readFileSync(join(project, "backend/query.mjs"), "utf8"), /from 'node:child_process'/, task);
+    } finally { rmSync(project, { recursive: true, force: true }); }
+  }
+});
+
 test("order/inventory fixture proves SQLite races, tenancy and all three delivered surfaces", () => {
   verifyWorkload("24-order-inventory", repairOrderInventory);
 });

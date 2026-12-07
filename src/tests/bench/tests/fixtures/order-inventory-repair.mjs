@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export function repairOrderInventory(project) {
   cpSync(fileURLToPath(new URL('./order-inventory-server.mjs', import.meta.url)), join(project, 'backend/server.mjs'));
+  cpSync(fileURLToPath(new URL('./order-inventory-query.mjs', import.meta.url)), join(project, 'backend/query.mjs'));
   writeFileSync(join(project, 'sdk/client.mjs'), `
 export function createClient({baseUrl, token}) {
   async function call(method, path, body, key) {
