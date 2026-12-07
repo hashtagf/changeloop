@@ -108,6 +108,22 @@ oracle score.
    `shop-ops-modules-parallel`, `interactive-ui-states`, `product-handoff`,
    `platform-tenant-contract`, `platform-refund-slice`); all pass.
 
+## Fix confirmation on `5b7c15ba`
+
+The release commit `5b7c15ba` (CI green, [run 47846905283](https://github.com/hashtagf/changeloop/actions/runs/47846905283))
+reran the two lanes the fixes touch, same host and model:
+
+| lane | `f285c783` | `5b7c15ba` |
+|---|---|---|
+| feature-experiment | ✓ $0.29 166 s, harness 125 s | ✓ $0.26 49 s, harness 5 s |
+| order-inventory | ✗ first run stopped; ✓ $0.99 472 s on rerun | ✓ $1.28 579 s, 19/19 |
+
+The base run no longer holds Prove for two minutes. `order-inventory` passed
+without stopping; its review did not raise the cross-repository finding, so
+this run does not exercise the amendment path, which the regression test
+covers. `benchmarks/3.7.17.json` keeps these two runs for the lanes. Spend
+US$1.55, total US$19.79.
+
 ## Pi smoke (separate host)
 
 Before the full matrix, `interactive-ui-states` ran once on Pi 1.7.0

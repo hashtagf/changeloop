@@ -105,6 +105,20 @@ v3.6.11 ไม่ผ่าน `CASE_TESTS_EXIST` หลัง 2,695 วินา
    `shop-ops-modules-parallel`, `interactive-ui-states`, `product-handoff`,
    `platform-tenant-contract`, `platform-refund-slice`) ผ่านทั้งหมด
 
+## ยืนยันการแก้บน `5b7c15ba`
+
+commit ที่จะ release `5b7c15ba` (CI ผ่าน, [run 47846905283](https://github.com/hashtagf/changeloop/actions/runs/47846905283))
+รันซ้ำสอง lane ที่การแก้เกี่ยวข้อง ด้วย host และโมเดลเดิม:
+
+| lane | `f285c783` | `5b7c15ba` |
+|---|---|---|
+| feature-experiment | ✓ $0.29 166 วินาที, harness 125 วินาที | ✓ $0.26 49 วินาที, harness 5 วินาที |
+| order-inventory | ✗ รอบแรกหยุด; ✓ $0.99 472 วินาทีเมื่อรันซ้ำ | ✓ $1.28 579 วินาที, 19/19 |
+
+base run ไม่ค้าง Prove สองนาทีแล้ว `order-inventory` ผ่านโดยไม่หยุด แต่รีวิวรอบนี้ไม่ได้ยก
+finding ข้าม repository จึงไม่ได้ผ่านเส้นทาง amendment ซึ่งมีเทสต์ regression ครอบคลุมอยู่
+`benchmarks/3.7.17.json` เก็บสองรอบนี้ของสอง lane นี้ ค่าใช้จ่าย US$1.55 รวมทั้งหมด US$19.79
+
 ## Pi smoke (คนละ host)
 
 ก่อนรันครบ matrix ได้รัน `interactive-ui-states` หนึ่งรอบบน Pi 1.7.0

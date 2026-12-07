@@ -2,7 +2,7 @@
   "version": "3.7.17",
   "protocol": "changeloop-lane-results-v1",
   "commits": [
-    "f285c78319e58995af0ad7630c2751c9cac3423c"
+    "5b7c15bac74383ddada960c4ee10509f6b234c42"
   ],
   "lanes": [
     {
@@ -161,18 +161,18 @@
       "lane": "feature-experiment",
       "fixtureDigest": "sha256:aed6015b5b61ad34fb4180332094e202fd41c5c302d4da98c716f114fbb3cbb9",
       "promptDigest": "sha256:fa466ccf61d71c55cf4eb77f701c25f41ab7c970cf65df2b3505cbeb185c87b8",
-      "commit": "f285c78319e58995af0ad7630c2751c9cac3423c",
+      "commit": "5b7c15bac74383ddada960c4ee10509f6b234c42",
       "host": "claude-code",
-      "runId": "feature-experiment-cc-f285",
-      "at": "2026-12-07T14:09:58.704Z",
+      "runId": "feature-experiment-cc-5b7c",
+      "at": "2026-12-07T14:52:41.792Z",
       "passed": true,
       "workflow": "archived",
       "failure": null,
       "decision": null,
       "oracleScore": 8,
       "oracleMax": 8,
-      "wallMin": 2.77,
-      "costUsd": 0.289,
+      "wallMin": 0.82,
+      "costUsd": 0.263,
       "costMeasurement": "measured",
       "modelRequests": 9
     },
@@ -313,20 +313,20 @@
       "lane": "order-inventory",
       "fixtureDigest": "sha256:16d697f6b2fda062bdfc8a07bb6a8084cbb36d9f7276b3fee22c2f0d63a8f1a9",
       "promptDigest": "sha256:d5f9f022a0129f66c3244db560b185e986e2e025700fd5c1acadc032255e027a",
-      "commit": "f285c78319e58995af0ad7630c2751c9cac3423c",
+      "commit": "5b7c15bac74383ddada960c4ee10509f6b234c42",
       "host": "claude-code",
-      "runId": "order-inventory-cc-f285-r2",
-      "at": "2026-12-07T14:40:54.253Z",
+      "runId": "order-inventory-cc-5b7c",
+      "at": "2026-12-07T15:02:34.631Z",
       "passed": true,
       "workflow": "archived",
       "failure": null,
       "decision": null,
       "oracleScore": 19,
       "oracleMax": 19,
-      "wallMin": 7.86,
-      "costUsd": 0.988,
+      "wallMin": 9.65,
+      "costUsd": 1.284,
       "costMeasurement": "measured",
-      "modelRequests": 19
+      "modelRequests": 23
     },
     {
       "lane": "order-inventory-lifecycle",
