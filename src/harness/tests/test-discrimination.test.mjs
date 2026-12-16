@@ -440,6 +440,26 @@ test("per-file-discrimination-missing-file: a bound test file that does not exis
   assert.match(finding.message, /tests\/config\.test\.mjs \(scenario: reads config\)/);
 });
 
+test("per-file-discrimination-nested-repository: sub-repository bound paths resolve in their own repository", (t) => {
+  const root = fixtureRoot(t);
+  const main = repository(root, "root", { ...GREET_BASE, ".gitignore": "web/\n" },
+    { ...GREET_CHANGE, "test/r.test.mjs": FAILS_ON_BASE });
+  const web = { ...repository(main.workspacePath, "web", GREET_BASE,
+    { ...GREET_CHANGE, "test/a.test.mjs": FAILS_ON_BASE, "test/b.test.mjs": PASSES_ON_BASE }),
+  relativePath: "web" };
+  // A [repo:web] task binds paths relative to web; a testMap row names the
+  // same repository's file from root.
+  const result = harness({ repositories: [main, web], logs: join(root, "logs"), binding: [
+    bound("root formats", ["test/r.test.mjs"]), bound("formats", ["test/a.test.mjs"]),
+    bound("mentions name", ["web/test/b.test.mjs"]), bound("absent", ["test/absent.test.mjs"])] })
+    .evaluate("change-a", "hash-a");
+  const missing = result.findings.find((row) => row.rootCause === "bound-test-missing");
+  assert.deepEqual(missing.paths, ["test/absent.test.mjs"]);
+  const judged = result.findings.find((row) => row.id === "test-discrimination:web");
+  assert.deepEqual(judged.paths, ["test/b.test.mjs"]);
+  assert.match(judged.message, /scenario: mentions name/);
+});
+
 test("per-file-discrimination-unscoped: a runner that takes no files runs once, unscoped", (t) => {
   const root = fixtureRoot(t);
   const repo = repository(root, "root", GREET_BASE, { ...GREET_CHANGE,

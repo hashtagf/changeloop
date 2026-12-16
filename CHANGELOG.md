@@ -9,6 +9,16 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- Prove no longer reports `bound-test-missing` for test files of a
+  multi-repository change that a sub-repository task declares. Those paths are
+  relative to that repository, so the existence check now looks in every
+  selected repository's workspace, and per-file judgment in a nested
+  repository also matches a bound path written from root
+  (`<repository>/<file>`). Changes started on 3.7.17 prove without editing
+  their runtime state.
+
 ## [3.7.17] - 2026-12-07
 
 ### Fixed

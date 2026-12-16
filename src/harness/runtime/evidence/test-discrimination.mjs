@@ -195,11 +195,38 @@ export function boundScenarios(binding, file) {
     pattern === file || scopeAllowsPath(pattern, file)));
 }
 
-/** Literal bound test files that are not files in the workspace, with their scenarios. */
-export function missingBoundFiles(binding, workspace) {
+// A sub-repository task binds its test paths relative to that repository,
+// while a testMap row may name the same file from root. Seen from a nested
+// repository, a root-relative file under its path also binds without the prefix.
+function nestedPrefix(repository) {
+  const path = String(repository?.relativePath || "").replaceAll("\\", "/").replace(/\/+$/, "");
+  return repository?.id !== "root" && path && path !== "." && path !== ".." &&
+    !path.startsWith("../") && !path.startsWith("/") ? `${path}/` : "";
+}
+
+/** Binding rows as one repository sees them. */
+export function repositoryBinding(binding, repository) {
+  const prefix = nestedPrefix(repository);
+  if (!binding || !prefix) return binding;
+  return binding.map((row) => {
+    const files = row.files || [];
+    const local = files.filter((path) => path.startsWith(prefix)).map((path) => path.slice(prefix.length));
+    return local.length ? { ...row, files: [...new Set([...files, ...local])] } : row;
+  });
+}
+
+/**
+ * Literal bound test files that are not files in any of the workspaces, with
+ * their scenarios. A multi-repository change passes every selected
+ * repository's workspace, because a bound path may be relative to the
+ * repository whose task declared it.
+ */
+export function missingBoundFiles(binding, workspaces) {
+  const roots = [workspaces].flat().filter(Boolean);
   const missing = new Map();
   for (const row of binding || []) for (const path of row.files || []) {
-    if (GLOB.test(path) || lstatSync(join(workspace, path), { throwIfNoEntry: false })?.isFile()) continue;
+    if (GLOB.test(path) || roots.some((workspace) =>
+      lstatSync(join(workspace, path), { throwIfNoEntry: false })?.isFile())) continue;
     missing.set(path, [...(missing.get(path) || []), row.scenario]);
   }
   return [...missing].map(([path, scenarios]) => ({ path, scenarios }));
@@ -446,7 +473,7 @@ export function createTestDiscriminationRuntime({
     return { bytes: recorded.baseline, manifest: recorded.sandboxBaseline || recorded.baseline };
   }
 
-  function evaluateRepository(id, repository, rows, hash, state, asynchronous = false) {
+  function evaluateRepository(id, repository, rows, hash, state, asynchronous = false, peers = []) {
     const base = { repositoryId: repository.id };
     const productPaths = rows.filter((row) => !pathKind(row.path)).map((row) => row.path);
     if (!productPaths.length) return { ...base, outcome: "no-product-change" };
@@ -473,10 +500,13 @@ export function createTestDiscriminationRuntime({
       .filter((name) => environment[name] !== undefined).map((name) => [name, environment[name]]));
     const additions = { ...envFrom, ...(config.env || {}), FOUNDATION_CHANGE_ID: id,
       FOUNDATION_REPOSITORY_ID: repository.id };
-    const binding = bindingRows(state);
-    // A test file the agreement binds to a scenario must exist when Prove runs.
-    const missingBound = binding && repository.id === "root"
-      ? missingBoundFiles(binding, workspace) : [];
+    const recordedBinding = bindingRows(state);
+    const binding = repositoryBinding(recordedBinding, repository);
+    // A test file the agreement binds to a scenario must exist when Prove runs,
+    // in root or in the selected repository whose task declared it.
+    const missingBound = recordedBinding && repository.id === "root"
+      ? missingBoundFiles(recordedBinding, [workspace, ...peers
+        .filter((row) => row.id !== "root").map((row) => row.workspacePath)]) : [];
     // With a binding, each changed test file is judged on its own, so a test
     // that verifies nothing cannot hide behind another file that fails on base.
     // Only possible when the runner takes one file at a time.
@@ -578,7 +608,8 @@ export function createTestDiscriminationRuntime({
     if (input.skipped) return input.skipped;
     return evaluationResult(input.workTypes, input.selected.map((repository) =>
       evaluateRepository(id, repository,
-        input.surface.filter((row) => row.repositoryId === repository.id), workspaceHash, input.state)));
+        input.surface.filter((row) => row.repositoryId === repository.id), workspaceHash, input.state,
+        false, input.selected)));
   }
 
   async function evaluateAsync(id, workspaceHash) {
@@ -588,7 +619,8 @@ export function createTestDiscriminationRuntime({
     // Preserve repository order and resource use; only the child execution
     // yields so a configured review can progress beside this check.
     for (const repository of input.selected) repositories.push(await evaluateRepository(id, repository,
-      input.surface.filter((row) => row.repositoryId === repository.id), workspaceHash, input.state, true));
+      input.surface.filter((row) => row.repositoryId === repository.id), workspaceHash, input.state, true,
+      input.selected));
     return evaluationResult(input.workTypes, repositories);
   }
 
