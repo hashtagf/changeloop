@@ -28,7 +28,8 @@ export function archivedTasks(text) {
   return String(text).split("\n").filter((line) => /^- \[[ x]\] \*\*T\d+/.test(line)).map((line) => ({
     claims: (line.match(/\[claims:([^\]]*)\]/)?.[1] || "").split(",").map((v) => v.trim()).filter(Boolean),
     paths: (line.match(/\[paths:([^\]]*)\]/)?.[1] || "").split(",").map((v) => v.trim()).filter(Boolean),
-    verify: line.match(/verify: `([^`]*)`/)?.[1] || ""
+    verify: line.match(/verify: `([^`]*)`/)?.[1] || "",
+    repository: line.match(/\[repo:([^\]\s]+)\]/)?.[1] || "root"
   }));
 }
 
@@ -40,6 +41,15 @@ function slug(value) {
 // state under .foundation (git-ignored runtime output).
 export function ignoredPath(path) {
   return !/[\w*]/.test(path) || path === ".foundation" || path.startsWith(".foundation/");
+}
+
+// The prefix that places a nested repository's paths under root ("" for
+// root), or null when the repository is unknown or outside root.
+export function nestedRepositoryPrefix(relativePath) {
+  const path = String(relativePath ?? "").replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, "");
+  if (relativePath === null || relativePath === undefined || !path || path === ".." ||
+    path.startsWith("../") || path.startsWith("/") || /^[A-Za-z]:\//.test(path)) return null;
+  return path === "." ? "" : `${path}/`;
 }
 
 // A path that leaves the project is never checked for existence.
@@ -96,6 +106,8 @@ export function movedTo(index, path) {
 
 export function createSpecDriftRuntime({
   root, reportDir = join(root, ".foundation", "spec-drift"), foundationPolicy = () => ({}),
+  // The path of a declared repository relative to root, or null when unknown.
+  repositoryPath = (_id) => null,
   reviewerInstalled = (_name) => true, runPromptReview = null, environment = process.env,
   now = () => new Date().toISOString(), fail, log = (line) => console.log(line)
 }) {
@@ -153,12 +165,20 @@ export function createSpecDriftRuntime({
       owned = tasks.filter((task) => task.claims.some((claim) => claims.has(claim)));
       if (!owned.length) throw new Error(`no task in tasks.md covers requirement '${name}'`);
     }
-    const files = new Set();
+    // A [repo:<id>] task's paths and verify run are relative to that
+    // repository: a nested one is checked under its path from root; one
+    // outside root or not declared cannot be checked here.
+    const files = new Set(), unchecked = new Set();
     for (const task of owned) {
-      task.paths.forEach((path) => files.add(path));
-      for (const match of task.verify.matchAll(VERIFY_PATH)) files.add(match[1].replace(/^\.\//, ""));
+      const linked = [...task.paths,
+        ...[...task.verify.matchAll(VERIFY_PATH)].map((match) => match[1].replace(/^\.\//, ""))];
+      const prefix = task.repository === "root" ? "" : nestedRepositoryPrefix(repositoryPath(task.repository));
+      for (const path of linked) {
+        if (prefix === null) unchecked.add(`${task.repository}:${path}`);
+        else files.add(`${prefix}${path}`);
+      }
     }
-    return { files: [...files].sort(), link: keyed ? "requirement" : "change" };
+    return { files: [...files].sort(), unchecked: [...unchecked].sort(), link: keyed ? "requirement" : "change" };
   }
 
   function checkCapability(capability, archiveNames) {
@@ -173,9 +193,10 @@ export function createSpecDriftRuntime({
       const found = origin(capability, name, archiveNames);
       const archive = found?.archive || null;
       let linked = [];
+      let unchecked = [];
       let link = null;
       if (archive) {
-        try { ({ files: linked, link } = linkedFiles(archive, name, found.scenarios)); }
+        try { ({ files: linked, unchecked, link } = linkedFiles(archive, name, found.scenarios)); }
         catch (error) {
           return { requirement: name, status: "unreadable", origin: archive,
             path: relative(root, join(archiveDir, archive)).replaceAll("\\", "/"),
@@ -185,19 +206,22 @@ export function createSpecDriftRuntime({
       const candidates = [...new Set([...quoted, ...linked])].filter((file) => !ignoredPath(file));
       const outside = candidates.filter(outsidePath).sort();
       const files = candidates.filter((file) => !outsidePath(file)).sort();
-      const outsideField = outside.length ? { outside } : {};
+      const uncheckedField = unchecked.length ? { unchecked } : {};
       if (outside.length)
-        return { requirement: name, status: "missing-file", origin: archive, link, files, missing: outside, ...outsideField };
+        return { requirement: name, status: "missing-file", origin: archive, link, files, missing: outside,
+          outside, ...uncheckedField };
       const gone = files.filter((file) => !pathExists(root, file, archiveNames));
       const moved = Object.fromEntries(gone.map((file) => [file, movedTo(nameIndex(), file)])
         .filter(([, target]) => target));
       const missing = gone.filter((file) => !moved[file]);
       const movedField = Object.keys(moved).length ? { moved } : {};
       if (missing.length)
-        return { requirement: name, status: "missing-file", origin: archive, link, files, missing, ...movedField };
-      if (gone.length) return { requirement: name, status: "moved", origin: archive, link, files, ...movedField };
+        return { requirement: name, status: "missing-file", origin: archive, link, files, missing, ...movedField,
+          ...uncheckedField };
+      if (gone.length)
+        return { requirement: name, status: "moved", origin: archive, link, files, ...movedField, ...uncheckedField };
       if (!archive) return { requirement: name, status: "no-origin", origin: null, files };
-      return { requirement: name, status: "ok", origin: archive, link, files };
+      return { requirement: name, status: "ok", origin: archive, link, files, ...uncheckedField };
     });
     return { capability, requirements };
   }

@@ -278,11 +278,18 @@ function taskTestOwnershipWarnings(draft) {
   const byKey = new Map(tasks.map((task) => [String(task.key || task.id || ""), task]));
   const warnings = [];
   const seen = new Set();
+  // A [repo:<id>] task's paths are relative to its repository; a testMap row
+  // may name the same file from root, under the repository's path.
+  const repositoryOf = (task) => String(task?.repository || "").trim() || "root";
+  const owns = (task, file) => leasePathIsAllowed(file, task.paths) || (repositoryOf(task) !== "root" &&
+    file.split("/").slice(1).some((_part, index, parts) =>
+      leasePathIsAllowed(parts.slice(index).join("/"), task.paths)));
   const check = (task, file) => {
     const key = String(task.key || task.id);
-    if (seen.has(`${key}\0${file}`) || leasePathIsAllowed(file, task.paths)) return;
+    if (seen.has(`${key}\0${file}`) || owns(task, file)) return;
     seen.add(`${key}\0${file}`);
-    const owner = tasks.find((other) => other !== task && leasePathIsAllowed(file, other.paths));
+    const owner = tasks.find((other) => other !== task &&
+      repositoryOf(other) === repositoryOf(task) && owns(other, file));
     warnings.push(`task '${key}' verifies with '${file}' outside its paths${
       owner ? ` (owned by '${owner.key || owner.id}')` : ""}; add it to the task that changes the behavior`);
   };

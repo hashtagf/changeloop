@@ -153,13 +153,19 @@ export function featureDocsToReview(map, changedPaths) {
   });
 }
 
+// The feature map describes the root repository; a [repo:<id>] task's paths
+// are relative to its own repository and name no root feature.
+export function rootTaskPaths(tasks) {
+  return list(tasks).filter((task) => (text(task?.repository) || "root") === "root")
+    .flatMap((task) => list(task?.paths));
+}
+
 export function projectFeaturesForDraft(root, draft) {
   let map = null;
   try { map = readProjectFeatureMap(root); }
   catch (error) { return { available: false, error: `invalid ${PROJECT_FEATURE_MAP_PATH}: ${error.message}`, features: [] }; }
   if (!map) return { available: false, features: [] };
-  const paths = list(draft?.tasks).flatMap((task) => list(task?.paths));
-  return { available: true, features: featuresForPaths(map, paths) };
+  return { available: true, features: featuresForPaths(map, rootTaskPaths(draft?.tasks)) };
 }
 
 // `features [--change <id>]`: validates the map and, for a change, names the
@@ -173,8 +179,7 @@ export function createProjectFeaturesCommand({
   const taskScopes = (changeDir) => {
     const tasks = join(changeDir, "tasks.md");
     return existsSync(tasks)
-      ? taskBlocks(readFileSync(tasks, "utf8")).map(taskMetadata).flatMap((task) => task.paths || [])
-      : [];
+      ? rootTaskPaths(taskBlocks(readFileSync(tasks, "utf8")).map(taskMetadata)) : [];
   };
   function featuresValue(flags = {}) {
     let map;

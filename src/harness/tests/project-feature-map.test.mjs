@@ -119,3 +119,13 @@ test("cloop features runs read-only from the CLI and fails --strict on map issue
   assert.notEqual(strict.status, 0);
   assert.match(strict.stderr + strict.stdout, /has 1 issue/);
 });
+
+// The feature map describes root; a [repo:<id>] task's src/checkout/** is
+// another repository's code and names no root feature.
+test("multi-repository: only root tasks' scopes name root features", (t) => {
+  const root = project(t, { [PROJECT_FEATURE_MAP_PATH]: MAP });
+  const draft = { tasks: [
+    { key: "web", repository: "web", paths: ["src/checkout/**"] },
+    { key: "api", repository: "root", paths: ["src/profile/edit.js"] }] };
+  assert.deepEqual(projectFeaturesForDraft(root, draft).features.map((row) => row.id), ["profile"]);
+});

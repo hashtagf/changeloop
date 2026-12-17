@@ -18,6 +18,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   repository also matches a bound path written from root
   (`<repository>/<file>`). Changes started on 3.7.17 prove without editing
   their runtime state.
+- The scenario binding now records which repository declared each task test
+  path (`fileRepositories`). Prove looks for such a file only in that
+  repository, judges it only there, and checks bound files even when root
+  changed no product code or is not selected.
+- `spec-drift` reads a `[repo:<id>]` task's paths in that repository: a nested
+  repository's files are checked under its path, and a repository outside
+  root is listed as `unchecked` instead of `missing-file`.
+- The project feature map and the task test-ownership warning no longer read a
+  sub-repository task's paths as root paths.
 
 ## [3.7.17] - 2026-12-07
 

@@ -1275,7 +1275,10 @@ to a scenario that is not `regression: true` is a finding naming the file and
 its scenarios, even when another file fails on base. A file bound only to
 regression scenarios may pass on base (`regression-guard`). A literal bound
 test file missing from the workspace is a REPAIR (`rootCause:
-"bound-test-missing"`). A runner that takes no file arguments keeps the single
+"bound-test-missing"`). A `[repo:<id>]` task's bound paths are relative to
+that repository (recorded in the row's `fileRepositories`): they are looked up
+and judged in that repository's workspace, and a nested repository also
+matches a bound path written from root under its path. A runner that takes no file arguments keeps the single
 run above, and a change compiled before the binding keeps the per-repository
 judgment. Each verdict is cached under
 `.foundation/logs/<change>/test-discrimination/` by the digest of the base

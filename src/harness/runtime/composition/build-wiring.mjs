@@ -366,7 +366,11 @@ export function composeBuildRuntimes({
   const runPromptReview = createPromptReviewer({ foundationPolicy, reviewerStatus, fail: die });
   // Read-only drift report of living specs against current files.
   const specDrift = createSpecDriftRuntime({
-    root: ROOT, foundationPolicy, reviewerInstalled, runPromptReview, now, fail: die
+    root: ROOT, foundationPolicy, reviewerInstalled, runPromptReview, now, fail: die,
+    repositoryPath: (id) => {
+      try { return (repositoryCatalog().repositories || []).find((row) => row.id === id)?.relativePath ?? null; }
+      catch { return null; }
+    }
   });
   const specReview = createSpecReviewRuntime({
     root: ROOT,

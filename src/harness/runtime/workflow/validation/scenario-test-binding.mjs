@@ -14,6 +14,26 @@ const unique = (values) => [...new Set(values.filter(Boolean))];
 const same = (left, right) => Boolean(text(left)) && text(left).toLowerCase() === text(right).toLowerCase();
 
 const testPaths = (paths) => rows(paths).map(text).filter((path) => path && lightKind(path) === "test");
+const taskRepository = (task) => text(task?.repository) || "root";
+
+// Test paths of tasks with the repository that owns each: a [repo:<id>]
+// task's paths are relative to that repository, not to root.
+const taskTestFiles = (tasks) => rows(tasks).flatMap((task) =>
+  testPaths(task?.paths).map((path) => ({ path, repository: taskRepository(task) })));
+
+// `fileRepositories` names the non-root repositories that declared a bound
+// path; a path without an entry is relative to root (or a testMap row).
+function withRepositories(row, owned) {
+  const { fileRepositories: prior, ...rest } = row;
+  const map = {};
+  for (const [path, ids] of Object.entries(prior || {}))
+    if (rest.files.includes(path)) map[path] = [...ids];
+  for (const { path, repository } of owned) {
+    if (repository === "root" || !rest.files.includes(path)) continue;
+    map[path] = unique([...(map[path] || []), repository]);
+  }
+  return Object.keys(map).length ? { ...rest, fileRepositories: map } : rest;
+}
 
 function rawScenarios(requirement) {
   if (Array.isArray(requirement?.scenarios)) return requirement.scenarios;
@@ -46,15 +66,14 @@ export function scenarioTestBinding(draft) {
       const authored = rawScenarios(raw).find((entry) =>
         same(entry?.name, scenario?.name) || same(entry?.key, scenario?.key)) || rawScenarios(raw)[position];
       const names = [scenario?.name, scenario?.key, authored?.key, claim?.id].filter(Boolean);
-      const taskFiles = rows(draft?.tasks).filter((task) => claim && rows(task?.claims).includes(claim.id))
-        .flatMap((task) => testPaths(task.paths));
-      out.push({
+      const owned = taskTestFiles(rows(draft?.tasks).filter((task) => claim && rows(task?.claims).includes(claim.id)));
+      out.push(withRepositories({
         claimId: claim?.id || null,
         requirementKey: key,
         scenario: text(scenario?.name),
         regression: scenarioIsRegression(authored),
-        files: unique([...testMapFiles(draft?.testMap, names), ...taskFiles])
-      });
+        files: unique([...testMapFiles(draft?.testMap, names), ...owned.map((row) => row.path)])
+      }, owned));
     });
   });
   return out;
@@ -104,17 +123,20 @@ export function amendmentScenarioBindingIssues(amendment, { behaviorChanging }) 
  * a testMap row stay. `ledgerTasks` and `priorTasks` rows are { claims, paths }.
  */
 export function amendedScenarioTestBinding(prior, { draft, testMap, ledgerTasks, priorTasks = [], retiredClaimIds = [] }) {
-  const claimPaths = (tasks, claimId) => rows(tasks)
-    .filter((task) => claimId && rows(task?.claims).includes(claimId)).flatMap((task) => testPaths(task.paths));
+  const claimFiles = (tasks, claimId) => taskTestFiles(rows(tasks)
+    .filter((task) => claimId && rows(task?.claims).includes(claimId)));
+  const claimPaths = (tasks, claimId) => claimFiles(tasks, claimId).map((row) => row.path);
   const retired = new Set(rows(retiredClaimIds));
   const replaced = scenarioTestBinding({ ...draft, testMap: [...rows(draft?.testMap), ...rows(testMap)],
     tasks: rows(ledgerTasks) });
   const replacedIds = new Set(replaced.map((row) => row.claimId).filter(Boolean));
   const kept = rows(prior).filter((row) => !retired.has(row.claimId) && !replacedIds.has(row.claimId));
   return [...kept, ...replaced].map((row) => {
-    const current = claimPaths(ledgerTasks, row.claimId);
+    const owned = claimFiles(ledgerTasks, row.claimId);
+    const current = owned.map((entry) => entry.path);
     const dropped = new Set(claimPaths(priorTasks, row.claimId).filter((path) => !current.includes(path)));
-    return { ...row, files: unique([...row.files.filter((path) => !dropped.has(path)), ...current]) };
+    return withRepositories({ ...row, files: unique([...row.files.filter((path) => !dropped.has(path)), ...current]) },
+      owned);
   });
 }
 

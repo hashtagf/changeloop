@@ -440,6 +440,31 @@ test("per-file-discrimination-missing-file: a bound test file that does not exis
   assert.match(finding.message, /tests\/config\.test\.mjs \(scenario: reads config\)/);
 });
 
+test("multi-repository: a bound path is looked up and judged in the repository that declared it", (t) => {
+  const root = fixtureRoot(t);
+  // Root changes no product code; web is a sibling, not nested under root.
+  const main = repository(root, "root", { "README.md": "# r\n" }, { "README.md": "# r2\n" });
+  const web = repository(root, "web", GREET_BASE,
+    { ...GREET_CHANGE, "test/a.test.mjs": FAILS_ON_BASE, "test/b.test.mjs": PASSES_ON_BASE });
+  const owned = (scenario, files) => ({ ...bound(scenario, files),
+    fileRepositories: Object.fromEntries(files.map((file) => [file, ["web"]])) });
+  const binding = [owned("formats", ["test/a.test.mjs"]), owned("mentions name", ["test/b.test.mjs"]),
+    owned("absent", ["test/gone.test.mjs"])];
+  const result = harness({ repositories: [main, web], logs: join(root, "logs"), binding })
+    .evaluate("change-a", "hash-a");
+  const missing = result.findings.filter((row) => row.rootCause === "bound-test-missing");
+  assert.deepEqual(missing.map((row) => [row.id, row.paths]),
+    [["test-discrimination-missing:web", ["test/gone.test.mjs"]]]);
+  assert.deepEqual(result.findings.find((row) => row.id === "test-discrimination:web").paths, ["test/b.test.mjs"]);
+  // Root does not see web's files as its own.
+  assert.equal(result.repositories.find((row) => row.repositoryId === "root").outcome, "no-product-change");
+  // A change that does not select root still checks its bound files.
+  const alone = harness({ repositories: [web], logs: join(root, "logs-web"), binding })
+    .evaluate("change-a", "hash-a");
+  assert.deepEqual(alone.findings.filter((row) => row.rootCause === "bound-test-missing")
+    .map((row) => row.paths), [["test/gone.test.mjs"]]);
+});
+
 test("per-file-discrimination-nested-repository: sub-repository bound paths resolve in their own repository", (t) => {
   const root = fixtureRoot(t);
   const main = repository(root, "root", { ...GREET_BASE, ".gitignore": "web/\n" },

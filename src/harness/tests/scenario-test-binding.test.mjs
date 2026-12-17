@@ -198,3 +198,29 @@ test("an amendment that removes a task's test path drops it from the claim's bin
   assert.deepEqual(amendedScenarioTestBinding(prior, { draft: {}, ledgerTasks: twoTasks, priorTasks: before })[0].files,
     ["m.test.mjs", "a.test.mjs", "b.test.mjs"], "a path another task still declares stays");
 });
+
+// A [repo:<id>] task's paths are relative to its repository. Prove looked for
+// them in root and reported real files as bound-test-missing.
+test("multi-repository: the binding records which repository declared each task test path", () => {
+  const draft = compiled(configDraft({
+    repositories: [{ id: "root", mode: "write" }, { id: "web", mode: "write" }],
+    tasks: [
+      { key: "ui", repository: "web", outcome: "Show it", covers: ["config-default"],
+        paths: ["src/**", "e2e/ui.spec.ts"], verify: "npx playwright test e2e/ui.spec.ts" },
+      { key: "api", outcome: "Serve it", covers: ["config-default"],
+        paths: ["src/**", "tests/config.test.mjs"], verify: "node --test tests/config.test.mjs" }
+    ],
+    testMap: [{ scenario: "Default applies", file: "web/e2e/ui.spec.ts" }]
+  }));
+  const [first] = scenarioTestBinding(draft);
+  assert.deepEqual(first.files, ["web/e2e/ui.spec.ts", "e2e/ui.spec.ts", "tests/config.test.mjs"]);
+  assert.deepEqual(first.fileRepositories, { "e2e/ui.spec.ts": ["web"] });
+  // A root-only change keeps the row shape it had.
+  assert.equal("fileRepositories" in scenarioTestBinding(compiled(configDraft()))[0], false);
+  // An amendment keeps owners, adds a new task's owner, and forgets dropped paths.
+  const before = [{ claims: [first.claimId], repository: "web", paths: ["e2e/ui.spec.ts"] }];
+  const after = [{ claims: [first.claimId], repository: "web", paths: ["e2e/other.spec.ts"] }];
+  const [amended] = amendedScenarioTestBinding([first], { draft: {}, ledgerTasks: after, priorTasks: before });
+  assert.deepEqual(amended.files, ["web/e2e/ui.spec.ts", "tests/config.test.mjs", "e2e/other.spec.ts"]);
+  assert.deepEqual(amended.fileRepositories, { "e2e/other.spec.ts": ["web"] });
+});

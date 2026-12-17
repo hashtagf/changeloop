@@ -50,7 +50,7 @@ function fixture(t, { installed = () => true, runPromptReview = null } = {}) {
 test("parsers read requirement blocks and task claims, paths, and verify", () => {
   assert.deepEqual(specRequirements(spec("a", "b")).map((row) => row.name), ["a", "b"]);
   assert.deepEqual(archivedTasks(task("T001", ["x"], ["a.mjs", "b/**"], "node t.mjs")),
-    [{ claims: ["x"], paths: ["a.mjs", "b/**"], verify: "node t.mjs" }]);
+    [{ claims: ["x"], paths: ["a.mjs", "b/**"], verify: "node t.mjs", repository: "root" }]);
 });
 
 test("a deleted linked file is missing-file with its path", (t) => {
@@ -276,4 +276,32 @@ test("the report is the only write and drift is not an error", (t) => {
   assert.equal(path, ".foundation/spec-drift/latest.json");
   const after = execFileSync("git", ["status", "--porcelain"], { cwd: value.root, encoding: "utf8" });
   assert.equal(after.replace(/^\?\? \.foundation\/\n/m, ""), before);
+});
+
+// A [repo:<id>] task's paths are relative to that repository; checked from
+// root they were reported missing although the files existed.
+test("multi-repository: a [repo:] task's linked files resolve in their repository", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "spec-drift-repo-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "openspec/specs/ui/spec.md", spec("readiness"));
+  const archive = "openspec/changes/archive/2026-02-01-ui";
+  write(root, `${archive}/specs/ui/spec.md`, spec("readiness"));
+  write(root, `${archive}/evidence.yaml`, JSON.stringify({ version: 2, claims: [{ id: "c", requirementKey: "readiness" }] }));
+  const line = (id, repo, paths, verify) => task(id, ["c"], paths, verify).replace("work ", `work [repo:${repo}] `);
+  write(root, `${archive}/tasks.md`, "# Tasks\n\n" +
+    line("T001", "web", ["src/ui.ts"], "npx playwright test e2e/ui.spec.ts") +
+    line("T002", "api", ["src/api.ts"], "npm test"));
+  write(root, "web/src/ui.ts", "");
+  write(root, "web/e2e/ui.spec.ts", "");
+  const runtime = createSpecDriftRuntime({ root, environment: {}, log: () => {},
+    fail: (message) => { throw new Error(message); },
+    repositoryPath: (id) => ({ web: "web", api: "../api" })[id] ?? null });
+  const row = runtime.runSpecDrift().report.capabilities[0].requirements[0];
+  assert.equal(row.status, "ok");
+  assert.deepEqual(row.files, ["web/e2e/ui.spec.ts", "web/src/ui.ts"]);
+  assert.deepEqual(row.unchecked, ["api:src/api.ts"]);
+  rmSync(join(root, "web/src/ui.ts"));
+  const gone = runtime.runSpecDrift().report.capabilities[0].requirements[0];
+  assert.equal(gone.status, "missing-file");
+  assert.deepEqual(gone.missing, ["web/src/ui.ts"]);
 });

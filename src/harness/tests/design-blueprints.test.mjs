@@ -122,6 +122,22 @@ test("a task must own the tests that verify the behavior it changes", () => {
   assert.equal(owned.some((warning) => warning.startsWith("task ")), false);
 });
 
+test("multi-repository: test ownership reads a [repo:] task's paths in its repository", () => {
+  const tasks = [
+    { key: "ui", repository: "web", paths: ["src/**", "e2e/ui.spec.ts"], verify: "npx playwright test e2e/ui.spec.ts" },
+    { key: "server", paths: ["e2e/**"], verify: "npm test" }
+  ];
+  // The testMap names web's file from root; root's e2e/** is a different file.
+  const warnings = designBlueprintWarnings(draft({ ...COMPLETE, tasks, fileMap: [],
+    testMap: [{ scenario: "ui", level: "e2e", task: "ui", file: "web/e2e/ui.spec.ts" }] }));
+  assert.deepEqual(warnings.filter((warning) => warning.startsWith("task ")), []);
+  const foreign = designBlueprintWarnings(draft({ ...COMPLETE, fileMap: [], tasks: [
+    { ...tasks[0], paths: ["src/**"] }, tasks[1]] }));
+  assert.deepEqual(foreign.filter((warning) => warning.startsWith("task ")), [
+    "task 'ui' verifies with 'e2e/ui.spec.ts' outside its paths; add it to the task that changes the behavior"
+  ]);
+});
+
 test("a typo in workType or a wrong section shape is a draft error", () => {
   assert.deepEqual(designBlueprintIssues(draft({ workType: ["apii"] })),
     [`semantic draft workType 'apii' is unknown in change.json; use ${WORK_TYPES.join("|")}, ` +
