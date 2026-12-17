@@ -273,7 +273,10 @@ Reviewer definitions live under `review.reviewers`. A configured reviewer must:
 - use adapter `claude-cli` or `codex-cli` with the matching provider family,
   or `pi-cli` with the provider family of the model Pi runs;
 - name an installed executable and model ID;
-- use `reasoningEffort: "high"` (the low-risk fast tier runs at medium);
+- set `reasoningEffort` to a level its CLI accepts: `low`, `medium`, `high`, or
+  `xhigh`, plus `max` for `claude-cli`. `high` is the shipped default; measure
+  review cost and findings on your own changes before lowering it (the
+  low-risk fast tier runs at medium);
 - use `sandbox: "read-only"` and `ephemeral: true`.
 
 A `pi-cli` reviewer runs Pi once per review with only its read tools (`read`,

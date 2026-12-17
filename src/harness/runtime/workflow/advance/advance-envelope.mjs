@@ -2,6 +2,7 @@ import { behaviorChangingWork } from "../../evidence/test-discrimination.mjs";
 import { shellDisplayArgument } from "../../core/shell-mutation-policy.mjs";
 import { pathInside } from "../../core/paths.mjs";
 import { drainSignals } from "../../core/signals.mjs";
+import { clipText } from "../../core/clip-text.mjs";
 import { PROTOTYPE_BINDING, readPrototypeBinding } from "../prototype/prototype-binding.mjs";
 import {
   lifecycleOutcome, lifecycleUserProjection, lifecycleUserState
@@ -77,7 +78,7 @@ export function noProgressOutput(output) {
     const commandText = typeof row?.command === "string" ? row.command : "";
     if (reason || commandText) parts.push(commandText ? `${reason || "next"} (${commandText})` : reason);
   }
-  return parts.filter(Boolean).join("; ").slice(0, 2000);
+  return clipText(parts.filter(Boolean).join("; "), 2000);
 }
 
 // Scenarios a task owns: its ledger line links one claim per scenario.

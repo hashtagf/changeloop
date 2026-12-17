@@ -62,7 +62,10 @@ export function modelEscalation(result, phase) {
   if (!result?.noProgress) return undefined;
   const from = PHASE_TIER[phase] || "standard";
   const to = NEXT_TIER[from];
+  // `from` is the phase's recommended tier, not one the harness observed: the
+  // session may already run a stronger model, and switching down would drop
+  // its cache. The reason is conditional so it never reads as a downgrade.
   return to ? { from, to,
-    reason: `the same findings returned for unchanged inputs on the ${from} tier; a ${to}-tier model may find a different repair` }
+    reason: `the same findings returned for unchanged inputs; if this session runs below the ${to} tier, a ${to}-tier model may find a different repair` }
     : undefined;
 }

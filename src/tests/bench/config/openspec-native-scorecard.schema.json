@@ -257,6 +257,17 @@
         "compileSource": { "$ref": "#/$defs/nullableString" }
       }
     },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviews", "durationMs", "costUsd", "costMeasurement"],
+      "properties": {
+        "reviews": { "$ref": "#/$defs/nullableCount" },
+        "durationMs": { "$ref": "#/$defs/nullableNumber" },
+        "costUsd": { "$ref": "#/$defs/nullableNumber" },
+        "costMeasurement": { "$ref": "#/$defs/measurement" }
+      }
+    },
     "evidenceReuse": {
       "type": "object",
       "additionalProperties": false,

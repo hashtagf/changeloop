@@ -1,7 +1,6 @@
 # Change Loop agent contract
 
 Harness checks Change Loop 3.7.17/runtime API `42`, repairs setup.
-`single-model` retains identity.
 
 ## Every phase
 
@@ -10,7 +9,7 @@ Harness checks Change Loop 3.7.17/runtime API `42`, repairs setup.
   build|proven|archived` (plus `--approve-spec`). Run no other lifecycle
   primitive unless named.
 - Command/resume/next fields are agent-only control data: run them;
-  never ask users for a safe action you can.
+  never ask users to run a safe action you can run.
 - Every `REPAIR` or `BLOCKED` result carries its fix: apply it, then `resume`.
   Run authorized `automaticRecovery`. Recover from the envelope first; never
   edit receipts, proof, or journals.
@@ -28,7 +27,8 @@ Harness checks Change Loop 3.7.17/runtime API `42`, repairs setup.
   front. Silence grants neither; nor does urgency ("ด่วน").
 - Commit, push, or open PRs only via `/deliver` ("เปิด PR ให้เลย") or
   direct user instruction.
-- Never run the full suite or sleep-poll: Prove/Land run it; use background jobs.
+- No sleep-polling; use background jobs. Build checks run via `advance`,
+  not the whole suite.
 - Code/test success without the matching lifecycle state is incomplete.
   Build/Prove: `TARGET_REACHED`; archived: `DELIVERED`.
 

@@ -48,6 +48,8 @@ test("outcomes report each change's tier and a per-tier rollup, unknown when no 
 test("a repair that stopped progressing recommends the next tier; progress or deep recommends none", () => {
   assert.deepEqual(modelEscalation({ noProgress: { reason: "same" } }, "prove").to, "standard");
   assert.equal(modelEscalation({ noProgress: { reason: "same" } }, "prove").from, "fast");
+  // The tier is recommended, not observed: the hint never tells a stronger session to switch down.
+  assert.match(modelEscalation({ noProgress: { reason: "same" } }, "prove").reason, /if this session runs below the standard tier/);
   assert.equal(modelEscalation({ noProgress: { reason: "same" } }, "build").to, "deep");
   assert.equal(modelEscalation({ noProgress: { reason: "same" } }, "change"), undefined, "deep has no next tier");
   assert.equal(modelEscalation({}, "prove"), undefined);

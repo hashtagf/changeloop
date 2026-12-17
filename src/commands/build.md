@@ -6,7 +6,7 @@ argument-hint: <change>
 Build **$ARGUMENTS**. Shared rules: `.claude/harness/AGENT.md`.
 
 Run `cloop advance <change> --through proven`. Execute each
-protocol-v7 action, then follow its exact `resume` route until `DONE` or a
+returned action, then follow its exact `resume` route until `DONE` or a
 real boundary.
 
 - `EDIT`: implement the returned tasks inside `workspace` and allowed `paths`,

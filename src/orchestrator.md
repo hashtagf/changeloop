@@ -37,8 +37,8 @@ amendment, never unchecked tasks.
 
 `advance <change> --through proven` owns validation, receipt reuse, provider
 execution, authority routing, and proof finalization. Required failed, missing, stale, error, or
-inconclusive evidence blocks a `PROVEN` result; explicit `/land` records the
-assurance and may still apply the current workspace. External waits never cause
+inconclusive evidence blocks a `PROVEN` result; `/land` proves the
+current workspace and lands only on a pass. External waits never cause
 provider reruns.
 
 Review independently when risk policy requires it. Findings are
@@ -55,8 +55,8 @@ A phase boundary is a context boundary: each phase inherits only its packet;
 
 When `execution.budgetWatchdog` is true, count input, output, and cache writes;
 unknown is never zero. At 70%, batch and reuse; at 85%, focused fixes and proof
-only, no scope expansion. At 100% the harness opens a new same-size window;
-budget never asks the user. Never silently reduce acceptance criteria or move
+only, no scope expansion. At 100% a new same-size window opens; three
+windows without progress ask the user. Never quietly reduce acceptance criteria or move
 unfinished work out of the contract.
 
 ## Land

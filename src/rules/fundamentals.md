@@ -5,8 +5,8 @@ procedure; do not preload them.
 
 ## Conduct
 
-- Think before coding. State consequential assumptions; investigate genuinely
-  ambiguous direction.
+- State consequential assumptions; investigate genuinely ambiguous
+  direction.
 - Put user decisions through the host's structured question tool
   (AskUserQuestion) when the session provides one, options with your
   recommendation first; otherwise ask in plain text. Verify every open

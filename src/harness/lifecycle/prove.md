@@ -14,7 +14,7 @@ providers, reuses valid receipts, runs missing or stale project-owned evidence,
 routes review before acceptance, and writes a proof bound to the workspace.
 A derived `test` provider runs the tasks' own `verify` commands, not the
 project's whole suite; a project that wants its full suite as release evidence
-runs it as a separate gate before release (this repository: `run-all.sh`), or
+runs it as a separate gate before release, or
 declares it as a provider in the change's `execution`.
 With a quality configuration, `advance` first runs the change's findings lanes
 (lint, type-check, file-size, nesting-depth, duplication, workaround-comments,

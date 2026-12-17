@@ -240,7 +240,7 @@ test("review fallback and reviewer validation reject unsafe wiring", () => {
     [{ review: { reviewers: { bad: { ...reviewer, adapter: "shell" } } } }, /adapter must be/],
     [{ review: { reviewers: { bad: { ...reviewer, executable: "" } } } }, /executable is required/],
     [{ review: { reviewers: { bad: { ...reviewer, providerFamily: "anthropic" } } } }, /providerFamily/],
-    [{ review: { reviewers: { bad: { ...reviewer, reasoningEffort: "medium" } } } }, /reasoningEffort/],
+    [{ review: { reviewers: { bad: { ...reviewer, reasoningEffort: "max" } } } }, /reasoningEffort must be low\|medium\|high\|xhigh/],
     [{ review: { reviewers: { bad: { ...reviewer, sandbox: "workspace-write" } } } }, /read-only sandbox/],
     [{ review: { reviewers: { bad: { ...reviewer, ephemeral: false } } } }, /ephemeral true/]
   ];
@@ -253,6 +253,8 @@ test("review fallback and reviewer validation reject unsafe wiring", () => {
   };
   assert.equal(policy({ review: { reviewers: { claude: claudeReviewer } } })
     .review.reviewers.claude.providerFamily, "anthropic");
+  assert.equal(policy({ review: { reviewers: { lower: { ...reviewer, reasoningEffort: "medium" } } } })
+    .review.reviewers.lower.reasoningEffort, "medium", "a reviewer may run below high");
 });
 
 test("model tiers and policy version reject incompatible values", () => {

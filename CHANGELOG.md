@@ -9,7 +9,29 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- A configured reviewer's `reasoningEffort` may be any level its CLI accepts
+  (`low`, `medium`, `high`, `xhigh`, and `max` for `claude-cli`) instead of
+  only `high`. `high` stays the shipped default; measure review cost and
+  findings on your own changes before lowering it.
+
 ### Fixed
+
+- Shipped agent instructions no longer contradict each other: every file now
+  says Land never proceeds on failed proof (a no-progress Prove offers further
+  work, a capability waiver, or pause); the `CLAUDE.md` block says `/dev` runs
+  to the target you name instead of stopping at proof; the budget note says
+  three windows without progress ask the user; the `AGENTS.md` block starts
+  from `change start` and `advance`; stale protocol numbers and an
+  upstream-only `run-all.sh` reference are gone; the Prove skill follows the
+  Prove command like the other phase skills.
+- A reviewer that hits its deadline is reported as "timed out before returning
+  a review" instead of by an unrelated stderr warning.
+- Review summaries and no-progress reasons cut to their size limit end with
+  `… [truncated N chars]`.
+- The no-progress model hint no longer reads as an instruction to switch a
+  stronger session down to the phase's recommended tier.
 
 - Prove no longer reports `bound-test-missing` for test files of a
   multi-repository change that a sub-repository task declares. Those paths are

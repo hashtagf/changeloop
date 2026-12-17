@@ -99,7 +99,10 @@ export function claudeResultEnvelope(stdout) {
   return { ...result, session_id: sessions[0] || null };
 }
 
+// A reviewer cut off at its deadline says so first: any stderr warning it left
+// would otherwise read as the cause of a review that was paid for in full.
 export function diagnostic(result) {
+  if (result?.error?.code === "ETIMEDOUT") return "timed out before returning a review";
   return text(result?.stderr || result?.error?.message) ||
     `process exited with status ${result?.status ?? "unknown"}`;
 }
@@ -108,6 +111,7 @@ export function diagnostic(result) {
 // hit your weekly limit"), while stderr may only carry an unrelated warning,
 // such as the ignored allow-list of an untrusted workspace.
 export function claudeFailureReason(result, envelope) {
+  if (result?.error?.code === "ETIMEDOUT") return diagnostic(result);
   return envelope?.is_error === true && text(envelope.result) ? text(envelope.result) : diagnostic(result);
 }
 

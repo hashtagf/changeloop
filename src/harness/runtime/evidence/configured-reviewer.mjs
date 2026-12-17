@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { REVIEW_FINDING_CODE_INSTRUCTIONS, REVIEW_SKEPTICISM_INSTRUCTIONS, parseScenarioCoverage, parseSpecGaps, reviewChecklistInstruction } from "./review-diff.mjs";
 import { executableIdentity } from "../core/tool-identity.mjs";
+import { reviewerEffortAllowed } from "../core/reviewer-effort.mjs"; import { clipText } from "../core/clip-text.mjs";
 import { deadline, terminateWithGrace } from "../core/timing.mjs";
 import {
   REVIEW_SCHEMA, text, claudeResultEnvelope, claudeFailureReason, diagnostic, validReview, reviewFindingIssues,
@@ -186,7 +187,7 @@ export function configuredReviewPrompt(packet) {
 export function validReviewerConfig(config) {
   return Boolean(ADAPTERS.has(config.adapter) && text(config.executable) &&
     text(config.modelId) && text(config.providerFamily) &&
-    text(config.modelFamily) && config.reasoningEffort === "high" &&
+    text(config.modelFamily) && reviewerEffortAllowed(config.adapter, config.reasoningEffort) &&
     config.sandbox === "read-only" && config.ephemeral === true);
 }
 
@@ -233,7 +234,7 @@ export function reviewerConfigValue(context, name = null, modelTier = null) {
   if (!identity || !config)
     context.fail(`unknown configured reviewer '${identity || ""}'`);
   if (!validReviewerConfig(config))
-    context.fail(`configured reviewer '${identity}' must pin codex-cli|claude-cli|pi-cli, executable, provider/model identity, high reasoning, read-only sandbox, and ephemeral sessions`);
+    context.fail(`configured reviewer '${identity}' must pin codex-cli|claude-cli|pi-cli, executable, provider/model identity, a reasoning effort its CLI accepts, read-only sandbox, and ephemeral sessions`);
   return reviewerModelForTier({ identity, ...config }, modelTier, policy);
 }
 
@@ -373,8 +374,7 @@ export function* runClaudeReviewSteps(
   const args = claudeReviewerArguments(config, packet, requestedSession);
   const result = yield [config.executable, args, {
     cwd: workspace, encoding: "utf8",
-    timeout: Number(config.timeoutMs || 30 * 60 * 1000),
-    maxBuffer: 64 * 1024 * 1024,
+    timeout: Number(config.timeoutMs || 30 * 60 * 1000), maxBuffer: 64 * 1024 * 1024,
     env: environment
   }];
   const envelope = claudeResultEnvelope(result.stdout);
@@ -571,7 +571,7 @@ export function createConfiguredReviewerRuntime({
         sessionId: sessionId || null
       },
       status,
-      summary: text(summary || "Configured reviewer infrastructure failure").slice(0, 8000),
+      summary: clipText(text(summary || "Configured reviewer infrastructure failure"), 8000),
       findings,
       verifiedFindingIds,
       command: {

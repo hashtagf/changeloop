@@ -5,7 +5,7 @@ action has `recovery.type: AUTO_RECOVER`, execute its one offered route within
 current authority, explain the repair in plain language, and continue with its
 exact `resume` command.
 
-Advance v6 performs known sandbox-sync recovery itself. For a retained recovery
+`advance` performs known sandbox-sync recovery itself. For a retained recovery
 decision, explain the cause and attempted work, the offered choices and their
 consequences. Record the explicit answer with `advance --decision`, its exact
 `--decision-fingerprint`, a `--decision-ref`, and the chosen approach as `--reason`.

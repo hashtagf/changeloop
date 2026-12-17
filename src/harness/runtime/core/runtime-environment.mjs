@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { delimiter, isAbsolute, join, resolve } from "node:path";
 import { APPROVAL_ROLES } from "../contracts/scratch-router.mjs";
+import { reviewerEffortAllowed, reviewerEffortChoices } from "./reviewer-effort.mjs";
 
 // The first boolean execution option that is not a boolean, as a message.
 function executionFlagIssue(execution) {
@@ -359,8 +360,8 @@ export function createRuntimeEnvironment({
     const expectedProvider = { "codex-cli": "openai", "claude-cli": "anthropic" }[reviewer.adapter];
     if (expectedProvider && String(reviewer.providerFamily).toLowerCase() !== expectedProvider)
       fail(`foundation.json review.reviewers.${name}.providerFamily must be ${expectedProvider} for ${reviewer.adapter}`);
-    if (reviewer.reasoningEffort !== "high")
-      fail(`foundation.json review.reviewers.${name}.reasoningEffort must be high`);
+    if (!reviewerEffortAllowed(reviewer.adapter, reviewer.reasoningEffort))
+      fail(`foundation.json review.reviewers.${name}.reasoningEffort must be ${reviewerEffortChoices(reviewer.adapter)}`);
     if (reviewer.sandbox !== "read-only" || reviewer.ephemeral !== true)
       fail(`foundation.json review.reviewers.${name} must use read-only sandbox and ephemeral true`);
     if (reviewer.auth !== undefined && reviewer.auth !== "skip")

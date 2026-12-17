@@ -573,8 +573,8 @@ BLOCK="$(cat <<'EOF'
 ## Foundation change loop
 
 Use `/investigate` when the problem is unclear, otherwise use `/change`.
-The delivery loop is `/change → /build → /prove → /land`; `/dev` is a
-compatibility composition that stops after proof.
+The delivery loop is `/change → /build → /prove → /land`; `/dev` composes
+them up to the target you name (proven, archived, or delivered).
 
 @.claude/harness/AGENT.md
 
@@ -608,8 +608,8 @@ AGENTS_BLOCK="$(cat <<'EOF'
 ## Foundation change loop
 
 Read `.claude/harness/AGENT.md` before Foundation workflow work. Use
-`investigate → change → build → prove → land`; start each phase from
-`cloop packet <change>`.
+`investigate → change → build → prove → land`: start with
+`cloop change start <draft>`, then follow `cloop advance <change>`.
 
 <!-- claude-foundation:portable-agent:end -->
 EOF

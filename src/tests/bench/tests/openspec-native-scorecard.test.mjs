@@ -68,6 +68,24 @@ function fixture(overrides = {}) {
   };
 }
 
+// A configured reviewer is its own CLI session; its spend must be on the row
+// or Change Loop reads cheaper than it was (2026-12-17 foundation A/B).
+test("scorecard carries configured reviewer spend apart from the host envelope", () => {
+  const reviewerEvents = [
+    { requestId: "configured-reviewer:a", cost: 0.4, durationMs: 90000 },
+    { requestId: "configured-reviewer:b", cost: 0.2, durationMs: 30000 },
+    { requestId: "host:c", cost: 9, durationMs: 1 }
+  ];
+  const scorecard = buildScorecard(fixture({ reviewerEvents }));
+  assert.equal(validate(scorecard), true, JSON.stringify(validate.errors));
+  assert.deepEqual(scorecard.reviewer, { reviews: 2, durationMs: 120000, costUsd: 0.6, costMeasurement: "measured" });
+  assert.equal(scorecard.usage.costUsd, 4.25, "host cost stays the host's");
+  const unknown = buildScorecard(fixture({ reviewerEvents: [{ requestId: "configured-reviewer:a" }] })).reviewer;
+  assert.equal(unknown.costUsd, null, "an unmeasured review cost is never zero");
+  assert.equal(unknown.costMeasurement, "unavailable");
+  assert.equal("reviewer" in buildScorecard(fixture()), false, "no events read, no field");
+});
+
 test("scorecard validates and keeps runner walltime separate from host duration", () => {
   const scorecard = buildScorecard(fixture());
   assert.equal(scorecard.protocol, SCORECARD_PROTOCOL);

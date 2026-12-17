@@ -83,6 +83,10 @@ test("Claude failure classification preserves envelope and process diagnostics",
     ".claude/settings.json: this workspace has not been trusted." },
   { is_error: true, subtype: "success", result: "You've hit your weekly limit · resets Dec 5 at 11am" }, "s");
   assert.equal(limited.summary, "Claude Code reviewer failed: You've hit your weekly limit · resets Dec 5 at 11am");
+  // A timeout names itself even when stderr carries an unrelated warning.
+  const timedOut = claudeReviewerFailure({ status: null, stderr: "Ignoring 22 permissions.allow entries",
+    error: Object.assign(new Error("spawn ETIMEDOUT"), { code: "ETIMEDOUT" }) }, null, "s");
+  assert.equal(timedOut.summary, "Claude Code reviewer failed: timed out before returning a review");
 });
 
 test("Claude review helpers enforce independent sessions and parse all result forms", () => {
@@ -142,4 +146,13 @@ test("Claude operation normalizes a fresh structured review", () => {
     custom, "change-a", "/workspace", review, "fresh-session", ["old"],
     { schemaVersion: 4 }
   ]);
+});
+
+test("clipped text keeps its limit and names what it dropped", async () => {
+  const { clipText } = await import("../runtime/core/clip-text.mjs");
+  assert.equal(clipText("short", 10), "short");
+  const clipped = clipText("x".repeat(100), 40);
+  assert.ok(clipped.length <= 40);
+  assert.match(clipped, /^x+… \[truncated \d+ chars\]$/);
+  assert.equal(Number(clipped.match(/truncated (\d+)/)[1]) + clipped.indexOf("…"), 100);
 });

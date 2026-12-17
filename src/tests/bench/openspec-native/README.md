@@ -54,6 +54,10 @@ The consumer lab marks every project disposable. Paid lab runs explicitly
 authorize main-session self-review and Land inside that disposable workspace;
 the waiver remains visible in review provenance. This test authority never
 changes the normal product project's review or explicit-Land policy.
+A risk-routed review may still dispatch the configured reviewer as its own CLI
+session; its spend is not in the host envelope, so the scorecard reports it
+separately as `reviewer` (`reviews`, `durationMs`, `costUsd`). Compare total
+cost against the baseline arms as `usage.costUsd` plus `reviewer.costUsd`.
 
 For an explicitly authorized paid Land lane, the runner treats the backend
 `archived` lifecycle state as terminal truth. It stops a host that is still

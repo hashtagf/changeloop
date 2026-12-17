@@ -130,7 +130,9 @@ test("unchanged-step output is one bounded actionable line", () => {
   assert.equal(noProgressOutput(null), "");
   assert.equal(noProgressOutput({ reason: " r ", issues: ["a", { message: "b" }],
     next: [{ reason: "c", command: "x" }, { command: "y" }, {}] }), "r; a; b; c (x); next (y)");
-  assert.ok(noProgressOutput({ issues: ["z".repeat(5000)] }).length <= 2000);
+  const clipped = noProgressOutput({ issues: ["z".repeat(5000)] });
+  assert.ok(clipped.length <= 2000);
+  assert.match(clipped, /… \[truncated \d+ chars\]$/, "a cut reason says it was cut");
 });
 
 test("a weak host can finish by reading one action and calling its resume", async () => {

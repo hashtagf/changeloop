@@ -266,7 +266,9 @@ reviewer definition อยู่ใต้ `review.reviewers` โดย reviewer 
 - ใช้ adapter `claude-cli` หรือ `codex-cli` คู่กับ provider family ที่ถูกต้อง
   หรือ `pi-cli` คู่กับ provider family ของโมเดลที่ Pi ใช้;
 - ระบุ executable ที่ติดตั้งแล้วและ model ID;
-- ใช้ `reasoningEffort: "high"` (fast tier ของงานความเสี่ยงต่ำรันที่ medium);
+- ตั้ง `reasoningEffort` เป็นระดับที่ CLI นั้นรับได้: `low`, `medium`, `high` หรือ
+  `xhigh` และ `max` สำหรับ `claude-cli` ค่าเริ่มต้นที่ติดตั้งให้คือ `high`
+  ควรวัดค่ารีวิวและ finding บนงานของโปรเจกต์ตัวเองก่อนลดระดับ (fast tier ของงานความเสี่ยงต่ำรันที่ medium);
 - ใช้ `sandbox: "read-only"` และ `ephemeral: true`
 
 reviewer แบบ `pi-cli` รัน Pi หนึ่งครั้งต่อการรีวิว ใช้ได้แค่เครื่องมืออ่าน (`read`,

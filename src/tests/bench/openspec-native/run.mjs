@@ -304,9 +304,11 @@ export function collectNativeScorecard({
   ], stopwatch);
   const qualityReport = quality ?? readJson(
     join(project, ".foundation/test-results/quality/crap.json"));
+  const reviewerEvents = discovered
+    ? readJsonLines(join(project, ".foundation/logs", discovered, "events.jsonl")) : undefined;
   return buildScorecard({
     scenario, arm, repeat, runId, config, envelope, metrics: resolvedMetrics,
-    quality: qualityReport, operationRows: operations,
+    quality: qualityReport, operationRows: operations, reviewerEvents,
     hostTelemetry: { ...hostTelemetry, guardrail: guardrailOutcomes(project, stopwatch) },
     hostUsage,
     stopwatch,

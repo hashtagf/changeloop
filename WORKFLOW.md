@@ -569,7 +569,8 @@ internal `proof-plan` diagnostic shows the binding. Complete rules live in the e
 
 ## Preflight and telemetry
 
-Run `doctor --stage change|build|prove`. Change and Build permit commands that
+`doctor --stage change|build|prove` is the operator preflight; agents run it
+only when an action names it. Change and Build permit commands that
 are planned but not created yet. Prove requires executable providers and rejects
 dependency cycles, report collisions, literal secret-like values, and
 status-only readiness probes. Use `--require-archive` when the intended flow

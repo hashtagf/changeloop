@@ -427,6 +427,22 @@ function normalizeOutcome(input = {}, oracle = {}, arm = DEFAULT_ARM) {
   };
 }
 
+// Configured reviewers run as their own CLI sessions, so their spend is not in
+// the host envelope: without this a Change Loop row reads cheaper than it was
+// (2026-12-17 foundation A/B: the reviewer was 44% of total cost).
+export function reviewerSummary(events) {
+  if (!Array.isArray(events)) return undefined;
+  const rows = events.filter((row) => String(row?.requestId || "").startsWith("configured-reviewer"));
+  const costs = rows.map((row) => row.cost);
+  const known = costs.filter((value) => Number.isFinite(value));
+  return {
+    reviews: rows.length,
+    durationMs: rows.reduce((sum, row) => sum + (Number.isFinite(row.durationMs) ? row.durationMs : 0), 0),
+    costUsd: rows.length && !known.length ? null : Number(known.reduce((sum, value) => sum + value, 0).toFixed(6)),
+    costMeasurement: !rows.length || known.length === rows.length ? "measured" : known.length ? "partial" : "unavailable"
+  };
+}
+
 export function buildScorecard(input) {
   const metrics = object(input.metrics);
   const envelope = object(input.envelope);
@@ -537,6 +553,7 @@ export function buildScorecard(input) {
     // Present only for a scripted lifecycle lane (amendment, stacked Land,
     // injected interruptions); see lifecycle.mjs.
     ...(input.lifecycle === undefined ? {} : { lifecycle: lifecycleSummary(input.lifecycle) }),
+    ...(reviewerSummary(input.reviewerEvents) ? { reviewer: reviewerSummary(input.reviewerEvents) } : {}),
     evidenceReuse: {
       count: count(metrics.evidenceReuse?.count),
       byReason: object(metrics.evidenceReuse?.byReason),
