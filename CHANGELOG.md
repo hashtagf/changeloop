@@ -15,7 +15,9 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   starts a low-risk change in one command: the harness writes the minimal draft
   (one requirement, one scenario, one task), starts it on the rapid lane with
   its spec delta, and refuses with the full-draft route when it derives higher
-  risk or a start check fails. Review, evidence, and Land are unchanged. In the
+  risk, when the outcome names a risk a full draft would declare (money,
+  access control, a regression fix, performance, stored data, third parties),
+  or when a start check fails. Review, evidence, and Land are unchanged. In the
   2026-12-17 A/B a low-risk change spent seven agent rounds drafting before its
   first edit; `/change` now points low-risk work here.
 

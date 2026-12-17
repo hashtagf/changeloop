@@ -15,7 +15,7 @@ import { validateInvestigationBinding } from "../investigation/investigation-run
 import { derivedByHarness, inferWorkTypes } from "../validation/dev-document.mjs";
 import { coverageNoteLine } from "../validation/packet-overview.mjs";
 import { deriveDraftRisk, riskDerivationSummary } from "../validation/draft-risk.mjs";
-import { intentDraftFolder, intentDraftIssues, intentNotRapidMessage } from "./intent-draft.mjs";
+import { intentDraftFolder, intentDraftIssues, intentNotRapidMessage, intentRiskTerms } from "./intent-draft.mjs";
 import {
   approvalPackageLine, draftChangeId, draftNameFromPath, semanticDraftKeepsDesign
 } from "../draft/draft-packet-render.mjs";
@@ -317,6 +317,8 @@ export function createChangeStart(ctx) {
   function startFromIntent(flags) {
     const usage = intentDraftIssues(flags);
     if (usage.length) fail(`change start --intent: ${usage.join("; ")}`);
+    const named = intentRiskTerms(flags.intent);
+    if (named.length) fail(intentNotRapidMessage([`the outcome names ${named.join(", ")}`]));
     const relativePath = join(".foundation", "drafts", slugify(flags.intent).slice(0, 60) || "intent");
     const draftPath = join(root, relativePath);
     mkdirSync(draftPath, { recursive: true });

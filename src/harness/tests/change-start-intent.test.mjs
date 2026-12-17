@@ -10,7 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
-  intentDraft, intentDraftFolder, intentDraftIssues, intentNotRapidMessage, intentPaths
+  intentDraft, intentDraftFolder, intentDraftIssues, intentNotRapidMessage, intentPaths, intentRiskTerms
 } from "../runtime/workflow/change/intent-draft.mjs";
 import { installConsumer } from "./fixtures/installed-consumer.mjs";
 
@@ -31,6 +31,20 @@ test("the intent draft is the minimal v5 folder: one requirement, one scenario, 
   assert.deepEqual(intentPaths(" a, ,b "), ["a", "b"]);
   assert.equal(intentDraftIssues({}).length, 3);
   assert.match(intentNotRapidMessage(["data work"]), /low-risk changes only \(data work\).*change start --template/);
+});
+
+// Paid round 2 (2026-12-17): a refund endpoint started this way skipped review
+// and regression fixes lost `fixes`. The outcome's words now send those to a
+// full draft, where the agent declares the signal.
+test("an intent naming a declared risk is sent to a full draft", () => {
+  assert.deepEqual(intentRiskTerms("Add POST /payments/:id/refunds with Idempotency-Key replay"),
+    ["financial", "persisted-data-change"]);
+  assert.deepEqual(intentRiskTerms("Only the owner or an admin may delete a note"), ["access-control"]);
+  assert.deepEqual(intentRiskTerms("Fix the 1000-point boundary regression"), ["fixes"]);
+  assert.deepEqual(intentRiskTerms("Search runs faster on large catalogs"), ["performance-slo"]);
+  for (const safe of ["Return the cart item count", "Add discount(total, percent) to src/cart.js with tests",
+    "Show the user's display name in the header"])
+    assert.deepEqual(intentRiskTerms(safe), [], safe);
 });
 
 function consumer(t) {
@@ -80,6 +94,8 @@ test("change start --intent refuses a change the harness does not keep rapid, an
   const untested = start("--intent", "Round totals", "--paths", "src/cart.js", "--verify", "node --test");
   assert.notEqual(untested.status, 0);
   assert.match(untested.stdout + untested.stderr, /has no test file.*corrected --paths or --verify/);
+  const money = start("--intent", "Refund a payment", "--paths", "src/cart.js,test/cart.test.js", "--verify", "node --test");
+  assert.match(money.stdout + money.stderr, /low-risk changes only \(the outcome names financial\).*declare its riskSignals/);
   const usage = start("--intent", "x", "draft.json");
   assert.match(usage.stdout + usage.stderr, /takes no draft path/);
   assert.deepEqual(drafts(), []);

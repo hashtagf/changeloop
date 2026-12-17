@@ -37,7 +37,9 @@ one task with those paths and that verify command), runs every start check, and
 starts it on `foundation-rapid` with its one spec delta, so Land merges the
 requirement into `openspec/specs`. It refuses, removes the draft it wrote, and
 names `change start --template` when the harness derives impact above low or a
-coupled change, or when a check fails (for example no test file in `--paths`).
+coupled change, when the outcome's words name a risk a full draft declares
+(money, access control, a regression fix, performance, stored data, third
+parties), or when a check fails (for example no test file in `--paths`).
 The agent declares no `riskSignals` this way, so it uses the route only when none
 applies. `--approve-spec --decision-ref <ref> [--through <stage>]` work as on a
 draft path. Review routing, evidence, and the Land gate are unchanged.

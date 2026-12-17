@@ -61,10 +61,31 @@ export function intentDraft({ intent, paths, verify }) {
   };
 }
 
+// An intent cannot declare riskSignals or fixes, so the words of the outcome
+// are the only signal this route has. Paid round 2 (2026-12-17) started a
+// refund endpoint and three regression fixes this way: the refund skipped
+// review and none recorded `fixes`. Terms that name a risk the full draft
+// would declare send the change there; a false match only costs a full draft.
+/** @type {ReadonlyArray<[string, RegExp]>} */
+const INTENT_RISK_TERMS = Object.freeze([
+  ["financial", /\b(refunds?|payments?|charg(e|ed|es|ing)|billing|invoices?|payouts?|transfers?|withdraw\w*|ledger|currency)\b/i],
+  ["access-control", /\b(owners?|admins?|roles?|permissions?|authori[sz]\w*|authenticat\w*|login|passwords?|tokens?|secrets?|40[13])\b/i],
+  ["fixes", /\b(regress\w*|reintroduc\w*|broke|broken by)\b/i],
+  ["performance-slo", /\b(faster|slow\w*|latency|throughput|performance|speed)\b/i],
+  ["persisted-data-change", /\b(migrations?|schemas?|database|tables?|persist\w*|idempoten\w*)\b/i],
+  ["external-integration", /\b(webhooks?|third[- ]party|external (api|service))\b/i]
+]);
+
+/** Risk signals the outcome's words name; any one sends the change to a full draft. */
+export function intentRiskTerms(intent) {
+  const words = text(intent);
+  return INTENT_RISK_TERMS.filter(([, pattern]) => pattern.test(words)).map(([signal]) => signal);
+}
+
 /** The refusal for an intent the harness does not classify as rapid. */
 export function intentNotRapidMessage(reasons = []) {
   const why = reasons.filter(Boolean);
   return "change start --intent is for low-risk changes only" +
     (why.length ? ` (${why.join("; ")})` : "") +
-    "; write a full draft instead: cloop change start --template";
+    "; write a full draft instead (declare its riskSignals or fixes there): cloop change start --template";
 }
