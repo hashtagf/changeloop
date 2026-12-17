@@ -14,7 +14,7 @@ export function changeLoopAuthority({ selfReviewAuthorized = false, landAuthoriz
   oracleConfigured = false } = {}) {
   return [
     BENCHMARK_VERIFY_AUTHORITY,
-    "Use change start --template as the sole draft schema contract; do not inspect managed .claude/harness files or openspec schema/templates. Keep tasks, claims, and critical cases to the smallest set that proves this scenario, let the backend derive mechanical IDs and unambiguous bindings, and apply any returned repair plan as one batch.",
+    "Draft the change as the installed /change command directs (change start --intent for a low-risk change, else change start --template as the draft schema contract); do not inspect managed .claude/harness files or openspec schema/templates. Keep tasks, claims, and critical cases to the smallest set that proves this scenario, let the backend derive mechanical IDs and unambiguous bindings, and apply any returned repair plan as one batch.",
     `Before Prove, ${PARTITION_HINT}`,
     selfReviewAuthorized
       ? "This disposable benchmark explicitly authorizes main-session self-review; record the waiver and continue without asking." : "",
