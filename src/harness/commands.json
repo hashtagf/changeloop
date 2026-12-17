@@ -171,11 +171,11 @@
     },
     {
       "name": "change start",
-      "usage": "change start --template | <draft.json> [--inspect | --consume-draft] [--approve-spec --decision-ref <ref> [--through build|proven|archived]]",
+      "usage": "change start --template | <draft.json> [--inspect | --consume-draft] | --intent <outcome> --paths <glob,...> --verify <command> [--approve-spec --decision-ref <ref> [--through build|proven|archived]]",
       "audience": "agent",
       "kind": "write",
       "idempotent": false,
-      "description": "Inspect semantic intake or create and start an isolated change from one validated draft. The bare form inspects in place and starts only when intake is DONE; otherwise it prints the intake action and changes nothing. --approve-spec records the user's spec approval in the same call; with --through it continues."
+      "description": "Inspect semantic intake or create and start an isolated change from one validated draft. The bare form inspects in place and starts only when intake is DONE; otherwise it prints the intake action and changes nothing. --approve-spec records the user's spec approval in the same call; with --through it continues. --intent builds the one-requirement draft of a low-risk change from its outcome, paths, and verify command, and refuses a change the harness does not classify as rapid."
     },
     {
       "name": "change resolve",

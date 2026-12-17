@@ -13,7 +13,7 @@ export async function routeRuntimeCommand(command, values, api) {
     rapidStartTemplate,
     amendmentTemplate,
     inspectDraft,
-    startAtomic,
+    startAtomic, startFromIntent = null,
     inspectAmendment,
     amendChange,
     amendTaskVerify = null,
@@ -160,10 +160,15 @@ export async function routeRuntimeCommand(command, values, api) {
         rest
       } = parseStrictCommandFlags(values, "start", {
         boolean: ["template", "inspect", "consume-draft", "approve-spec"],
-        value: ["decision-ref", "through"]
+        value: ["decision-ref", "through", "intent", "paths", "verify"]
       });
       const approval = sameCallApproval("start", flags);
-      if (flags.template) {
+      if (flags.intent !== undefined || flags.paths !== undefined || flags.verify !== undefined) {
+        if (rest.length || flags.template || flags.inspect || flags["consume-draft"])
+          die("start --intent takes no draft path and cannot be combined with --template, --inspect, or --consume-draft");
+        const started = startFromIntent(flags);
+        if (approval && typeof started === "string") await recordSameCallApproval(started, approval);
+      } else if (flags.template) {
         if (rest.length) die("start --template takes no draft path");
         if (flags.inspect || flags["consume-draft"] || approval)
           die("start --template cannot be combined with --inspect, --consume-draft, or --approve-spec");

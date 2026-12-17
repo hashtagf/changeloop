@@ -193,6 +193,10 @@ Rapid is allowed only when all are true:
   draft compiles as standard so that content is kept. Agent defaults
   (`decidedBy: agent`, the minimal-draft default) stay rapid.
 
+A rapid change may start without an authored draft:
+`change start --intent "<outcome>" --paths <glob,...> --verify "<command>"`
+([Change § Low-risk start from intent](src/harness/lifecycle/change.md#low-risk-start-from-intent)).
+
 ### `foundation-standard`
 
 Standard covers every other change. Design records only decisions that

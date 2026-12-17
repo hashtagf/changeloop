@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { isSemanticVersion } from "../validation/draft-version.mjs";
 import { hotfixRegressionIssues } from "../validation/hotfix-regression.mjs";
@@ -14,7 +14,8 @@ import {
 import { validateInvestigationBinding } from "../investigation/investigation-runtime.mjs";
 import { derivedByHarness, inferWorkTypes } from "../validation/dev-document.mjs";
 import { coverageNoteLine } from "../validation/packet-overview.mjs";
-import { riskDerivationSummary } from "../validation/draft-risk.mjs";
+import { deriveDraftRisk, riskDerivationSummary } from "../validation/draft-risk.mjs";
+import { intentDraftFolder, intentDraftIssues, intentNotRapidMessage } from "./intent-draft.mjs";
 import {
   approvalPackageLine, draftChangeId, draftNameFromPath, semanticDraftKeepsDesign
 } from "../draft/draft-packet-render.mjs";
@@ -311,8 +312,46 @@ export function createChangeStart(ctx) {
     return id;
   }
 
+  // `change start --intent`: the harness writes the one-requirement draft and
+  // starts it only when its own checks keep the change on the rapid lane.
+  function startFromIntent(flags) {
+    const usage = intentDraftIssues(flags);
+    if (usage.length) fail(`change start --intent: ${usage.join("; ")}`);
+    const relativePath = join(".foundation", "drafts", slugify(flags.intent).slice(0, 60) || "intent");
+    const draftPath = join(root, relativePath);
+    mkdirSync(draftPath, { recursive: true });
+    for (const [file, content] of Object.entries(intentDraftFolder(flags)))
+      writeFileSync(join(draftPath, file), content);
+    // `fail` may end the process, so the refusal is decided before it runs and
+    // the harness-written draft never outlives a refused start.
+    let refusal = "";
+    try {
+      const { source } = startDraftSource(relativePath);
+      // Derived risk first: a medium or coupled change would fail validation
+      // on the design fields only a full draft carries, which says nothing
+      // about why this route does not apply.
+      const derived = deriveDraftRisk(source);
+      if (derived.impact !== "low" || derived.coupling !== "isolated")
+        throw new Error(intentNotRapidMessage([...derived.reasons.impact, ...derived.reasons.coupling]));
+      const draft = trapFailures(() => loadDraft(relativePath, { deferPolicy: true, preparedSource: source }));
+      const { issues, rapid } = startDraftChecks(draft);
+      if (issues.length)
+        refusal = `change start --intent: ${issues.join("; ")}; rerun with corrected --paths or --verify, ` +
+          "or write a full draft: cloop change start --template";
+      else if (!rapid) refusal = intentNotRapidMessage([riskDerivationSummary(draft)]);
+    } catch (error) {
+      const message = String(error?.message || error);
+      refusal = message.startsWith("change start --intent") ? message : `change start --intent: ${message}`;
+    }
+    if (refusal) {
+      rmSync(draftPath, { recursive: true, force: true });
+      fail(refusal);
+    }
+    return startAtomic(relativePath, { consumeDraft: true });
+  }
+
   return {
     completedDraftIntake, persistFixes, persistRiskSignals, preflightDraft, startAtomic,
-    startDraftChecks
+    startDraftChecks, startFromIntent
   };
 }

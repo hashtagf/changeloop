@@ -704,7 +704,7 @@ export function createChangeLifecycle({
 
   const {
     completedDraftIntake, persistFixes, persistRiskSignals, preflightDraft, startAtomic,
-    startDraftChecks
+    startDraftChecks, startFromIntent
   } = createChangeStart({
     approvalPackageLink, assertChangeAvailable, atomicStep, bindClaudeSession,
     complianceGate, createChange, declaredRepositories, designOpenQuestions,
@@ -753,7 +753,7 @@ export function createChangeLifecycle({
     amendmentTemplate: semanticAmendmentTemplate,
     inspectDraft,
     inspectAmendment,
-    startAtomic,
+    startAtomic, startFromIntent,
     inspectRevision,
     reviseChange,
     amendChange,

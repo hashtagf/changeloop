@@ -542,7 +542,7 @@ const {
   amendmentTemplate,
   inspectDraft,
   inspectAmendment,
-  startAtomic,
+  startAtomic, startFromIntent,
   inspectRevision,
   reviseChange,
   amendChange,
@@ -702,7 +702,7 @@ if (command === "budget-continue" && telemetryWritable(operationChangeId))
 await routeRuntimeCommand(command, values, {
   parseFlags, parseStrictCommandFlags, createChange, inspectInvestigation,
   investigationRecordTemplate, issueTemplate, rapidStartTemplate, amendmentTemplate, inspectDraft,
-  inspectAmendment, startAtomic, inspectRevision, reviseChange, amendChange, amendTaskVerify,
+  inspectAmendment, startAtomic, startFromIntent, inspectRevision, reviseChange, amendChange, amendTaskVerify,
   resolveChange, abandonChange, waiveGate, showChanges, showCurrent, showProviders,
   showRepositories, foundationPolicy, showAgentPlan, showAgentDispatch, showAgentTask,
   releaseAgentLease, prepareClaudeTelemetry, recordPhaseContext, showPacket, showMetrics,

@@ -28,7 +28,7 @@ const FACTORY_COMMANDS = [
   "amendChange", "amendmentTemplate", "createChange", "inspectAmendment",
   "inspectDraft", "inspectRevision", "instantiate", "loadDraft",
   "materializeDraft", "openQuestionsDecision", "rapidStartTemplate",
-  "resolveChange", "reviseChange", "startAtomic", "templateDir"
+  "resolveChange", "reviseChange", "startAtomic", "startFromIntent", "templateDir"
 ];
 
 const DEPENDENCIES = [

@@ -1,0 +1,87 @@
+// The foundation lane (2026-12-17 plan F3): a low-risk change starts from one
+// `change start --intent` command; anything the harness does not classify as
+// rapid is refused with the full-draft route, and no harness-written draft is
+// left behind.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import {
+  intentDraft, intentDraftFolder, intentDraftIssues, intentNotRapidMessage, intentPaths
+} from "../runtime/workflow/change/intent-draft.mjs";
+import { installConsumer } from "./fixtures/installed-consumer.mjs";
+
+const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+test("the intent draft is the minimal v5 folder: one requirement, one scenario, one task", () => {
+  const flags = { intent: "Return the cart item count", paths: "src/cart.js, test/cart.test.js", verify: "node --test" };
+  assert.deepEqual(intentDraftIssues(flags), []);
+  const draft = intentDraft(flags);
+  assert.equal(draft.version, 5);
+  assert.equal(draft.requirements[0].description, "The system SHALL return the cart item count.");
+  assert.equal(draft.requirements[0].scenarios.length, 1);
+  assert.deepEqual(draft.tasks, [{ outcome: "Return the cart item count", verify: "node --test",
+    paths: ["src/cart.js", "test/cart.test.js"] }]);
+  assert.equal(intentDraft({ ...flags, intent: "Search SHALL be fast" }).requirements[0].description,
+    "Search SHALL be fast", "an intent that states SHALL keeps its words");
+  assert.deepEqual(Object.keys(intentDraftFolder(flags)), ["change.json", "proposal.md"]);
+  assert.deepEqual(intentPaths(" a, ,b "), ["a", "b"]);
+  assert.equal(intentDraftIssues({}).length, 3);
+  assert.match(intentNotRapidMessage(["data work"]), /low-risk changes only \(data work\).*change start --template/);
+});
+
+function consumer(t) {
+  const temp = mkdtempSync(join(tmpdir(), "foundation-intent-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const project = join(temp, "consumer");
+  mkdirSync(project);
+  installConsumer(project, { sourceRoot: SOURCE });
+  for (const [path, content] of Object.entries({
+    "package.json": "{\"type\":\"module\"}\n",
+    "src/cart.js": "export const total = (items) => items.reduce((sum, item) => sum + item.price, 0);\n",
+    "test/cart.test.js": "import test from 'node:test';\ntest('cart', () => {});\n"
+  })) {
+    mkdirSync(dirname(join(project, path)), { recursive: true });
+    writeFileSync(join(project, path), content);
+  }
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) if (/^(FOUNDATION_|CLAUDE_)/.test(key)) delete env[key];
+  delete env.NODE_TEST_CONTEXT;
+  const start = (...args) => spawnSync("node", [".claude/harness/foundation.mjs", "start", ...args],
+    { cwd: project, encoding: "utf8", env });
+  const drafts = () => existsSync(join(project, ".foundation/drafts"))
+    ? readdirSync(join(project, ".foundation/drafts")) : [];
+  return { project, start, drafts };
+}
+
+test("change start --intent starts a rapid change with one spec delta and consumes its draft", (t) => {
+  const { project, start, drafts } = consumer(t);
+  const started = start("--intent", "Return the cart item count",
+    "--paths", "src/cart.js,test/cart.test.js", "--verify", "node --test test/cart.test.js");
+  assert.equal(started.status, 0, started.stderr || started.stdout);
+  assert.match(started.stdout, /^CREATED return-the-cart-item-count$/m);
+  assert.match(started.stdout, /schema: foundation-rapid/);
+  const change = join(project, "openspec/changes/return-the-cart-item-count");
+  const specs = readdirSync(join(change, "specs"));
+  assert.equal(specs.length, 1, "archive merges one requirement into the living spec");
+  assert.match(readFileSync(join(change, "specs", specs[0], "spec.md"), "utf8"), /SHALL return the cart item count/);
+  assert.deepEqual(drafts(), [], "the harness-written draft is consumed");
+});
+
+test("change start --intent refuses a change the harness does not keep rapid, and leaves no draft", (t) => {
+  const { project, start, drafts } = consumer(t);
+  const risky = start("--intent", "Store cart totals", "--paths",
+    "src/cart.js,db/migrations/001.sql,test/cart.test.js", "--verify", "node --test");
+  assert.notEqual(risky.status, 0);
+  assert.match(risky.stdout + risky.stderr, /low-risk changes only \(.*db\/migrations\/001\.sql.*\).*change start --template/);
+  const untested = start("--intent", "Round totals", "--paths", "src/cart.js", "--verify", "node --test");
+  assert.notEqual(untested.status, 0);
+  assert.match(untested.stdout + untested.stderr, /has no test file.*corrected --paths or --verify/);
+  const usage = start("--intent", "x", "draft.json");
+  assert.match(usage.stdout + usage.stderr, /takes no draft path/);
+  assert.deepEqual(drafts(), []);
+  assert.equal(existsSync(join(project, "openspec/changes/store-cart-totals")), false);
+});

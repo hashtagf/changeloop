@@ -28,6 +28,20 @@ agreement, and installs it. `change start` creates no sandbox: the first
 - semantic security and review triggers;
 - typed extensions only when the change needs them.
 
+## Low-risk start from intent
+
+`cloop change start --intent "<outcome>" --paths <glob,...> --verify "<command>"`
+starts a low-risk change without an authored draft. The harness writes the
+minimal v5 folder (one requirement stating the outcome with SHALL, one scenario,
+one task with those paths and that verify command), runs every start check, and
+starts it on `foundation-rapid` with its one spec delta, so Land merges the
+requirement into `openspec/specs`. It refuses, removes the draft it wrote, and
+names `change start --template` when the harness derives impact above low or a
+coupled change, or when a check fails (for example no test file in `--paths`).
+The agent declares no `riskSignals` this way, so it uses the route only when none
+applies. `--approve-spec --decision-ref <ref> [--through <stage>]` work as on a
+draft path. Review routing, evidence, and the Land gate are unchanged.
+
 ## Draft v5 folder and outline
 
 A draft v5 is a folder, started with `cloop change start <folder>`
