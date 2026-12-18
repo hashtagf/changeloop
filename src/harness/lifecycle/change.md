@@ -42,7 +42,10 @@ coupled change, when the outcome's words name a risk a full draft declares
 parties), or when a check fails (for example no test file in `--paths`).
 The agent declares no `riskSignals` this way, so it uses the route only when none
 applies. `--approve-spec --decision-ref <ref> [--through <stage>]` work as on a
-draft path. Review routing, evidence, and the Land gate are unchanged.
+draft path. Because it cannot declare `riskSignals` or `fixes`, such a change
+is never exempt from review: it gets one low-tier (fast model) AI review at
+Prove, as recorded by `startedFrom: "intent"` on its state. Evidence and the
+Land gate are unchanged.
 
 ## Draft v5 folder and outline
 

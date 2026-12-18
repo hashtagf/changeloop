@@ -234,6 +234,7 @@ export function createChangeStart(ctx) {
         // read the state without them and called an input-domain change
         // "not required" even though Prove then ran a medium-tier review.
         persistRiskSignals(id, draft.riskSignals);
+        if (options.startedFrom) saveRuntime({ ...loadRuntime(id), startedFrom: options.startedFrom });
         let resolution;
         try { resolution = measureStage("change.resolve", () => resolveChange(id, resolutionFlags)); }
         finally { atomicStep.output = false; }
@@ -349,7 +350,7 @@ export function createChangeStart(ctx) {
       rmSync(draftPath, { recursive: true, force: true });
       fail(refusal);
     }
-    return startAtomic(relativePath, { consumeDraft: true });
+    return startAtomic(relativePath, { consumeDraft: true, startedFrom: "intent" });
   }
 
   return {

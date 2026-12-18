@@ -69,9 +69,13 @@ export function collectReviewSignals(state, contract, configuredCapabilities = [
 // diversity trigger, no review capability. Its proof is the project's
 // deterministic evidence alone. Anything inferred from the built diff that
 // raises the tier (security-static, contract or data capabilities) restores
-// review, because the tier is recomputed at every Prove.
+// review, because the tier is recomputed at every Prove. A change started
+// from `change start --intent` is never exempt: it could not declare
+// riskSignals or fixes, so one low-tier review stands in for them (paid
+// round 2, 2026-12-17: a refund and three regression fixes went unreviewed).
 export function rapidEvidenceOnly({ state = /** @type {Record<string, any>} */ ({}), signals, riskRoute, signalled }) {
   return state.schema === "foundation-rapid" && riskRoute?.tier === "low" &&
+    state.startedFrom !== "intent" &&
     !signalled && !(signals?.diversityTriggers || []).length;
 }
 

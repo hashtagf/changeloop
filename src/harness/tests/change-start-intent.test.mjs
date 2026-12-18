@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { rapidEvidenceOnly } from "../runtime/evidence/review-policy.mjs";
 import {
   intentDraft, intentDraftFolder, intentDraftIssues, intentNotRapidMessage, intentPaths, intentRiskTerms
 } from "../runtime/workflow/change/intent-draft.mjs";
@@ -47,6 +48,12 @@ test("an intent naming a declared risk is sent to a full draft", () => {
     assert.deepEqual(intentRiskTerms(safe), [], safe);
 });
 
+test("a low-tier rapid change is exempt from review unless it started from --intent", () => {
+  const input = { signals: { diversityTriggers: [] }, riskRoute: { tier: "low" }, signalled: false };
+  assert.equal(rapidEvidenceOnly({ ...input, state: { schema: "foundation-rapid" } }), true);
+  assert.equal(rapidEvidenceOnly({ ...input, state: { schema: "foundation-rapid", startedFrom: "intent" } }), false);
+});
+
 function consumer(t) {
   const temp = mkdtempSync(join(tmpdir(), "foundation-intent-"));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
@@ -78,6 +85,11 @@ test("change start --intent starts a rapid change with one spec delta and consum
   assert.equal(started.status, 0, started.stderr || started.stdout);
   assert.match(started.stdout, /^CREATED return-the-cart-item-count$/m);
   assert.match(started.stdout, /schema: foundation-rapid/);
+  // It could not declare riskSignals or fixes, so one low-tier review stands in.
+  assert.match(started.stdout, /review: risk-tiered AI review \(low tier, fast model\)/);
+  assert.doesNotMatch(started.stdout, /review: not required/);
+  const state = JSON.parse(readFileSync(join(project, ".foundation/runtime/return-the-cart-item-count.json"), "utf8"));
+  assert.equal(state.startedFrom, "intent");
   const change = join(project, "openspec/changes/return-the-cart-item-count");
   const specs = readdirSync(join(change, "specs"));
   assert.equal(specs.length, 1, "archive merges one requirement into the living spec");
