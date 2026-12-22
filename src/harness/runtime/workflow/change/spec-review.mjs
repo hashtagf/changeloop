@@ -10,6 +10,7 @@ import {
   driveReviewSteps, reviewerConfigValue, reviewerSessionIsForbidden, validReviewerConfig
 } from "../../evidence/configured-reviewer.mjs";
 import { claudeResultEnvelope, diagnostic, parseJson, text } from "../../evidence/review-result-validation.mjs";
+import { reviewerEnvironment } from "../../core/reviewer-env.mjs";
 import { piReviewSteps } from "../../evidence/pi-reviewer.mjs";
 
 // On-demand pre-approval spec review (Elephant-Goldfish "goldfish" review):
@@ -215,7 +216,7 @@ export function createPromptReviewer({
         const result = run(config.executable, ["exec", "-C", workspace, "-m", config.modelId,
           "-s", config.sandbox, "--ephemeral", "-c", `model_reasoning_effort="${config.reasoningEffort}"`,
           "--output-schema", schemaPath, "--json", "-o", outputPath, "-"],
-        { ...options, input: prompt, env: { ...env, FOUNDATION_CHANGE_ID: changeId } });
+        { ...options, input: prompt, env: reviewerEnvironment(env, changeId, config.envFrom) });
         sessionId = text(String(result.stdout || "").split(/\r?\n/).map(parseJson)
           .find((event) => event?.type === "thread.started")?.thread_id) || null;
         if (result.error || result.status !== 0 || !existsSync(outputPath))
@@ -232,7 +233,7 @@ export function createPromptReviewer({
       output = done.envelope.structured_output || null;
     } else {
       const result = run(config.executable, claudeReviewerArguments(config, null, uuid(), { prompt, schema }),
-        { ...options, env: claudeReviewerEnvironment(env, changeId) });
+        { ...options, env: claudeReviewerEnvironment(env, changeId, config.envFrom) });
       const envelope = claudeResultEnvelope(result.stdout);
       sessionId = text(envelope?.session_id) || null;
       const failure = claudeReviewerFailure(result, envelope, sessionId);

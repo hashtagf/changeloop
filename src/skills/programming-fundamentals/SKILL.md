@@ -1,6 +1,7 @@
 ---
 name: programming-fundamentals
 description: "Use for nontrivial logic inside one process: modeling types and state, data structures, error paths, module boundaries, abstraction depth ('design this module', 'ออกแบบโมดูล'). Skip trivial or generated code, cross-service design (architecture-fundamentals), and behavior-preserving restructuring (refactoring-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Programming fundamentals

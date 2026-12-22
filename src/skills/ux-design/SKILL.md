@@ -1,6 +1,7 @@
 ---
 name: ux-design
 description: "Use when a product's UX/UI must be designed end to end in confirmed phases: uxui.md, a versioned design-system HTML, and per-feature or landing HTML artifacts (ออกแบบ UX/UI ทั้งโปรเจกต์). Skip single UX questions, audits, or one-screen fixes (ux-ui-principles)."
+disable-model-invocation: true
 ---
 
 # Design UX/UI in confirmed phases

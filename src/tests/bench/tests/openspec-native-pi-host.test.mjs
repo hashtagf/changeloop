@@ -24,8 +24,8 @@ function setup({ expiresInMs = 3 * 60 * 60 * 1000 } = {}) {
 function runShim(args, { auth, record, mode = "session", afterFirstAssistant = null }) {
   return new Promise((resolveRun) => {
     const child = spawn(process.execPath, [SHIM, ...args], { cwd: tmpdir(), stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, PI_BENCH_PI_CLI: FAKE, PI_BENCH_AUTH_SOURCE: auth, FAKE_PI_MODE: mode,
-        FAKE_PI_RECORD: record, FOUNDATION_SESSION_ID: "leak", PI_TEAM_AGENT_ID: "leak", CLAUDE_PROJECT_DIR: "/leak" } });
+      env: { ...process.env, PI_BENCH_PI_CLI: FAKE, PI_BENCH_AUTH_SOURCE: auth, CLAUDE_CODE_FAKE_PI_MODE: mode,
+        CLAUDE_CODE_FAKE_PI_RECORD: record, FOUNDATION_SESSION_ID: "leak", PI_TEAM_AGENT_ID: "leak", CLAUDE_PROJECT_DIR: "/leak" } });
     let out = "", stderr = "", signalled = false;
     child.stdout.on("data", (chunk) => {
       out += chunk;

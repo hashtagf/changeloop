@@ -15,6 +15,7 @@ description: >-
   "ทำเว็บให้ร้าน", "เลือกกราฟ", "ทำให้สวยขึ้น", "ใช้ component ไหน",
   "จัดเมนู", "ฟอร์ม", "หลังบ้าน", "ค้นหา/ฟิลเตอร์", "ใบเสร็จ", "ตู้ kiosk",
   "ถอด DESIGN.md จากโค้ด". Not for backend-only.
+disable-model-invocation: true
 ---
 
 # UX/UI Principles

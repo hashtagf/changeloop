@@ -1,6 +1,7 @@
 ---
 name: concurrency-fundamentals
 description: "Use when threads, async tasks, goroutines, locks, shared mutable state, cancellation, or races affect correctness inside one process: deadlock, flaky race, 'runs twice', unbounded Promise.all. Skip cross-process queues (queue-fundamentals) and database isolation (database-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Concurrency fundamentals

@@ -1,6 +1,7 @@
 ---
 name: harness-html-report
 description: "Use when asked for an HTML report or dashboard of a Change Loop project's changes, tasks, gates, quality lanes, budgets, outcomes, or evidence (สรุปงานเป็น HTML). Requires .foundation/ and openspec/. Skip status checks (changes) and anything changing state."
+disable-model-invocation: true
 ---
 
 # Harness HTML report

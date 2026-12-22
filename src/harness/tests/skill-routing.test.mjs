@@ -14,3 +14,16 @@ test("skill descriptions speak the spec's vocabulary", () => {
     assert.match(description, /Skip /, name);
   }
 });
+
+// Paid A/B 2026-12-17/18: the first request of a small change read ~17k tokens
+// against ~7.4k without the harness; 44 skill descriptions were ~4k of it. Only
+// the phase skills stay model-invocable; the rest load by path or `/<name>`.
+test("only the Change Loop phase skills are offered to the model", async () => {
+  const { readdirSync } = await import("node:fs");
+  const dir = new URL("../../skills/", import.meta.url);
+  const offered = readdirSync(dir).filter((name) => {
+    const text = readFileSync(new URL(`${name}/SKILL.md`, dir), "utf8");
+    return !/^disable-model-invocation: true$/m.test(text.match(/^---\n([\s\S]*?)\n---/)?.[1] || "");
+  }).sort();
+  assert.deepEqual(offered, ["build", "change", "changes", "dev", "feature", "investigate", "land", "onboard", "prove"]);
+});

@@ -1,6 +1,7 @@
 ---
 name: coding-discipline
 description: "Use before coding a fix or feature whose scope, assumptions, or size is unclear: keep the diff minimal, avoid over-building or bundled cleanup, fix causes not symptoms, verify done. Skip unknown-cause bugs (debug-fundamentals) and behavior-preserving restructuring (refactoring-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Coding discipline

@@ -1,6 +1,7 @@
 ---
 name: hexagonal-backend
 description: "Use when one backend service needs domain logic isolated from framework and storage through ports and adapters: clean architecture, layering, 'where should this logic live', testable use cases with fake repositories. Skip trivial CRUD and cross-service design (architecture-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Hexagonal backend

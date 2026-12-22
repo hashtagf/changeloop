@@ -1,6 +1,7 @@
 ---
 name: grill-task-gu-please
 description: "Use when the user invokes the legacy name grill-task-gu-please, e.g. /grill-task-gu-please <PRD>; alias for grill-task-gu. Otherwise skip it (grill-task-gu)."
+disable-model-invocation: true
 ---
 
 # Compatibility redirect

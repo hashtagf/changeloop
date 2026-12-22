@@ -1,6 +1,7 @@
 ---
 name: skill-creator
 description: "Use when explicitly asked to create, edit, restructure, or optimize the description of a skill (SKILL.md, references). Skip unrequested skill changes, live behavior comparisons (skill-evaluation), and catalog-wide audits (skill-suite-auditor)."
+disable-model-invocation: true
 ---
 
 # Skill creator

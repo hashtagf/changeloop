@@ -1,6 +1,7 @@
 ---
 name: grill-task-gu
 description: "Use when grooming an approved PRD into one source-grounded Decision Sheet and an ordered task backlog with coverage (แตก task จาก PRD). Skip open product ideas (brainstorming), implementation, and compiled-spec approval."
+disable-model-invocation: true
 ---
 
 # Grill Task Gu

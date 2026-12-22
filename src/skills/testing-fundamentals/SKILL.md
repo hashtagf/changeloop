@@ -1,6 +1,7 @@
 ---
 name: testing-fundamentals
 description: "Use when a requirement or scenario needs tests: write failing-first tests, pick unit/integration/e2e level and mocks, fix flaky or hollow tests, read coverage. Skip docs, renames, and unknown-cause bugs (debug-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Testing fundamentals

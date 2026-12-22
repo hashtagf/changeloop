@@ -1,6 +1,7 @@
 ---
 name: performance-investigation
 description: "Use when something is slow (ช้า), latency or throughput regressed, memory grows or leaks toward OOM, or a speedup or benchmark claim must be proven. Skip functional bugs (debug-fundamentals) and telemetry design (observability-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Performance investigation

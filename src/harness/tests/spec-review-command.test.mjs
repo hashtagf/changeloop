@@ -17,7 +17,7 @@ function write(path, value) {
 // A stand-in `claude` CLI: ready, read-only flags present, and every review a
 // new session. Each invocation is logged so a test can prove nothing spawned.
 const FAKE_CLAUDE = `#!/bin/sh
-echo "$1" >> "$FAKE_CLAUDE_LOG"
+echo "$1" >> "$CLAUDE_CODE_FAKE_CLAUDE_LOG"
 case "$1" in
   auth) echo '{"loggedIn":true}'; exit 0;;
   --help) echo "--print --output-format --json-schema --model --effort --permission-mode --tools --safe-mode --session-id --no-session-persistence"; exit 0;;
@@ -54,7 +54,7 @@ function project(t, { status = "planned", install = true } = {}) {
   const run = (...args) => spawnSync(process.execPath, [FOUNDATION, ...args], {
     cwd: root, encoding: "utf8",
     env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: root, FOUNDATION_TELEMETRY: "0",
-      FAKE_CLAUDE_LOG: log, FOUNDATION_CLAUDE_SESSION_ID: "host-session",
+      CLAUDE_CODE_FAKE_CLAUDE_LOG: log, FOUNDATION_CLAUDE_SESSION_ID: "host-session",
       PATH: install ? `${bin}${delimiter}${process.env.PATH}` : "/usr/bin:/bin" }
   });
   const reviews = () => readFileSync(log, "utf8").split("\n").filter((line) => line.startsWith("-p"));

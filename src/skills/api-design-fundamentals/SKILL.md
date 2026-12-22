@@ -1,6 +1,7 @@
 ---
 name: api-design-fundamentals
 description: "Use when workType includes api or library, or a requirement defines a request, response, status code, error body, pagination, webhook, or version other code consumes: 'design an endpoint', REST/GraphQL/gRPC, breaking change. Skip private module interfaces (use programming-fundamentals)."
+disable-model-invocation: true
 ---
 
 # API design fundamentals

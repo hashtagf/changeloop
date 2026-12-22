@@ -277,7 +277,12 @@ Reviewer definitions live under `review.reviewers`. A configured reviewer must:
   `xhigh`, plus `max` for `claude-cli`. `high` is the shipped default; measure
   review cost and findings on your own changes before lowering it (the
   low-risk fast tier runs at medium);
-- use `sandbox: "read-only"` and `ephemeral: true`.
+- use `sandbox: "read-only"` and `ephemeral: true`;
+- optionally list `envFrom: ["NAME", ...]`. A reviewer runs with an allow-listed
+  environment (process basics, locale, proxy and certificate settings, its CLI's
+  `ANTHROPIC_*`, `CLAUDE_CODE_*`, `CODEX_*`, `OPENAI_*`, `OPENROUTER_*`, or `PI_*`
+  variables, and cloud credentials only when Claude Code is set to Bedrock or
+  Vertex); name any other variable its sign-in needs in `envFrom`.
 
 A `pi-cli` reviewer runs Pi once per review with only its read tools (`read`,
 `grep`, `find`, `ls`), no session, and no MCP servers, skills, prompt templates,

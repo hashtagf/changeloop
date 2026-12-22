@@ -155,7 +155,7 @@ function screenshotPatterns(values) {
 export function visualReviewerSpec(review) {
   const config = review?.visualReviewer ? review.reviewers?.[review.visualReviewer] : null;
   if (!config || !["claude-cli", "pi-cli"].includes(config.adapter)) return null;
-  const pick = ["adapter", "executable", "modelId", "provider", "extensions", "reasoningEffort", "timeoutMs"];
+  const pick = ["adapter", "executable", "modelId", "provider", "extensions", "reasoningEffort", "timeoutMs", "envFrom"];
   return Object.fromEntries(pick.filter((key) => config[key] !== undefined).map((key) => [key, config[key]]));
 }
 
@@ -414,7 +414,7 @@ export function runVisualReview({
 
 export function claudeVisualRunner({
   executable = "claude", model = null, env = process.env, timeoutMs = 30 * 60 * 1000,
-  spawn = spawnSync, uuid = randomUUID
+  spawn = spawnSync, uuid = randomUUID, envFrom = []
 } = {}) {
   return ({ prompt, schema, workspace }) => {
     const args = [
@@ -425,7 +425,7 @@ export function claudeVisualRunner({
     ];
     const result = spawn(executable, args, {
       cwd: workspace, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024,
-      env: claudeReviewerEnvironment(env, env.FOUNDATION_CHANGE_ID || "")
+      env: claudeReviewerEnvironment(env, env.FOUNDATION_CHANGE_ID || "", envFrom)
     });
     const envelope = claudeResultEnvelope(result.stdout);
     const failure = claudeReviewerFailure(result, envelope, envelope?.session_id);
@@ -543,7 +543,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
       runner: spec.reviewer?.adapter === "pi-cli"
         ? piVisualRunner({ config: spec.reviewer, spawn: spawnSync })
         : claudeVisualRunner({ executable: spec.reviewer?.executable || "claude",
-          model: spec.model || spec.reviewer?.modelId || null })
+          model: spec.model || spec.reviewer?.modelId || null, envFrom: spec.reviewer?.envFrom || [] })
     });
   } catch (error) {
     result = { status: "error", summary: error.message, findings: [], screenshots: [] };

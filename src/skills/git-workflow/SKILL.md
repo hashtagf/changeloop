@@ -1,6 +1,7 @@
 ---
 name: git-workflow
 description: "Use when asked to branch, commit, write a commit message, rebase, merge, push, recover lost work, or open a PR. Skip read-only inspection and CI/deploy (delivery-engineering); Land never grants Git authority."
+disable-model-invocation: true
 ---
 
 # Git workflow

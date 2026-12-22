@@ -1,6 +1,7 @@
 ---
 name: init-project-docs
 description: "Use when asked to document an existing codebase for humans: onboarding, architecture, data model, API, business-rule docs under docs/, or refreshing them after code changes (ทำเอกสาร). Skip CLAUDE.md-only requests (claude-md)."
+disable-model-invocation: true
 ---
 
 # Project documentation for an existing codebase

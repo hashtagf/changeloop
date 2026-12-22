@@ -36,8 +36,10 @@ assumptions, or diff size this digest does not settle.
 
 ## Skills
 
-Each skill's description names when it applies; load from that, not from a
-list here. For a bug with an unknown cause load `debug-fundamentals` first;
+Only the Change Loop phase skills are offered automatically. The others
+(engineering, design, delivery, catalog) stay out of every request: when one
+applies, read `.claude/skills/<name>/SKILL.md`, and a user may invoke
+`/<name>`. Catalog: `ls .claude/skills`. For a bug with an unknown cause load `debug-fundamentals` first;
 for a refactor, `refactoring-fundamentals` first. Otherwise load one primary
 construction skill for the task's hardest decision (for example local logic,
 types, module boundary, abstraction depth → `programming-fundamentals`), and add

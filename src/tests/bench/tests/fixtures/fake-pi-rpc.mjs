@@ -1,12 +1,12 @@
-// Scripted stand-in for `pi --mode rpc`: no model is called. FAKE_PI_MODE
-// selects the script; FAKE_PI_RECORD receives argv, env and agent-dir contents.
+// Scripted stand-in for `pi --mode rpc`: no model is called. CLAUDE_CODE_FAKE_PI_MODE
+// selects the script; CLAUDE_CODE_FAKE_PI_RECORD receives argv, env and agent-dir contents.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const mode = process.env.FAKE_PI_MODE || "session";
-if (process.env.FAKE_PI_RECORD) {
+const mode = process.env.CLAUDE_CODE_FAKE_PI_MODE || "session";
+if (process.env.CLAUDE_CODE_FAKE_PI_RECORD) {
   const agent = process.env.PI_CODING_AGENT_DIR;
-  writeFileSync(process.env.FAKE_PI_RECORD, JSON.stringify({ argv: process.argv.slice(2), agent,
+  writeFileSync(process.env.CLAUDE_CODE_FAKE_PI_RECORD, JSON.stringify({ argv: process.argv.slice(2), agent,
     files: readdirSync(agent).sort(), auth: JSON.parse(readFileSync(join(agent, "auth.json"), "utf8")),
     foundationEnv: Object.keys(process.env).filter((key) => /^(FOUNDATION_|PI_TEAM_|CLAUDE_PROJECT_DIR)/.test(key)) }));
 }

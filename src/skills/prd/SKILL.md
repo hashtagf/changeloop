@@ -1,6 +1,7 @@
 ---
 name: prd
 description: "Use when a product requirement document must be written or revised as PRD.md plus prd.html: goal, stories, acceptance, rules, flows, NFR, ADR, scope, data, errors, open questions (เขียน PRD). Skip grooming a PRD into tasks (grill-task-gu)."
+disable-model-invocation: true
 ---
 
 # Write a PRD

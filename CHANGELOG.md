@@ -24,6 +24,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- Only the nine Change Loop phase skills (`change`, `build`, `prove`, `land`,
+  `dev`, `feature`, `investigate`, `changes`, `onboard`) are offered to the
+  agent automatically. The other 35 shipped skills carry
+  `disable-model-invocation: true`: the agent reads one by path when it applies
+  and a user can still run `/<name>`. In the paid A/B their descriptions were
+  about 4k of the ~17k tokens every request of a small change carried.
+- A configured reviewer (Claude Code, Codex, Pi, visual, spec review) runs with
+  an allow-listed environment instead of the whole shell; `envFrom` on a
+  reviewer names any other variable its sign-in needs.
 - A rapid change whose intent names a risk (money, access control, a
   regression, speed, stored data, third parties) that its draft did not declare
   as a `riskSignal` or `fixes` now gets one low-tier review instead of the

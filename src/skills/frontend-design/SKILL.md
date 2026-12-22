@@ -2,6 +2,7 @@
 name: frontend-design
 description: "Use when building or polishing web UI — pages, components, layout, typography, color, motion, responsive states — once UX direction is settled (ทำหน้าเว็บให้สวย). Skip unresolved interaction decisions (ux-ui-principles) and shared token systems (tailwind-design-system)."
 license: Complete terms in LICENSE.txt
+disable-model-invocation: true
 ---
 
 # Frontend design

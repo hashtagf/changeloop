@@ -1,6 +1,7 @@
 ---
 name: database-fundamentals
 description: "Use when workType includes data or migration, or a requirement touches a schema, query, index, transaction, or persisted file: 'add a column', N+1, lost update, 'ย้าย schema'. Skip read-only analysis and measured slowness (use performance-investigation)."
+disable-model-invocation: true
 ---
 
 # Database fundamentals

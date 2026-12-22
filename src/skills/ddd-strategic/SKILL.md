@@ -1,6 +1,7 @@
 ---
 name: ddd-strategic
 description: "Use when business terms, bounded contexts, aggregates, or who owns a model are unclear: one word means two things, event storming, splitting a domain, aggregate too big. Skip generic CRUD, settled single-context code, and runtime splits (architecture-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Strategic DDD

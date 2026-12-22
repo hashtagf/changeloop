@@ -364,6 +364,9 @@ export function createRuntimeEnvironment({
       fail(`foundation.json review.reviewers.${name}.reasoningEffort must be ${reviewerEffortChoices(reviewer.adapter)}`);
     if (reviewer.sandbox !== "read-only" || reviewer.ephemeral !== true)
       fail(`foundation.json review.reviewers.${name} must use read-only sandbox and ephemeral true`);
+    if (reviewer.envFrom !== undefined && (!Array.isArray(reviewer.envFrom) ||
+        reviewer.envFrom.some((name) => typeof name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))))
+      fail(`foundation.json review.reviewers.${name}.envFrom must be a list of environment variable names`);
     if (reviewer.auth !== undefined && reviewer.auth !== "skip")
       fail(`foundation.json review.reviewers.${name}.auth must be "skip" when set`);
     if (reviewer.extensions !== undefined && (!Array.isArray(reviewer.extensions) ||

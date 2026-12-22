@@ -1,6 +1,7 @@
 ---
 name: brainstorming
 description: "Use when the outcome or approach is still open and the user must choose between real alternatives before building: 'what should we build', 'which approach', 'ควรทำ A หรือ B', compare options' trade-offs. Skip settled work and how/why questions (investigate)."
+disable-model-invocation: true
 ---
 
 # Brainstorming

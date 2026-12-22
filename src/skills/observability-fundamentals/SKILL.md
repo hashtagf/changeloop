@@ -1,6 +1,7 @@
 ---
 name: observability-fundamentals
 description: "Use when adding or reviewing logs, metrics, traces, dashboards, SLOs, or alerts for a runtime failure surface: 'add logging', 'we can't see this error in prod', noisy alerts. Skip offline code and bug root-causing (debug-fundamentals); use performance-investigation to explain measurements."
+disable-model-invocation: true
 ---
 
 # Observability fundamentals

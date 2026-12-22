@@ -18,6 +18,7 @@ description: >-
   reports, and when pushing scenarios into ClickUp / Jira as a task tree. This is about
   deciding and documenting *what* to verify — not about writing or debugging automated test
   code (jest / vitest / playwright specs, mocks, flaky CI), which is a different job.
+disable-model-invocation: true
 ---
 
 # Test Design

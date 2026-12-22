@@ -1,6 +1,7 @@
 ---
 name: queue-fundamentals
 description: "Use when work crosses processes through a broker, stream, job queue, or worker (Kafka, SQS, RabbitMQ, BullMQ, cron jobs): delivery semantics, idempotency, retries, DLQ, ordering, outbox, backpressure, duplicate messages. Skip in-process async (concurrency-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Queue fundamentals

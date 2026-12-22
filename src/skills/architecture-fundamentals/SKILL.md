@@ -1,6 +1,7 @@
 ---
 name: architecture-fundamentals
 description: "Use when deciding how services, runtimes, or deployables split, talk, fail, or scale: monolith vs microservices, sync vs async, timeouts and retries, 'แยก service'. Skip single-process module design (programming-fundamentals) and domain meaning (ddd-strategic)."
+disable-model-invocation: true
 ---
 
 # Architecture fundamentals

@@ -1,6 +1,7 @@
 ---
 name: skill-suite-auditor
 description: "Use when auditing a skills directory as a whole: frontmatter, overlapping or competing triggers, broken references, missing owners, or conflicting instructions. Skip live model comparisons (skill-evaluation) and writing a skill (skill-creator)."
+disable-model-invocation: true
 ---
 
 # Skill suite auditor

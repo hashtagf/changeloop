@@ -1,6 +1,7 @@
 ---
 name: debug-fundamentals
 description: "Use when workType is bugfix and the cause is unknown: บั๊ก, crash, wrong output, flaky test, regression. Reproduce, localize, fix, prove. Skip obvious one-line corrections, new features, and slowness or memory growth (performance-investigation)."
+disable-model-invocation: true
 ---
 
 # Debug fundamentals

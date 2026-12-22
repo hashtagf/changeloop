@@ -1,6 +1,7 @@
 ---
 name: claude-md
 description: "Use when asked to create, update, slim down, or audit a repository's CLAUDE.md (or AGENTS.md-style agent guide). Skip human onboarding docs under docs/ (init-project-docs)."
+disable-model-invocation: true
 ---
 
 # Revise CLAUDE.md

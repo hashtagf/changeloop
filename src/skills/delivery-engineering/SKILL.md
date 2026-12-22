@@ -1,6 +1,7 @@
 ---
 name: delivery-engineering
 description: "Use when changing or repairing CI/CD: failing CI to fix, pipelines, build scripts, Dockerfiles/containers, deploys, rollouts, rollbacks, release artifacts. Skip application code, Git operations (git-workflow), and read-only status questions (changes)."
+disable-model-invocation: true
 ---
 
 # Delivery engineering

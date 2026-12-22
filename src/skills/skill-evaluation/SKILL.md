@@ -1,6 +1,7 @@
 ---
 name: skill-evaluation
 description: "Use when testing whether a new or changed skill, description, or trigger actually performs better than its baseline on real model runs (A/B, with/without skill). Skip static catalog checks (skill-suite-auditor) and authoring (skill-creator)."
+disable-model-invocation: true
 ---
 
 # Skill evaluation

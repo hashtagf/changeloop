@@ -416,47 +416,47 @@ try {
     .trim().split("\n").length, priorInvocations.trim().split("\n").length + 1,
   "valid overlapping identities dispatch exactly one reviewer");
 
-  process.env.FAKE_CLAUDE_SESSION = "implementation-session";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION = "implementation-session";
   const reused = runtime.runReview({
     changeId: "claude-same-session", workspace, packet: {},
     forbiddenSessionIds: ["implementation-session"]
   });
-  delete process.env.FAKE_CLAUDE_SESSION;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION;
   assert.equal(reused.status, "error");
   assert.match(reused.summary, /reused an implementation session/);
 
-  process.env.FAKE_CLAUDE_SESSION = "22222222-2222-4222-8222-222222222222";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION = "22222222-2222-4222-8222-222222222222";
   const freshActual = runtime.runReview({
     changeId: "claude-fresh-actual-session", workspace, packet: {},
     forbiddenSessionIds: ["implementation-session"]
   });
-  delete process.env.FAKE_CLAUDE_SESSION;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION;
   assert.equal(freshActual.status, "pass");
   assert.equal(freshActual.reviewer.sessionId,
     "22222222-2222-4222-8222-222222222222",
     "record the fresh session Claude actually emitted instead of rejecting it");
 
-  process.env.FAKE_CLAUDE_INVALID = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_INVALID = "1";
   const invalid = runtime.runReview({
     changeId: "claude-invalid-output", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_INVALID;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_INVALID;
   assert.equal(invalid.status, "error");
   assert.match(invalid.summary, /outside the required schema/);
 
-  process.env.FAKE_CLAUDE_MINOR_FAIL = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_MINOR_FAIL = "1";
   const advisory = runtime.runReview({
     changeId: "claude-minor-advisory", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_MINOR_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_MINOR_FAIL;
   assert.equal(advisory.status, "pass",
     "minor-only findings are advisory and cannot keep the review gate cycling");
 
-  process.env.FAKE_CLAUDE_SPEC_GAPS = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_SPEC_GAPS = "1";
   const gapped = runtime.runReview({
     changeId: "claude-spec-gaps", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_SPEC_GAPS;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_SPEC_GAPS;
   assert.equal(gapped.status, "pass", "spec gaps are advisory and never fail the review");
   assert.deepEqual(gapped.findings, [], "spec gaps never become findings");
   assert.deepEqual(gapped.specGaps, [
@@ -466,11 +466,11 @@ try {
     changeId: "claude-no-gaps", workspace, packet: {}
   }).specGaps, undefined, "a review without gaps records none");
 
-  process.env.FAKE_CLAUDE_EMPTY_FAIL = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_EMPTY_FAIL = "1";
   const emptyFail = runtime.runReview({
     changeId: "claude-empty-fail", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_EMPTY_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_EMPTY_FAIL;
   assert.equal(emptyFail.status, "error");
   assert.match(emptyFail.summary, /fail without a blocker or major finding/);
 
@@ -479,20 +479,20 @@ try {
   // infrastructure error. Uniqueness stays enforced after parse.
   assert.ok(!JSON.stringify(REVIEW_SCHEMA).includes("uniqueItems"),
     "REVIEW_SCHEMA must not contain uniqueItems");
-  process.env.FAKE_CLAUDE_DUPLICATE = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_DUPLICATE = "1";
   const duplicated = runtime.runReview({
     changeId: "claude-duplicate-ids", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_DUPLICATE;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_DUPLICATE;
   assert.equal(duplicated.status, "error");
   assert.match(duplicated.summary, /outside the required schema/);
   // Normalization-equivalent duplicate finding IDs ("F2" vs " F2") would trim
   // to the same value in the attempt store and throw after dispatch.
-  process.env.FAKE_CLAUDE_DUPLICATE_FINDINGS = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_DUPLICATE_FINDINGS = "1";
   const duplicatedFindings = runtime.runReview({
     changeId: "claude-duplicate-finding-ids", workspace, packet: {}
   });
-  delete process.env.FAKE_CLAUDE_DUPLICATE_FINDINGS;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_DUPLICATE_FINDINGS;
   assert.equal(duplicatedFindings.status, "error");
   assert.match(duplicatedFindings.summary, /outside the required schema/);
 
@@ -520,7 +520,7 @@ try {
   readyRuntime.runReview({ changeId: "status-reuse-3", workspace, packet: {} });
   assert.equal(statusProbes(), probesBefore + 3, "a changed executable is re-probed");
   writeFileSync(executable, `${readFileSync(executable, "utf8")}// upgraded again\n`);
-  process.env.FAKE_CLAUDE_AUTH_FAIL = "1";
+  process.env.CLAUDE_CODE_FAKE_CLAUDE_AUTH_FAIL = "1";
   const unready = readyRuntime.runReview({ changeId: "status-reuse-4", workspace, packet: {} });
   assert.equal(unready.status, "error");
   assert.match(unready.summary, /claude auth login/);
@@ -528,7 +528,7 @@ try {
   assert.equal(statusProbes(), probesBefore + 5, "a failed status is never reused");
 
   const auth = runtime.reviewerStatus();
-  delete process.env.FAKE_CLAUDE_AUTH_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_AUTH_FAIL;
   assert.equal(auth.ok, false);
   assert.equal(auth.check, "authentication");
   assert.match(auth.detail, /claude auth login/);
@@ -542,12 +542,12 @@ try {
       if (priorCodexEnv[key] === undefined) delete process.env[key];
       else process.env[key] = priorCodexEnv[key];
     }
-    delete process.env.FAKE_CODEX_LOGIN_FAIL;
+    delete process.env.CLAUDE_CODE_FAKE_CODEX_LOGIN_FAIL;
   };
   try {
     for (const key of codexKeys) delete process.env[key];
     process.env.CODEX_HOME = join(root, "no-codex-home");
-    process.env.FAKE_CODEX_LOGIN_FAIL = "1";
+    process.env.CLAUDE_CODE_FAKE_CODEX_LOGIN_FAIL = "1";
     const codexUnauth = codexRuntime.reviewerStatus();
     assert.equal(codexUnauth.ok, false);
     assert.equal(codexUnauth.check, "authentication");
@@ -950,7 +950,7 @@ try {
     uuid: () => "22222222-2222-4222-8222-222222222222",
     fail: (message) => { throw new Error(message); }
   });
-  delete process.env.FAKE_CLAUDE_SESSION;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION;
   const fastResult = fastRuntime.runReview({
     changeId: "fast-tier", workspace, packet: { ...lowPacket, changedSurface:
       scopedPacket.changedSurface }, modelTier: "fast"
@@ -970,9 +970,9 @@ try {
   process.stdout.write("configured reviewer tests: PASS\n");
 } finally {
   delete process.env.CLAUDECODE;
-  delete process.env.FAKE_CLAUDE_AUTH_FAIL;
-  delete process.env.FAKE_CLAUDE_INVALID;
-  delete process.env.FAKE_CLAUDE_DUPLICATE;
-  delete process.env.FAKE_CLAUDE_SESSION;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_AUTH_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_INVALID;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_DUPLICATE;
+  delete process.env.CLAUDE_CODE_FAKE_CLAUDE_SESSION;
   rmSync(root, { recursive: true, force: true });
 }

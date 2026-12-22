@@ -265,7 +265,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const args = process.argv.slice(2);
 if (args[0] === "login" && args[1] === "status") {
-  if (process.env.FAKE_CODEX_AUTH_FAIL === "1") {
+  if (process.env.CLAUDE_CODE_FAKE_CODEX_AUTH_FAIL === "1") {
     process.stderr.write("not logged in");
     process.exit(1);
   }
@@ -277,7 +277,7 @@ if (args[0] === "exec" && args[1] === "--help") {
   process.stdout.write("--output-schema --ephemeral --sandbox --model --cd\\n");
   process.exit(0);
 }
-if (process.env.FAKE_CODEX_RUN_FAIL === "1") {
+if (process.env.CLAUDE_CODE_FAKE_CODEX_RUN_FAIL === "1") {
   process.stderr.write("model entitlement denied");
   process.exit(1);
 }
@@ -326,12 +326,12 @@ process.stdout.write(JSON.stringify({ type: "thread.started", thread_id: "thread
   assert(existsSync(join(fixture, result.reportReference)));
   pass("Codex reviewer pins workspace model reasoning read-only ephemeral and schema");
 
-  process.env.FAKE_CODEX_RUN_FAIL = "1";
+  process.env.CLAUDE_CODE_FAKE_CODEX_RUN_FAIL = "1";
   const failed = runtime.runReview({
     changeId: "v33-review-error", workspace,
     packet: { schemaVersion: 4, scope: "full" }
   });
-  delete process.env.FAKE_CODEX_RUN_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CODEX_RUN_FAIL;
   assert.equal(failed.status, "error");
   assert.equal(failed.reviewer.sessionId, null);
   assert.match(failed.summary, /model entitlement denied/);
@@ -343,9 +343,9 @@ process.stdout.write(JSON.stringify({ type: "thread.started", thread_id: "thread
     "OPENROUTER_API_KEY", "CODEX_HOME"].map((key) => [key, process.env[key]]));
   for (const key of Object.keys(ambientAuth)) delete process.env[key];
   process.env.CODEX_HOME = join(fixture, "no-codex-home");
-  process.env.FAKE_CODEX_AUTH_FAIL = "1";
+  process.env.CLAUDE_CODE_FAKE_CODEX_AUTH_FAIL = "1";
   const auth = runtime.reviewerStatus();
-  delete process.env.FAKE_CODEX_AUTH_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CODEX_AUTH_FAIL;
   delete process.env.CODEX_HOME;
   for (const [key, value] of Object.entries(ambientAuth))
     if (value !== undefined) process.env[key] = value;
@@ -354,8 +354,8 @@ process.stdout.write(JSON.stringify({ type: "thread.started", thread_id: "thread
   assert.match(auth.detail, /codex login/);
   pass("Codex reviewer reports the exact authentication recovery command");
 } finally {
-  delete process.env.FAKE_CODEX_AUTH_FAIL;
-  delete process.env.FAKE_CODEX_RUN_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CODEX_AUTH_FAIL;
+  delete process.env.CLAUDE_CODE_FAKE_CODEX_RUN_FAIL;
   rmSync(fixture, { recursive: true, force: true });
 }
 

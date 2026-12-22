@@ -9,6 +9,7 @@
 // (session_id, result, structured_output, usage, total_cost_usd) so receipts,
 // usage rows, and session-independence checks read every adapter the same way.
 import { REVIEW_SCHEMA, diagnostic, parseJson, text } from "./review-result-validation.mjs";
+import { reviewerEnvironment } from "../core/reviewer-env.mjs";
 
 export const PI_READ_ONLY_TOOLS = "read,grep,find,ls";
 // The flags a Pi CLI must offer to run a read-only, ephemeral, JSON review.
@@ -91,8 +92,8 @@ export function piReviewerFailure(result, envelope, sessionId) {
   return null;
 }
 
-export function piReviewerEnvironment(env, changeId) {
-  return { ...env, FOUNDATION_CHANGE_ID: changeId, PI_SKIP_VERSION_CHECK: "1" };
+export function piReviewerEnvironment(env, changeId, envFrom = []) {
+  return { ...reviewerEnvironment(env, changeId, envFrom), PI_SKIP_VERSION_CHECK: "1" };
 }
 
 // One spawn step (the caller drives it synchronously or asynchronously):
@@ -101,7 +102,7 @@ export function* piReviewSteps(config, { prompt, schema, workspace, env, changeI
   const result = yield [config.executable, piReviewerArguments(config), {
     cwd: workspace, encoding: "utf8", input: piReviewInput(prompt, schema),
     timeout: Number(timeoutMs || config.timeoutMs || 30 * 60 * 1000),
-    maxBuffer: 64 * 1024 * 1024, env: piReviewerEnvironment(env, changeId)
+    maxBuffer: 64 * 1024 * 1024, env: piReviewerEnvironment(env, changeId, config.envFrom)
   }];
   const envelope = piResultEnvelope(result.stdout);
   const sessionId = text(envelope?.session_id) || null;

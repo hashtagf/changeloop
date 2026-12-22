@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { REVIEW_FINDING_CODE_INSTRUCTIONS, REVIEW_SKEPTICISM_INSTRUCTIONS, parseScenarioCoverage, parseSpecGaps, reviewChecklistInstruction } from "./review-diff.mjs";
 import { executableIdentity } from "../core/tool-identity.mjs";
 import { reviewerEffortAllowed } from "../core/reviewer-effort.mjs"; import { clipText } from "../core/clip-text.mjs";
-import { reviewerTimeout } from "../core/reviewer-timeout.mjs";
+import { reviewerTimeout } from "../core/reviewer-timeout.mjs"; import { reviewerEnvironment } from "../core/reviewer-env.mjs";
 import { deadline, terminateWithGrace } from "../core/timing.mjs";
 import {
   REVIEW_SCHEMA, text, claudeResultEnvelope, claudeFailureReason, diagnostic, validReview, reviewFindingIssues,
@@ -239,10 +239,8 @@ export function reviewerConfigValue(context, name = null, modelTier = null) {
   return reviewerModelForTier({ identity, ...config }, modelTier, policy);
 }
 
-export function claudeReviewerEnvironment(env, changeId) {
-  const environment = { ...env, FOUNDATION_CHANGE_ID: changeId };
-  delete environment.CLAUDECODE;
-  return environment;
+export function claudeReviewerEnvironment(env, changeId, envFrom = []) {
+  return reviewerEnvironment(env, changeId, envFrom);
 }
 
 export function claudeReviewerArguments(config, packet, requestedSession, { prompt = null, schema = REVIEW_SCHEMA } = {}) {
@@ -370,7 +368,7 @@ export function spawnCapturedAsync(command, args, options = {}) {
 export function* runClaudeReviewSteps(
   context, config, changeId, workspace, packet, forbiddenSessionIds
 ) {
-  const environment = claudeReviewerEnvironment(context.env, changeId);
+  const environment = claudeReviewerEnvironment(context.env, changeId, config.envFrom);
   const requestedSession = context.uuid();
   const args = claudeReviewerArguments(config, packet, requestedSession);
   const result = yield [config.executable, args, {
@@ -656,7 +654,7 @@ export function createConfiguredReviewerRuntime({
         cwd: workspace, encoding: "utf8", input: configuredReviewPrompt(packet),
         timeout: Number(config.timeoutMs || 30 * 60 * 1000),
         maxBuffer: 64 * 1024 * 1024,
-        env: { ...process.env, FOUNDATION_CHANGE_ID: changeId }
+        env: reviewerEnvironment(process.env, changeId, config.envFrom)
       }];
       const events = String(result.stdout || "").split(/\r?\n/).filter(Boolean)
         .map(parseJson).filter(Boolean);

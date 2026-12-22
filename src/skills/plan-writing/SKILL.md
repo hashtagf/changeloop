@@ -1,6 +1,7 @@
 ---
 name: plan-writing
 description: "Use when an agreed change needs a design or task breakdown — ordering, dependencies, compatibility, migration, rollback, parallel slices — before coding. Skip open choices (brainstorming), impact discovery (change-impact-analysis), and obvious small work."
+disable-model-invocation: true
 ---
 
 # Plan writing

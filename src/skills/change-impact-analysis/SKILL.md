@@ -1,6 +1,7 @@
 ---
 name: change-impact-analysis
 description: "Use before changing an API, schema, config, event, or shared behavior when consumers are unknown: who breaks, blast radius, is it safe to change. Skip isolated code with known consumers, sequencing (plan-writing), and choosing between options (brainstorming)."
+disable-model-invocation: true
 ---
 
 # Change impact analysis

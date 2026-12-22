@@ -461,7 +461,8 @@ for skill in "$ROOT"/src/skills/*/SKILL.md; do
   [ -e "$(dirname "$skill")/VENDORED.md" ] || authored_skills="$authored_skills $skill"
 done
 # shellcheck disable=SC2086
-all_skill_words="$(cat $authored_skills | wc -w | tr -d ' ')"
+# The disable-model-invocation flag is host metadata, not words an agent reads.
+all_skill_words="$(cat $authored_skills | grep -v '^disable-model-invocation: true$' | wc -w | tr -d ' ')"
 # Foundation lifecycle bridges and the one-batch intake skill are discovered
 # lazily by Codex; they are not loaded together. Keep every individual skill at
 # 700 words and every representative hot context bounded, while allowing the

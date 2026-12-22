@@ -1,6 +1,7 @@
 ---
 name: security-fundamentals
 description: "Use when riskSignals include access-control, authorization, secrets, or external-integration, or a scenario must reject forged, replayed, oversized, or unauthorized input: login, tokens, permissions, uploads, webhooks, 'ช่องโหว่'. Skip work without a trust boundary; endpoint shape alone is api-design-fundamentals."
+disable-model-invocation: true
 ---
 
 # Security fundamentals

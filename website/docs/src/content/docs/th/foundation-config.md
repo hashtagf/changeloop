@@ -270,6 +270,10 @@ reviewer definition อยู่ใต้ `review.reviewers` โดย reviewer 
   `xhigh` และ `max` สำหรับ `claude-cli` ค่าเริ่มต้นที่ติดตั้งให้คือ `high`
   ควรวัดค่ารีวิวและ finding บนงานของโปรเจกต์ตัวเองก่อนลดระดับ (fast tier ของงานความเสี่ยงต่ำรันที่ medium);
 - ใช้ `sandbox: "read-only"` และ `ephemeral: true`
+- ระบุ `envFrom: ["NAME", ...]` ได้ถ้าต้องการ reviewer รันด้วย environment ที่คัดไว้แล้วเท่านั้น
+  (ค่าพื้นฐานของ process, locale, proxy และ certificate, ตัวแปร `ANTHROPIC_*`, `CLAUDE_CODE_*`,
+  `CODEX_*`, `OPENAI_*`, `OPENROUTER_*` หรือ `PI_*` ของ CLI นั้น และ credential ของ cloud
+  เฉพาะเมื่อตั้ง Claude Code ให้ใช้ Bedrock หรือ Vertex) ตัวแปรอื่นที่ใช้ login ให้ระบุใน `envFrom`
 
 reviewer แบบ `pi-cli` รัน Pi หนึ่งครั้งต่อการรีวิว ใช้ได้แค่เครื่องมืออ่าน (`read`,
 `grep`, `find`, `ls`) ไม่เก็บ session และไม่โหลด MCP server, skill, prompt template,

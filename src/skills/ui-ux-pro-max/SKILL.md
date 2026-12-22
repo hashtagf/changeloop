@@ -1,6 +1,7 @@
 ---
 name: ui-ux-pro-max
 description: "Use when looking up style, color palette, font pairing, product-type, landing, chart, or per-stack UI guidance from the bundled searchable design data. Skip flow or usability decisions (ux-ui-principles) and implementing visuals (frontend-design)."
+disable-model-invocation: true
 ---
 
 # UI/UX design intelligence

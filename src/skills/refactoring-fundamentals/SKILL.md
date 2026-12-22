@@ -1,6 +1,7 @@
 ---
 name: refactoring-fundamentals
 description: "Use when restructuring code without changing behavior: extract, move, rename, split, deduplicate, simplify, untangle legacy code, รีแฟกเตอร์. Skip bug fixes (debug-fundamentals) and new features (programming-fundamentals)."
+disable-model-invocation: true
 ---
 
 # Refactoring fundamentals

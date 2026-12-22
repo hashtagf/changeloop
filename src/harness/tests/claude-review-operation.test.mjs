@@ -42,10 +42,17 @@ function fixture(result, overrides = {}) {
 }
 
 test("Claude environment and arguments isolate the reviewer invocation", () => {
-  const source = { CLAUDECODE: "nested", KEEP: "yes" };
+  // A reviewer reads untrusted repository text: it gets an allow-list, not the shell.
+  const source = { CLAUDECODE: "nested", PATH: "/bin", HOME: "/h", ANTHROPIC_API_KEY: "k",
+    GITHUB_TOKEN: "secret", DATABASE_URL: "postgres://x", AWS_SECRET_ACCESS_KEY: "aws", LC_ALL: "C" };
   const environment = claudeReviewerEnvironment(source, "change-a");
-  assert.deepEqual(environment, { KEEP: "yes", FOUNDATION_CHANGE_ID: "change-a" });
+  assert.deepEqual(environment, { PATH: "/bin", HOME: "/h", ANTHROPIC_API_KEY: "k", LC_ALL: "C",
+    FOUNDATION_CHANGE_ID: "change-a" });
   assert.equal(source.CLAUDECODE, "nested");
+  assert.equal(claudeReviewerEnvironment({ ...source, CLAUDE_CODE_USE_BEDROCK: "1" }, "c").AWS_SECRET_ACCESS_KEY, "aws",
+    "Bedrock credentials pass only when Claude Code is set to Bedrock");
+  assert.equal(claudeReviewerEnvironment(source, "c", ["DATABASE_URL"]).DATABASE_URL, "postgres://x",
+    "envFrom names an extra variable explicitly");
 
   const args = claudeReviewerArguments(config, { schemaVersion: 4 }, "session-a");
   assert.equal(args[args.indexOf("--model") + 1], "opus");

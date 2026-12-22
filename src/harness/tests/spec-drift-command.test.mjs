@@ -15,7 +15,7 @@ function write(path, value) {
 }
 
 const FAKE_CLAUDE = `#!/bin/sh
-echo "$1" >> "$FAKE_CLAUDE_LOG"
+echo "$1" >> "$CLAUDE_CODE_FAKE_CLAUDE_LOG"
 case "$1" in
   auth) echo '{"loggedIn":true}'; exit 0;;
   --help) echo "--print --output-format --json-schema --model --effort --permission-mode --tools --safe-mode --session-id --no-session-persistence"; exit 0;;
@@ -48,7 +48,7 @@ function project(t, { install = true } = {}) {
   }
   writeFileSync(log, "");
   const env = { ...process.env, CLAUDE_FOUNDATION_PROJECT: root, FOUNDATION_TELEMETRY: "0",
-    FAKE_CLAUDE_LOG: log, PATH: install ? `${bin}${delimiter}${process.env.PATH}` : "/usr/bin:/bin" };
+    CLAUDE_CODE_FAKE_CLAUDE_LOG: log, PATH: install ? `${bin}${delimiter}${process.env.PATH}` : "/usr/bin:/bin" };
   const run = (...args) => spawnSync(process.execPath, [FOUNDATION, ...args], { cwd: root, encoding: "utf8", env });
   const reviews = () => readFileSync(log, "utf8").split("\n").filter((line) => line.startsWith("-p"));
   return { root, run, reviews };
