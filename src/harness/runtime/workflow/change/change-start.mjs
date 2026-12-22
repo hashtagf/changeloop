@@ -234,6 +234,8 @@ export function createChangeStart(ctx) {
         // read the state without them and called an input-domain change
         // "not required" even though Prove then ran a medium-tier review.
         persistRiskSignals(id, draft.riskSignals);
+        // Before resolve: it compares the intent's named risks with what the draft declared.
+        persistFixes(id, draft.fixes);
         if (options.startedFrom) saveRuntime({ ...loadRuntime(id), startedFrom: options.startedFrom });
         let resolution;
         try { resolution = measureStage("change.resolve", () => resolveChange(id, resolutionFlags)); }
@@ -243,7 +245,6 @@ export function createChangeStart(ctx) {
         // upgrade needs a second projection; the common path was previously
         // rewritten unconditionally after createChange had already materialized it.
         if (resolution.upgraded) materializeDraft(id, draft);
-        persistFixes(id, draft.fixes);
         // Atomic start is a public Change gate. Use the same explicit validation
         // as `change validate`, including OpenSpec strict lint when available.
         measureStage("change.validate", () => validate(id, "root"));

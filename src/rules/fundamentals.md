@@ -34,54 +34,16 @@ procedure; do not preload them.
 Load `coding-discipline` for a bug fix or Build edit whose scope,
 assumptions, or diff size this digest does not settle.
 
-## Process skills
+## Skills
 
-| Trigger | Load |
-|---|---|
-| Bugfix with unknown cause: crash, regression, or flake | `debug-fundamentals` first |
-| Measured slow, memory growing, or a speedup to prove | `performance-investigation` |
-| Changing an API, schema, config, or shared behavior without knowing who depends on it | `change-impact-analysis` |
-| Refactor: extract, move, rename, split, deduplicate, simplify without changing behavior | `refactoring-fundamentals` first |
-| Test code: failing-first, level, doubles | `testing-fundamentals` |
-| QA cases/plans, UAT, go/no-go | `test-design` |
-
-## Construction skills
-
-Load one primary construction skill for the task's hardest decision. Add
+Each skill's description names when it applies; load from that, not from a
+list here. For a bug with an unknown cause load `debug-fundamentals` first;
+for a refactor, `refactoring-fundamentals` first. Otherwise load one primary
+construction skill for the task's hardest decision (for example local logic,
+types, module boundary, abstraction depth → `programming-fundamentals`), and add
 `security-fundamentals` only for a trust boundary and
-`observability-fundamentals` only for a changed runtime failure surface. Do not
-load adjacent layers merely because the code imports them. Read a skill
-reference only when its named decision is active.
-
-| Trigger | Load |
-|---|---|
-| Business terms, bounded contexts, aggregates, model ownership unclear | `ddd-strategic` |
-| User flows, hierarchy, forms, navigation, accessibility, responsive layout | `ux-ui-principles` |
-| Look up product, style, palette, typography, chart guidance | `ui-ux-pro-max` |
-| Implement or polish web UI after UX direction is settled | `frontend-design` |
-| Shared Tailwind v4 tokens, variants, themes, v3 migration | `tailwind-design-system` |
-| Nontrivial local logic, types, state, error paths, module boundary, abstraction depth | `programming-fundamentals` |
-| Threads, async tasks, locks, shared mutable state, cancellation, races | `concurrency-fundamentals` |
-| Schema, query, index, transaction, migration, persisted file | `database-fundamentals` |
-| One backend service: domain logic isolated through ports and adapters | `hexagonal-backend` |
-| Request, response, status code, error body, pagination, version other code consumes | `api-design-fundamentals` |
-| How services, runtimes, or deployables split, talk, fail, or scale | `architecture-fundamentals` |
-| Broker, stream, job queue, worker: delivery, idempotency, retries, ordering | `queue-fundamentals` |
-| Access control, authorization, secrets, external integration, input to reject | `security-fundamentals` |
-| Logs, metrics, traces, SLOs, alerts for a runtime failure surface | `observability-fundamentals` |
-
-Transaction isolation is database work, in-process races are concurrency work,
-cross-process async is queue work. Choose the deepest decision actually being
-made, then add only required cross-cutting skills.
-
-## Delivery skills
-
-| Trigger | Load |
-|---|---|
-| Asked to branch, commit, rebase, merge, push, clean up, or open a PR | `git-workflow` |
-| CI/CD, builds, containers, deploys, rollouts, rollbacks | `delivery-engineering` |
-
-Non-lifecycle skills trigger from their descriptions or explicit commands.
+`observability-fundamentals` only for a changed runtime failure surface. Read a
+skill reference only when its named decision is active.
 
 Catalog maintenance uses `skill-suite-auditor`; observed skill/description
 comparisons use `skill-evaluation`. Neither a static audit nor a worker summary

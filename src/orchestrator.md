@@ -54,9 +54,8 @@ A phase boundary is a context boundary: each phase inherits only its packet;
 ## Budget
 
 When `execution.budgetWatchdog` is true, count input, output, and cache writes;
-unknown is never zero. At 70%, batch and reuse; at 85%, focused fixes and proof
-only, no scope expansion. At 100% a new same-size window opens; three
-windows without progress ask the user. Never quietly reduce acceptance criteria or move
+unknown is never zero. Usage is advisory: no scope expansion. At 100% a
+new same-size window opens; three windows without progress ask the user. Never quietly reduce acceptance criteria or move
 unfinished work out of the contract.
 
 ## Land

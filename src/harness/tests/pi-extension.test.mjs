@@ -232,7 +232,7 @@ test("the guard's shell-mutation warning reaches the agent in the tool result", 
   const result = await b.fire("tool_result", { toolName: "bash", toolCallId: "note-1", isError: false,
     content: [{ type: "text", text: "ran" }] });
   assert.equal(result.content[0].text, "ran");
-  assert.match(result.content.at(-1).text, /unverified shell mutation/);
+  assert.match(result.content.at(-1).text, /^\[Change Loop guard\] .*unverified shell mutation/s);
   const quiet = await b.fire("tool_result", { toolName: "bash", toolCallId: "note-1", isError: false,
     content: [{ type: "text", text: "again" }] });
   assert.equal(quiet, undefined);

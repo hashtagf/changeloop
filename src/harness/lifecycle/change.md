@@ -52,8 +52,8 @@ Land gate are unchanged.
 A draft v5 is a folder, started with `cloop change start <folder>`
 (`new --draft` accepts it too). `change.json` declares `version: 5` and holds every typed field;
 `proposal.md` and `design.md` hold the author's prose under `## ` headings from
-the outline, in English or Thai and in any order; a heading an earlier release
-used (such as Summary, Why, Failure matrix, Decisions) still names its section.
+the outline, in English or Thai and in any order; the alternate headings
+Summary, Why, Failure matrix, and Decisions also name their sections.
 One versioned outline contract
 (`validation/outline-contract.mjs`) fixes every section's document, order,
 owner, feeding fields, and condition, so a section renders once in one place.
@@ -204,7 +204,7 @@ permissions, blastRadius, rollback), and is inferred from `.github/workflows/`,
 `.gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`, and `.circleci/`. A
 pipeline file is `cicd` only, never also `config`. `ml`, `experiment`, and `infra` also
 require `modelCard.evaluation`, `experimentDesign.guardrails` and `stopRules`, and
-`infraPlan.costDelta`, the fields that used to be advice.
+`infraPlan.costDelta`.
 
 **Every required answer can be given truthfully.** Each field of `dataFix`,
 `hardening`, and `pipelinePlan`, and the added `modelCard.evaluation`,
@@ -239,6 +239,8 @@ unknown requirement key is an agent EDIT. An unknown task field (for example
 `depends`) is an advisory warning naming the likely field (`dependsOn`); it
 never blocks.
 
+### Packet contents by lane
+
 Rapid changes contain `proposal.md`, `tasks.md`, `evidence.yaml`, and a concise
 delta `specs/<capability>/spec.md` (one SHALL statement and its scenarios per
 requirement, rendered exactly as in standard), which Land merges into
@@ -268,8 +270,8 @@ the review route, user acceptance when required, Land to `archived` (never a
 commit), and the optional one-line `successMeasure` (else the scenarios
 passing). `change start` prints one advisory coverage NOTE (no failure scenario,
 no edge scenario, no success measure) that never asks the agent for anything.
-Tasks and their checks live only in `tasks.md`; the proposal no longer carries
-a Plan, What changes, or Folder tree, and `design.md` renders the derived
+Tasks and their checks live only in `tasks.md`; the proposal carries no Plan,
+What changes, or Folder tree, and `design.md` renders the derived
 folder tree inside its File map. A rapid proposal, which has no `design.md`,
 also carries the compact form (summary, user flow, failure matrix, and any
 authored descriptive section: file map, test map,
@@ -299,6 +301,8 @@ multiple repositories participate, external authority is required, or a
 non-derived material decision must be recorded. Absence has versioned
 virtual-default semantics.
 
+### Packet layout
+
 The packet is written for a human reviewer first. After the rendered header,
 `proposal.md` carries its summary, user stories, scope, acceptance traceability,
 and definition of done; a capability index is omitted for a single capability.
@@ -324,8 +328,10 @@ frontier; the agent interprets sources and authors requirements, while the user
 owns consequential choices. After compilation, the OpenSpec packet is the
 source of truth. The semantic draft is temporary and `.foundation/` is derived
 coordination state. Draft v4 compiles unchanged (new optional fields only add
-sections). Drafts v1-v3 were retired in 3.7; a draft declaring any other
-version returns an EDIT naming the accepted versions 4 and 5.
+sections). A draft declaring any version other than 4 or 5 returns an EDIT
+naming the accepted versions.
+
+### Inspection and start checks
 
 `change start <draft.json>` inspects before compilation (`--inspect` only
 inspects). Inspection returns one typed `EDIT`, `ASK_USER`, or `DONE` action
@@ -360,6 +366,8 @@ row as covered by those decisions, so recording an answer needs no further
 coverage edit. Repository-owned investigation is returned before user
 questions. At `DONE` the same call compiles atomically; `--consume-draft` also
 removes the draft.
+### Risk signals, constraints, and fixes
+
 Typed `riskSignals` provide language-neutral triggers for access control,
 persisted data, integrations, performance SLOs, UI accessibility, operational
 risk, external side effects, financial effects, and input domains
@@ -368,7 +376,11 @@ partitions; `financial` requires `timeout-retry-idempotency` and
 `recoverability`). A draft declaring `access-control` tags at least one
 scenario `access: allow` and one `access: deny`; a missing side or another
 value returns an agent `EDIT`, and a deny scenario derives
-`permission-rejection` coverage. Prose is never scanned for either decision.
+`permission-rejection` coverage. Prose never raises the tier, but an intent
+whose words name such a risk (money, access control, a regression, speed,
+stored data, third parties) that the draft did not declare as a `riskSignal` or
+`fixes` loses the rapid lane's review exemption (`undeclaredNamedRisks` on the
+state): it gets one low-tier review.
 Optional `constraints` (non-empty strings) render as a proposal Constraints
 section and are `{kind: constraint}` investigation coverage targets; optional
 `fixes` names archived change ids (an `openspec/changes/archive/<date>-<id>`
@@ -377,6 +389,8 @@ directory) that this change corrects, is kept on the change, and feeds the
 codes from `lessons` that this change adds a check for; at least one task must
 change a file that is not prose (Markdown or text), or the agent gets an
 `EDIT` that names the check to add or `judgment: <why>` instead.
+### Semantic intake
+
 Inspection persists one machine-owned snapshot bound to the draft and its
 grounded-source digests. Before each v4 or v5 inspection the harness performs bounded,
 read-only repository discovery and ranks relevant specs, tests, callers,
@@ -414,6 +428,8 @@ conversation context is retained in a bound investigation record when present,
 without a separate Change interview ledger. A
 changed selected source invalidates readiness and returns agent-owned coverage refresh.
 
+### Spec approval
+
 For newly started changes, present the compiled spec, scope, and acceptance
 criteria and wait for explicit user approval before Build, including `/dev`.
 When the request itself already approves the spec, in any wording (for example
@@ -443,8 +459,14 @@ command is the single source for its phase, and the full Change, intake, and
 Build references load only on their triggers. A minimal draft (`intent`,
 `requirements[{description, scenarios[{when, then}]}]`,
 `tasks[{outcome, verify, paths}]`, no `version`) is expanded by the compiler.
+
+### Build EDIT and REPAIR envelope fields
+
 Every EDIT or REPAIR lists `contextFiles` (absolute paths to open), `newFiles`
-(declared paths to create), and `contextScope`. It also lists `relatedFiles`:
+(declared paths to create), and `contextScope`. For a change that declares
+`fixes`, `contextFiles` also holds the fixed change's archived spec files, and an
+instruction says every scenario, test, and code path must agree with them at
+each analogous boundary. It also lists `relatedFiles`:
 at most 12 workspace files related in code to the task's existing files, from
 the import graph, as `{ path, reason, via, symbols }` ordered `covering-test`
 (a test that imports the file), `imports-target`, then `imported-by-target`,

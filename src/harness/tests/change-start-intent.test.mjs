@@ -113,3 +113,31 @@ test("change start --intent refuses a change the harness does not keep rapid, an
   assert.deepEqual(drafts(), []);
   assert.equal(existsSync(join(project, "openspec/changes/store-cart-totals")), false);
 });
+
+// Rounds 2-3: a refund and a speed-up started from full drafts that named the
+// risk in words but declared nothing, so the rapid exemption skipped review.
+test("a named risk the draft did not declare costs the rapid review exemption", async (t) => {
+  const { undeclaredNamedRisks } = await import("../runtime/core/named-risk.mjs");
+  assert.deepEqual(undeclaredNamedRisks("Make catalog search faster"), ["performance-slo"]);
+  assert.deepEqual(undeclaredNamedRisks("Make catalog search faster", ["performance-slo"]), []);
+  assert.deepEqual(undeclaredNamedRisks("Fix the boundary regression", [], ["add-loyalty"]), []);
+  assert.deepEqual(undeclaredNamedRisks("Return the cart item count"), []);
+  const { project, start } = consumer(t);
+  const folder = (name, intent) => {
+    const dir = join(project, ".foundation/drafts", name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "change.json"), JSON.stringify({ version: 5, intent, workType: ["feature"],
+      requirements: [{ description: `The system SHALL ${intent.toLowerCase()}`,
+        scenarios: [{ when: "the cart has two items", then: "it reports the result" }] }],
+      tasks: [{ outcome: intent, verify: "node --test test/cart.test.js", paths: ["src/cart.js", "test/cart.test.js"] }] }));
+    writeFileSync(join(dir, "proposal.md"), `## Why\n\n${intent}\n`);
+    return `.foundation/drafts/${name}`;
+  };
+  const named = start(folder("cart-speed", "Make the cart total faster to compute"));
+  assert.equal(named.status, 0, named.stderr || named.stdout);
+  assert.match(named.stdout, /schema: foundation-rapid/);
+  assert.match(named.stdout, /review: risk-tiered AI review \(low tier, fast model\)/);
+  const plain = start(folder("cart-count", "Report how many items the cart holds"));
+  assert.equal(plain.status, 0, plain.stderr || plain.stdout);
+  assert.match(plain.stdout, /review: not required/);
+});

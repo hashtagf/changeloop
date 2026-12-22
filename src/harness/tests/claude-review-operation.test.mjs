@@ -156,3 +156,14 @@ test("clipped text keeps its limit and names what it dropped", async () => {
   assert.match(clipped, /^x+… \[truncated \d+ chars\]$/);
   assert.equal(Number(clipped.match(/truncated (\d+)/)[1]) + clipped.indexOf("…"), 100);
 });
+
+test("a configured reviewer timeout above the cap runs at the cap and says so", async () => {
+  const { reviewerTimeout, REVIEWER_TIMEOUT_CAP_MS } = await import("../runtime/core/reviewer-timeout.mjs");
+  const { drainSignals } = await import("../runtime/core/signals.mjs");
+  drainSignals();
+  assert.equal(reviewerTimeout(60000, REVIEWER_TIMEOUT_CAP_MS, "fast"), 60000);
+  assert.deepEqual(drainSignals(), []);
+  assert.equal(reviewerTimeout(2 * REVIEWER_TIMEOUT_CAP_MS, REVIEWER_TIMEOUT_CAP_MS, "slow"), REVIEWER_TIMEOUT_CAP_MS);
+  assert.match(drainSignals()[0].message, /'slow' timeoutMs .* exceeds the .* cap/);
+  assert.equal(reviewerTimeout(undefined, 5000), 5000, "a shorter request still wins");
+});

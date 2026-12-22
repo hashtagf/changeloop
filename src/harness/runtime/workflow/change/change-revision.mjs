@@ -270,12 +270,12 @@ export function createChangeRevision(ctx) {
         });
         // Signals persist before resolve so its printed review route counts them.
         persistRiskSignals(id, draft.riskSignals);
+        persistFixes(id, draft.fixes);
         atomicStep.output = true;
         let resolution;
         try { resolution = resolveChange(id, resolutionFlags); }
         finally { atomicStep.output = false; }
         if (resolution.upgraded) materializeDraft(id, draft);
-        persistFixes(id, draft.fixes);
         validate(id, "root");
         bindClaudeSession(id, "change");
         const next = loadRuntime(id);

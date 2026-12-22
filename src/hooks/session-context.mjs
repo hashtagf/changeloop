@@ -18,12 +18,21 @@ function shellQuote(value) {
   return `'${String(value).replaceAll("'", "'\"'\"'")}'`;
 }
 
+// The hook runs on every start, resume, clear and compact; an export line the
+// env file already holds is not appended again.
+function appendExports(envFile, lines) {
+  let current = "";
+  try { current = readFileSync(envFile, "utf8"); } catch { current = ""; }
+  const fresh = lines.filter((line) => !current.split("\n").includes(line));
+  if (fresh.length) appendFileSync(envFile, `${fresh.join("\n")}\n`);
+}
+
 function exportSessionIdentity(input) {
   const envFile = process.env.CLAUDE_ENV_FILE;
   if (!envFile || !input.session_id || !input.transcript_path) return;
-  appendFileSync(envFile,
-    `export FOUNDATION_CLAUDE_SESSION_ID=${shellQuote(input.session_id)}\n` +
-    `export FOUNDATION_CLAUDE_TRANSCRIPT_PATH=${shellQuote(input.transcript_path)}\n`);
+  appendExports(envFile, [
+    `export FOUNDATION_CLAUDE_SESSION_ID=${shellQuote(input.session_id)}`,
+    `export FOUNDATION_CLAUDE_TRANSCRIPT_PATH=${shellQuote(input.transcript_path)}`]);
 }
 
 // A source-checkout install leaves no `cloop` on PATH, yet every
@@ -42,7 +51,7 @@ function exportCliPath() {
   if (!envFile || !existsSync(join(bin, "cloop"))) return;
   const resolves = (process.env.PATH || "").split(delimiter)
     .some((dir) => dir && executableFile(join(dir, "cloop")));
-  if (!resolves) appendFileSync(envFile, `export PATH=${shellQuote(bin)}:"$PATH"\n`);
+  if (!resolves) appendExports(envFile, [`export PATH=${shellQuote(bin)}:"$PATH"`]);
 }
 
 function readState(runtimeDir, id) {

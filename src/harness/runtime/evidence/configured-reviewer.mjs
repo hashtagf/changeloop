@@ -6,6 +6,7 @@ import { join, relative } from "node:path";
 import { REVIEW_FINDING_CODE_INSTRUCTIONS, REVIEW_SKEPTICISM_INSTRUCTIONS, parseScenarioCoverage, parseSpecGaps, reviewChecklistInstruction } from "./review-diff.mjs";
 import { executableIdentity } from "../core/tool-identity.mjs";
 import { reviewerEffortAllowed } from "../core/reviewer-effort.mjs"; import { clipText } from "../core/clip-text.mjs";
+import { reviewerTimeout } from "../core/reviewer-timeout.mjs";
 import { deadline, terminateWithGrace } from "../core/timing.mjs";
 import {
   REVIEW_SCHEMA, text, claudeResultEnvelope, claudeFailureReason, diagnostic, validReview, reviewFindingIssues,
@@ -709,8 +710,7 @@ export function createConfiguredReviewerRuntime({
     const startedAt = Date.now();
     const original = reviewerConfig(reviewer, modelTier);
     const config = { ...original, ...(escalatedFrom ? { escalatedFrom } : {}),
-      timeoutMs: Math.max(1, Math.min(
-      Number(original.timeoutMs) || 30 * 60 * 1000, timeoutMs, 30 * 60 * 1000)) };
+      timeoutMs: reviewerTimeout(original.timeoutMs, timeoutMs, original.identity) };
     // A stale/malformed packet cannot be repaired by spending a reviewer call.
     // Reuse the same containment checks as returned findings before any spawn.
     const packetIssues = reviewPacketIssues(packet);

@@ -771,3 +771,24 @@ test("advance waits for a live proof owner, then reads its result instead of ret
   const unwired = build({});
   assert.equal((await unwired.runtime.advanceThrough("change-a", "proven")).legacyAction, "PROOF_IN_PROGRESS");
 });
+
+// Round 1 (2026-12-17): a fix kept the regression at the analogous boundary
+// because the archived spec it restores was never in front of the builder.
+test("a change that fixes an archived change opens that change's spec and says to agree with it", async (t) => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { fixedChangeInstruction } = await import("../runtime/workflow/advance/fixed-change-context.mjs");
+  const root = mkdtempSync(join(tmpdir(), "fixed-change-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const packet = join(root, "openspec/changes/fix-boundary");
+  const archived = join(root, "openspec/changes/archive/2026-10-01-add-loyalty/specs/pricing/spec.md");
+  mkdirSync(packet, { recursive: true });
+  mkdirSync(join(archived, ".."), { recursive: true });
+  writeFileSync(archived, "10% from 5000 points\n");
+  const value = envelopeContextFiles({ packetDir: packet, state: { fixes: ["add-loyalty"] } });
+  assert.ok(value.contextFiles.includes(archived));
+  assert.equal(envelopeContextFiles({ packetDir: packet, state: {} }).contextFiles.includes(archived), false);
+  assert.match(fixedChangeInstruction(["add-loyalty"]), /fixes add-loyalty: .*analogous boundary/);
+  assert.equal(fixedChangeInstruction([]), null);
+});

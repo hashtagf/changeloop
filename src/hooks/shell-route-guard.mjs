@@ -113,7 +113,8 @@ export function deniedRoute(text) {
         "`. Search with `rg` (for example `rg -l <pattern> <dir>`) or the Grep tool instead.";
     return "Shell route: this project's permissions.deny refuses `find … " + (action || "<action>") +
       "`. List the files first with `" + listing + "`, then act on them in a separate command " +
-      "(for example `rm <files>`), which the host can ask you to approve.";
+      "(for example `rm <files>`). An unattended run may refuse that command too; " +
+      "then report it instead of retrying.";
   }
   if (words[0] === "git") {
     const output = words.find((word) => word.startsWith("--output"));

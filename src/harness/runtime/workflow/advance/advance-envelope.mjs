@@ -13,6 +13,7 @@ import {
   userEnvironmentCause
 } from "./advance-recovery.mjs";
 import { existsSync, readdirSync, statSync } from "node:fs";
+import { fixedChangeSpecFiles } from "./fixed-change-context.mjs";
 import { basename, isAbsolute, join, resolve } from "node:path";
 
 export const ADVANCE_PROTOCOL_VERSION = 7;
@@ -122,7 +123,7 @@ export function envelopeContextFiles({
   // ({ workspace, files }) => { relatedFiles, relatedFilesStatus }, injected (quality/related-files.mjs).
   related = (..._args) => ({})
 }) {
-  const specs = packetSpecFiles(join(packetDir, "specs"));
+  const specs = [...packetSpecFiles(join(packetDir, "specs")), ...fixedChangeSpecFiles(packetDir, state.fixes)];
   // A bound prototype is a read-only design reference for the work it
   // constrains: tasks the binding names, or repair touching its claims.
   // It is never added to the writable scope.

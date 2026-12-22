@@ -154,6 +154,10 @@ assert_file_contains "session hook preserves transcript paths with spaces" \
 
 assert_file_not_contains "session hook adds no PATH entry without an installed CLI shim" \
   "$ENV_FILE" "export PATH="
+# The hook runs on startup, resume, clear, and compact; the second run above
+# must not append the identity lines again.
+assert_cmd_zero "session hook appends each export line once across runs" \
+  sh -c '[ "$(grep -c "^export FOUNDATION_CLAUDE_SESSION_ID=" "$1")" -eq 1 ]' _ "$ENV_FILE"
 
 # A source-checkout install has no global `cloop`; the hook puts
 # the installer's project-local shim on PATH, and only when nothing resolves.

@@ -4,7 +4,6 @@ import { grantVisualRepair } from "../../evidence/repair-runtime.mjs";
 import { recordVisualDriftWaiver } from "../change/gate-waivers.mjs";
 import { changeWorkTypes } from "../change/task-change.mjs";
 import { proofCursorToken } from "../../evidence/proof-execution-steps.mjs";
-import { recordSignal } from "../../core/signals.mjs";
 import {
   lifecycleOutcome, lifecycleUserProjection, lifecycleUserState
 } from "../../core/lifecycle-outcome.mjs";
@@ -15,6 +14,7 @@ import {
   advanceFailureAction, command, envelope, envelopeContextFiles, legacyLandSagaAction,
   noProgressOutput, resume, testAdequacyInstruction, withSignals
 } from "./advance-envelope.mjs";
+import { fixedChangeInstruction } from "./fixed-change-context.mjs"; import { recordSignal } from "../../core/signals.mjs";
 import {
   coordinatorAction, doneReports, landOperationAction, proofOperationAction, proofOwnerFinished, proofRunOperation
 } from "./advance-actions.mjs";
@@ -115,11 +115,11 @@ export function createAdvanceRuntime({
         // An EDIT names no skills: in every observed paid run agents skipped
         // routed skills, wherever the action put them. Agents choose skills
         // from the skills' own descriptions.
-        const adequacy = value.action === "EDIT"
-          ? testAdequacyInstruction({ workTypes: changeWorkTypes(changePath(id)), tasks }) : null;
+        const added = [value.action === "EDIT" ? testAdequacyInstruction({ workTypes: changeWorkTypes(changePath(id)), tasks })
+          : null, fixedChangeInstruction(state.fixes)].filter(Boolean);
         return { ...value, ...envelopeContextFiles({
           packetDir: changePath(id), state, tasks, paths, scopedPaths, repairClaims, related: relatedFiles
-        }), ...(adequacy ? { instructions: [...(value.instructions || []), adequacy] } : {}) };
+        }), ...(added.length ? { instructions: [...(value.instructions || []), ...added] } : {}) };
       });
     } catch { return value; }
   }

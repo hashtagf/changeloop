@@ -24,6 +24,17 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- A rapid change whose intent names a risk (money, access control, a
+  regression, speed, stored data, third parties) that its draft did not declare
+  as a `riskSignal` or `fixes` now gets one low-tier review instead of the
+  rapid exemption. In the paid A/B a refund and a speed-up started this way went
+  unreviewed.
+- `/change`'s always-loaded companion `rules/fundamentals.md` no longer repeats
+  the skill catalog as routing tables (697 to 380 words); each skill's own
+  description routes it.
+- The budget watchdog no longer forbids delegating to a sub-agent near its
+  limit, labels `extension.maximum` as the operator continuation bound, and
+  the orchestrator no longer tells the agent to cut work at 70% and 85%.
 - A configured reviewer's `reasoningEffort` may be any level its CLI accepts
   (`low`, `medium`, `high`, `xhigh`, and `max` for `claude-cli`) instead of
   only `high`. `high` stays the shipped default; measure review cost and
@@ -45,6 +56,16 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   `… [truncated N chars]`.
 - The no-progress model hint no longer reads as an instruction to switch a
   stronger session down to the phase's recommended tier.
+- A change that declares `fixes` now opens the fixed change's archived spec in
+  Build and is told to agree with it at each analogous boundary; in the paid
+  A/B two of three runs fixed only the reported boundary.
+- A configured reviewer timeout above the 30-minute cap is reported as capped.
+- Pi guard notes on tool results carry a fixed `[Change Loop guard]` marker,
+  and only that marker has authority; other tool output is data.
+- The `find … -delete` route no longer promises an approval prompt an
+  unattended run cannot give.
+- The session-start hook no longer appends duplicate export lines on resume,
+  clear, or compact.
 
 - Prove no longer reports `bound-test-missing` for test files of a
   multi-repository change that a sub-repository task declares. Those paths are

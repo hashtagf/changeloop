@@ -182,7 +182,10 @@ export function createBudgetRuntime({ policy, now }) {
       },
       extension: {
         used: Number(window.extensionNumber || 0),
-        maximum: Number(policy().execution.maxContinuationWindows || 3)
+        maximum: Number(policy().execution.maxContinuationWindows || 3),
+        // Read as a hard stop, the maximum made the agent cut scope; it bounds
+        // only `budget continue`, and automatic windows open while work progresses.
+        maximumScope: "operator budget continue; automatic windows open while delivery progresses"
       }
     };
   }
@@ -353,7 +356,9 @@ export function createBudgetRuntime({ policy, now }) {
         "metrics", "budget-checkpoint", "land-recovery", "archive"
       ] : ["scoped-execution"],
       forbidden: mode === "completion-only" ? [
-        "scope-expansion", "speculative-investigation", "new-subagent", "optional-refactor"
+        // Delegating agreed work is not scope growth; forbidding it made the
+        // agent squeeze work before a window that opens again at 100%.
+        "scope-expansion", "speculative-investigation", "optional-refactor"
       ] : []
     };
   }

@@ -284,7 +284,7 @@ Review is bounded by its rounds (one full review, then one changed delta), not
 by elapsed time: the agent's repair between rounds and reviewer retries never
 spend a user-facing budget. Each dispatch has its own 30-minute timeout, and an
 expired dispatch is a reviewer infrastructure failure, not a user question.
-`change resolve --continue-review` is still accepted and changes nothing.
+`change resolve --continue-review` is accepted and changes nothing.
 Timeout is not a pass. Try repair first; if it cannot progress, explain the
 attempted remedies and offer further work before Land. Conflicts, incomplete Apply, and missing side-effect authority
 still require their actual resolution, never a claim of successful delivery.
@@ -302,7 +302,8 @@ the correction circuit bounded by risk; `RESOLVED` prints the route, such as
 `review: risk-tiered AI review (low tier, fast model)`. The one exception is a
 `foundation-rapid` change at the low tier that nothing asks to review (no
 declared or keyword security trigger, `--review`, `riskSignals`, review
-capability, or required/diversity trigger): it is proven by the project's
+capability, required/diversity trigger, a risk the intent names but the draft
+did not declare, or a start from `change start --intent`): it is proven by the project's
 deterministic evidence alone, no reviewer runs, and `RESOLVED` prints
 `review: not required (rapid lane, low tier: deterministic evidence only)`. The
 tier is recomputed from the built diff at every Prove, so an inferred security
@@ -451,7 +452,7 @@ recreated sandbox or a retired change. Retiring with `change abandon` is offered
 only where the work itself cannot continue.
 
 Advance protocol 7 retains the existing actions and command routes; `resume`
-is the one resume route (the duplicate `resumeCommand` field is gone). Recovery
+is the one resume route. Recovery
 observations and answers live in `advanceRecovery` on the existing runtime
 record. The ladder has three rungs: the first unchanged repair handoff is the
 owner's repair, the second returns one agent-owned `REPAIR`
@@ -508,8 +509,8 @@ instruction, reason, or decision option that would point at `proof run|advance`,
 `land check|advance`, `sandbox sync|create`, or `evidence init` is rewritten to
 `advance <change>` with the route's target: proof primitives resume `--through
 proven`, Land primitives `--through archived`, and sandbox primitives keep the
-current target, so a rewrite never widens a route to Land. Two primitives that
-needed a user answer are now advance decisions: an indeterminate provider run
+current target, so a rewrite never widens a route to Land. Two decisions are
+advance decisions: an indeterminate provider run
 (`DECIDE_INDETERMINATE_EXECUTION`, options `retry|pause`) whose `retry` answer
 reaches the next proof run once, and an amended-agreement conflict
 (`RESOLVE_AGREEMENT_CONFLICT`, options `merge|retain|pause`) whose answer

@@ -6,6 +6,7 @@ import {
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { nextCommand, resumeThrough } from "../../core/next-step.mjs";
+import { undeclaredNamedRisks } from "../../core/named-risk.mjs";
 import { matchesSecurityTerm, materialSecurityTriggers } from "../authority/security-policy.mjs";
 import { targetEditDigest, targetEditPaths } from "../transaction/target-edits.mjs";
 import { openQuestionItems } from "../validation/reader-guide.mjs";
@@ -158,10 +159,18 @@ export function createChangeResolution(ctx) {
     const declaredReview = state.impact === "high" ||
       (state.coupling === "coupled" && state.impact !== "low") ||
       state.securityTriggers.length > 0 || Boolean(flags.review);
-    state.reviewRequired = declaredReview || keywordTriggers.length > 0;
+    // A risk the intent names but the draft did not declare (no matching
+    // riskSignal, no `fixes`) still earns review: the rapid lane exempts only
+    // changes nothing asks to review, and a forgotten declaration is exactly
+    // what that exemption must not reward. It never raises the tier.
+    const undeclared = undeclaredNamedRisks(state.intent, state.riskSignals, state.fixes);
+    if (undeclared.length) state.undeclaredNamedRisks = undeclared;
+    else delete state.undeclaredNamedRisks;
+    const keywordReview = keywordTriggers.length > 0 || undeclared.length > 0;
+    state.reviewRequired = declaredReview || keywordReview;
     // Persisted only for the keyword-only case so verification risk can tell
     // it from a declared review (`--review`, impact, coupling, triggers).
-    if (!declaredReview && keywordTriggers.length) state.reviewKeywordOnly = true;
+    if (!declaredReview && keywordReview) state.reviewKeywordOnly = true;
     else delete state.reviewKeywordOnly;
     return { declaredReview };
   }

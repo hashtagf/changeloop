@@ -53,7 +53,7 @@ redacted copy, and a detached `authority run` runs attached. Hosts that want
 refusals set `FOUNDATION_GUARDRAIL_MODE=block` (or `FOUNDATION_SHELL_GUARD=block`,
 `FOUNDATION_SECRETS_GUARD=block`).
 
-The harness also absorbs what used to cost a turn: the agent's scratchpad
+The harness also absorbs these without a turn: the agent's scratchpad
 (`<tmp>/claude-*`) and `~/.claude` are writable in every phase unless they hold
 the project or a repository the change writes; after Prove, edits inside the
 isolated workspace only make the proof stale; during Land, read-only test
