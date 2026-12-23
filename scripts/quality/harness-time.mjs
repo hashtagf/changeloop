@@ -141,6 +141,20 @@ const median = (values) => {
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
 };
 
+/** Prove quality rounds grouped by why they ran and how the round before ended. */
+export function roundCauses(rows) {
+  const causes = {};
+  for (const row of rows) add(causes, `${row.cause}${row.previousStatus ? ` after ${row.previousStatus}` : ""}`, row.durationMs || 0);
+  return causes;
+}
+
+// Null when no change recorded its rounds (before 3.7.19), never an empty zero.
+function recordedRoundCauses(logs, since) {
+  const files = readdirSync(logs).map((change) => join(logs, change, "quality-rounds.jsonl")).filter((path) => existsSync(path));
+  return files.length ? roundCauses(files.flatMap(readLines).map((line) => JSON.parse(line))
+    .filter((row) => !since || Date.parse(row.at) >= since)) : null;
+}
+
 function operations(logs, since) {
   const byOperation = {};
   const byStage = {};
@@ -157,7 +171,7 @@ function operations(logs, since) {
   return { byOperation, byStage, prove: { changes: perChange.length,
     medianRounds: median(perChange.map((row) => row.proveRounds)), proveMs: sum("proveMs"),
     afterFirstRoundMs: sum("afterFirstRoundMs"), lateStops: sum("lateStops"), lateStopMs: sum("lateStopMs"),
-    repeatedAdvances: sum("repeatedAdvances") } };
+    repeatedAdvances: sum("repeatedAdvances"), roundCauses: recordedRoundCauses(logs, since) } };
 }
 
 function option(argv, name, fallback) {

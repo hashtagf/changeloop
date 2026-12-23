@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { commandKind, repeatedWork, sessionTimes } from "../harness-time.mjs";
+import { commandKind, repeatedWork, roundCauses, sessionTimes } from "../harness-time.mjs";
 
 test("a shell command is grouped by kind after its cd, env, and rtk prefixes", () => {
   assert.equal(commandKind("cd /repo && env -u A cloop advance x --through proven"), "advance proven");
@@ -39,4 +39,10 @@ test("repeated work counts rounds after the first, late stops, and advance on un
   // The 1s and 20s runs are single-lane preflights, not Prove rounds.
   assert.deepEqual(work, { proveRounds: 2, proveMs: 330_000, afterFirstRoundMs: 130_000,
     lateStops: 1, lateStopMs: 200_000, repeatedAdvances: 2 });
+});
+
+test("quality rounds are grouped by cause and by how the round before ended", () => {
+  assert.deepEqual(roundCauses([{ cause: "first", previousStatus: null, durationMs: 5 },
+    { cause: "same-content", previousStatus: "pass", durationMs: 7 }, { cause: "same-content", previousStatus: "pass", durationMs: 3 }]),
+  { first: { count: 1, ms: 5 }, "same-content after pass": { count: 2, ms: 10 } });
 });

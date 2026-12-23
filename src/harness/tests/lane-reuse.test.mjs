@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { createQualityRuntime } from "../runtime/quality/quality-runtime.mjs";
+import { laneSkip } from "../runtime/quality/lane-skip.mjs";
 import { laneInputDigest, reusedLane } from "../runtime/quality/lane-reuse.mjs";
 
 function project(t) {
@@ -118,15 +119,13 @@ test("reuse needs a matching pass by the same change and a digest", () => {
   assert.equal(reusedLane({ ...args, status: { ...pass, change: undefined } }), null);
   assert.equal(reusedLane({ ...args, inputDigest: null, status: pass }), null);
   assert.equal(reusedLane({ ...args, status: { ...pass, assurance: "reduced" } }), null, "a reduced pass runs again");
-  assert.equal(reusedLane({ ...args, status: pass, provider: { protocol: "foundation-findings-v1" } }), null,
-    "a structured result is measured on the current workspace");
-  assert.equal(reusedLane({ ...args, status: pass, provider: { kind: "builtin" } }), null,
-    "a built-in adapter's result feeds ratchets and is measured again");
+  assert.equal(reusedLane({ ...args, capability: "dependency-vulnerabilities", status: pass }), null,
+    "a lane judged against an outside database runs again");
   const touched = { ...pass, touched: true };
-  assert.equal(reusedLane({ ...args, status: touched, provider: { kind: "builtin" } }).assurance, "reused",
-    "a touched self-check's built-in result is reused");
-  assert.equal(reusedLane({ ...args, status: touched, provider: { protocol: "foundation-crap-v1" } }).durationMs, 0);
-  assert.equal(reusedLane({ ...args, status: { ...touched, status: "fail" }, provider: { kind: "builtin" } }), null);
+  assert.equal(reusedLane({ ...args, capability: "dependency-vulnerabilities", status: touched }).assurance, "reused",
+    "a touched self-check's result is reused");
+  assert.equal(reusedLane({ ...args, status: touched }).durationMs, 0);
+  assert.equal(reusedLane({ ...args, status: { ...touched, status: "fail" } }), null);
   assert.equal(laneInputDigest({ path: "/x", key: "test", provider: { paths: ["a/**"] }, listFiles: () => null }), null);
   assert.equal(laneInputDigest({ path: "/x", key: "test", provider: {} }), null);
 });
@@ -151,10 +150,11 @@ test("the touched digest covers adapter, baseline, policy and changed files; non
 });
 
 const builtin = { kind: "builtin", adapter: "file-size", isolation: "read-only" };
-const configureLint = (value) => {
+const configureLint = (value, provider = builtin, extra = {}) => {
   const config = value.runtime.draft();
   config.repositories[0].profiles = [];
-  config.repositories[0].providers = { "file-size": builtin };
+  config.repositories[0].providers = { "file-size": provider };
+  Object.assign(config, extra);
   writeFileSync(join(value.root, "quality", "foundation-quality.json"), `${JSON.stringify(config, null, 2)}\n`);
 };
 // A recorded baseline makes the findings lane a full pass (without one it is reduced and runs again).
@@ -188,7 +188,7 @@ test("a touched self-check lets Prove reuse a built-in lane; a baseline or file 
   assert.notEqual(sizeLane(value.runtime.run({ change: "change" })).assurance, "reused", "a changed baseline runs the lane");
 });
 
-test("without a touched self-check a built-in lane is never reused", (t) => {
+test("without a touched self-check a built-in lane that declares no paths always runs", (t) => {
   withoutChangeEnv(t);
   const value = project(t);
   mkdirSync(join(value.root, "quality"), { recursive: true });
@@ -228,4 +228,44 @@ test("an affected test lane without paths is reused after a touched self-check o
   assert.equal(value.runs(), 1, "Prove did not run the tests again");
   writeFileSync(join(value.root, "api", "a.js"), "export const a = 9;\n");
   assert.equal(value.lane(value.runtime.run({ change: "change" })).assurance, "full", "a changed file runs it");
+});
+
+test("a built-in lane that declares paths is reused until something its verdict depends on changes", (t) => {
+  withoutChangeEnv(t);
+  const value = project(t);
+  mkdirSync(join(value.root, "quality"), { recursive: true });
+  const scoped = { ...builtin, paths: ["api/**"] };
+  configureLint(value, scoped);
+  recordBaseline(value);
+  const assurance = () => sizeLane(value.runtime.run({ change: "change" })).assurance;
+  assert.equal(assurance(), "full");
+  assert.equal(assurance(), "reused", "same files, baseline, and policy");
+  writeFileSync(join(value.root, "web", "x.js"), "export const x = 3;\n");
+  assert.equal(assurance(), "reused", "a file outside its paths");
+  writeFileSync(join(value.root, "api", "a.js"), "export const a = 3;\n");
+  assert.equal(assurance(), "full", "a file it reads");
+  const baselineFile = join(value.root, "quality", "baselines", "root", "file-size-v1.json");
+  writeFileSync(baselineFile, `${readFileSync(baselineFile, "utf8")}\n`);
+  assert.equal(assurance(), "full", "its baseline");
+  const { policy } = value.runtime.draft();
+  configureLint(value, scoped, { policy: { ...policy, crap: { ...policy.crap, warning: 19 } } });
+  assert.equal(assurance(), "full", "the quality policy");
+  assert.equal(assurance(), "reused");
+  assert.equal(sizeLane(value.runtime.run({ change: "change", full: true })).assurance, "full", "--full always runs");
+});
+
+test("a structured lane runs again when the change's base or changed files move", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "lane-skip-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  spawnSync("git", ["init", "-q"], { cwd: dir });
+  writeFileSync(join(dir, "a.js"), "1");
+  const statusPath = join(dir, "status.json");
+  const skip = ({ baseHead = "b1", files = ["a.js"], exceptions = [] } = {}) => laneSkip({ activeChange: "c", full: false,
+    repository: { id: "root", path: dir, baseHead }, repositoryConfig: {}, key: "crap", capability: "crap",
+    provider: { kind: "builtin", paths: ["*.js"] }, changed: new Map([["root", new Set(files)]]), statusPath, exceptions });
+  writeFileSync(statusPath, JSON.stringify({ status: "pass", assurance: "full", change: "c", inputDigest: skip().inputDigest }));
+  assert.equal(skip().skipped.assurance, "reused");
+  assert.equal(skip({ baseHead: "b2" }).skipped, null);
+  assert.equal(skip({ files: ["a.js", "b.js"] }).skipped, null);
+  assert.equal(skip({ exceptions: [{ id: "x" }] }).skipped, null);
 });

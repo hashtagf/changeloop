@@ -1,7 +1,7 @@
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync
 } from "node:fs";
-import { delimiter, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { discoverConsumerQuality } from "./quality-discovery.mjs";
@@ -9,13 +9,14 @@ import {
   capabilityRequirement, defaultConsumerQualityConfig, profileCapabilities,
   validateConsumerQualityConfig
 } from "./quality-policy.mjs";
+import { configDigest } from "./quality-protocol.mjs";
 import {
-  configDigest, normalizeCrapReport, normalizeMutationReport, validateCapabilityReport
-} from "./quality-protocol.mjs";
+  cleanStatus, executableExists, laneStartFailure, normalizeProviderResult, safeOutputPath
+} from "./quality-provider.mjs";
 import { runBuiltinQualityAdapter } from "./adapter-registry.mjs";
 import { forceExitCommand, lingeringTestRun } from "../core/node-test-exit.mjs";
 import { providerCommandHints, slowLaneHint } from "./quality-doctor-hints.mjs";
-import { laneCostHints } from "./lane-cost-hints.mjs";
+import { laneCostHints, unscopedLaneHints } from "./lane-cost-hints.mjs";
 import { changedStatePaths, providerHygieneHints, stateChangeRecord, stateChangeReason } from "./provider-hygiene.mjs";
 import { durationPatterns } from "./language-profiles.mjs";
 import { laneDirectory, laneFile, laneLabel, lanesOf, runnableLanes } from "./quality-lanes.mjs";
@@ -24,14 +25,13 @@ import { createBaselineWriter } from "./quality-baseline.mjs";
 import { untouchedPathIssues } from "./declared-paths.mjs";
 import { flakyHistoryEntries, historyWithEntry, laneHistory, settleNondeterministic } from "./flaky-lanes.mjs";
 import { touchedLane } from "./touched-lanes.mjs";
-import { deferredLane, landScheduled, orderLanes, scheduledProvider } from "./lane-schedule.mjs";
+import { deferredLane, heavyLanes, landScheduled, orderLanes, postponedLane, scheduledProvider } from "./lane-schedule.mjs";
 import { laneSkip } from "./lane-skip.mjs";
+import { recordQualityRound, roundInputs } from "./quality-rounds.mjs";
 import { changedLineRanges } from "./changed-lines.mjs";
 import { repositoryBaseHead } from "../core/repository-binding.mjs";
 import { preflightFailures } from "./quality-preflight.mjs";
-import {
-  FINDINGS_CAPABILITIES, FINDINGS_PROTOCOL, evaluateFindingsRatchet, normalizeFindingsReport
-} from "./findings-ratchet.mjs";
+import { FINDINGS_CAPABILITIES, evaluateFindingsRatchet } from "./findings-ratchet.mjs";
 import {
   aggregateQualityLanes, classifyMutationSurfaces, evaluateCrapRatchet,
   evaluateMutationRatchet, pathMatches
@@ -44,7 +44,10 @@ export const QUALITY_RESULT_RELATIVE = ".foundation/quality/results";
 // run listed), so the repair does not start by digging through the summary.
 export function gateFailure(summary) {
   const failures = preflightFailures([summary]);
-  return `consumer quality gate ${summary.status}${failures.length ? `: ${failures.join(" | ")}` : ""}`;
+  const waiting = (summary.lanes || []).filter((lane) => lane.assurance === "postponed")
+    .map((lane) => `${lane.repository}/${lane.lane || lane.capability}`);
+  return `consumer quality gate ${summary.status}${failures.length ? `: ${failures.join(" | ")}` : ""}` +
+    (waiting.length ? ` | not run until these pass: ${waiting.join(", ")}` : "");
 }
 
 function laneShard(repository, capability, count) {
@@ -56,69 +59,19 @@ function laneShard(repository, capability, count) {
   return hash % count;
 }
 
-function executableExists(command, cwd) {
-  if (!command) return false;
-  if (command.includes("/") || command.includes("\\"))
-    return existsSync(resolve(cwd, command));
-  return String(process.env.PATH || "").split(delimiter)
-    .some((directory) => existsSync(join(directory, command)));
+// `enforced`: a failure stops the run. `wholeRun`: every lane of the change in one
+// run (a Prove round), not a self-check, one lane, a shard, or a gate.
+function runKind(options, { activeChange, shardCount, mode }) {
+  const selfCheck = Boolean(options.reportOnly || options.touched);
+  return {
+    enforced: !selfCheck && Boolean(options.enforce || process.env.FOUNDATION_QUALITY_ENFORCE === "1" || mode === "enforce"),
+    wholeRun: !selfCheck && Boolean(activeChange) && shardCount === 1 &&
+      ![options.capability, options.repository, options.landGate].some(Boolean)
+  };
 }
 
 function readJsonFile(path) {
   return JSON.parse(readFileSync(path, "utf8"));
-}
-
-function cleanStatus(git, cwd) {
-  const result = git(["status", "--porcelain=v1", "-z", "--untracked-files=all"], cwd);
-  return result.status === 0 ? result.stdout : null;
-}
-
-function safeOutputPath(repository, output, pathInside) {
-  const absolute = resolve(repository.path, output);
-  if (isAbsolute(output) || !pathInside(repository.path, absolute))
-    throw new Error(`quality provider output escapes repository '${repository.id}': ${output}`);
-  return absolute;
-}
-
-function normalizeProviderResult(protocol, value, repository) {
-  if (!protocol) return value;
-  if (protocol === "foundation-quality-capabilities-v1") return validateCapabilityReport(value);
-  const bound = { ...value, repository: repository.id,
-    repositoryCommit: repository.head || null, workspaceDigest: repository.workspaceDigest };
-  if (protocol === "foundation-crap-v1") return normalizeCrapReport(bound);
-  if (protocol === "foundation-automated-mutation-v1") return normalizeMutationReport(bound);
-  if (protocol === "foundation-mutation-v2") return value;
-  if (protocol === FINDINGS_PROTOCOL) return normalizeFindingsReport(bound);
-  throw new Error(`unsupported quality provider protocol '${protocol}'`);
-}
-
-// Why a lane cannot start (bad directory, missing tool, unsafe mutation
-// isolation), or null when it can.
-function laneStartFailure(repository, capability, provider, command, cwd) {
-  if (!cwd) return {
-    repository: repository.id, capability, status: "fail", assurance: "missing",
-    reason: existsSync(join(repository.path, provider.cwd))
-      ? `lane directory '${provider.cwd}' resolves outside the repository`
-      : `lane directory '${provider.cwd}' does not exist`,
-    required: provider.required !== false
-  };
-  if (command.length && !executableExists(command[0], cwd)) return {
-    repository: repository.id, capability, status: "unavailable", assurance: "missing",
-    reason: `executable '${command[0]}' is unavailable`, required: provider.required !== false
-  };
-  if (capability === "automated-mutation" &&
-      !["tool", "harness-sandbox"].includes(provider.isolation)) return {
-    repository: repository.id, capability, status: "fail", assurance: "missing",
-    reason: "automated mutation provider requires isolation tool|harness-sandbox",
-    required: provider.required !== false
-  };
-  if (capability === "automated-mutation" && provider.isolation === "harness-sandbox" &&
-      !repository.isSandbox) return {
-    repository: repository.id, capability, status: "unavailable", assurance: "missing",
-    reason: "harness-sandbox mutation requires --change and a selected isolated workspace",
-    required: provider.required !== false
-  };
-  return null;
 }
 
 export function runQualityProvider({
@@ -389,8 +342,9 @@ export function createQualityRuntime({
           issues.push({ level: "error", code: "mutation-not-isolated", repository: repository.id,
             capability, message: "mutation provider requires isolation tool|harness-sandbox" });
       }
-      issues.push(...laneCostHints(repository.id, lanes.map(({ key, capability, provider }) =>
-        ({ key, capability, provider, record: laneRecord(repository.id, key) }))));
+      const measured = lanes.map(({ key, capability, provider }) =>
+        ({ key, capability, provider, record: laneRecord(repository.id, key) }));
+      issues.push(...laneCostHints(repository.id, measured), ...unscopedLaneHints(repository.id, measured));
     }
     if (config) {
       const configuredIds = new Set(config.repositories.map((repository) => repository.id));
@@ -478,7 +432,56 @@ export function createQualityRuntime({
     }
   }
 
+  // One lane of a run: skipped or reused, postponed, or executed, judged, and recorded.
+  function runLane({ repository, repositoryConfig, configuredChanged, freshLanes, key, capability, configuredProvider },
+    { activeChange, options, config, source, changed, postpone }) {
+    const provider = scheduledProvider(configuredProvider, freshLanes);
+    const statusPath = laneStatusPath(root, repository.id, laneFile(key));
+    // A lane that declares its paths measures only those: a change that
+    // touches none of them does not wait for it (a 4.5-minute backend
+    // mutation run on every frontend-only Prove). Without a change or with
+    // --full every lane runs.
+    const { skipped, inputDigest } = laneSkip({ activeChange, full: options.full, repository, repositoryConfig,
+      key, capability, provider: configuredProvider, changed, statusPath, touched: Boolean(options.touched),
+      policy: config.policy, exceptions: config.exceptions,
+      baselineFile: baselinePath(source, repository.id, laneFile(key)) });
+    if (skipped) return { ...skipped, ...laneLabel(key, capability) };
+    if (postpone) return { ...postponedLane({ repository: repository.id, capability }), ...laneLabel(key, capability) };
+    const laneStarted = performance.now();
+    const previous = laneHistory(statusPath);
+    const execute = () => ({ ...runQualityProvider({ repository, capability, provider, git, pathInside,
+      environment: { FOUNDATION_QUALITY_CHANGE: activeChange || "",
+        FOUNDATION_QUALITY_CHANGED_FILES: [...(changed.get(repository.id) || [])].sort().join("\n") }, policy: config.policy,
+      durations: config.toolchains, clock }), ...laneLabel(key, capability) });
+    /** @type {Record<string, any>} A failure on a workspace this lane passed on runs once more. */
+    const lane = settleNondeterministic(execute(), execute, { history: previous,
+      workspaceDigest: repository.workspaceDigest, root, repository: repository.id, lane: key, change: activeChange });
+    if (lane.result)
+      evaluateLane(lane, { repository, capability, key, full: options.full, configuredChanged, config, source });
+    lane.durationMs = performance.now() - laneStarted;
+    if (lane.status === "pass" && provider.command === configuredProvider.command) freshLanes.add(key);
+    // The latest verdict plus a short history: readiness counts a test lane only while it passes,
+    // and judges whether it is fast enough to run every turn and stable on unchanged code.
+    const entry = { status: lane.status, assurance: lane.assurance, durationMs: Math.round(lane.durationMs),
+      ...("lingering" in lane && lane.lingering ? { lingering: lane.lingering } : {}),
+      ...(lane.stateChange ? { stateChange: lane.stateChange } : {}),
+      workspaceDigest: repository.workspaceDigest || null, inputDigest, change: activeChange, at: new Date().toISOString(),
+      ...(options.touched ? { touched: true } : {}) };
+    writeJson(statusPath, { ...entry, history: historyWithEntry(previous, flakyHistoryEntries(lane, entry), entry, LANE_HISTORY) });
+    return lane;
+  }
+
+  // Light lanes, then heavy ones. Only a run that will stop anyway postpones: in report
+  // mode a failure does not stop Prove, so a postponed lane might never run.
+  function runLightFirst(jobs, lanes, context, { mayPostpone, stopped }) {
+    for (const job of jobs.filter((row) => !row.heavy)) lanes[job.index] = runLane(job, { ...context, postpone: false });
+    const postpone = mayPostpone &&
+      (stopped || lanes.some((lane) => lane?.status === "fail" && lane.required !== false));
+    for (const job of jobs.filter((row) => row.heavy)) lanes[job.index] = runLane(job, { ...context, postpone });
+  }
+
   function run(options = {}) {
+    const runStarted = performance.now();
     const source = sourceFor(options.change || process.env.FOUNDATION_CHANGE_ID || null);
     const config = configured(source);
     const shardCount = options["shard-count"] === undefined ? 1 : Number(options["shard-count"]);
@@ -498,7 +501,11 @@ export function createQualityRuntime({
     const repositories = repositoriesFor(activeChange, only);
     if (options.repository && !repositories.length) fail(`unknown or unselected repository '${options.repository}'`);
     const changed = changedByRepository(activeChange, repositories);
+    const { enforced, wholeRun } = runKind(options, { activeChange, shardCount, mode: config.policy.mode });
+    const inputs = roundInputs({ wholeRun, repositories, changed, config });
     const lanes = [];
+    // Lanes to run, each holding its place in `lanes`; heavy ones run last.
+    const jobs = [];
     for (const repository of repositories) {
       const repositoryConfig = config.repositories.find((row) => row.id === repository.id);
       if (!repositoryConfig && config.unlisted === "not-onboarded") {
@@ -522,8 +529,10 @@ export function createQualityRuntime({
         !pathMatches(path, repositoryConfig.exclude || [])));
       // Lanes that ran their own full command and passed in this run, for `after`.
       const freshLanes = new Set();
-      for (const { key, capability, provider: configuredProvider } of orderLanes(runnableLanes(repositoryConfig,
-        { ...options, preferAffected: Boolean(activeChange) && !options.full && !options.landGate }))) {
+      const ordered = orderLanes(runnableLanes(repositoryConfig,
+        { ...options, preferAffected: Boolean(activeChange) && !options.full && !options.landGate }));
+      const heavy = heavyLanes(ordered, (key) => laneHistory(laneStatusPath(root, repository.id, laneFile(key))));
+      for (const { key, capability, provider: configuredProvider } of ordered) {
         // The test lane runs inside a change too: a passing full test lane is the
         // compensating evidence for unsupported reduced capabilities below.
         if (!selectedLane(repository.id, key)) continue;
@@ -532,38 +541,8 @@ export function createQualityRuntime({
           repository: repository.id, provider: configuredProvider });
         if (deferred) { lanes.push({ ...deferred, capability, ...laneLabel(key, capability) }); continue; }
         if (options.touched && !touchedLane(capability, configuredProvider)) continue;
-        const provider = scheduledProvider(configuredProvider, freshLanes);
-        const statusPath = laneStatusPath(root, repository.id, laneFile(key));
-        // A lane that declares its paths measures only those: a change that
-        // touches none of them does not wait for it (a 4.5-minute backend
-        // mutation run on every frontend-only Prove). Without a change or with
-        // --full every lane runs.
-        const { skipped, inputDigest } = laneSkip({ activeChange, full: options.full, repository, repositoryConfig,
-          key, capability, provider, changed, statusPath, touched: Boolean(options.touched), policy: config.policy,
-          baselineFile: baselinePath(source, repository.id, laneFile(key)) });
-        if (skipped) { lanes.push({ ...skipped, ...laneLabel(key, capability) }); continue; }
-        const laneStarted = performance.now();
-        const previous = laneHistory(statusPath);
-        const execute = () => ({ ...runQualityProvider({ repository, capability, provider, git, pathInside,
-          environment: { FOUNDATION_QUALITY_CHANGE: activeChange || "",
-            FOUNDATION_QUALITY_CHANGED_FILES: [...(changed.get(repository.id) || [])].sort().join("\n") }, policy: config.policy,
-          durations: config.toolchains, clock }), ...laneLabel(key, capability) });
-        /** @type {Record<string, any>} A failure on a workspace this lane passed on runs once more. */
-        const lane = settleNondeterministic(execute(), execute, { history: previous,
-          workspaceDigest: repository.workspaceDigest, root, repository: repository.id, lane: key, change: activeChange });
-        if (lane.result)
-          evaluateLane(lane, { repository, capability, key, full: options.full, configuredChanged, config, source });
-        lane.durationMs = performance.now() - laneStarted;
-        if (lane.status === "pass" && provider.command === configuredProvider.command) freshLanes.add(key);
-        lanes.push(lane);
-        // The latest verdict plus a short history: readiness counts a test lane only while it passes,
-        // and judges whether it is fast enough to run every turn and stable on unchanged code.
-        const entry = { status: lane.status, assurance: lane.assurance, durationMs: Math.round(lane.durationMs),
-          ...("lingering" in lane && lane.lingering ? { lingering: lane.lingering } : {}),
-          ...(lane.stateChange ? { stateChange: lane.stateChange } : {}),
-          workspaceDigest: repository.workspaceDigest || null, inputDigest, change: activeChange, at: new Date().toISOString(),
-          ...(options.touched ? { touched: true } : {}) };
-        writeJson(statusPath, { ...entry, history: historyWithEntry(previous, flakyHistoryEntries(lane, entry), entry, LANE_HISTORY) });
+        jobs.push({ index: lanes.push(null) - 1, repository, repositoryConfig, configuredChanged, freshLanes,
+          key, capability, configuredProvider, heavy: heavy.has(key) });
       }
       for (const capability of profileCapabilities(repositoryConfig.profiles, config.toolchains || [])) {
         if (lanesOf(repositoryConfig).some((lane) => lane.capability === capability) ||
@@ -578,6 +557,10 @@ export function createQualityRuntime({
           required: requirement.blocking });
       }
     }
+    const scope = scopeIssues(activeChange).map((issue) => ({
+      ...issue, capability: "scope", status: "fail", assurance: "missing", required: true }));
+    runLightFirst(jobs, lanes, { activeChange, options, config, source, changed },
+      { mayPostpone: enforced && wholeRun && !options.full, stopped: scope.length > 0 });
     for (const lane of lanes.filter((item) => item.assurance === "reduced-requires-evidence")) {
       const compensating = lanes.some((item) => item.repository === lane.repository &&
         item.status === "pass" &&
@@ -590,9 +573,7 @@ export function createQualityRuntime({
         lane.reason = `${lane.reason}; compensating evidence is missing`;
       }
     }
-    for (const issue of scopeIssues(activeChange)) lanes.push({
-      ...issue, capability: "scope", status: "fail", assurance: "missing", required: true
-    });
+    lanes.push(...scope);
     const summary = aggregateQualityLanes(lanes);
     summary.generatedAt = new Date().toISOString();
     summary.change = activeChange;
@@ -602,8 +583,8 @@ export function createQualityRuntime({
     // `reportOnly` (the pre-Prove preflight) prints nothing, since advance's stdout
     // is its envelope alone, and returns the summary so its caller names each finding.
     if (!options.reportOnly) log(JSON.stringify(summary, null, 2));
-    if (!options.reportOnly && !options.touched && (options.enforce || process.env.FOUNDATION_QUALITY_ENFORCE === "1" ||
-        config.policy.mode === "enforce") && ["fail", "unavailable"].includes(summary.status))
+    recordQualityRound({ root, change: activeChange, inputs, summary, durationMs: performance.now() - runStarted });
+    if (enforced && ["fail", "unavailable"].includes(summary.status))
       fail(gateFailure(summary));
     return summary;
   }

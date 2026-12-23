@@ -4,6 +4,7 @@
 // whose change was then repaired (flaky-lanes.mjs). A lane with too few timed
 // runs is unmeasured and never hinted.
 import { laneCostFacts } from "./flaky-lanes.mjs";
+import { HEAVY_LANE_MS } from "./lane-schedule.mjs";
 
 export const COST_SHARE_LIMIT = 0.4;
 export const CATCH_RATE_FLOOR = 0.05;
@@ -36,6 +37,20 @@ export function laneCostHints(repository, lanes) {
         `(mean ${Math.round(facts.meanMs / 1000)}s) and caught ${facts.caught} of ${facts.runs} runs; ${options.join(", or ")}` });
   }
   return [...hints, ...coverageReuseHints(repository, lanes)];
+}
+
+// A heavy lane without `paths` runs again in every Prove round: nothing says
+// which files its verdict depends on, so an earlier pass cannot be reused.
+/** @param {string} repository @param {Array<{ key: string, capability: string, provider?: any, record: any }>} lanes */
+export function unscopedLaneHints(repository, lanes) {
+  return lanes.filter(({ provider }) => !provider?.paths?.length && provider?.schedule !== "land").flatMap((lane) => {
+    const meanMs = laneCostFacts(lane.record?.history)?.meanMs ?? 0;
+    if (meanMs < HEAVY_LANE_MS) return [];
+    return [{ level: "info", code: "provider-unscoped", repository, capability: lane.capability, lane: lane.key,
+      meanMs: Math.round(meanMs),
+      message: `the ${lane.key} lane (mean ${Math.round(meanMs / 1000)}s) declares no "paths", so every Prove round runs it again; ` +
+        `list every file it reads (sources, tests, configuration, lockfiles) and a round that changes none of them reuses its pass` }];
+  });
 }
 
 // A coverage-based lane (crap) that takes at least half as long as the test

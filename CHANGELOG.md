@@ -9,6 +9,24 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Added
+
+- Every Prove quality round records why it ran in
+  `.foundation/logs/<change>/quality-rounds.jsonl`: what changed since the round
+  before, how that round ended, and each lane's time.
+- `cloop quality doctor` names a lane averaging 60 seconds or more that declares
+  no `paths` (`provider-unscoped`), since such a lane cannot be reused.
+
+### Changed
+
+- A quality lane that feeds a ratchet (CRAP, mutation, lint, and other built-in
+  adapters) and declares `paths` is reused inside a change when nothing its
+  verdict depends on changed. Before, only lanes judged by their exit code were.
+  Set `"reuse": false` on the repository to turn reuse off.
+- Light quality lanes run before heavy ones (60 seconds or more on average). When
+  a light lane already stops an enforced round, heavy lanes wait for the repair
+  and are reported as not run, never as passed.
+
 ## [3.7.18] - 2026-12-23
 
 ### Added

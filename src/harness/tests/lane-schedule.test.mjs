@@ -11,8 +11,9 @@ import test from "node:test";
 import { createQualityGates, declaresLandLanes, landAfterFullGate } from "../runtime/quality/quality-preflight.mjs";
 import { createQualityRuntime } from "../runtime/quality/quality-runtime.mjs";
 import { validateConsumerQualityConfig } from "../runtime/quality/quality-policy.mjs";
-import { deferredLane, orderLanes, scheduledProvider } from "../runtime/quality/lane-schedule.mjs";
-import { coverageReuseHints, laneCostHints } from "../runtime/quality/lane-cost-hints.mjs";
+import { deferredLane, heavyLanes, orderLanes, scheduledProvider } from "../runtime/quality/lane-schedule.mjs";
+import { roundCause } from "../runtime/quality/quality-rounds.mjs";
+import { coverageReuseHints, laneCostHints, unscopedLaneHints } from "../runtime/quality/lane-cost-hints.mjs";
 
 delete process.env.FOUNDATION_CHANGE_ID;
 const POLICY = JSON.parse(readFileSync(new URL("../../../quality/foundation-quality.json", import.meta.url), "utf8")).policy;
@@ -165,4 +166,86 @@ test("the doctor names schedule land for a costly lane and after for a CRAP lane
     "a CRAP lane that already reads the test lane's coverage is not hinted");
   assert.deepEqual(coverageReuseHints("root", [lanes[0], { ...lanes[1], record: { history: history(20000) } }]), [],
     "a CRAP lane far quicker than the tests does not rerun them");
+});
+
+// Records that a lane's earlier runs took this long.
+const measured = (root, lane, durationMs) => write(join(root, ".foundation/quality/results/root", `${lane}.status.json`),
+  { status: "pass", history: [{ status: "pass", durationMs }] });
+const rounds = (root) => readFileSync(join(root, ".foundation/logs/a/quality-rounds.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+
+test("a heavy lane waits while a light lane fails, is never a pass, and runs once the light lanes pass", (t) => {
+  const probe = world(t, {});
+  const setup = (exit) => write(join(probe.root, "quality/foundation-quality.json"), config({
+    integration: { kind: "command", command: node(probe.root, "slow") },
+    test: { kind: "command", command: node(probe.root, "test", exit) } }));
+  setup(1);
+  measured(probe.root, "integration", 90000);
+  assert.throws(() => probe.runtime.run({ change: "a", enforce: true }),
+    /quality gate fail: root\/test: .* \| not run until these pass: root\/integration/);
+  assert.deepEqual(probe.ran(), ["test"], "the slow command did not run");
+  const summary = JSON.parse(readFileSync(join(probe.root, ".foundation/quality/results/summary.json"), "utf8"));
+  assert.deepEqual(summary.lanes.map((lane) => [lane.capability, lane.status, lane.assurance]),
+    [["integration", "unavailable", "postponed"], ["test", "fail", "missing"]], "lanes keep their configured order");
+  setup(0);
+  assert.equal(probe.runtime.run({ change: "a", enforce: true }).status, "pass");
+  assert.deepEqual(probe.ran().slice(1), ["test", "slow"], "light first, then heavy");
+});
+
+test("only an enforced run of the whole change postpones a heavy lane", (t) => {
+  const probe = world(t, {});
+  write(join(probe.root, "quality/foundation-quality.json"), config({
+    integration: { kind: "command", command: node(probe.root, "slow") },
+    test: { kind: "command", command: node(probe.root, "test", 1) } }));
+  measured(probe.root, "integration", 90000);
+  probe.runtime.run({ change: "a" });
+  assert.deepEqual(probe.ran(), ["test", "slow"], "report mode does not stop, so nothing may be left unrun");
+  assert.throws(() => probe.runtime.run({ change: "a", enforce: true, full: true }));
+  assert.throws(() => probe.runtime.run({ enforce: true }));
+  assert.equal(probe.ran().filter((label) => label === "slow").length, 3, "--full and a run without a change run every lane");
+});
+
+test("heavy lanes come from recorded time; a test lane and an unmeasured lane are never heavy", () => {
+  const lanes = [{ key: "test", capability: "test", provider: {} }, { key: "coverage", capability: "coverage", provider: {} },
+    { key: "crap", capability: "crap", provider: { after: "coverage" } }, { key: "lint", capability: "lint", provider: {} }];
+  const history = { test: [{ durationMs: 200000 }], coverage: [{ durationMs: 61000 }], crap: [{ durationMs: 10 }] };
+  assert.deepEqual([...heavyLanes(lanes, (key) => history[key] || [])], ["coverage", "crap"], "a consumer waits with its producer");
+  const record = { history: [{ durationMs: 90000 }] };
+  const [hint, ...rest] = unscopedLaneHints("root", [{ key: "crap", capability: "crap", provider: {}, record },
+    { key: "integration", capability: "integration", provider: { paths: ["src/**"] }, record },
+    { key: "mutation", capability: "automated-mutation", provider: { schedule: "land" }, record }]);
+  assert.equal(hint.code, "provider-unscoped");
+  assert.equal(rest.length, 0);
+});
+
+test("each quality round of a change records why it ran", (t) => {
+  const probe = world(t, {});
+  const setup = (exit) => write(join(probe.root, "quality/foundation-quality.json"),
+    config({ test: { kind: "command", command: node(probe.root, "test", exit) } }));
+  write(join(probe.root, "src/a.js"), "1");
+  setup(1);
+  assert.throws(() => probe.runtime.run({ change: "a", enforce: true }));
+  write(join(probe.root, "src/a.js"), "2");
+  assert.throws(() => probe.runtime.run({ change: "a", enforce: true }));
+  setup(0);
+  probe.runtime.run({ change: "a", enforce: true });
+  probe.runtime.run({ change: "a", enforce: true });
+  probe.runtime.run({ change: "a", capability: "test" });
+  probe.runtime.run({ change: "a", reportOnly: true });
+  assert.deepEqual(rounds(probe.root).map((row) => [row.round, row.cause, row.previousStatus, row.changedFiles, row.status]), [
+    [1, "first", null, [], "fail"],
+    [2, "files-changed", "fail", ["root:src/a.js"], "fail"],
+    [3, "quality-config-changed", "fail", [], "pass"],
+    [4, "same-content", "pass", [], "pass"]], "one lane and a report-only run are not rounds");
+  assert.equal(rounds(probe.root)[0].lanes[0].lane, "root/test");
+  // An unreadable record starts again and never fails the run.
+  write(join(probe.root, ".foundation/logs/a/quality-round-state.json"), "{");
+  assert.equal(probe.runtime.run({ change: "a", enforce: true }).status, "pass");
+  assert.equal(rounds(probe.root).at(-1).cause, "first");
+});
+
+test("a round's cause names the base before the files it moved", () => {
+  const inputs = (over = {}) => ({ base: "b", config: "c", workspace: "w", files: { "root:a": "1" }, ...over });
+  assert.equal(roundCause(inputs(), inputs({ base: "b2", files: {} })).cause, "base-moved");
+  assert.deepEqual(roundCause(inputs(), inputs({ base: "b2", files: {} })).changedFiles, ["root:a"]);
+  assert.equal(roundCause(inputs(), inputs({ workspace: "w2" })).cause, "other-files-changed");
 });

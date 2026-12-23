@@ -36,15 +36,17 @@ unstable. A failing rerun stays `fail` with
 `nondeterministic.passedAt`. A failure on a workspace the lane never passed on
 runs once. Nothing is quarantined automatically.
 
-A lane with paths that the change does touch, judged by its exit code (kind
-`command`, no `protocol`; built-in adapters feed ratchets and always run), is
+A lane with paths that the change does touch is
 reused rather than rerun when its latest recorded run is a full-assurance pass
 by the same change and its input digest is unchanged: every repository file
 matching `paths` (tracked or untracked, not ignored) with its content, plus the
 lane key, command, affected command, cwd, and the repository's quality
-configuration. It reports `pass` with assurance `reused` and `reusedFrom` (when
+configuration. For a lane that feeds a ratchet (a built-in adapter or a
+`protocol`) the digest also covers the adapter version, baseline, quality
+policy and exceptions, the change's base commit, and its changed files. It reports `pass` with assurance `reused` and `reusedFrom` (when
 it passed), counts as compensating evidence, and writes no history. A failure,
 a result from another change or from outside a change, a lane without paths,
+`dependency-vulnerabilities` (its database changes without the files),
 `--full` (the run before Land), and an uncomputable digest always run the lane.
 A lane that reads files outside its `paths` must list them, or the repository
 sets `"reuse": false` to turn reuse off. `doctor` suggests paths for a lane whose command names one directory
@@ -54,7 +56,8 @@ sets `"reuse": false` to turn reuse off. `doctor` suggests paths for a lane whos
 (kind `command`, no `protocol`) swallows failure with `|| true`, `|| :`, or
 `; exit 0` (`provider-swallows-failure`), and names a lane whose latest run
 took longer than 120s (test) or 60s (other lanes) with the onboard skill's
-`references/fast-checks.md` fixes (`provider-slow`). Hints never fail the doctor.
+`references/fast-checks.md` fixes (`provider-slow`). A lane averaging 60s or
+more without `paths` is named too (`provider-unscoped`). Hints never fail the doctor.
 
 A `node --test`, `tsx --test`, or `npx tsx --test` provider command gains
 `--test-force-exit`, also after node options such as `--import tsx`. A test
@@ -245,6 +248,22 @@ is not run in Prove rounds: inside a change it reports assurance `deferred`,
 and the same Land gate runs it once on the proven content, with the change's
 scope, before anything is applied. Its failure, or a lane that could not run,
 is a repair before Land. Without a change and with `--full` it runs as usual.
+
+Light lanes run before heavy ones. A lane is heavy when its recorded runs
+average 60s or more; a test lane never is, an unmeasured lane is not, and a
+lane that reads a heavy lane's output waits with it. When an enforced run of
+the whole change is already stopped by a light lane or its scope, heavy lanes
+are not run on content the repair will change: they report `unavailable` with
+assurance `postponed`, the stop names them, and they run once the light lanes
+pass. Report mode, `--full`, a single lane, the Land gate, and a run without a
+change never postpone.
+
+Each such run appends one row to
+`.foundation/logs/<change>/quality-rounds.jsonl`: the round number, its
+`cause` (`first`, `base-moved`, `quality-config-changed`, `files-changed`,
+`other-files-changed`, or `same-content`), the files that changed since the
+round before, how that round ended, and each lane's time. It is local
+telemetry and decides nothing.
 
 A lane with `"after": "<lane>"` and `"standalone": [argv]` reads what that
 lane produced in the same run (a CRAP lane reading the coverage the test lane

@@ -36,14 +36,47 @@ Inside a change and outside `--full`, a lane that declares `paths` SHALL NOT run
 - **WHEN** the run is `--full`
 - **THEN** no lane is reused or skipped
 
-### Requirement: structured-lane-reuse-needs-touched
+### Requirement: structured-lane-reuse
 
-A lane judged by structured results (a built-in adapter or a `protocol` lane) SHALL be reused only when its status was recorded by a `--touched` run. Its digest SHALL also cover the adapter version, the lane baseline, the quality policy, and the files measured (the lane's `paths`, else the change's changed files).
+A lane judged by structured results (a built-in adapter or a `protocol` lane) SHALL be reused only on a digest that also covers the adapter version, the lane baseline, and the quality policy. When the status was recorded by a `--touched` run, the digest covers the files measured (the lane's `paths`, else the change's changed files). Otherwise the lane SHALL declare `paths`, and the digest SHALL also cover the policy exceptions, the change's base commit, and its changed files. A `dependency-vulnerabilities` lane SHALL be reused only from a `--touched` run.
 
-#### Scenario: structured result without touched mark
+#### Scenario: structured result with unchanged inputs
 
-- **WHEN** a structured lane passed in a full run without the touched mark
+- **WHEN** a structured lane that declares `paths` passed in this change and nothing its digest covers changed
+- **THEN** the lane is reported with assurance `reused` without executing
+
+#### Scenario: baseline, policy, or base commit moved
+
+- **WHEN** the lane's baseline, the quality policy, or the change's base commit changed since that pass
+- **THEN** the lane runs
+
+#### Scenario: structured lane without paths
+
+- **WHEN** a structured lane without `paths` passed in a full run without the touched mark
 - **THEN** it runs again on the current workspace
+
+### Requirement: light-lanes-first
+
+Inside a change, a quality run SHALL run light lanes before heavy ones. A lane is heavy when its recorded runs average 60 seconds or more and it is not a test lane, or when it reads a heavy lane's output through `after`. When an enforced run of the whole change already has a failing required lane or scope issue, each heavy lane that is not reused or skipped SHALL be reported `unavailable` with assurance `postponed` and SHALL NOT be reported as passed. Report mode, `--full`, a single lane, a shard, the Land gate, and a run without a change SHALL run every lane.
+
+#### Scenario: a light lane fails
+
+- **WHEN** a light lane fails in an enforced run of the change
+- **THEN** heavy lanes are not executed, the run fails, and its message names them as not run
+
+#### Scenario: the light lanes pass
+
+- **WHEN** every light lane passes
+- **THEN** the heavy lanes run in the same run
+
+### Requirement: quality-round-record
+
+Each run of every lane of a change SHALL append one row to `.foundation/logs/<change>/quality-rounds.jsonl` with its cause, the files changed since the round before, how that round ended, and each lane's status and time. The record SHALL NOT change a verdict, and a record that cannot be read or written SHALL NOT fail the run.
+
+#### Scenario: same content
+
+- **WHEN** a round runs on the same base, configuration, and files as the round before
+- **THEN** its cause is `same-content`
 
 ### Requirement: unaffected-lane-skip
 

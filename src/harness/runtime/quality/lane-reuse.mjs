@@ -6,14 +6,14 @@
 // is a pass by this same change and its input digest is unchanged: every
 // repository file matching `paths` with its content, plus the lane key,
 // command, affected command, cwd, and the repository's quality configuration.
-// Only a full-assurance pass of a lane judged by its exit code (no structured
-// `protocol` result) is reused: a reduced pass stays reduced by running again,
-// and a structured result feeds baselines and ratchets that must be measured
-// on the current workspace, unless a `quality run --touched` self-check
-// recorded it (`touched`): then its digest also covers the adapter version,
-// the lane's baseline, the quality policy, and the files it measured (the
-// lane's `paths`, else the change's changed files), so the same inputs give
-// the same verdict. A failure is never reused, a result from another
+// Only a full-assurance pass is reused: a reduced pass stays reduced by
+// running again. A structured result (a built-in adapter or a `protocol`)
+// feeds baselines and ratchets, so its digest also covers what its verdict is
+// computed from: the adapter version, the lane's baseline, the quality policy
+// and exceptions, the change's base commit, and its changed files. A
+// `quality run --touched` self-check (`touched`) also covers a lane without
+// `paths`, by the change's changed files. A lane whose verdict depends on data outside the repository
+// (`dependency-vulnerabilities`) is reused only from a self-check. A failure is never reused, a result from another
 // change or from outside a change is never reused, and --full (the run before
 // Land) always runs. When the digest cannot be computed the lane runs.
 import { createHash } from "node:crypto";
@@ -35,7 +35,7 @@ export function repositoryFiles(path) {
  * `extra` (adapterVersion, baselineDigest, policyDigest) and `changedFiles` opt a lane into the
  * touched digest: without `paths` it then measures the changed files.
  * @param {{ path: string, key: string, provider: Record<string, any>, configDigest?: string | null,
- *   listFiles?: (path: string) => string[] | null, extra?: Record<string, string | null> | null,
+ *   listFiles?: (path: string) => string[] | null, extra?: Record<string, any> | null,
  *   changedFiles?: string[] | null }} input
  */
 export function laneInputDigest({ path, key, provider, configDigest = null, listFiles = repositoryFiles,
@@ -60,6 +60,9 @@ export function laneInputDigest({ path, key, provider, configDigest = null, list
   return hash.digest("hex");
 }
 
+// Lanes that compare with an outside database: the same files can fail later.
+const OUTSIDE_DATA = new Set(["dependency-vulnerabilities"]);
+
 // A command lane judged by its exit code alone. Built-in adapters and
 // protocol lanes produce structured results that feed ratchets and baselines.
 export function exitCodeLane(provider) {
@@ -78,12 +81,11 @@ export function laneStatus(path) {
 /**
  * The reused lane, or null when the lane must run.
  * @param {{ status: Record<string, any> | null, change: string | null, full?: boolean, enabled?: boolean,
- *   provider?: Record<string, any>, inputDigest: string | null, repository: string, capability: string }} input
+ *   inputDigest: string | null, repository: string, capability: string }} input
  */
-export function reusedLane({ status, change, full = false, enabled = true, provider = {}, inputDigest, repository, capability }) {
+export function reusedLane({ status, change, full = false, enabled = true, inputDigest, repository, capability }) {
   if (!change || full || !enabled || !inputDigest || !status) return null;
-  // A structured result is reused only from a touched self-check.
-  if (!exitCodeLane(provider) && status.touched !== true) return null;
+  if (OUTSIDE_DATA.has(capability) && status.touched !== true) return null;
   if (status.status !== "pass" || status.assurance !== "full") return null;
   if (status.change !== change || status.inputDigest !== inputDigest) return null;
   return {

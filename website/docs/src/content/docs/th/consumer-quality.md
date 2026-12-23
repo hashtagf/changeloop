@@ -54,6 +54,8 @@ Change Loop คำนวณคะแนนใหม่เอง ไม่เช�
 
 **ด่านที่แพงรันครั้งเดียว ไม่ต้องรันทุกรอบ** ใส่ `"schedule": "land"` ให้ด่านที่ช้า (mutation หรือ integration ที่ยาว) แล้ว Prove จะเลื่อนด่านนี้ไป ด่านก่อน Land จะรันครั้งเดียวบนเนื้อหาที่ผ่าน Prove แล้ว ก่อน apply อะไร ส่วนด่าน CRAP ใส่ `"after": "test"` พร้อมคำสั่ง `"standalone"` แล้วจะอ่าน coverage ที่ด่าน test เพิ่งเขียนไว้ ไม่ต้องรันเทสต์ซ้ำ ถ้ารอบนั้นด่าน test ไม่ได้รัน คำสั่ง standalone จะเก็บ coverage เอง `cloop quality doctor` แนะนำทั้งสองอย่างจากเวลาที่บันทึกไว้ของแต่ละด่าน
 
+**รอบซ่อมข้ามสิ่งที่ผลไม่เปลี่ยน** ภายใน change ด่านที่ประกาศ `paths` จะใช้ผลเดิม (assurance `reused`) ตราบที่ไฟล์ที่ด่านอ่าน baseline และ policy ยังเหมือนเดิม จึงต้องระบุทุกไฟล์ที่ด่านนั้นอ่าน ด่านที่เฉลี่ย 60 วินาทีขึ้นไปจะรันท้ายสุด ถ้าด่านที่เร็วกว่าทำให้รอบนั้นหยุดแล้ว ด่านหนักจะรอหลังซ่อม และรายงานว่ายังไม่ได้รัน ไม่ใช่ผ่าน `cloop quality doctor` จะบอกชื่อด่านช้าที่ไม่มี `paths`
+
 **ชั้นสถาปัตยกรรม** `module-boundaries` อ่าน import ของ JavaScript/TypeScript, Go, Python, JVM, PHP และ Ruby เพิ่ม `layers: { template: "hexagonal" | "clean" | "layered", module: "<glob>/*" }` แล้วทุกโมดูลจะ import ได้เฉพาะทิศเข้าหาแกน (hexagonal คือ domain ← port ← application ← adapter) ทุก finding บอกวิธีแก้ `forbidden` กันชั้นในไม่ให้ใช้ package ที่ระบุ และ onboard เสนอแม่แบบให้เมื่อโครงโฟลเดอร์ตรงอยู่แล้ว
 
 **Risk level L1–L5 (แนวทาง ไม่บังคับ)** ตาราง `## Risk levels` ใน `REVIEW.md` (Level | ระดับ | นิยาม | Paths | Approval | Controls) ให้ level กับแต่ละ change เป็นค่าที่สูงกว่าระหว่าง level ของ path กับ impact ใน draft หน้าอนุมัติแสดง level พร้อมบอกว่า control ของ level นั้นข้อไหนมีแล้วหรือยังขาด ไม่มีอะไรหยุดงานเพราะ level

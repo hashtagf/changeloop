@@ -850,7 +850,7 @@ lane ที่ได้ป้าย flaky SHALL ถูกบันทึกห�
 
 ### Requirement: lane-reuse
 
-quality run ภายใน change ที่ไม่ใช่ --full SHALL รายงาน lane ที่ประกาศ paths เป็น pass assurance reused โดยไม่รัน เมื่อสถานะล่าสุดของ lane นั้นเป็น pass ของ change เดียวกันและ input digest (ไฟล์ทั้งหมดที่ตรง paths, คำสั่ง, cwd และ config ของ lane) ตรงกัน
+quality run ภายใน change ที่ไม่ใช่ --full SHALL รายงาน lane ที่ประกาศ paths เป็น pass assurance reused โดยไม่รัน เมื่อสถานะล่าสุดของ lane นั้นเป็น pass ของ change เดียวกันและ input digest (ไฟล์ทั้งหมดที่ตรง paths, คำสั่ง, cwd และ config ของ lane) ตรงกัน โดย lane ที่ให้ผลแบบมีโครงสร้าง digest ต้องครอบคลุมเพิ่มตาม build-self-check structured-lane-reuse
 
 #### Scenario: ไม่มีไฟล์เปลี่ยน
 
