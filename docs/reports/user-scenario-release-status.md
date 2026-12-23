@@ -18,6 +18,16 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.19 candidate — 2026-12-23 (all-lane paid checkpoint on Claude Code, Sonnet 5.6)
+
+Clean `93e047d2` (CI green) ran every paid lane once on Claude Code with
+`claude-sonnet-5-6`: **37/37** archived with a passing oracle on the first run.
+v3.7.18 ran on Sonnet 5.5 and an older host, so no speed or cost change is
+claimed. The new memory features did not trigger in any lane. n=1 per lane. See the
+[2026-12-23 checkpoint](scenario-checkpoint-candidate-93e047d2-2026-12-23.md);
+lane records in [`benchmarks/3.7.19.json`](benchmarks/3.7.19.json). At least
+US$22.56 (one lane's host cost is unmeasured).
+
 ### v3.7.18 candidate — 2026-12-22 (all-lane paid checkpoint on Claude Code)
 
 `5a15d237` plus the review-scope fix `982bcb79` ran every paid lane on Claude
