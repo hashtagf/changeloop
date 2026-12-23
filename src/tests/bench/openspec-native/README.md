@@ -135,7 +135,7 @@ installed project hooks. Authentication is unaffected. Scorecards record this
 in `provenance.hostSettings` (null for collect-only rows) and fill
 `requestedModel` (explicit `--model`, else the stream's session model) and
 `actualModel` (the model that answered) from the host stream. Every host
-launch pins `claude-sonnet-5-5` so paid runs compare across versions; a
+launch pins `claude-sonnet-5-6` (Sonnet 5.5 through v3.7.18) so paid runs compare across versions; a
 run names another with `--model <model>` (lab) or
 `--claude-arg --model --claude-arg <model>` (`run.mjs`). User memory (`~/.claude/CLAUDE.md`) is not a
 settings source and is not covered by this isolation.
@@ -424,7 +424,7 @@ the run `<scenario>-pi-<stamp>`, records `host: "pi"` in the manifest, and passe
 
 ```bash
 node src/tests/bench/openspec-native/lab.mjs \
-  --scenario notes-api --host pi --model claude-sonnet-5-5
+  --scenario notes-api --host pi --model claude-sonnet-5-6
 ```
 
 `pi-host.mjs` accepts the Claude CLI arguments the runner passes, drives Pi in

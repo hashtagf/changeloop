@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { DEFAULT_HOST_MODEL } from "../../src/tests/bench/openspec-native/host-stream.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const RESULTS_DIR = "docs/reports/benchmarks";
@@ -54,6 +55,12 @@ function scorecards(dir) {
 
 export const DEFAULT_HOST = "claude-code";
 const hostOf = (row) => row?.host || DEFAULT_HOST;
+// Rows recorded before the model was kept (through v3.7.18) all ran on this one.
+const UNRECORDED_MODEL = "claude-sonnet-5-5";
+const modelOf = (row) => row?.model || UNRECORDED_MODEL;
+// What differs between two runs' setups, as [old, new], or null when both match.
+const setupChange = (old, next) => hostOf(old) !== hostOf(next) ? [hostOf(old), hostOf(next)]
+  : modelOf(old) !== modelOf(next) ? [modelOf(old), modelOf(next)] : null;
 
 const measured = (value, measurement) => measurement === "unavailable" ? null : value ?? null;
 
@@ -69,6 +76,7 @@ export function laneRow(card, matrix) {
     commit: card.provenance?.commit || null,
     // The agent host the lane ran on; rows recorded before it was kept ran on Claude Code.
     host: card.provenance?.host || DEFAULT_HOST,
+    model: card.provenance?.actualModel || card.provenance?.requestedModel || null,
     runId: card.runId || null,
     at: card.provenance?.finishedAt || null,
     passed: outcome.workflowStatus === "archived" && oracle.verdict === "pass",
@@ -116,12 +124,14 @@ export function record(version, dir, root = ROOT, { matrixAt: readMatrix = (comm
   return value;
 }
 
+const setupReason = (change) => change ? `the old run used ${change[0]}, not ${change[1]}` : null;
+
 // Which lanes a new release must run, and where. `matrix` is the new
 // version's matrix and `oldLanes` the lanes the old version had. A lane whose
-// task is unchanged and that the old record holds on the same host runs on the
+// task is unchanged and that the old record holds on the same host and model runs on the
 // new version only; so does a lane the old version never had.
 export function plan(oldRecord, matrix, oldLanes = new Set((oldRecord?.lanes || []).map((row) => row.lane)),
-  { host = DEFAULT_HOST } = {}) {
+  { host = DEFAULT_HOST, model = DEFAULT_HOST_MODEL } = {}) {
   const old = new Map((oldRecord?.lanes || []).map((row) => [row.lane, row]));
   const rows = [];
   for (const [lane, scenario] of matrix) {
@@ -132,7 +142,7 @@ export function plan(oldRecord, matrix, oldLanes = new Set((oldRecord?.lanes || 
     const reason = !previous ? "no result for the old version"
       : previous.fixtureDigest !== identity.fixtureDigest ? "fixture changed since the old run"
         : previous.promptDigest !== identity.promptDigest ? "prompt changed since the old run"
-          : hostOf(previous) !== host ? `the old run used ${hostOf(previous)}, not ${host}` : null;
+          : setupReason(setupChange(previous, { host, model }));
     rows.push({ lane, runOld: Boolean(reason), runNew: true, reason });
   }
   return rows;
@@ -140,15 +150,15 @@ export function plan(oldRecord, matrix, oldLanes = new Set((oldRecord?.lanes || 
 
 const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] ?? 0), 0);
 
-// Lanes both records hold for the same task on the same host. Time, cost, and
-// requests depend on the host, so a lane run on another host is listed but
-// not totalled.
+// Lanes both records hold for the same task on the same host and model. Time,
+// cost, and requests depend on both, so a lane run on another is listed but not
+// totalled.
 export function compare(oldRecord, newRecord) {
   const old = new Map(oldRecord.lanes.map((row) => [row.lane, row]));
   const pairs = newRecord.lanes.filter((row) => old.has(row.lane)).map((row) => ({ lane: row.lane, old: old.get(row.lane), new: row,
     sameTask: old.get(row.lane).fixtureDigest === row.fixtureDigest && old.get(row.lane).promptDigest === row.promptDigest,
-    sameHost: hostOf(old.get(row.lane)) === hostOf(row) }));
-  const same = pairs.filter((pair) => pair.sameTask && pair.sameHost);
+    setupChange: setupChange(old.get(row.lane), row) }));
+  const same = pairs.filter((pair) => pair.sameTask && !pair.setupChange);
   const totals = (side) => ({
     passed: same.filter((pair) => pair[side].passed).length,
     wallMin: Math.round(sum(same.map((pair) => pair[side]), "wallMin") * 10) / 10,
@@ -167,17 +177,17 @@ const cell = (row) => `${row.passed ? "✅" : "❌"} ${row.oracleScore ?? "?"}/$
 
 export function compareMarkdown(value) {
   const { old: o, new: n } = value.totals;
-  const otherHost = value.pairs.filter((pair) => pair.sameTask && !pair.sameHost);
-  return [`## ${value.new} against ${value.old}: ${value.compared} lanes with the same task and host`, "",
-    ...(otherHost.length ? [`${otherHost.length} lane(s) ran on another host and are not totalled: ` +
-      `${hostOf(otherHost[0].old)} for ${value.old}, ${hostOf(otherHost[0].new)} for ${value.new}.`, ""] : []),
+  const moved = value.pairs.filter((pair) => pair.sameTask && pair.setupChange);
+  return [`## ${value.new} against ${value.old}: ${value.compared} lanes with the same task, host, and model`, "",
+    ...(moved.length ? [`${moved.length} lane(s) ran on another host or model and are not totalled: ` +
+      `${moved[0].setupChange[0]} for ${value.old}, ${moved[0].setupChange[1]} for ${value.new}.`, ""] : []),
     `| | ${value.old} | ${value.new} | change |`, "|---|---|---|---|",
     `| Passed (archived, oracle pass) | ${o.passed}/${value.compared} | ${n.passed}/${value.compared} | |`,
     `| Wall time | ${o.wallMin} min | ${n.wallMin} min | ${pct(o.wallMin, n.wallMin)} |`,
     `| Cost | $${o.costUsd} | $${n.costUsd} | ${pct(o.costUsd, n.costUsd)} |`,
     `| Model requests | ${o.modelRequests} | ${n.modelRequests} | ${pct(o.modelRequests, n.modelRequests)} |`, "",
     `| Lane | ${value.old} | ${value.new} |`, "|---|---|---|",
-    ...value.pairs.map((pair) => `| ${pair.lane}${pair.sameTask ? "" : " (task changed)"}${pair.sameTask && !pair.sameHost ? ` (${hostOf(pair.old)} → ${hostOf(pair.new)})` : ""} | ${cell(pair.old)} | ${cell(pair.new)} |`),
+    ...value.pairs.map((pair) => `| ${pair.lane}${pair.sameTask ? "" : " (task changed)"}${pair.sameTask && pair.setupChange ? ` (${pair.setupChange.join(" → ")})` : ""} | ${cell(pair.old)} | ${cell(pair.new)} |`),
     ...(value.onlyNew.length ? ["", `Only in ${value.new}: ${value.onlyNew.join(", ")}`] : [])].join("\n");
 }
 
@@ -190,7 +200,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   } else if (command === "plan" && args[0]) {
     const old = readRecord(args[0]);
     const oldLanes = new Set((old?.commits || []).flatMap((commit) => [...matrixAt(commit).keys()]));
-    const rows = plan(old, matrixAt(flag("--new")), oldLanes.size ? oldLanes : undefined, { host: flag("--host") || DEFAULT_HOST });
+    const rows = plan(old, matrixAt(flag("--new")), oldLanes.size ? oldLanes : undefined, { host: flag("--host") || DEFAULT_HOST,
+      model: flag("--model") || DEFAULT_HOST_MODEL });
     for (const row of rows) console.log(`${row.lane}: ${row.runOld ? `run both (${row.reason})` : "run the new version only"}`);
     console.log(`${rows.filter((row) => !row.runOld).length} lane(s) reuse ${args[0]}; ${rows.filter((row) => row.runOld).length} need both`);
   } else if (command === "compare" && args.length >= 2) {
@@ -199,7 +210,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     const value = compare(left, right);
     console.log(args.includes("--markdown") ? compareMarkdown(value) : JSON.stringify(value, null, 2));
   } else {
-    console.error("usage: lane-results.mjs record <version> <result-dir> | plan <old-version> [--new <ref>] [--host <host>] | compare <old> <new> [--markdown]");
+    console.error("usage: lane-results.mjs record <version> <result-dir> | plan <old-version> [--new <ref>] [--host <host>] [--model <model>] | compare <old> <new> [--markdown]");
     process.exit(2);
   }
 }

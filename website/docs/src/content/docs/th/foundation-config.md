@@ -292,7 +292,7 @@ path ของ Pi extension ที่ provider นั้นต้องใช้
         "provider": "anthropic",
         "providerFamily": "anthropic",
         "modelFamily": "claude",
-        "modelId": "claude-sonnet-5-5",
+        "modelId": "claude-sonnet-5-6",
         "reasoningEffort": "high",
         "sandbox": "read-only",
         "ephemeral": true

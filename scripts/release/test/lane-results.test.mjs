@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { compare, compareMarkdown, laneRow, plan, taskIdentity } from "../lane-results.mjs";
+import { DEFAULT_HOST_MODEL } from "../../../src/tests/bench/openspec-native/host-stream.mjs";
 
 const scenario = (id, extra = {}) => ({ id, execution: "paid", status: "ready", fixture_digest: `sha256:${id}`, prompt: `/dev ${id}`, ...extra });
 const card = (lane, { wallMs = 60000, cost = 0.5, requests = 10, workflow = "archived", verdict = "pass", costMeasurement = "measured", at = "2026-11-19T10:00:00Z" } = {}) => ({
-  scenario: lane, arm: "change-loop", runId: `${lane}-1`, provenance: { commit: "abc", finishedAt: at },
+  scenario: lane, arm: "change-loop", runId: `${lane}-1`, provenance: { commit: "abc", finishedAt: at, actualModel: DEFAULT_HOST_MODEL },
   outcome: { workflowStatus: workflow, failureClass: workflow === "archived" ? null : "land-not-archived" },
   oracle: { verdict, score: verdict === "pass" ? 5 : 4, max: 5 },
   timing: { wallMs }, usage: { costUsd: cost, costMeasurement, modelRequests: requests, modelRequestsMeasurement: "measured" }
@@ -17,7 +18,7 @@ const matrix = (...rows) => new Map(rows.map((row) => [row.id, row]));
 test("a lane row keeps the task identity and never turns an unmeasured cost into a number", () => {
   const row = laneRow(card("notes-api", { costMeasurement: "unavailable" }), matrix(scenario("notes-api")));
   assert.deepEqual({ ...row, promptDigest: undefined }, { lane: "notes-api", fixtureDigest: "sha256:notes-api", promptDigest: undefined,
-    commit: "abc", host: "claude-code", runId: "notes-api-1", at: "2026-11-19T10:00:00Z", passed: true, workflow: "archived", failure: null,
+    commit: "abc", host: "claude-code", model: DEFAULT_HOST_MODEL, runId: "notes-api-1", at: "2026-11-19T10:00:00Z", passed: true, workflow: "archived", failure: null,
     decision: null, oracleScore: 5, oracleMax: 5, wallMin: 1, costUsd: null, costMeasurement: "unavailable", modelRequests: 10 });
   assert.equal(row.promptDigest, taskIdentity(scenario("notes-api")).promptDigest);
 });
@@ -51,14 +52,14 @@ test("a lane run on another host is planned again and listed but not totalled", 
   const m = matrix(scenario("a"), scenario("b"));
   const { host: _omitted, ...legacy } = laneRow(card("a"), m); // a row recorded before hosts were kept
   const old = { version: "v1", lanes: [legacy, laneRow(card("b"), m)] };
-  const onPi = (lane) => laneRow({ ...card(lane), provenance: { commit: "abc", finishedAt: "x", host: "pi" } }, m);
+  const onPi = (lane) => laneRow({ ...card(lane), provenance: { commit: "abc", finishedAt: "x", host: "pi", actualModel: DEFAULT_HOST_MODEL } }, m);
   assert.deepEqual(plan(old, m, undefined, { host: "pi" }).map(({ lane, runOld, reason }) => [lane, runOld, reason]),
     [["a", true, "the old run used claude-code, not pi"], ["b", true, "the old run used claude-code, not pi"]]);
   assert.deepEqual(plan(old, m).map(({ runOld }) => runOld), [false, false]);
   const value = compare(old, { version: "v2", lanes: [onPi("a"), laneRow(card("b"), m)] });
   assert.equal(value.compared, 1);
   const markdown = compareMarkdown(value);
-  assert.match(markdown, /1 lane\(s\) ran on another host and are not totalled: claude-code for v1, pi for v2/);
+  assert.match(markdown, /1 lane\(s\) ran on another host or model and are not totalled: claude-code for v1, pi for v2/);
   assert.match(markdown, /\| a \(claude-code → pi\) \|/);
 });
 
@@ -96,4 +97,18 @@ test("a second record of some lanes keeps every kept row's commit", async (t) =>
   const value = record("v9", join(root, "rerun"), root, { matrixAt });
   assert.deepEqual(value.lanes.map((row) => [row.lane, row.commit]), [["a", "abc"], ["b", "def"]]);
   assert.deepEqual(value.commits, ["abc", "def"]);
+});
+
+// v3.7.19 moved the baseline from Sonnet 5.5 to 5.6; records did not keep the
+// model, so the next comparison would have credited the model to the harness.
+test("a lane run on another model is planned again and listed but not totalled", () => {
+  const m = matrix(scenario("a"), scenario("b"));
+  const { model: _unrecorded, ...legacy } = laneRow(card("a"), m); // recorded before models were kept: Sonnet 5.5
+  const old = { version: "v1", lanes: [legacy, laneRow(card("b"), m)] };
+  assert.deepEqual(plan(old, m).map(({ lane, reason }) => [lane, reason]),
+    [["a", `the old run used claude-sonnet-5-5, not ${DEFAULT_HOST_MODEL}`], ["b", null]]);
+  assert.deepEqual(plan(old, m, undefined, { model: "claude-sonnet-5-5" }).map(({ runOld }) => runOld), [false, true]);
+  const value = compare(old, { version: "v2", lanes: [laneRow(card("a"), m), laneRow(card("b"), m)] });
+  assert.equal(value.compared, 1);
+  assert.match(compareMarkdown(value), /\| a \(claude-sonnet-5-5 → claude-sonnet-5-6\) \|/);
 });

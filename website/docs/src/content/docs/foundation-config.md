@@ -302,7 +302,7 @@ subscription provider):
         "provider": "anthropic",
         "providerFamily": "anthropic",
         "modelFamily": "claude",
-        "modelId": "claude-sonnet-5-5",
+        "modelId": "claude-sonnet-5-6",
         "reasoningEffort": "high",
         "sandbox": "read-only",
         "ephemeral": true

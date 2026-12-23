@@ -28,8 +28,10 @@ export function operationRowsInWindow(rows, stopwatch = {}) {
 
 // Paid runs always use one model so runs compare across versions (owner
 // decision, 2026-11-25): the host's own default changes with the account and
-// once turned a run into Opus. An explicit `--model` still wins (last wins).
-export const DEFAULT_HOST_MODEL = "claude-sonnet-5-5";
+// once turned a run into Opus. A full version, never the `sonnet` alias, which
+// moves to the next model without a commit. Sonnet 5.6 since v3.7.19 (owner
+// decision, 2026-12-23). An explicit `--model` still wins (last wins).
+export const DEFAULT_HOST_MODEL = "claude-sonnet-5-6";
 
 export function streamRows(stdout) {
   return String(stdout || "").split(/\r?\n/).filter(Boolean)

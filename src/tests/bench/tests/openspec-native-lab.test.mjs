@@ -388,7 +388,8 @@ test("Pi host dry-run installs the Pi adapter, routes through the shim and pins 
     });
     assert.equal(plan.host.claudeBin.endsWith("openspec-native/pi-host.mjs"), true);
     assert.equal(plan.runnerArgs[plan.runnerArgs.indexOf("--claude-bin") + 1], plan.host.claudeBin);
-    assert.equal(plan.host.argv[plan.host.argv.indexOf("--model") + 1], "claude-sonnet-5-5");
+    // The last --model wins; a model other than the default shows the named one does.
+    assert.equal(plan.host.argv[plan.host.argv.lastIndexOf("--model") + 1], "claude-sonnet-5-5");
     assert.equal(plan.piExtensionInstalled, true);
     assert.equal(plan.runnerArgs[plan.runnerArgs.indexOf("--host") + 1], "pi");
     assert.equal(plan.harnessInstalled, true);
