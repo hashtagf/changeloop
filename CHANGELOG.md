@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.19] - 2026-12-23
+
 ### Added
 
 - Every Prove quality round records why it ran in
@@ -3087,7 +3089,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.18...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.19...HEAD
+[3.7.19]: https://github.com/hashtagf/changeloop/compare/v3.7.18...v3.7.19
 [3.7.18]: https://github.com/hashtagf/changeloop/compare/v3.7.17...v3.7.18
 [3.7.17]: https://github.com/hashtagf/changeloop/compare/v3.7.16...v3.7.17
 [3.7.16]: https://github.com/hashtagf/changeloop/compare/v3.7.15...v3.7.16
