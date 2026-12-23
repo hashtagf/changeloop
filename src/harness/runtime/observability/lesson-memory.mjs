@@ -23,6 +23,11 @@ export const LESSONS_COMFORTABLE = 50;
 const SETTLED_DAYS = 90;
 const LESSONS_USE = "What this project learned from the same file or failure: check the cause against it first, " +
   "and ignore a lesson that does not fit the code in front of you.";
+// The same failure came back after a repair: the repairs share a belief that is
+// wrong. Asked once the repeat is recorded, never on a first failure.
+const PREMISE_CHECK = "An earlier repair of this change did not fix this. Before editing again, name the one belief the " +
+  "earlier repairs share that would explain every failure, then run an experiment that would prove it wrong and compare " +
+  "the result with what you predicted. Repair only from a belief that survives.";
 const LESSON_CHARS = 280;
 const WORKED_CHARS = 280;
 const MAX_DRAFT_PATHS = 5;
@@ -108,6 +113,13 @@ function failureOf(stores, repair) {
       files: earlier.map(findingFile).filter(Boolean) } };
 }
 
+// The files, finding codes, and quality lanes that failed before and fail again now.
+function repeatedFailure({ codes, files, tried }) {
+  const repeated = [...new Set([...files.filter((file) => tried.files.includes(file)),
+    ...[...codes].filter((code) => tried.codes.has(code))])];
+  return repeated.length ? { premiseCheck: { repeated, check: PREMISE_CHECK } } : {};
+}
+
 // How well a row fits the repair: its file counts more than its code; 0 is no fit.
 function fit(row, targets, codes) {
   const file = targets.find((target) => row.paths.some((scope) => covers(scope, target)));
@@ -116,17 +128,20 @@ function fit(row, targets, codes) {
 }
 
 /**
- * The recorded lessons that fit this repair: `{ date, lesson, worked, matched }`.
+ * The recorded lessons that fit this repair: `{ date, lesson, worked, matched }`,
+ * and `premiseCheck` when the failure repeats one an earlier repair left.
  * @param {{ evidenceDir: string, lessonsPath: string }} stores
  * @param {{ workspace?: string | null, repositories?: Record<string, string>, files?: string[],
  *   repair?: { change: string, reason?: string, findingIds?: string[] } | null }} input
  */
 export function repairLessons(stores, { workspace = null, repositories = {}, files = [], repair = null } = {}) {
   if (!repair) return {};
+  let premise = {};
   try {
-    const rows = readLessons(stores.lessonsPath);
-    if (!rows.length) return {};
     const failure = failureOf(stores, repair);
+    premise = repeatedFailure(failure);
+    const rows = readLessons(stores.lessonsPath);
+    if (!rows.length) return premise;
     const targets = [...new Set([...fileIdentities({ workspace, repositories, files }), ...failure.files])];
     const fitting = rows.map((row) => fit(row, targets, failure.codes)).filter(({ score }) => score);
     const fresh = fitting.filter(({ row }) => !fit(row, failure.tried.files, failure.tried.codes).score);
@@ -136,11 +151,11 @@ export function repairLessons(stores, { workspace = null, repositories = {}, fil
       .slice(0, MAX_REPAIR_LESSONS)
       .map(({ row, matched }) => ({ id: row.id, date: row.date, lesson: clip(row.lesson, LESSON_CHARS),
         ...(row.worked ? { worked: clip(row.worked, WORKED_CHARS) } : {}), matched }));
-    return { ...(lessons.length ? { lessons, lessonsUse: LESSONS_USE } : {}),
+    return { ...premise, ...(lessons.length ? { lessons, lessonsUse: LESSONS_USE } : {}),
       ...(hidden ? { lessonsHidden: `${hidden} lesson(s) that fit are hidden: an earlier repair of this change had them and still ` +
         "failed. Work from the code and the finding. If one is wrong, find its id with cloop lessons --pretty and run " +
         "cloop lessons retire <id> --reason <why>." } : {}) };
-  } catch (error) { return { lessonsStatus: `unavailable: ${error.message}` }; }
+  } catch (error) { return { ...premise, lessonsStatus: `unavailable: ${error.message}` }; }
 }
 
 /** The envelope's injected context builder with the fitting lessons added on a REPAIR. */

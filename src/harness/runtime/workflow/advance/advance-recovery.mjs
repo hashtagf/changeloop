@@ -230,7 +230,8 @@ const REPAIR_INSTRUCTIONS = {
   EXECUTE_REPAIR_BATCH: "Apply the dependency-ordered repairGraph.nodes batch inside the Build workspace, touching only each node's paths",
   REPAIR_BUILD_PLAN: "Give every task in openspec/changes/<change>/tasks.md a stable ID (T001) and a [paths: ...] scope through a semantic amendment",
   REPAIR_REVIEW_INFRASTRUCTURE: "Repair or switch the configured reviewer named in requests[] (see its infrastructureError), then acknowledge its consumed attempts with `cloop authority reset-infra <change> --decision-ref <user-decision>`",
-  TRY_ALTERNATE_APPROACH: "Apply a materially different repair than attemptedStrategies[] inside the approved agreement",
+  TRY_ALTERNATE_APPROACH: "Name the one belief the repairs in attemptedStrategies[] share, run an experiment that would prove it wrong, " +
+    "then apply a materially different repair inside the approved agreement",
   REPAIR_SYNC_CONFLICT: "Resolve the conflicting paths in details.conflicts inside the Build workspace to the intended result",
   NO_PROGRESS_BOUNDARY: "Change the input that keeps the operation idempotent (code, agreement, or evidence wiring)"
 };
@@ -242,7 +243,8 @@ function strategyChangeInstruction(value, owner, rounds) {
   const route = value.legacyAction || value.action;
   const last = text(value.instruction) || (text(value.command) ? `run \`${text(value.command)}\`` : "");
   const approaches = owner === "agent"
-    ? "Choose exactly one approach not listed in attemptedStrategies[]: reproduce the failure " +
+    ? "Name the belief the attempted repairs share and test it with an experiment that could prove it wrong. " +
+      "Then choose exactly one approach not listed in attemptedStrategies[]: reproduce the failure " +
       "in isolation from repetition.output, revert the last repair and fix the cause at a " +
       "different layer, or correct the test or evidence wiring that reports it. Stay inside the " +
       "approved agreement and the task paths; a needed behavior change is one semantic amendment."

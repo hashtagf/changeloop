@@ -26,11 +26,17 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - A lesson that did not help is hidden from later repairs of the same change, and
   `cloop lessons retire <id>` moves a wrong or outdated one to
   `openspec/lessons-archive.md`.
+- A `REPAIR` whose failure came back after an earlier repair of the same change
+  carries `premiseCheck`: name the belief those repairs share and test it before
+  editing again.
 - `cloop quality doctor` names a lane averaging 60 seconds or more that declares
   no `paths` (`provider-unscoped`), since such a lane cannot be reused.
 
 ### Changed
 
+- The `test-cannot-fail` self-check names the ways a test passes without
+  checking anything: a helper called with hand-built input, a claim in its name
+  that nothing asserts, source text matched instead of run, or a skip in CI.
 - A quality lane that feeds a ratchet (CRAP, mutation, lint, and other built-in
   adapters) and declares `paths` is reused inside a change when nothing its
   verdict depends on changed. Before, only lanes judged by their exit code were.

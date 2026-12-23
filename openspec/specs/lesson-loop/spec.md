@@ -116,6 +116,24 @@ REPAIR SHALL ไม่แสดงบทเรียนที่ตรงกั�
 - **WHEN** ได้ REPAIR รอบนี้
 - **THEN** บทเรียนของรหัสนั้นถูกซ่อน และ change อื่นยังเห็น
 
+### Requirement: repeated-failure-premise-check
+
+REPAIR SHALL แนบ premiseCheck เมื่อ finding ที่กำลังซ่อมซ้ำไฟล์หรือรหัสกับ finding ระดับ blocker หรือ major ของรีวิวที่ไม่ผ่านรอบก่อนใน change เดียวกัน หรือ quality lane เดิมล้มสองรอบติดกัน โดยขอความเชื่อที่การซ่อมก่อนหน้าใช้ร่วมกันและการทดลองที่หักล้างได้
+
+- เป็นคำแนะนำ ไม่เป็น gate และทำงานแม้ไม่มี openspec/lessons.md
+
+#### Scenario: ไม่ผ่านซ้ำจุดเดิม
+
+- **GIVEN** รีวิวรอบก่อนและรอบนี้ไม่ผ่านที่ไฟล์เดียวกัน
+- **WHEN** ได้ REPAIR รอบนี้
+- **THEN** premiseCheck ระบุไฟล์ที่ซ้ำ
+
+#### Scenario: ไม่ผ่านครั้งแรกหรือเป็นปัญหาใหม่
+
+- **GIVEN** ไม่มีรอบก่อนที่ไม่ผ่านด้วยไฟล์หรือรหัสเดียวกัน
+- **WHEN** ได้ REPAIR
+- **THEN** ไม่มี premiseCheck
+
 ### Requirement: lessons-never-stop-intake
 
 intake SHALL ทำงานต่อได้ไม่ว่า openspec/lessons.md จะใหญ่เท่าใด โดยไฟล์ที่เกิน 32 KiB ไม่ถูกใช้เป็น grounding

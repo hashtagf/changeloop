@@ -276,10 +276,38 @@ test("a quality lane that fails two rounds in a row hides its lesson; a new fail
   assert.equal(show().lessons.length, 1, "no recorded round");
   rounds("fail");
   assert.equal(show().lessons.length, 1);
+  assert.equal("premiseCheck" in show(), false);
   rounds("fail", "fail");
   assert.equal("lessons" in show(), false);
+  assert.deepEqual(show().premiseCheck.repeated, ["crap"]);
   rounds("fail", "pass", "fail");
   assert.equal(show().lessons.length, 1);
+});
+
+test("a failure that returns after a repair asks for the shared belief; a first or new one does not", (t) => {
+  const value = project(t);
+  const other = "root/src/pay/ledger.js";
+  // Through the builder the envelope uses, with no lessons file.
+  const repair = (id) => withRepairLessons(() => ({ relatedFiles: [] }), value.stores)({ workspace: value.root,
+    files: [value.file("src/pay/refund.js")], repair: { change: "now", findingIds: [id] } });
+  const rounds = (...findings) => value.change("now", findings.map((row) => failed(row)), "building");
+  rounds(finding("F1", "silent-pass"));
+  assert.deepEqual(repair("F1"), { relatedFiles: [] }, "a first failure");
+  rounds(finding("F1", "silent-pass"), finding("F2", "data-integrity", other));
+  assert.deepEqual(repair("F2"), { relatedFiles: [] }, "another file and code, though the task holds the earlier file");
+  rounds(finding("F1", "silent-pass", other, "minor"), finding("F2", "silent-pass", other));
+  assert.deepEqual(repair("F2"), { relatedFiles: [] }, "a minor finding asked for no repair");
+  rounds(finding("F1", "silent-pass"), finding("F2", "data-integrity"));
+  assert.deepEqual(repair("F2").premiseCheck.repeated, ["src/pay/refund.js"], "the same file");
+  assert.match(repair("F2").premiseCheck.check, /belief.*share.*experiment.*prove it wrong/);
+  rounds(finding("F1", "silent-pass"), finding("F2", "silent-pass", other));
+  assert.deepEqual(repair("F2").premiseCheck.repeated, ["silent-pass"], "the same code");
+  rounds(finding("F1", "other"), finding("F2", "other", other));
+  assert.deepEqual(repair("F2"), { relatedFiles: [] }, "`other` names no shared cause");
+  mkdirSync(value.stores.lessonsPath, { recursive: true });
+  rounds(finding("F1", "silent-pass"), finding("F2", "silent-pass"));
+  assert.match(repair("F2").lessonsStatus, /^unavailable: /);
+  assert.ok(repair("F2").premiseCheck, "an unreadable lessons file does not hide it");
 });
 
 test("a lessons file of any size never stops intake, and a small one still grounds it", (t) => {

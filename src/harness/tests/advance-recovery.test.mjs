@@ -133,6 +133,7 @@ test("repeated sync conflicts stay agent repair with a changed strategy, never a
   assert.equal(last.repeatedAction, "REPAIR_SYNC_CONFLICT");
   assert.equal(last.repetition.rounds, 5, "the repetition count keeps growing and stays visible");
   assert.match(last.instruction, /not listed in attemptedStrategies/);
+  assert.match(last.instruction, /belief the attempted repairs share.*experiment/);
   assert.equal(f.state().status, "proven");
 });
 

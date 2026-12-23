@@ -487,6 +487,11 @@ cause against them first; ignore one that does not fit the code. A lesson that
 an earlier failed review of this change already matched, or whose quality lane
 failed the last two rounds, is not listed again; `lessonsHidden` says how many
 and how to retire a wrong one.
+When the failure repeats one an earlier failed review of this change raised (the
+same file, or the same finding code), or the same quality lane failed the last
+two rounds, the `REPAIR` carries `premiseCheck` `{ repeated, check }`, with or
+without a lessons file: name the belief the earlier repairs share and test it
+before editing again. It is advice; nothing checks the answer.
 `selfCheck` lists at most 3 `{ code, check, seen }`: the checkable finding
 codes failed AI reviews of archived changes raised most often in this project
 (`test-cannot-fail`, `silent-pass`, `missing-failure-path`, `data-integrity`,

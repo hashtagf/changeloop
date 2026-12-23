@@ -105,7 +105,9 @@ export function withPriorFailures(related, stores) {
 
 // One check per review finding code an agent can verify on its own work.
 const SELF_CHECKS = Object.freeze({
-  "test-cannot-fail": "Each new or changed test fails when its code is reverted: name the assertion that would break.",
+  "test-cannot-fail": "Each new or changed test fails when its code is reverted: name the assertion that would break. " +
+    "It runs the real caller, not only a helper with hand-built input; asserts everything its name claims; " +
+    "runs the code instead of matching its source text; and is not skipped in CI.",
   "silent-pass": "No path reports success without doing the work (missing input, unavailable tool, empty result): each fails or says so.",
   "missing-failure-path": "Every failure, boundary, and invalid-input scenario has a test that asserts the refusal, not only the happy path.",
   "data-integrity": "Recorded or written state comes only from what this change measured; nothing stale or from another source is persisted.",
