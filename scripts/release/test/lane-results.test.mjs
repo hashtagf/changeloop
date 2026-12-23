@@ -77,3 +77,23 @@ test("record writes one row per lane and keeps the latest run of a lane", async 
   assert.deepEqual(value.lanes.map((row) => [row.lane, row.costUsd]), [["a", 0.4]], "the baseline arm is not release evidence");
   assert.equal(readRecord("v9", root).lanes.length, 1);
 });
+
+// v3.7.18: the checkpoint and a rerun of three lanes were recorded in turn; the
+// second record listed only the rerun's commit although 34 rows kept the first.
+test("a second record of some lanes keeps every kept row's commit", async (t) => {
+  const { record } = await import("../lane-results.mjs");
+  const root = mkdtempSync(join(tmpdir(), "lane-results-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (dir, value) => {
+    mkdirSync(join(root, dir), { recursive: true });
+    writeFileSync(join(root, dir, "scorecard.json"), JSON.stringify(value));
+  };
+  write("first/a", card("a"));
+  write("first/b", card("b"));
+  write("rerun/b", { ...card("b", { at: "2026-11-20T10:00:00Z" }), provenance: { commit: "def", finishedAt: "2026-11-20T10:00:00Z" } });
+  const matrixAt = () => matrix(scenario("a"), scenario("b"));
+  record("v9", join(root, "first"), root, { matrixAt });
+  const value = record("v9", join(root, "rerun"), root, { matrixAt });
+  assert.deepEqual(value.lanes.map((row) => [row.lane, row.commit]), [["a", "abc"], ["b", "def"]]);
+  assert.deepEqual(value.commits, ["abc", "def"]);
+});

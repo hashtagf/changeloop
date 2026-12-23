@@ -107,8 +107,10 @@ export function record(version, dir, root = ROOT, { matrixAt: readMatrix = (comm
     const existing = lanes.get(row.lane);
     if (!existing || String(existing.at) <= String(row.at)) lanes.set(row.lane, row);
   }
-  const value = { version, protocol: "changeloop-lane-results-v1", commits,
-    lanes: [...lanes.values()].sort((left, right) => left.lane.localeCompare(right.lane)) };
+  // The commits the kept rows ran on: a rerun of some lanes keeps the others'.
+  const rows = [...lanes.values()].sort((left, right) => left.lane.localeCompare(right.lane));
+  const value = { version, protocol: "changeloop-lane-results-v1",
+    commits: [...new Set(rows.map((row) => row.commit).filter(Boolean))], lanes: rows };
   mkdirSync(dirname(recordPath(version, root)), { recursive: true });
   writeFileSync(recordPath(version, root), `${JSON.stringify(value, null, 2)}\n`);
   return value;

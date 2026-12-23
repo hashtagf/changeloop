@@ -18,6 +18,16 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.18 candidate — 2026-12-22 (all-lane paid checkpoint on Claude Code)
+
+`5a15d237` plus the review-scope fix `982bcb79` ran every paid lane on Claude
+Code with `claude-sonnet-5-5`: 34/37 on the first run, **37/37** after the fix and
+three reruns. Against v3.7.17: host cost +8%, wall +25%, almost all from
+`order-inventory-lifecycle` (−10% and +6% without it); the configured reviewer
+(US$10.54) is now measured. n=1 per lane. See the
+[2026-12-22 checkpoint](scenario-checkpoint-candidate-982bcb79-2026-12-22.md);
+lane records in [`benchmarks/3.7.18.json`](benchmarks/3.7.18.json). US$35.91 measured.
+
 ### v3.7.17 candidate — 2026-12-07 (all-lane paid checkpoint on Claude Code)
 
 Clean `f285c783` (CI green) ran all 37 paid lanes once on Claude Code with
