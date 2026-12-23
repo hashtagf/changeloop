@@ -31,6 +31,10 @@ export function taskVerify(line) {
   return String(line).match(/—\s*verify:\s*`([^`]+)`/i)?.[1]?.trim() || "";
 }
 
+export function taskRepository(line) {
+  return String(line).match(/\[repo:([^\]]+)\]/i)?.[1]?.trim() || "root";
+}
+
 export function taskPaths(line) {
   return stringList(String(line).match(/\[paths:([^\]]*)\]/i)?.[1]?.split(","));
 }
@@ -256,7 +260,7 @@ export function replaceRequirementBlock(content, scenarios, replacement) {
 
 export function combinedChain(tasksContent, repository = null) {
   const lines = String(tasksContent).split("\n").filter((line) => !repository ||
-    (line.match(/\[repo:([^\]]+)\]/i)?.[1]?.trim() || "root") === repository);
+    taskRepository(line) === repository);
   return verifyChain(unique(lines.map(taskVerify).filter(Boolean)));
 }
 
@@ -286,26 +290,40 @@ export function amendmentList(amendment, field) {
   return Array.isArray(amendment?.[field]) ? amendment[field] : [];
 }
 
-// The one repository whose tasks carry these claims in the amended task list,
-// or null when the claims span repositories or no task names them.
-export function claimsRepository(tasksContent, claimIds) {
+// The repositories whose tasks carry these claims in the amended task list.
+function claimRepositories(tasksContent, claimIds) {
   const wanted = new Set(stringList(claimIds));
-  if (!wanted.size) return null;
-  const repositories = new Set(String(tasksContent).split("\n")
-    .filter((line) => taskClaims(line).some((id) => wanted.has(id)))
-    .map((line) => line.match(/\[repo:([^\]]+)\]/i)?.[1]?.trim() || "root"));
-  return repositories.size === 1 ? [...repositories][0] : null;
+  return unique(String(tasksContent).split("\n")
+    .filter((line) => taskClaims(line).some((id) => wanted.has(id))).map(taskRepository));
 }
 
-// The existing provider an amendment's derived provider for one capability
-// reuses: the only one serving it, the only one in the same repository, or,
-// for a derived provider without a repository, the only one in the repository
-// whose tasks carry its claims. Null when it is not exactly one.
-export function owningProvider(serving, providers, config, tasksContent, claimIds) {
-  if (serving.length === 1) return serving[0];
-  const same = serving.filter((name) => (providers[name]?.repository || null) === (config?.repository || null));
-  if (same.length === 1) return same[0];
-  const owning = config?.repository ? null : claimsRepository(tasksContent, claimIds);
-  const owned = owning ? serving.filter((name) => (providers[name]?.repository || "root") === owning) : [];
-  return owned.length === 1 ? owned[0] : null;
+const providerRepository = (config) => config?.repository || "root";
+
+/**
+ * Who proves an amendment's claims for a capability the agreement already
+ * proves, as `[provider, claimIds]` rows: the one in the derived provider's
+ * repository, the only provider serving it, or, claim by claim, the one in each
+ * repository whose tasks carry that claim. Otherwise the issue names the claim
+ * and a repair the amendment or execution.yaml really accepts.
+ */
+export function provingProviders(serving, providers, config, tasksContent, claimIds, capability) {
+  const inRepository = (id) => serving.filter((name) => providerRepository(providers[name]) === id);
+  if (config?.repository) {
+    const own = inRepository(config.repository);
+    const carried = claimIds.filter((id) => claimRepositories(tasksContent, [id]).includes(config.repository));
+    if (own.length === 1) return { proving: [[own[0], carried]], issue: null };
+  }
+  if (serving.length === 1) return { proving: [[serving[0], claimIds]], issue: null };
+  const proving = new Map();
+  for (const claim of claimIds) {
+    const repositories = claimRepositories(tasksContent, [claim]);
+    const owners = repositories.map(inRepository);
+    if (!owners.length || owners.some((names) => names.length !== 1))
+      return { proving: [], issue: `amendment cannot choose which provider proves capability '${capability}' for claim ` +
+        `'${claim}': its tasks are in repository ${repositories.join(", ") || "(no task covers it)"}, while ` +
+        `${serving.map((name) => `${name} (${providerRepository(providers[name])})`).join(", ")} serve it; cover it with a ` +
+        "task whose 'repository' has exactly one of them, or declare a provider for that repository in the change's execution.yaml" };
+    for (const [name] of owners) proving.set(name, [...(proving.get(name) || []), claim]);
+  }
+  return { proving: [...proving], issue: null };
 }

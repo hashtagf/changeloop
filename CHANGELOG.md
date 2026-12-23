@@ -57,6 +57,13 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
+- One `change amend` may change requirements in several repositories. Existing
+  tasks lost their repository while an amendment compiled, so it was refused with
+  advice no amendment field accepts, and agents split one update into many.
+- An amended requirement without an `outcome` derives it from its scenarios, as a
+  full draft does. The form `change amend --template` prints was refused for it.
+- An amendment adds its new claims to a provider that lists its `claims` even
+  when the provider has the derived name; before, they were left out silently.
 - An `openspec/lessons.md` over 256 KiB no longer refuses every new change. Past
   32 KiB it is left out of intake grounding; repairs still search it.
 

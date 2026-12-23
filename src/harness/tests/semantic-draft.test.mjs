@@ -15,7 +15,7 @@ import {
 import { renderDraftProposal } from "./fixtures/section-numbers.mjs";
 import { compileSemanticAmendment, writeSemanticAmendment } from "../runtime/workflow/draft/semantic-amendment.mjs";
 import { amendmentRepositoryOrderIssues } from "../runtime/workflow/draft/amendment-verify.mjs";
-import { appendRequirementToSpec, taskContractOnlyAmendment, updateTaskClaimAnnotation } from "../runtime/workflow/draft/amendment-tasks.mjs";
+import { appendRequirementToSpec, semanticAmendmentTemplate, taskContractOnlyAmendment, updateTaskClaimAnnotation } from "../runtime/workflow/draft/amendment-tasks.mjs";
 import { groupAgentTasks } from "../runtime/workflow/authority/agent-planning.mjs";
 import { changeLifecycleDeps } from "./fixtures/runtime-deps.mjs";
 import { slugify, APPROVER_SCRATCH, semanticDraft, semanticDraftV4, verifyFixture } from "./fixtures/semantic-draft-fixture.mjs";
@@ -681,7 +681,7 @@ test("an amendment reuses the provider that already serves a capability", () => 
   const ambiguous = compile({ "test-a": { ...declared(), repository: "a" },
     "test-b": { ...declared(), repository: "b" } });
   assert.match(ambiguous.issues.join("\n"),
-    /cannot choose which provider proves capability 'test': test-a, test-b/);
+    /cannot choose which provider proves capability 'test' for claim 'guard[^']*': its tasks are in repository svc, while test-a \(a\), test-b \(b\) serve it/);
 
   const none = compile({});
   assert.deepEqual(none.issues, []);
@@ -715,6 +715,78 @@ test("an amendment without new tasks reuses the provider of the repository ownin
   });
   assert.deepEqual(compiled.issues, []);
   assert.deepEqual(Object.keys(compiled.providers).sort(), ["test-sdk", "test-web"]);
+});
+
+// The form `change amend --template` prints for a revision was itself refused:
+// it states a description and no outcome.
+test("the printed revision form compiles once its blanks are filled", () => {
+  const blanks = { "<existing-requirement-key>": "ttl", "<capability>": "orders", "<what Build discovered>": "Update 1",
+    "<revised behavior>": "reject a lifetime above one hour", "<scenario>": "Long lifetime",
+    "<condition>": "the lifetime is two hours", "<outcome>": "the request is refused" };
+  const filled = JSON.parse(JSON.stringify(semanticAmendmentTemplate().revisedRequirement)
+    .replace(/<[^>]+>/g, (blank) => blanks[blank]));
+  const compiled = compileSemanticAmendment({
+    amendment: filled,
+    contract: { version: 1, providers: {}, claims: [{ id: "c1", requirementKey: "ttl", scenario: "S", capabilities: ["test"] }] },
+    tasksContent: "# Tasks\n\n- [ ] **T001** Limit [key:t1] [paths:a.js] [claims:c1] — verify: `npm test`\n",
+    slugify, renderTask: renderDraftTask
+  });
+  assert.deepEqual(compiled.issues, []);
+  assert.match(JSON.stringify(compiled.revisedSpecs[0]), /SHALL reject a lifetime above one hour/);
+});
+
+// Paid runs 2026-12-07 to 2026-12-23: one requirement update across three
+// repositories was refused 33 times. The refusal advised fields no amendment
+// reads, so the agent split one update into an amendment per repository.
+test("one amendment may change requirements in several repositories, each proven by its own provider", () => {
+  const row = (id, key, done = " ") => `- [${done}] **${id}** ${key} [key:t-${key}] [repo:${key}] [paths:src/**] [claims:c-${key}] — verify: \`npm test\``;
+  const tasksContent = ["# Tasks", "", row("T001", "backend", "x"), row("T002", "sdk"), row("T003", "web"), ""].join("\n");
+  const provider = (repository, capability, claims) => ({ adapter: "test-discovery", capability, repository,
+    command: ["sh", "-c", "npm test"], claims });
+  const repositories = ["backend", "sdk", "web"];
+  const wired = (claims = () => "declared", named = (capability, id) => `${capability}-${id}`) => Object.fromEntries(
+    repositories.flatMap((id) => ["test", "discovery"].map((capability) =>
+      [named(capability, id), provider(id, capability, claims(id))])));
+  const requirement = (key) => ({ key, capability: "orders", operation: "added", outcome: `${key} changes`,
+    scenarios: [{ name: `${key} case`, when: `${key} is used`, then: "it follows the update" }] });
+  const compile = (providers, changes = {}) => compileSemanticAmendment({
+    amendment: { version: 1, reason: "Requirement update 1",
+      addRequirements: [requirement("release")],
+      reviseRequirements: repositories.map(requirement),
+      addTasks: [{ key: "t-release", repository: "backend", outcome: "Release", covers: ["release", "backend"],
+        paths: ["src/**"], verify: "npm test" }],
+      evidence: Object.fromEntries(["release", ...repositories].map((key) => [key, { capabilities: ["test"] }])), ...changes },
+    contract: { version: 1, providers, claims: repositories.map((id) => ({ id: `c-${id}`, requirementKey: id,
+      scenario: id, capabilities: ["test", "discovery"] })) },
+    tasksContent, slugify, renderTask: renderDraftTask
+  });
+  const claimsOf = (compiled, key) => compiled.claims.filter((claim) => claim.requirementKey === key).map((claim) => claim.id);
+
+  const declared = compile(wired());
+  assert.deepEqual(declared.issues, []);
+  assert.deepEqual(Object.keys(declared.providers).sort(), Object.keys(wired()).sort(), "no provider is added");
+
+  // Author-named providers that list their claims: each new claim joins its own repository only.
+  const listed = compile(wired((id) => [`c-${id}`], (capability, id) => `${id}-${capability}s`));
+  assert.deepEqual(listed.issues, []);
+  assert.deepEqual(Object.keys(listed.providers).length, 6);
+  for (const id of repositories) {
+    const expected = [...claimsOf(listed, id), ...(id === "backend" ? claimsOf(listed, "release") : [])].sort();
+    assert.deepEqual([...listed.providers[`${id}-tests`].claims].filter((claim) => claim !== `c-${id}`).sort(), expected, id);
+  }
+
+  // The derived names with an authored claim list: the list still gains the new claims.
+  const derivedNames = compile(wired((id) => [`c-${id}`]));
+  assert.deepEqual(derivedNames.issues, []);
+  assert.ok(claimsOf(derivedNames, "release").every((id) => derivedNames.providers["test-backend"].claims.includes(id)));
+  assert.ok(claimsOf(derivedNames, "sdk").every((id) => derivedNames.providers["discovery-sdk"].claims.includes(id)));
+  assert.ok(!claimsOf(derivedNames, "sdk").some((id) => derivedNames.providers["test-web"].claims.includes(id)));
+
+  const elsewhere = compile(wired(), { addTasks: [{ key: "t-release", repository: "docs", outcome: "Release",
+    covers: ["release", "backend"], paths: ["src/**"], verify: "npm test" }] }).issues.join("\n");
+  assert.match(elsewhere, /for claim 'release[^']*': its tasks are in repository docs, while test-backend \(backend\)/);
+  assert.match(elsewhere, /execution\.yaml/);
+  assert.doesNotMatch(elsewhere, /this amendment's execution providers/, "advice no amendment field accepts");
 });
 
 test("semantic amendment preserves completed tasks and custom spec sections", () => {

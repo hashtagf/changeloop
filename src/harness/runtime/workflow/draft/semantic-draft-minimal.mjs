@@ -411,7 +411,7 @@ function draftCapabilityChoice(source, named, {
 // only the outcome the author wrote is checked for placeholders. A derived one
 // skips placeholder-shaped text, else falls back to the requirement clause, so
 // the agent is never asked to repair a field it did not write.
-function derivedOutcome(row) {
+export function derivedOutcome(row) {
   const thens = rawScenarioEntries(row).map((scenario) => text(scenario?.then)).filter(Boolean);
   return thens.find((then) => !PLACEHOLDER.test(then)) ||
     requirementClause(row.description) || thens[0] || "";
