@@ -4,7 +4,7 @@ import { jsonLines, recordedChangeIds } from "./outcomes-runtime.mjs";
 import { LESSON_CODE, enforcementKind } from "../contracts/lesson-enforcement.mjs";
 import { REVIEW_FINDING_CODE_GUIDE } from "../contracts/review-finding-codes.mjs";
 import { reclassifiedBlockerCode } from "./command-telemetry.mjs";
-import { lessonReport, lessonReportLines } from "./lesson-memory.mjs";
+import { lessonReport, lessonReportLines, retirableLessons } from "./lesson-memory.mjs";
 
 // Lessons: blocker codes and review finding codes that recur across distinct
 // changes become advisory proposals for a permanent check, made through the
@@ -185,7 +185,7 @@ export function lessonsText(value) {
         ? `${lesson.status === "judgment" ? "judgment call" : "enforced by"} ${lesson.enforcedBy}`
         : `${lesson.status === "prose-only" ? `only prose (${lesson.enforcedBy}); ` : ""}` +
           `${lesson.suggestedCheck} (${lesson.enforcement.layer}) via ${lesson.route}: ${lesson.enforcement.how}`}`);
-  lines.push(...lessonReportLines(value.recorded));
+  lines.push(...lessonReportLines(value.recorded, value.retirable));
   lines.push(`Uncoded: ${value.uncoded.blocker} blocker(s), ${value.uncoded.review} review finding(s)`);
   return lines.join("\n");
 }
@@ -289,8 +289,9 @@ export function createLessonsRuntime({
       .sort((left, right) => right.changeCount - left.changeCount ||
         (left.code < right.code ? -1 : left.code > right.code ? 1 : 0) ||
         (left.source < right.source ? -1 : 1));
-    return { version: LESSONS_SCHEMA_VERSION, minChanges, lessons, uncoded,
-      recorded: lessonReport(document, projectFileExists, raised) };
+    const recorded = lessonReport(document, projectFileExists, raised);
+    return { version: LESSONS_SCHEMA_VERSION, minChanges, lessons, uncoded, recorded,
+      retirable: retirableLessons(document, projectFileExists, recorded) };
   }
 
   // The (up to three) review finding codes that recurred in at least

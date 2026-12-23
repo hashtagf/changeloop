@@ -107,8 +107,9 @@ overwrite:
 incident record. When it exists, investigation and change intake read it as a
 grounding source, and a repair is shown the one or two lessons that name its
 files or its failure. `cloop lessons add` adds a verified row; `cloop lessons`
-groups recurring blocker and review codes and shows which recorded lessons did
-not stop the mistake.
+groups recurring blocker and review codes, shows which recorded lessons did
+not stop the mistake, and suggests which to retire. `cloop lessons retire` moves
+a wrong or outdated one to `lessons-archive.md`, which agents are not shown.
 
 `feature-map.json` names your project's features as your users meet them,
 each with the paths that implement it, so you and the agent use the same names.

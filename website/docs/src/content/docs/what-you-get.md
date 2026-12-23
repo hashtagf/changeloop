@@ -93,7 +93,9 @@ The project also remembers. When a repair touches a file, or fails in a way, tha
 `openspec/lessons.md` already covers, the agent is shown that lesson and what
 fixed it last time: at most two, only when they fit. When a change was hard to
 get right, Change Loop offers the agent a one-line lesson to record. The file is
-in Git, so your whole team and every agent you use learn from it.
+in Git, so your whole team and every agent you use learn from it. A lesson that
+did not help is hidden for the rest of that change, and one command retires a
+wrong one.
 
 ## 9. You can see whether it helps
 

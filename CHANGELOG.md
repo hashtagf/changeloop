@@ -21,8 +21,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - A delivered change that was hard to get right, or repeated an earlier mistake,
   offers one `lessonDraft`; `cloop lessons add` records it after checking the
   change, files, and enforcing check, and refuses placeholders and secrets.
-- `cloop lessons` reports which recorded lessons can reach a repair and which
-  were followed by the same mistake again.
+- `cloop lessons` reports which recorded lessons can reach a repair, which were
+  followed by the same mistake again, and which to retire.
+- A lesson that did not help is hidden from later repairs of the same change, and
+  `cloop lessons retire <id>` moves a wrong or outdated one to
+  `openspec/lessons-archive.md`.
 - `cloop quality doctor` names a lane averaging 60 seconds or more that declares
   no `paths` (`provider-unscoped`), since such a lane cannot be reused.
 
@@ -35,6 +38,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - Light quality lanes run before heavy ones (60 seconds or more on average). When
   a light lane already stops an enforced round, heavy lanes wait for the repair
   and are reported as not run, never as passed.
+
+### Fixed
+
+- An `openspec/lessons.md` over 256 KiB no longer refuses every new change. Past
+  32 KiB it is left out of intake grounding; repairs still search it.
 
 ## [3.7.18] - 2026-12-23
 

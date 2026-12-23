@@ -8,10 +8,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { MAX_REPAIR_LESSONS, lessonDraft, lessonReach, recordedLessons, repairLessons, withRepairLessons } from "../runtime/observability/lesson-memory.mjs";
+import { LESSONS_COMFORTABLE, MAX_REPAIR_LESSONS, lessonDraft, lessonReach, lessonReport, lessonReportLines, recordedLessons, repairLessons, retirableLessons, withRepairLessons } from "../runtime/observability/lesson-memory.mjs";
 import { lessonFromFlags, lessonRow, withLessonRow } from "../runtime/observability/lesson-record.mjs";
 import { priorFailures } from "../runtime/observability/repair-memory.mjs";
 import { createLessonsRuntime, lessonsText } from "../runtime/observability/lessons-runtime.mjs";
+import { LESSONS_GROUNDING_BYTES, inspectRepositoryIntelligence, projectGroundingPaths } from "../runtime/workflow/validation/repository-intelligence.mjs";
 import { envelopeContextFiles, repairSubject } from "../runtime/workflow/advance/advance-envelope.mjs";
 import { createAdvanceRuntime } from "../runtime/workflow/advance/advance-runtime.mjs";
 import { advanceRuntimeDeps } from "./fixtures/runtime-deps.mjs";
@@ -167,6 +168,8 @@ test("cloop lessons add writes once and refuses without writing", (t) => {
   const add = (...extra) => spawnSync("bash", [CLI, "lessons", "add", "--change", "refund-v2", "--code", "data-integrity",
     "--lesson", "A retry charged the customer twice", "--worked", "Reuse the first request's key", ...extra],
   { cwd: value.root, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: value.root } });
+  const cloop = (...args) => spawnSync("bash", [CLI, ...args],
+    { cwd: value.root, encoding: "utf8", env: { ...process.env, CLAUDE_FOUNDATION_PROJECT: value.root } });
   const refused = add("--enforced-by", "be careful");
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /lessons add: --enforced-by must name/);
@@ -176,7 +179,17 @@ test("cloop lessons add writes once and refuses without writing", (t) => {
   assert.equal(JSON.parse(ok.stdout).status, "recorded");
   assert.equal(JSON.parse(add("--enforced-by", "src/pay/refund.test.js").stdout).status, "already-recorded");
   assert.equal(recordedLessons(readFileSync(value.stores.lessonsPath, "utf8")).length, 1);
-  assert.ok(existsSync(value.stores.lessonsPath));
+  // A wrong lesson is moved out with its reason, never deleted.
+  const [{ id }] = recordedLessons(readFileSync(value.stores.lessonsPath, "utf8"));
+  assert.match(cloop("lessons", "retire", id).stderr, /requires --reason/);
+  assert.match(cloop("lessons", "retire", "00000000", "--reason", "wrong cause").stderr, /no lesson '00000000'/);
+  assert.equal(recordedLessons(readFileSync(value.stores.lessonsPath, "utf8")).length, 1, "a refusal moves nothing");
+  assert.equal(JSON.parse(cloop("lessons", "retire", id, "--reason", "wrong cause | the key was fine").stdout).status, "retired");
+  assert.equal(readFileSync(value.stores.lessonsPath, "utf8"), TEMPLATE, "the rest of the file is untouched");
+  const archive = readFileSync(join(value.root, "openspec/lessons-archive.md"), "utf8");
+  assert.match(archive, new RegExp(`\\| ${id} \\| \\d{4}-\\d{2}-\\d{2} \\| wrong cause \\\\\\| the key was fine \\| .*A retry charged the customer twice`));
+  assert.equal(JSON.parse(cloop("lessons", "retire", id, "--reason", "wrong cause").stdout).status, "already-retired");
+  assert.equal(readFileSync(join(value.root, "openspec/lessons-archive.md"), "utf8"), archive);
 });
 
 test("the report says which lessons can reach a repair and which did not stop the mistake", (t) => {
@@ -237,4 +250,68 @@ test("advance hands the repaired failure to the context builder, and an EDIT han
   assert.deepEqual(result.relatedFiles, ["seen"], "a failure inside the context builder would drop this silently");
   assert.deepEqual(inputs.at(-1).repair, { change: "now", reason: "root/crap: ratchet failed", findingIds: [] });
   assert.equal(repairSubject("now", { action: "EDIT" }).repair, null);
+});
+
+test("a lesson that did not help is hidden from the next repair of the same change, and only there", (t) => {
+  const value = project(t, [byFile, byCode]);
+  value.change("now", [failed(finding("F1", "missing-failure-path"))], "building");
+  const repair = (change, id) => repairLessons(value.stores, { workspace: value.root, files: [value.file("src/pay/refund.js")],
+    repair: { change, findingIds: [id] } });
+  assert.equal(repair("now", "F1").lessons.length, 2);
+  assert.equal("lessonsHidden" in repair("now", "F1"), false);
+  value.change("now", [failed(finding("F1", "missing-failure-path")), failed(finding("F2", "missing-failure-path"))], "building");
+  const again = repair("now", "F2");
+  assert.equal("lessons" in again, false, "both were shown and the review failed again");
+  assert.match(again.lessonsHidden, /^2 lesson\(s\).*cloop lessons retire <id>/);
+  value.change("other", [failed(finding("F1", "missing-failure-path"))], "building");
+  assert.equal(repair("other", "F1").lessons.length, 2, "another change still sees them");
+});
+
+test("a quality lane that fails two rounds in a row hides its lesson; a new failure does not", (t) => {
+  const value = project(t, ["| 2026-12-05 | `crap`: a new function had no test | — | `quality:crap` |"]);
+  const stores = { ...value.stores, logsDir: join(value.root, ".foundation/logs") };
+  const show = () => repairLessons(stores, { workspace: value.root, repair: { change: "now", reason: "quality gate fail: root/crap: ratchet failed" } });
+  const rounds = (...statuses) => write(join(stores.logsDir, "now/quality-rounds.jsonl"),
+    `${statuses.map((status) => JSON.stringify({ lanes: [{ lane: "root/crap", status }] })).join("\n")}\n`);
+  assert.equal(show().lessons.length, 1, "no recorded round");
+  rounds("fail");
+  assert.equal(show().lessons.length, 1);
+  rounds("fail", "fail");
+  assert.equal("lessons" in show(), false);
+  rounds("fail", "pass", "fail");
+  assert.equal(show().lessons.length, 1);
+});
+
+test("a lessons file of any size never stops intake, and a small one still grounds it", (t) => {
+  const value = project(t, [byFile]);
+  const seeded = () => inspectRepositoryIntelligence({ projectRoot: value.root, query: ["refund"], seedPaths: ["src/pay/refund.js"] });
+  assert.deepEqual(projectGroundingPaths(value.root), ["openspec/lessons.md"]);
+  assert.ok(seeded().readSet.some((row) => row.path === "openspec/lessons.md"));
+  for (const size of [LESSONS_GROUNDING_BYTES + 1, 300 * 1024, 2 * 1024 * 1024]) {
+    writeFileSync(value.stores.lessonsPath, `${TEMPLATE}${byFile}\n${"x".repeat(size)}`);
+    assert.deepEqual(projectGroundingPaths(value.root), [], String(size));
+    assert.equal(seeded().status, "ready", String(size));
+  }
+  assert.equal(repairLessons(value.stores, { workspace: value.root, files: [value.file("src/pay/refund.js")], repair: { change: "x" } }).lessons.length, 1,
+    "a repair still finds its lesson in a large file");
+});
+
+test("the report suggests what to retire and never a lesson that is still needed", () => {
+  const exists = (path) => path !== "src/gone.js";
+  const row = (date, text, enforced = "judgment: y") => `| ${date} | ${text} | — | ${enforced} |`;
+  const now = Date.parse("2026-12-23");
+  const why = (rows, raised = []) => {
+    const markdown = rows.join("\n");
+    return retirableLessons(markdown, exists, lessonReport(markdown, exists, raised), now).map((entry) => [entry.date, entry.why]);
+  };
+  const few = [row("2026-12-05", "`security`: moved Files: `src/gone.js`"), row("2026-12-04", "`security`: half Files: `src/gone.js`, `src/a.js`"),
+    row("2026-12-03", "`crap`: Add a test."), row("2026-12-01", "`crap`: add a test"), row("2026-01-01", "`lint`: old", "`quality:lint`")];
+  assert.deepEqual(why(few), [["2026-12-05", "every file it names is gone"], ["2026-12-01", "a newer lesson says the same"]],
+    "an old enforced lesson stays while there are few");
+  const many = [...few, ...Array.from({ length: LESSONS_COMFORTABLE }, (_, index) => row("2026-12-02", `\`lint\`: case ${index}`))];
+  assert.ok(why(many).some(([date, reason]) => date === "2026-01-01" && /a check has enforced it/.test(reason)));
+  assert.equal(why(many, [{ code: "lint", id: "c", day: "2026-06-01" }]).some(([date]) => date === "2026-01-01"), false, "it came back since");
+  const report = lessonReport(few.join("\n"), exists, []);
+  assert.ok(lessonReportLines(report, retirableLessons(few.join("\n"), exists, report, now))
+    .some((line) => /^- \[[0-9a-f]{8}\] can be retired: .* → cloop lessons retire [0-9a-f]{8} --reason/.test(line)));
 });

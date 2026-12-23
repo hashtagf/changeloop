@@ -122,6 +122,14 @@
       "description": "Add one row to openspec/lessons.md: what went wrong in a recorded change, what fixed it, the files it applies to, and what enforces it. Refuses placeholders, files that do not exist, a missing check, and secrets; never rewrites a row. A later REPAIR of the same file or finding code shows it."
     },
     {
+      "name": "lessons retire",
+      "usage": "lessons retire <id> --reason <text>",
+      "audience": "agent",
+      "kind": "write",
+      "idempotent": true,
+      "description": "Move one wrong or outdated lesson, named by the id cloop lessons --pretty shows, from openspec/lessons.md to openspec/lessons-archive.md with the reason. No repair is shown a retired lesson, and nothing is deleted."
+    },
+    {
       "name": "package",
       "usage": "package <change> [--pretty]",
       "audience": "agent",
@@ -870,6 +878,7 @@
     "outcomes",
     "lessons",
     "lessons-add",
+    "lessons-retire",
     "features",
     "context",
     "product-status",

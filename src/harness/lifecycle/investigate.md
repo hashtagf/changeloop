@@ -63,6 +63,8 @@ When the project has `openspec/lessons.md` (durable lessons linked to records in
 `openspec/incidents/`), investigation and change intake add it to their
 grounding seed sources, so the agent reads project lessons first; editing it
 while a change is in flight returns the usual `refresh-source-coverage` EDIT.
+A lessons file over 32 KiB is left out of grounding, so it never stops or slows
+intake; repairs still search all of it.
 This file is unrelated to `cloop lessons`, which groups recurring
 blocker and review codes.
 

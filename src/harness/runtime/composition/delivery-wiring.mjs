@@ -33,7 +33,7 @@ import { withQualityContext } from "../quality/quality-context.mjs";
 import { withPriorFailures } from "../observability/repair-memory.mjs";
 import { recurringReviewFindings } from "../observability/lessons-runtime.mjs";
 import { lessonDraft, withRepairLessons } from "../observability/lesson-memory.mjs";
-import { createLessonRecorder } from "../observability/lesson-record.mjs";
+import { createLessonRecorder, createLessonRetirer } from "../observability/lesson-record.mjs";
 import { withInvariantGaps } from "../quality/invariant-gaps.mjs";
 
 export function composeDeliveryRuntimes({
@@ -174,7 +174,7 @@ export function composeDeliveryRuntimes({
     acquire: acquireAgentLease, release: releaseAgentLease, discard: discardAgentLease,
     park: parkAgentLease
   });
-  const lessonStores = { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT, lessonsPath: join(ROOT, "openspec", "lessons.md") };
+  const lessonStores = { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT, logsDir: LOGS, lessonsPath: join(ROOT, "openspec", "lessons.md") };
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
     approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withRepairLessons(withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT, recurring: recurringReviewFindings }), lessonStores),
     lessonDraft: (id) => lessonDraft(lessonStores, id),
@@ -318,6 +318,8 @@ export function composeDeliveryRuntimes({
     projectFileExists: projectPathExists, fail: die });
   const addLesson = createLessonRecorder({ lessonsPath: lessonStores.lessonsPath, pathExists: projectPathExists, fail: die,
     changeExists: (id) => existsSync(join(RUNTIME, `${id}.json`)) });
+  const retireLesson = createLessonRetirer({ lessonsPath: lessonStores.lessonsPath,
+    archivePath: join(ROOT, "openspec", "lessons-archive.md"), fail: die });
   const pyramidReadinessCommand = createPyramidReadinessCommand({ root: ROOT, laneStates: qualityLaneStates,
     lessonsValue, outcomesValue, repositoryCatalog,
     changeStates: () => runtimeStates(RUNTIME).filter((row) => row.state).map((row) => row.state) });
@@ -376,6 +378,6 @@ export function composeDeliveryRuntimes({
   return {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
     pyramidReadinessCommand, runLandGate: landGateCommand(landFullGate, { fail: die }), sessionLeases, showAdvance, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext,
-    showFeedback, showLessons, addLesson, showOutcomes, showProductProgress, measureProduct, undoLand, values
+    showFeedback, showLessons, addLesson, retireLesson, showOutcomes, showProductProgress, measureProduct, undoLand, values
   };
 }

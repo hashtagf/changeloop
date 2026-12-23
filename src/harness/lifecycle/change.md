@@ -483,7 +483,10 @@ A `REPAIR` also lists `lessons` when `openspec/lessons.md` has any that fit: at
 most 2 `{ date, lesson, worked, matched }`, chosen because the row names a file
 under repair (first) or the exact code of the finding or quality lane that
 failed. An `EDIT` never carries them, and no match lists nothing. Check the
-cause against them first; ignore one that does not fit the code.
+cause against them first; ignore one that does not fit the code. A lesson that
+an earlier failed review of this change already matched, or whose quality lane
+failed the last two rounds, is not listed again; `lessonsHidden` says how many
+and how to retire a wrong one.
 `selfCheck` lists at most 3 `{ code, check, seen }`: the checkable finding
 codes failed AI reviews of archived changes raised most often in this project
 (`test-cannot-fail`, `silent-pass`, `missing-failure-path`, `data-integrity`,

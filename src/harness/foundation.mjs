@@ -612,7 +612,7 @@ const {
   proofAudit, proofCollect, proofExecute, proofFinalize, proofRun, prove,
   pyramidReadinessCommand, recordTargetRestore, recoverLand, resumeLand, runLandGate, sessionLeases,
   showAdvance, showChanges, showCurrent, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext, showFeedback,
-  showLandPlan, showLessons, addLesson, showOutcomes, showProductProgress, measureProduct, showProviders, undoLand, usage, values
+  showLandPlan, showLessons, addLesson, retireLesson, showOutcomes, showProductProgress, measureProduct, showProviders, undoLand, usage, values
 } = composeLifecycleRuntimes({
   ACCEPTANCE_PROTOCOL_VERSION, ADAPTER_PROTOCOL_VERSION, AGENT_PLAN_SCHEMA_VERSION,
   ATTESTATIONS, ATTESTATION_PROTOCOL_VERSION, AUTHORITY, AUTHORITY_PROTOCOL_VERSION, CHANGES,
@@ -706,7 +706,7 @@ await routeRuntimeCommand(command, values, {
   resolveChange, abandonChange, waiveGate, showChanges, showCurrent, showProviders,
   showRepositories, foundationPolicy, showAgentPlan, showAgentDispatch, showAgentTask,
   releaseAgentLease, prepareClaudeTelemetry, recordPhaseContext, showPacket, showMetrics,
-  showAdvance, recordTargetRestore, undoLand, showFeedback, showOutcomes, showLessons, addLesson,
+  showAdvance, recordTargetRestore, undoLand, showFeedback, showOutcomes, showLessons, addLesson, retireLesson,
   showFeatures, showContext, showProductProgress, measureProduct, execObserved, checkpointBudget, continueBudget, doctor, validate,
   showTraceabilityAudit, relevantHash, providerWorkspaceHash, proofPlan, proofReadiness,
   proofAdvance, proofRun, proofCollect, proofPreflight, proofExecute, proofAudit, proofFinalize,

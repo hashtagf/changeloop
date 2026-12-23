@@ -702,6 +702,7 @@
         "outcomes",
         "lessons",
         "lessons add",
+        "lessons retire",
         "describe",
         "help",
         "version",

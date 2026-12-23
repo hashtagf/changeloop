@@ -1,290 +1,290 @@
-187	benchmark workload oracles
-166	apply conflict
-160	concurrent repositories seam
-143	installer smoke
-142	upgrade from 3.7.0
-139	target drift mutation
-137	concurrent changes seam
-127	change loop seams
-119	quality tooling
-117	upgrade compatibility
-97	landed carry sync seam
-94	evidence binding mutation
-93	upgrade from 3.7.0 (legacy review)
-80	feedback isolation
-80	harness reliability gaps
-78	land carry and undo
-74	polyglot lifecycle seam
-72	harness contracts (sandbox land)
-69	archive telemetry
-67	feedback review
-67	proof loop end to end
-65	harness contracts (change policy)
-65	review overlap seam
-62	rapid fast path seam
-50	command registry
-38	openspec native benchmark
-37	agent evals
-36	harness contracts (topology planning)
+182	installer smoke
+174	quality tooling
+155	benchmark workload oracles
+148	concurrent repositories seam
+146	upgrade from 3.7.0
+129	feedback review
+124	land carry and undo
+122	evidence binding mutation
+101	change loop seams
+94	upgrade compatibility
+91	upgrade from 3.7.0 (legacy review)
+89	harness contracts (change policy)
+85	harness reliability gaps
+84	landed carry sync seam
+79	apply conflict
+75	polyglot lifecycle seam
+72	concurrent changes seam
+69	feedback isolation
+69	rapid fast path seam
+69	review overlap seam
+68	proof loop end to end
+61	change phase target edits
+61	harness contracts (topology planning)
+60	target drift mutation
+49	advance lifecycle outcomes
+44	harness contracts (sandbox land)
+43	openspec native benchmark
+41	command registry
+39	agent evals
+36	target drift
+33	Pi host adapter
+32	harness time seam
 32	semantic acceptance seam
-29	harness contracts (topology siblings)
-29	run-all process control
-28	change phase target edits
-26	harness contracts (evidence lifecycle)
-26	installed repository recovery
-26	target drift
-24	Pi host adapter
-22	harness time seam
-21	advance lifecycle outcomes
-21	spec sync land gate
-19	base-move rebind
-19	built-in running-app check
-19	pull request delivery
-18	lint rules
-17	stale recovery hints
-16	large change packets
-15	lint ratchet
-15	run-all watchdog
-15	ui rendered check
-14	harness contracts (evidence recovery)
-14	workspace surface
-13	openspec benchmark matrix
-13	phase mutation guard
-13	test discrimination
+30	run-all process control
+29	archive telemetry
+29	installed repository recovery
+29	spec sync land gate
+28	run-all watchdog
+24	harness contracts (topology siblings)
+24	land ergonomics
+23	base-move rebind
+22	ui rendered check
+20	workspace surface
+19	phase mutation guard
+18	harness contracts (evidence lifecycle)
+17	large change packets
+16	pull request delivery
+14	agent contracts
+13	branch warning
+13	built-in running-app check
+13	ten-repository platform lanes
+12	consumer quality runtime
+12	harness contracts (evidence recovery)
+12	harness contracts (evidence review)
 12	lifecycle safety mutation
+12	lint rules
+12	stale recovery hints
+12	test discrimination
 11	harness contracts (evidence execution)
-10	consumer quality runtime
-10	harness contracts (topology setup)
-10	run-all suite selection
-9	harness contracts (evidence CI)
-9	harness contracts (evidence telemetry)
+11	harness contracts (evidence telemetry)
+11	harness contracts (topology setup)
+10	harness contracts (evidence waiver)
+9	lint ratchet
+9	npm lockfile auto seam
+9	sandbox data-loss guards
 8	benchmark evidence
-8	ten-repository platform lanes
-7	dashboard contracts
-7	harness contracts (evidence cache)
-7	harness contracts (evidence waiver)
-6	branch warning
-6	harness contracts (evidence review)
-6	land ergonomics
-6	npm lockfile auto seam
-6	telemetry concurrency
-5	agent contracts
+7	harness contracts (evidence CI)
+7	openspec benchmark matrix
+6	harness contracts (evidence cache)
+6	review layer
+6	run-all suite selection
 5	current hook contracts
 5	harness contracts (evidence binding)
-5	review layer
-5	sandbox data-loss guards
-4	change draft materialization
+5	land surface mutation
+5	outcomes and lessons
+5	packet scaling
+5	risk-tiered review contract
+4	atomic change start
+4	configured reviewer adapters
 4	harness contracts (evidence browser)
-4	installer transaction
-4	land surface mutation
-4	outcomes and lessons
-4	preview-only providers
-4	risk-tiered review contract
-4	root sandbox repository projection
-4	shipping boundary mutation
-3	atomic change start
+4	repository delivery saga
+4	standalone contracts
+4	telemetry concurrency
+3	change draft materialization
 3	codebase layer
-3	configured reviewer adapters
+3	dashboard contracts
+3	harness contracts (evidence service)
 3	harness time primitives
 3	review guard reconciliation
-3	standalone contracts
+3	spec review command
 3	workflow documentation contracts
 2	approval package
 2	cli root resolution
-2	consumer onboarding path
 2	context budgets
-2	harness contracts (evidence service)
-2	host instruction contract
+2	installer transaction
 2	lease interleaving
-2	no wasted waits
-2	packet scaling
 2	permission allowlist
-2	repository delivery saga
+2	pre-build change revision
+2	reference governance
 2	repository topology
-2	setup readiness
-2	spec review command
+2	root sandbox repository projection
+2	shipping boundary mutation
+2	spec drift
 2	verification layer
-2	website built-site check
 1	adapter fingerprint
+1	adapter runtime
 1	advance recovery decisions
-1	agent eval tooling
+1	agent dispatch
+1	agent plan view
 1	amendment survives approval
 1	apply archive runtime
 1	apply sandbox operation
+1	approval lanes
 1	architecture boundaries
 1	architecture fields
-1	authority continuity across bookkeeping
+1	archive appendices
 1	authority workflow policy
 1	base-move attempt reset
-1	blocked decision contracts
-1	budget continuation
-1	budget runtime
+1	bounded review repair closure
 1	built-in accessibility check
-1	carried unchanged
+1	canonical JSON digests
+1	change creation
 1	change validation phases
-1	completeness checklist
-1	composition-root wiring
+1	checks outside the change
+1	consumer findings ratchet
+1	consumer onboarding path
 1	consumer quality adapters
-1	consumer quality policy
+1	consumer quality discovery
 1	context rollup drain
-1	convergent gate controller
-1	environment descriptor
-1	evidence contract values
-1	git read memo
+1	contract fields
+1	delivery after-care status
+1	design render
+1	diagnostics changes
+1	draft execution wiring
+1	git-ignored surface
 1	grounding policy
-1	issue intake and pending decisions
-1	land check phases
+1	host execution contract
+1	host instruction contract
+1	land repository plan
 1	land surface
-1	lifecycle user projection golden
+1	local release rehearsal contract
+1	maintainer gate rule
+1	model drift land gate
+1	model task routing
+1	next-step contracts
+1	no wasted waits
 1	node test force exit
-1	non-Git root sandbox scope
-1	plain-language proposals
-1	polyglot evidence
-1	pre-build change revision
-1	preview evidence
+1	observed exec runtime
+1	openspec native ab verdict
+1	polyglot sandbox setup
 1	preview runtime
+1	preview-only providers
 1	process lock interleaving
+1	process runtime
+1	product handoff coverage
+1	product progress view
 1	project feature map
-1	proof audit
-1	proof execution boundaries
-1	proof fixit recovery
-1	provider timeout rerun
+1	proof request summary
+1	proof topology issues
+1	prototype binding
+1	prototype checklist
 1	quality module lanes
-1	release main integration
+1	release bottle block
+1	release lane results
 1	repository hygiene
 1	repository onboarding
-1	required sections
-1	review closure helpers
+1	required providers
+1	review repair attempt store
 1	risk-tiered review tier
-1	runtime primitives
 1	runtime root pin
-1	sandbox create phases
 1	sandbox replay preparation
 1	sandbox sync runtime
 1	scenario placement
-1	scratch router
-1	semantic invariant validation
-1	spec drift
-1	static layer
+1	scratch draft fields
+1	setup readiness
+1	source references
 1	task check evidence
-1	telemetry append
-1	telemetry import and sync
+1	telemetry phase context
 1	test gap discovery
+1	toolchain packs
+1	traceability
 1	ui accessibility lint
 1	update advisory contract
 1	v3.3 review policy
+1	visual check
+1	waive gate
+1	website built-site check
 0	abandon runtime
 0	actionable validation and telemetry
-0	adapter runtime
 0	affected test selection
-0	agent dispatch
-0	agent plan view
+0	agent eval tooling
 0	agent repository conflicts
 0	apply inputs
-0	approval lanes
-0	archive appendices
 0	artifact store
 0	attestation validity
+0	authority continuity across bookkeeping
 0	authority outside the contract fingerprint
 0	authority preflight
 0	authority request operation
 0	authority response validation
+0	blocked decision contracts
 0	blocking policy
-0	bounded review repair closure
-0	canonical JSON digests
-0	change creation
+0	budget continuation
+0	budget runtime
+0	carried unchanged
 0	change draft loading
 0	change lifecycle surface
 0	change policy surface
 0	change resolution
-0	checks outside the change
 0	child-only Land ledger
 0	claude review operation
-0	consumer findings ratchet
-0	consumer quality discovery
+0	completeness checklist
+0	composition-root wiring
+0	consumer quality policy
 0	consumer quality protocols
 0	consumer quality reference
-0	contract fields
+0	convergent gate controller
 0	critical case readiness
 0	dag cycle diagnostics
-0	delivery after-care status
 0	delivery fields
-0	design render
-0	diagnostics changes
 0	diagnostics runtime
-0	draft execution wiring
 0	draft folder
 0	durable decision metadata
+0	environment descriptor
 0	evidence bootstrap
 0	evidence contract
+0	evidence contract values
 0	evidence results
 0	execution contract compiler
 0	execution preparation
 0	external evidence recovery
 0	external operation handoff
 0	feedback layer
-0	git-ignored surface
+0	git read memo
 0	handoff operation normalization
 0	harness coverage ratchet
 0	host capability matrix
-0	host execution contract
 0	human interaction contracts
 0	instruction contracts
 0	instruction provenance and host execution
 0	instruction recorder
+0	issue intake and pending decisions
+0	land check phases
 0	land grant
 0	land journal apply entry
 0	land journal recovery helpers
-0	land repository plan
 0	lease acquisition helpers
 0	legacy Land saga refusal
 0	lesson loop
 0	lifecycle reducer
-0	local release rehearsal contract
-0	maintainer gate rule
-0	model drift land gate
-0	model task routing
+0	lifecycle user projection golden
 0	model tier drift
 0	model tier drift join
 0	new evidence capabilities
-0	next-step contracts
-0	observed exec runtime
-0	openspec native ab verdict
+0	non-Git root sandbox scope
 0	openspec version policy
 0	operation profiling
 0	operation state
 0	outline contract
 0	packet value
+0	plain-language proposals
 0	pm and ux skills
-0	polyglot sandbox setup
+0	polyglot evidence
 0	post-land dependency install
+0	preview evidence
 0	process fields
 0	process lock
-0	process runtime
-0	product handoff coverage
-0	product progress view
 0	proof advance runtime
+0	proof audit
+0	proof execution boundaries
 0	proof finalize
+0	proof fixit recovery
 0	proof preflight
 0	proof readiness value
-0	proof request summary
 0	proof service lifecycle
-0	proof topology issues
 0	prose layer
-0	prototype binding
-0	prototype checklist
 0	prototype sync
 0	provider claim scope
 0	provider input identity
+0	provider timeout rerun
 0	provider workspace hash
 0	pyramid readiness
 0	quality fields
 0	receipt runtime
 0	receipt validity
 0	recover pending apply
-0	reference governance
-0	release bottle block
-0	release lane results
+0	release main integration
 0	release preflight
 0	release rehearsal evidence
 0	release upgrade matrix contract
@@ -292,45 +292,45 @@
 0	repository head
 0	repository infrastructure issues
 0	repository snapshot
-0	required providers
+0	required sections
+0	review closure helpers
 0	review dispatch helpers
 0	review history recovery
 0	review policy
-0	review repair attempt store
 0	reviewer config
 0	risk-tiered review mutation
 0	risk-tiered review protocol
 0	rollout report contract
 0	run provider
 0	runtime environment policy
+0	runtime primitives
 0	runtime syntax
 0	sandbox cleanup
+0	sandbox create phases
 0	sandbox diff identity
-0	scratch draft fields
 0	scratch nudges
+0	scratch router
 0	security boundary
 0	semantic acceptance
+0	semantic invariant validation
 0	shell heredoc data
 0	signed CI
 0	single-source tables
 0	skill contracts
 0	skill routing
-0	source references
 0	spec review
 0	spec sync verification
 0	state runtime helpers
+0	static layer
 0	subject provenance
 0	task node proof
-0	telemetry phase context
+0	telemetry append
+0	telemetry import and sync
 0	telemetry record event
 0	telemetry source cursor
 0	telemetry truth
-0	toolchain packs
-0	traceability
 0	user guidance contracts
 0	verification planning
 0	verified CI recording
-0	visual check
-0	waive gate
 0	work type fields
 0	workspace inspection

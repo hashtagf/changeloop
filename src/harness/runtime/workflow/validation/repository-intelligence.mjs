@@ -328,11 +328,18 @@ export const PROJECT_LESSONS_PATH = "openspec/lessons.md";
 // The project's feature map grounds intake the same way, so the agent uses the
 // project's own feature names.
 export const PROJECT_GROUNDING_PATHS = Object.freeze([PROJECT_LESSONS_PATH, PROJECT_FEATURE_MAP_PATH]);
+// Grounding helps intake and never stops it. A lessons file past this size
+// costs more to read than it gives (a repair still finds its lessons), and a
+// file past the scan's own limit would refuse every new change.
+export const LESSONS_GROUNDING_BYTES = 32 * 1024;
 
-function projectLessonsSeed(projectRoot, fs) {
+/** The project grounding files intake reads: present, regular, and small enough. */
+export function projectGroundingPaths(projectRoot, fs = { stat: statSync }) {
   if (typeof projectRoot !== "string" || !projectRoot.trim()) return [];
-  return PROJECT_GROUNDING_PATHS.filter((path) =>
-    bestEffort(() => fs.stat(resolve(projectRoot, path)).isFile(), false));
+  return PROJECT_GROUNDING_PATHS.filter((path) => bestEffort(() => {
+    const stat = fs.stat(resolve(projectRoot, path));
+    return stat.isFile() && !(stat.size > (path === PROJECT_LESSONS_PATH ? LESSONS_GROUNDING_BYTES : DEFAULT_LIMITS.maxFileBytes));
+  }, false));
 }
 
 export function inspectRepositoryIntelligence(/** @type {{ projectRoot?: string, query?: any[], seedPaths?: any[], excludedDirectories?: any, trackedPaths?: any[], includedPaths?: any, excludedPaths?: any[], managedPaths?: any, limits?: any, fs?: any }} */ {
@@ -351,7 +358,7 @@ export function inspectRepositoryIntelligence(/** @type {{ projectRoot?: string,
     throw new TypeError("projectRoot must be a non-empty string");
   const limits = normalizeLimits(limitOverrides);
   const terms = queryTerms(query);
-  const seeds = normalizeSeedPaths([...seedPaths, ...projectLessonsSeed(projectRoot, fs)]);
+  const seeds = normalizeSeedPaths([...seedPaths, ...projectGroundingPaths(projectRoot, fs)]);
   const trackedFiles = normalizedPathSet(trackedPaths);
   const tracked = new Set([...trackedFiles, ...pathAncestors(trackedFiles)]);
   const included = includedPaths === null ? null : normalizedPathSet(includedPaths);

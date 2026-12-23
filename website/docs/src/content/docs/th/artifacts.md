@@ -104,7 +104,8 @@ openspec/
 เมื่อมีไฟล์นี้ investigation และ change intake จะอ่านเป็นแหล่งข้อมูลอ้างอิง (grounding)
 และตอนซ่อม agent จะเห็นบทเรียนหนึ่งหรือสองข้อที่ระบุไฟล์หรือปัญหาเดียวกัน `cloop lessons add`
 เพิ่มบทเรียนที่ตรวจแล้วหนึ่งแถว ส่วน `cloop lessons` รวบรวมรหัส blocker และ review ที่เกิดซ้ำ
-และบอกว่าบทเรียนไหนจดแล้วยังผิดซ้ำ
+บอกว่าบทเรียนไหนจดแล้วยังผิดซ้ำ และแนะนำข้อที่ควรปลด `cloop lessons retire` ย้ายข้อที่ผิดหรือล้าสมัย
+ไป `lessons-archive.md` ซึ่ง agent จะไม่เห็นอีก
 
 `feature-map.json` ระบุฟีเจอร์ของโปรเจกต์ตามที่ผู้ใช้เจอ แต่ละฟีเจอร์มี path ที่ implement
 คุณกับ agent จึงเรียกสิ่งเดียวกันด้วยชื่อเดียวกัน investigation และ change intake อ่านไฟล์นี้เป็น grounding

@@ -41,7 +41,6 @@ export async function routeRuntimeCommand(command, values, api) {
     showAdvance,
     showFeedback,
     showOutcomes,
-    showLessons, addLesson,
     showFeatures, showContext,
     showProductProgress,
     measureProduct,
@@ -442,20 +441,6 @@ export async function routeRuntimeCommand(command, values, api) {
       });
       if (rest.length) die("outcomes takes no change id; it summarizes every archived change");
       showOutcomes(flags);
-    },
-    "lessons": async () => {
-      const { flags, rest } = parseStrictCommandFlags(values, "lessons", {
-        boolean: ["pretty"], value: ["min-changes"]
-      });
-      if (rest.length) die("lessons takes no change id; it groups codes across changes");
-      showLessons(flags);
-    },
-    "lessons-add": async () => {
-      const { flags, rest } = parseStrictCommandFlags(values, "lessons add", {
-        value: ["change", "code", "lesson", "worked", "paths", "enforced-by"]
-      });
-      if (rest.length) die("lessons add takes flags only: --change, --code, --lesson, --worked, --paths, --enforced-by");
-      addLesson(flags);
     },
     "features": async () => {
       const { flags, rest } = parseStrictCommandFlags(values, "features", { boolean: ["pretty", "strict"], value: ["change"] });

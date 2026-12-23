@@ -320,7 +320,7 @@ See active changes and their next step, diagnose readiness, and read measured co
 | | |
 |---|---|
 | Slash commands | `/changes` |
-| CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `lessons add`, `describe`, `help`, `version`, `update check` |
+| CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `lessons add`, `lessons retire`, `describe`, `help`, `version`, `update check` |
 | User states | — |
 | Runtime groups | `observability` |
 | Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs`, `src/harness/runtime/observability/pending-decisions.mjs`, `src/harness/runtime/observability/lesson-memory.mjs` |

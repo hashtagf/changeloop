@@ -13,7 +13,7 @@ import { semanticIntakeAction, semanticIntakeIssues } from "../validation/semant
 import { uxuiIntake } from "../draft/uxui-spec.mjs";
 import { inspectSemanticSources } from "../validation/semantic-source-inventory.mjs";
 import {
-  PROJECT_GROUNDING_PATHS, declaredSourcesFallback, inspectRepositoryIntelligence,
+  projectGroundingPaths, declaredSourcesFallback, inspectRepositoryIntelligence,
   repositoryIntelligenceRequired, skippedRepositoryIntelligence
 } from "../validation/repository-intelligence.mjs";
 import {
@@ -270,7 +270,7 @@ export function createChangeLifecycle({
   // A skipped repository scan still grounds the project's lessons, so even a
   // rapid intake reads them and an edit to them refreshes source coverage.
   function lessonsSourcePaths() {
-    return PROJECT_GROUNDING_PATHS.filter((path) => existsSync(join(root, path)));
+    return projectGroundingPaths(root);
   }
 
   function semanticSourceInspection(source, baseline = null, discoveredPaths = []) {

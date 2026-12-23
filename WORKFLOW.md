@@ -612,7 +612,10 @@ reach a repair and which changes raised the same code after the row was written.
 A delivered (`archived`) result may carry one `lessonDraft`: a severe review
 finding that took several failed reviews, or that an earlier change also hit
 with no lesson yet. Recording it with `lessons add` is optional, edits only
-`openspec/lessons.md` in the target checkout, and never delays delivery.
+`openspec/lessons.md` in the target checkout, and never delays delivery. Its
+`retirable` list suggests rows whose files are gone, that repeat a newer row, or
+(past 50 rows) that a check has long enforced; `lessons retire` moves one to
+`openspec/lessons-archive.md`. The harness never retires a row by itself.
 Adopting one is an ordinary Change whose `enforces`
 requires a task that changes a file that can fail. A project's
 `openspec/feature-map.json` names its features and the paths behind them:

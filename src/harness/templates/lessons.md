@@ -8,7 +8,9 @@ it once and never rewrites it; `cloop lessons add` only adds a row.
 
 Write a row so it can be found: open with the finding code, say what went
 wrong, then `Worked:` with what fixed it, then `Files:` with the paths or globs
-it applies to, each in backticks.
+it applies to, each in backticks. Keep about 50: `cloop lessons --pretty`
+suggests what to retire, and `cloop lessons retire <id> --reason <why>` moves a
+wrong or outdated row to `lessons-archive.md`.
 
 Each lesson is a durable rule learned from an incident in
 [incidents/](incidents/). Keep one line per lesson, newest first, and link its

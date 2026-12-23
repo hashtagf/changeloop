@@ -106,6 +106,35 @@ REPAIR SHALL แนบบทเรียนจาก openspec/lessons.md ไม�
 - **WHEN** ได้ REPAIR
 - **THEN** ไม่มี field lessons
 
+### Requirement: unhelpful-lesson-hidden
+
+REPAIR SHALL ไม่แสดงบทเรียนที่ตรงกับ finding ของรีวิวที่ไม่ผ่านรอบก่อนใน change เดียวกัน หรือของ quality lane ที่ล้มสองรอบติดกัน และ SHALL บอกจำนวนที่ซ่อนพร้อมวิธีปลด
+
+#### Scenario: ซ่อมตามแล้วยังไม่ผ่าน
+
+- **GIVEN** รีวิวรอบก่อนและรอบนี้ไม่ผ่านด้วยรหัสเดียวกัน
+- **WHEN** ได้ REPAIR รอบนี้
+- **THEN** บทเรียนของรหัสนั้นถูกซ่อน และ change อื่นยังเห็น
+
+### Requirement: lessons-never-stop-intake
+
+intake SHALL ทำงานต่อได้ไม่ว่า openspec/lessons.md จะใหญ่เท่าใด โดยไฟล์ที่เกิน 32 KiB ไม่ถูกใช้เป็น grounding
+
+#### Scenario: ไฟล์ใหญ่กว่าเพดานการอ่าน
+
+- **GIVEN** lessons.md ใหญ่ 300 KiB
+- **WHEN** เริ่ม change ใหม่
+- **THEN** ไม่มี issue จากไฟล์นี้ และ REPAIR ยังค้นบทเรียนได้
+
+### Requirement: lessons-retire
+
+cloop lessons retire SHALL ย้ายบทเรียนหนึ่งข้อพร้อมเหตุผลไป openspec/lessons-archive.md โดยไม่ลบและไม่แก้แถวอื่น และ harness SHALL ไม่ปลดบทเรียนเอง
+
+#### Scenario: ปลดข้อที่ผิด
+
+- **WHEN** รัน lessons retire ด้วย id ที่มีอยู่และเหตุผล
+- **THEN** แถวย้ายไปไฟล์ประวัติและ REPAIR ไม่แสดงอีก
+
 ### Requirement: lesson-offered-after-delivery
 
 ผล archived SHALL เสนอ lessonDraft ไม่เกินหนึ่งข้อ เมื่อ finding ระดับ major ขึ้นไปใช้รีวิวที่ไม่ผ่านตั้งแต่สองรอบ หรือซ้ำกับ change ก่อนหน้าโดยยังไม่มีบทเรียนของรหัสนั้น และ SHALL ไม่เปลี่ยนผลการส่งมอบ
