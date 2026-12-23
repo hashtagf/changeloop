@@ -37,6 +37,15 @@ function requirementText(intent) {
   return `The system SHALL ${lowered.replace(/\.$/, "")}.`;
 }
 
+// An outcome often lists its conditions after the first: `a; b; c`, or several
+// sentences. The first states the requirement and each other one becomes an AND
+// line of the scenario, word for word. Refusing it for its punctuation cost an
+// agent round, and the shorter retry dropped conditions (paid run 2026-12-23).
+function outcomeClauses(outcome) {
+  return outcome.split(/;(?:\s+|$)|(?<=[^\s.]{2}\.)\s+(?=\p{Lu}|\p{Ll}\w*[A-Z.])/u)
+    .map((clause) => clause.trim().replace(/^and\s+/i, "").replace(/\.$/, "")).filter(Boolean);
+}
+
 /**
  * The minimal v5 draft folder `change start --intent` compiles: `change.json`
  * and the `proposal.md` prose the folder needs, as { file: content }.
@@ -52,12 +61,14 @@ export function intentDraftFolder(flags) {
 /** The typed fields of that draft; keys, capability, and names are inferred. */
 export function intentDraft({ intent, paths, verify }) {
   const outcome = text(intent);
+  const [first = "", ...rest] = outcomeClauses(outcome);
+  const stated = rest.length ? first : outcome;
   return {
     version: 5,
     intent: outcome,
     requirements: [{
-      description: requirementText(outcome),
-      scenarios: [{ when: "the change is in place", then: outcome }]
+      description: requirementText(stated),
+      scenarios: [{ when: "the change is in place", then: stated, ...(rest.length ? { and: rest } : {}) }]
     }],
     tasks: [{ outcome, verify: text(verify), paths: intentPaths(paths) }]
   };

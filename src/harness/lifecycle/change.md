@@ -35,7 +35,9 @@ starts a low-risk change without an authored draft. The harness writes the
 minimal v5 folder (one requirement stating the outcome with SHALL, one scenario,
 one task with those paths and that verify command), runs every start check, and
 starts it on `foundation-rapid` with its one spec delta, so Land merges the
-requirement into `openspec/specs`. It refuses, removes the draft it wrote, and
+requirement into `openspec/specs`. An outcome may list its conditions after
+`;` or as further sentences: the first states the requirement and each other one
+becomes an AND line of the scenario, so state every condition. It refuses, removes the draft it wrote, and
 names `change start --template` when the harness derives impact above low or a
 coupled change, when the outcome's words name a risk a full draft declares
 (money, access control, a regression fix, performance, stored data, third

@@ -34,6 +34,21 @@ test("the intent draft is the minimal v5 folder: one requirement, one scenario, 
   assert.match(intentNotRapidMessage(["data work"]), /low-risk changes only \(data work\).*change start --template/);
 });
 
+// Paid run 2026-12-23: ten of 24 lanes were refused for the punctuation of the
+// outcome, and the shorter retries dropped conditions such as these.
+test("an outcome that lists several conditions keeps every one, the first as the requirement", () => {
+  const scenario = (intent) => intentDraft({ intent, paths: "a", verify: "b" }).requirements[0].scenarios[0];
+  const listed = "The timeout SHALL default to 5000; REQUEST_TIMEOUT_MS wins; and any other value is rejected";
+  assert.equal(intentDraft({ intent: listed, paths: "a", verify: "b" }).requirements[0].description,
+    "The timeout SHALL default to 5000");
+  assert.deepEqual(scenario(listed), { when: "the change is in place", then: "The timeout SHALL default to 5000",
+    and: ["REQUEST_TIMEOUT_MS wins", "any other value is rejected"] });
+  assert.deepEqual(scenario("A failed job SHALL log once. errorCode is error.code or UNKNOWN. Payloads stay out.").and,
+    ["errorCode is error.code or UNKNOWN", "Payloads stay out"], "sentences, one opening with an identifier");
+  for (const whole of ["Reject versions below 2.4.0, e.g. Beta builds", "Join the fields with ';' by default"])
+    assert.deepEqual(scenario(whole), { when: "the change is in place", then: whole }, whole);
+});
+
 // Paid round 2 (2026-12-17): a refund endpoint started this way skipped review
 // and regression fixes lost `fixes`. The outcome's words now send those to a
 // full draft, where the agent declares the signal.
@@ -95,6 +110,25 @@ test("change start --intent starts a rapid change with one spec delta and consum
   assert.equal(specs.length, 1, "archive merges one requirement into the living spec");
   assert.match(readFileSync(join(change, "specs", specs[0], "spec.md"), "utf8"), /SHALL return the cart item count/);
   assert.deepEqual(drafts(), [], "the harness-written draft is consumed");
+});
+
+test("change start --intent starts from a long list of conditions, and a risk named late still needs a full draft", (t) => {
+  const { project, start, drafts } = consumer(t);
+  const conditions = ["an empty cart counts as zero", "an item without a quantity counts as one",
+    "a quantity that is not a positive whole number is rejected with a RangeError that names the item",
+    "the order of the items never changes the count and the items passed in are left exactly as they were",
+    "the existing total function and its export name stay unchanged for every caller in the project"];
+  const flags = ["--paths", "src/cart.js,test/cart.test.js", "--verify", "node --test test/cart.test.js"];
+  const started = start("--intent", ["Return the cart item count", ...conditions].join("; "), ...flags);
+  assert.equal(started.status, 0, started.stderr || started.stdout);
+  const changes = join(project, "openspec/changes");
+  const change = readdirSync(changes).find((name) => name.startsWith("return-the-cart"));
+  const specs = join(changes, change, "specs");
+  const spec = readFileSync(join(specs, readdirSync(specs)[0], "spec.md"), "utf8");
+  for (const condition of conditions) assert.ok(spec.includes(`- **AND** ${condition}\n`), condition);
+  const late = start("--intent", "Show the cart count; only an admin sees the total", ...flags);
+  assert.match(late.stdout + late.stderr, /low-risk changes only \(the outcome names access-control\)/);
+  assert.deepEqual(drafts(), []);
 });
 
 test("change start --intent refuses a change the harness does not keep rapid, and leaves no draft", (t) => {

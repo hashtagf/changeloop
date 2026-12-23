@@ -34,6 +34,10 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
+- `change start --intent` accepts an outcome that lists several conditions: the
+  first states the requirement and each other one becomes an AND line of its
+  scenario. Before, it was refused for its length or a `;`, and the agent
+  retried with a shorter outcome that dropped conditions.
 - The `test-cannot-fail` self-check names the ways a test passes without
   checking anything: a helper called with hand-built input, a claim in its name
   that nothing asserts, source text matched instead of run, or a skip in CI.
