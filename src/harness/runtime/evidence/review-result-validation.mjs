@@ -256,23 +256,31 @@ function findingScopeBinding(finding, scopePaths, inspections, manifest) {
   };
 }
 
-// An existing file of the root workspace, named plainly or as `root/<path>`.
+// An existing file outside the dispatched scope: in root (named plainly or as
+// `root/<path>`) or in a selected product repository (named `<id>/<path>`).
+// A multi-repository change whose reviewer named `backend/orders.test.mjs`,
+// edited after the delta was dispatched, was refused as unbindable and the
+// review never recovered (v3.7.18 checkpoint, order-inventory-lifecycle).
+// The change's contract is never a repair target this way.
 function outsideScopeBinding(raw, inspections) {
-  const workspace = inspections.get("root")?.workspacePath;
-  const repositoryPath = raw.replace(/^root\//, "");
-  if (!workspace || [...inspections.keys()].some((id) => id !== "root" && raw.startsWith(`${id}/`)))
-    return null;
+  const owner = [...inspections.keys()].find((id) => id !== "root" && raw.startsWith(`${id}/`));
+  if (owner === "contract") return null;
+  const repositoryId = owner || "root";
+  const workspace = inspections.get(repositoryId)?.workspacePath;
+  const repositoryPath = owner ? raw.slice(owner.length + 1) : raw.replace(/^root\//, "");
+  if (!workspace || !repositoryPath) return null;
   const candidate = resolve(workspace, repositoryPath);
-  // A file inside another repository's workspace (a submodule, the change's
-  // contract) belongs to that repository, not root: still refused.
-  for (const [id, entry] of inspections) {
+  if (!relativeInside(relative(resolve(workspace), candidate))) return null;
+  // A root path inside another repository's workspace (a submodule, the
+  // change's contract) belongs to that repository, not root: still refused.
+  if (repositoryId === "root") for (const [id, entry] of inspections) {
     if (id === "root" || !entry?.workspacePath) continue;
     const inner = relative(resolve(entry.workspacePath), candidate);
     if (inner && relativeInside(inner)) return null;
   }
   try { if (!lstatSync(candidate).isFile()) return null; }
   catch { return null; }
-  return { raw, scoped: `root/${repositoryPath}`, repositoryId: "root", repositoryPath, outsideScope: true };
+  return { raw, scoped: `${repositoryId}/${repositoryPath}`, repositoryId, repositoryPath, outsideScope: true };
 }
 
 export const OUTSIDE_SCOPE_NOTE = "(outside the dispatched review scope: widen the task's paths with " +

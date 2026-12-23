@@ -59,6 +59,11 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
   from `change start` and `advance`; stale protocol numbers and an
   upstream-only `run-all.sh` reference are gone; the Prove skill follows the
   Prove command like the other phase skills.
+- A review finding in a selected product repository's file outside the
+  dispatched scope (for example a test edited after a delta review was sent)
+  is now a repairable finding in that repository instead of an unbindable
+  result that exhausted review infrastructure and stopped the change for a
+  user decision; the change's contract is still never repaired this way.
 - A reviewer that hits its deadline is reported as "timed out before returning
   a review" instead of by an unrelated stderr warning.
 - Review summaries and no-progress reasons cut to their size limit end with

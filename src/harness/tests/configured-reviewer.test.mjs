@@ -154,6 +154,25 @@ assert.deepEqual(reviewFindingIssues({ findings: [{ ...validFinding, path: "root
   "the root/<path> spelling binds the same file");
 assert.match(reviewFindingIssues({ findings: [{ ...validFinding, line: 999 }] }, outsidePacket)[0],
   /line 999 is outside/, "an outside-scope finding still needs a line inside the file");
+// v3.7.18 checkpoint (order-inventory-lifecycle): a reviewer named a selected
+// product repository's file edited after the delta was dispatched. It is a
+// repairable finding in that repository, not an unbindable result.
+const backendWorkspace = join(root, "backend-sandbox");
+mkdirSync(join(backendWorkspace, "test"), { recursive: true });
+writeFileSync(join(backendWorkspace, "test", "orders.test.mjs"), "a\nb\nc\n");
+const multiPacket = { reviewScope: { mode: "delta", paths: ["root/src/app.mjs"] },
+  changedSurface: { inspection: [
+    { repositoryId: "root", workspacePath: workspace, paths: ["src/app.mjs"] },
+    { repositoryId: "backend", workspacePath: backendWorkspace, paths: [] }],
+  manifest: [{ repositoryId: "root", path: "src/app.mjs", identity: "digest" }] } };
+const backendFinding = { ...validFinding, path: "backend/test/orders.test.mjs", line: 2 };
+assert.deepEqual(reviewFindingIssues({ findings: [backendFinding] }, multiPacket), []);
+const normalizedBackend = normalizeReviewFindingPaths({ status: "fail", summary: "s", verifiedFindingIds: [],
+  findings: [backendFinding] }, multiPacket).findings[0];
+assert.equal(normalizedBackend.path, "backend/test/orders.test.mjs");
+assert.equal(normalizedBackend.outsideScope, true);
+assert.match(reviewFindingIssues({ findings: [{ ...backendFinding, path: "backend/test/missing.mjs" }] },
+  multiPacket)[0], /outside the dispatched review scope/, "a missing repository file is still refused");
 // A file inside another repository's workspace (the contract here) is not root's to repair.
 const contractOutside = { ...contractPacket, reviewScope: { mode: "delta", paths: [] } };
 assert.match(reviewFindingIssues({ findings: [{ ...validFinding,
