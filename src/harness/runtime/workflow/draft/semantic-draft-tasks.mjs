@@ -1,6 +1,6 @@
 import { unique } from "../../core/values.mjs";
 import {
-  AUTHORITY_CAPABILITIES, placeholderIssue, stringList, text
+  AUTHORITY_CAPABILITIES, placeholderIssue, stringList, text, withoutUsageArguments
 } from "./semantic-draft-text.mjs";
 import { plainObject } from "./semantic-draft-minimal.mjs";
 
@@ -85,7 +85,7 @@ export function normalizeTasks(source, requirements, requirementKeys, issues) {
     if (unknownDependencies.length)
       issues.push(`${label}.dependsOn references unknown task(s): ${unknownDependencies.join(", ")}`);
     const dependsOn = dependencyKeys.map((value) => taskIds.get(value)).filter(Boolean);
-    placeholderIssue(task?.outcome, `${label}.outcome`, issues);
+    placeholderIssue(withoutUsageArguments(task?.outcome), `${label}.outcome`, issues);
     placeholderIssue(task?.verify, `${label}.verify`, issues);
     return {
       id: taskIds.get(key),

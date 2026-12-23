@@ -22,6 +22,16 @@ export function placeholderIssue(value, label, issues) {
   if (PLACEHOLDER.test(text(value))) issues.push(`${label} contains unresolved placeholder text`);
 }
 
+// `--delimiter <char>` and `wordstat <file> --json` name a command's argument;
+// a one-word `<name>` beside a flag is the change's subject, not a blank left to
+// fill. Prose only: in a `verify` command the same text is an unfilled blank.
+const USAGE_ARGUMENT = /(?<=(?:^|[\s`'"])--?[a-z][\w-]*[ =])<[a-z][\w-]*>|(?<=\S\s+)<[a-z][\w-]*>(?=\s+--?[a-z])/gi;
+
+/** Prose with its command-usage arguments unbracketed, for a placeholder check. */
+export function withoutUsageArguments(value) {
+  return text(value).replace(USAGE_ARGUMENT, "argument");
+}
+
 export function rawScenarioEntries(requirement) {
   return Array.isArray(requirement?.scenarios) ? requirement.scenarios
     : requirement?.scenario !== undefined ? [requirement.scenario] : [];

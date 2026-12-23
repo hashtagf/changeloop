@@ -11,7 +11,7 @@ import { riskDerivationSummary } from "../validation/draft-risk.mjs";
 import { scenarioPlacement } from "../validation/scenario-placement.mjs";
 import { isSemanticVersion } from "../validation/draft-version.mjs";
 import { unique } from "../../core/values.mjs";
-import { comparableLabel, placeholderIssue, rawScenarioEntries, stringList, text, textList } from "./semantic-draft-text.mjs";
+import { comparableLabel, placeholderIssue, rawScenarioEntries, stringList, text, textList, withoutUsageArguments } from "./semantic-draft-text.mjs";
 import {
   deriveRepositoryTaskDependencies, derivedExecution, normalizeTasks, unknownTaskFieldWarnings
 } from "./semantic-draft-tasks.mjs";
@@ -297,7 +297,7 @@ function semanticDraftIssues(source, { defaultTestEvidence = false, requireScrat
     if (!text(source.prototypeSelection?.selected))
       issues.push("semantic draft prototypeSelection.selected is required");
   }
-  placeholderIssue(source?.intent, "semantic draft intent", issues);
+  placeholderIssue(withoutUsageArguments(source?.intent), "semantic draft intent", issues);
   for (const [index, decision] of (source?.decisions || []).entries()) {
     if (!text(decision?.key)) issues.push(`semantic draft decisions[${index}].key is required`);
     if (!text(decision?.choice)) issues.push(`semantic draft decisions[${index}].choice is required`);
@@ -389,7 +389,7 @@ function normalizeRequirements(source, slugify, issues, {
       issues.push(`${label}.migration is required for removed requirements`);
     placeholderIssue(key, `${label}.key`, issues);
     placeholderIssue(capability, `${label}.capability`, issues);
-    placeholderIssue(outcome, `${label}.outcome`, issues);
+    placeholderIssue(withoutUsageArguments(outcome), `${label}.outcome`, issues);
 
     const evidenceValue = evidence.get(key);
     const capabilities = unique([

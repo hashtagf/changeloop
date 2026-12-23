@@ -12,9 +12,9 @@ import {
   actionableGuidance, automaticRecoveryAction, errorCodes, userEnvironmentAction,
   userEnvironmentCause
 } from "./advance-recovery.mjs";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { fixedChangeSpecFiles } from "./fixed-change-context.mjs";
-import { basename, isAbsolute, join, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 
 export const ADVANCE_PROTOCOL_VERSION = 7;
 
@@ -110,6 +110,27 @@ function packetSpecFiles(dir) {
       : entry.isFile() ? [join(dir, entry.name)] : []);
 }
 
+// The task files whose isolated copy still has the project's exact bytes. An
+// agent that read the project copy before the workspace existed can edit these
+// directly; 34 of 37 paid lanes (2026-12-23) opened them a second time.
+const COMPARED_BYTES = 1024 * 1024;
+function unchangedFiles(files, workspace, project) {
+  if (!["worktree", "copy"].includes(workspace?.mode) || !workspace.path) return [];
+  return files.filter((file) => {
+    if (!pathInside(workspace.path, file)) return false;
+    const original = join(project, relative(workspace.path, file));
+    const [copy, source] = [file, original].map((path) => statSync(path, { throwIfNoEntry: false }));
+    return Boolean(copy?.isFile() && source?.isFile() && copy.size === source.size &&
+      copy.size <= COMPARED_BYTES && readFileSync(file).equals(readFileSync(original)));
+  });
+}
+
+/** What to do with `unchangedFiles`; null when there are none. */
+function unchangedFilesInstruction(files) {
+  return files?.length ? "unchangedFiles have the same bytes as the project's own copies: one you already read there " +
+    "needs no second read, so edit its workspace path directly. Read it only if you have not, or your edit tool asks." : null;
+}
+
 // Resolved read set for an EDIT/REPAIR envelope, as absolute paths: the
 // packet files that exist, plus declared task paths split into the ones that
 // exist in the workspace (`contextFiles`) and the ones the task creates
@@ -174,7 +195,9 @@ export function envelopeContextFiles({
     const exists = existsSync(file) && (statSync(file).isFile() || statSync(file).isDirectory());
     (exists ? existing : created).push(file);
   }
+  const unchanged = unchangedFiles([...new Set(existing)], state.workspace, resolve(packetDir, "../../.."));
   return {
+    ...(unchanged.length ? { unchangedFiles: unchanged } : {}),
     contextFiles: [...new Set([...packet, ...specs, ...prototype, ...existing])],
     newFiles: [...new Set(created)].filter((file) => !existing.includes(file)),
     contextScope: { paths: "absolute", specs: specs.length ? "included" : "none" },
@@ -183,6 +206,13 @@ export function envelopeContextFiles({
       repositories: Object.fromEntries(Object.entries(state.repositories || {})
         .filter(([, entry]) => entry?.path).map(([id, entry]) => [id, entry.path])) })
   };
+}
+
+/** The action with its read set, and the instructions that read set and the caller add. */
+export function withContextFiles(value, input, instructions = []) {
+  const context = envelopeContextFiles(input);
+  const added = [unchangedFilesInstruction(context.unchangedFiles), ...instructions].filter(Boolean);
+  return { ...value, ...context, ...(added.length ? { instructions: [...(value.instructions || []), ...added] } : {}) };
 }
 
 // What an action repairs, from its repair graph: the paths and claims its nodes

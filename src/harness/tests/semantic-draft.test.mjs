@@ -343,6 +343,22 @@ test("semantic v4 renders discovery coverage into the compiled agreement", () =>
   assert.doesNotMatch(proposal.slice(0, proposal.indexOf("## Appendix")), /state-digest|Change retry behavior/);
 });
 
+// Paid run 2026-12-23: two CLI changes were refused for naming their own flags.
+test("an argument beside a flag is usage, not a placeholder; a blank left to fill still is", () => {
+  const issues = (fields) => normalizeSemanticDraft(semanticDraft(fields), slugify).issues
+    .filter((issue) => /unresolved placeholder/.test(issue));
+  const task = (fields) => ({ tasks: [{ key: "one", outcome: "Add the flag", covers: ["change"], verify: "npm test", ...fields }] });
+  for (const usage of ["rows2csv SHALL accept --delimiter <char>; --sep keeps working",
+    "wordstat <file> --json SHALL print one JSON object", "accept `--out=<path>` after the file"]) {
+    assert.deepEqual(issues({ intent: usage }), [], usage);
+    assert.deepEqual(issues(task({ outcome: usage })), [], usage);
+  }
+  for (const blank of ["<outcome>", "<outcome> --json", "Return the <field> value", "Add --json <what it prints>",
+    "Accept --delimiter <char> for <reason>", "Accept --delimiter <char> TODO"])
+    assert.equal(issues({ intent: blank }).length, 1, blank);
+  assert.equal(issues(task({ verify: "node --test <file>" })).length, 1, "a command keeps the strict rule");
+});
+
 test("semantic compiler aggregates unknown references, cycles, and placeholders", () => {
   const value = semanticDraft({
     requirements: [{

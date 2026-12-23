@@ -465,7 +465,9 @@ Build references load only on their triggers. A minimal draft (`intent`,
 ### Build EDIT and REPAIR envelope fields
 
 Every EDIT or REPAIR lists `contextFiles` (absolute paths to open), `newFiles`
-(declared paths to create), and `contextScope`. For a change that declares
+(declared paths to create), and `contextScope`. `unchangedFiles`, when present, names
+the task files in the root workspace whose bytes equal the project's own copy: an
+agent that already read that copy edits the workspace path without a second read. For a change that declares
 `fixes`, `contextFiles` also holds the fixed change's archived spec files, and an
 instruction says every scenario, test, and code path must agree with them at
 each analogous boundary. It also lists `relatedFiles`:
