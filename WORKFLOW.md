@@ -1,6 +1,6 @@
 # Change Loop workflow
 
-**Version 3.7.17**
+**Version 3.7.18**
 
 Change Loop is an OpenSpec-native control plane for safe, economical software
 changes in brownfield repositories:
