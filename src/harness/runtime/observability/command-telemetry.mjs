@@ -87,6 +87,9 @@ const POLICY_GUARD_KIND = Object.freeze({
   recovery: (id, phase) => `cloop packet ${id} --phase ${phase}`
 });
 
+/** Codes of lifecycle stops, as opposed to review finding codes. */
+export const BLOCKER_CODES = new Set([...BLOCKER_KINDS, ...DECLARED_BLOCKER_KINDS, POLICY_GUARD_KIND].map((kind) => kind.code));
+
 const BLOCKER_REASON_LIMIT = 200;
 
 // The reason stays in local command telemetry only; exported projections carry

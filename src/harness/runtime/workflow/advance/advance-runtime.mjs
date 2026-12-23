@@ -11,7 +11,7 @@ import { actionableGuidance, createAdvanceRecovery } from "./advance-recovery.mj
 
 import { bestEffort } from "../../core/best-effort.mjs";
 import {
-  advanceFailureAction, command, envelope, envelopeContextFiles, legacyLandSagaAction,
+  advanceFailureAction, command, envelope, envelopeContextFiles, legacyLandSagaAction, repairSubject,
   noProgressOutput, resume, testAdequacyInstruction, withSignals
 } from "./advance-envelope.mjs";
 import { fixedChangeInstruction } from "./fixed-change-context.mjs"; import { recordSignal } from "../../core/signals.mjs";
@@ -37,7 +37,7 @@ export function createAdvanceRuntime({
   recoverSandbox = null, recoverApply = null, saveRuntime, proofIsCurrent = null,
   settleSessionLeases, issueSessionLease, reverifyCompletedTasks,
   // Resolves a change's packet directory; enables `contextFiles` on EDIT/REPAIR.
-  changePath = null, relatedFiles = (..._args) => ({}),
+  changePath = null, relatedFiles = (..._args) => ({}), lessonDraft = (/** @type {string} */ _id) => null,
   // Harness-owned operations advance performs itself instead of handing the
   // agent a primitive: detected provider wiring and a configured reviewer.
   wireEvidence = null, runReview = null, synchronizeAgreement,
@@ -109,8 +109,6 @@ export function createAdvanceRuntime({
       return capture(() => {
         const tasks = value.tasks || [];
         const paths = tasks.length ? [] : value.allowedPaths || [];
-        const scopedPaths = (value.repairGraph?.nodes || []).flatMap((node) => node.paths || []);
-        const repairClaims = (value.repairGraph?.nodes || []).flatMap((node) => node.claimIds || []);
         const state = loadRuntime(id);
         // An EDIT names no skills: in every observed paid run agents skipped
         // routed skills, wherever the action put them. Agents choose skills
@@ -118,7 +116,7 @@ export function createAdvanceRuntime({
         const added = [value.action === "EDIT" ? testAdequacyInstruction({ workTypes: changeWorkTypes(changePath(id)), tasks })
           : null, fixedChangeInstruction(state.fixes)].filter(Boolean);
         return { ...value, ...envelopeContextFiles({
-          packetDir: changePath(id), state, tasks, paths, scopedPaths, repairClaims, related: relatedFiles
+          packetDir: changePath(id), state, tasks, paths, ...repairSubject(id, value), related: relatedFiles
         }), ...(added.length ? { instructions: [...(value.instructions || []), ...added] } : {}) };
       });
     } catch { return value; }
@@ -260,10 +258,12 @@ export function createAdvanceRuntime({
     const advisory = stage === "build" ? [] : advisoryEvidenceRows(id);
     const inconclusive = stage === "build" ? [] : inconclusiveDiscrimination(id);
     if (stage === "proven") onProven(id);
+    // Advisory: unreadable history offers no lesson.
+    const lesson = stage === "archived" ? bestEffort(() => lessonDraft(id), null) : null;
     return envelope(id, "DONE", {
       legacyAction: stage === "archived" ? "ARCHIVED" : "TARGET_REACHED",
       reason: `${stage} target reached`, completed: true, reached: stage,
-      resumeCommand: null, ...doneReports(specGaps, advisory, inconclusive), next
+      resumeCommand: null, ...doneReports(specGaps, advisory, inconclusive, lesson), next
     });
   }
 

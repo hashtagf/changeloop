@@ -392,11 +392,13 @@
         "src/harness/runtime/observability/metrics-runtime.mjs",
         "src/harness/runtime/observability/outcomes-runtime.mjs",
         "src/harness/runtime/observability/pending-decisions.mjs",
+        "src/harness/runtime/observability/lesson-memory.mjs",
         "src/harness/runtime/observability/**"
       ],
       "tests": [
         "src/harness/tests/diagnostics-changes.test.mjs",
         "src/harness/tests/outcomes-lessons.test.mjs",
+        "src/harness/tests/lesson-memory.test.mjs",
         "src/harness/tests/pending-decisions.test.mjs"
       ],
       "docs": [

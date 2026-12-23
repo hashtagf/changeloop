@@ -2,8 +2,13 @@
 
 **Audience:** agents and maintainers starting an investigation or change in
 this project. Change Loop reads this file as grounding before investigations
-and changes. It is project-owned: Change Loop seeds it once and never
-rewrites it.
+and changes, and shows the one or two lessons that fit when a repair touches
+their files or fails with their code. It is project-owned: Change Loop seeds
+it once and never rewrites it; `cloop lessons add` only adds a row.
+
+Write a row so it can be found: open with the finding code, say what went
+wrong, then `Worked:` with what fixed it, then `Files:` with the paths or globs
+it applies to, each in backticks.
 
 Each lesson is a durable rule learned from an incident in
 [incidents/](incidents/). Keep one line per lesson, newest first, and link its

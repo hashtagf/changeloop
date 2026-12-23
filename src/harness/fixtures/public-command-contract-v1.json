@@ -6,8 +6,8 @@
     "sha256": "59e02df3a2d30ac18f4bb25599c9e4bcb982685f53af57bd6f3a1da941270e9a"
   },
   "cliCommands": {
-    "count": 76,
-    "sha256": "a2583fb03be15b93e1f847fb5d70941b39ad77a64fd70a2622f4f5f680e0f7ca"
+    "count": 77,
+    "sha256": "a056687e6aec9d7cd52260ecd5800f14e60015d1df42d38917fd0a70a0584d14"
   },
   "observableOutcomeCoverage": {
     "invalidFlags": "src/tests/harness/contracts/change-policy.sh",

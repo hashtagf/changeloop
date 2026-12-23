@@ -105,8 +105,10 @@ overwrite:
 
 `lessons.md` is your project's list of durable lessons, each linked to an
 incident record. When it exists, investigation and change intake read it as a
-grounding source. It is unrelated to the `cloop lessons` command,
-which groups recurring blocker and review codes.
+grounding source, and a repair is shown the one or two lessons that name its
+files or its failure. `cloop lessons add` adds a verified row; `cloop lessons`
+groups recurring blocker and review codes and shows which recorded lessons did
+not stop the mistake.
 
 `feature-map.json` names your project's features as your users meet them,
 each with the paths that implement it, so you and the agent use the same names.

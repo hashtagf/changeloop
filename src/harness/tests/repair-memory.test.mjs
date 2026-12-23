@@ -74,8 +74,9 @@ test("the EDIT/REPAIR context carries prior failures beside related files throug
   assert.equal(context.priorFailures[0].code, "idempotency");
   assert.equal(context.relatedFiles[0].reason, "covering-test", "related files are kept");
   const wiring = readFileSync(fileURLToPath(new URL("../runtime/composition/delivery-wiring.mjs", import.meta.url)), "utf8");
-  assert.match(wiring, /relatedFiles: withQualityContext\(withInvariantGaps\(withPriorFailures\(relatedFiles, \{ runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT \}\)\), \{ root: ROOT, recurring: recurringReviewFindings \}\)/,
+  assert.match(wiring, /relatedFiles: withRepairLessons\(withQualityContext\(withInvariantGaps\(withPriorFailures\(relatedFiles, \{ runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT \}\)\), \{ root: ROOT, recurring: recurringReviewFindings \}\), lessonStores\)/,
     "the advance runtime receives the composed builder over the real runtime and evidence stores");
+  assert.match(wiring, /lessonDraft: \(id\) => lessonDraft\(lessonStores, id\)/);
 });
 
 test("the self-check lists the project's most frequent checkable review codes", (t) => {

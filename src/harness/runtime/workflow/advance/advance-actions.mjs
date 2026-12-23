@@ -39,9 +39,10 @@ export const ADVISORY_HANDLING = "report-only: tell the user and stop at the rea
 
 // What a reached proven or archived target reports for the user: review spec
 // gaps, advisory evidence (never passing evidence), and behavior-changing tests
-// whose base run gave no verdict.
-export function doneReports(specGaps, advisory, inconclusive) {
+// whose base run gave no verdict, and the lesson the change earned.
+export function doneReports(specGaps, advisory, inconclusive, lesson = null) {
   return {
+    ...(lesson ? { lessonDraft: lesson } : {}),
     ...(specGaps.length ? { reviewAdvisories: { specGaps, handling: ADVISORY_HANDLING } } : {}),
     ...(advisory.length ? { advisoryEvidence: {
       passingEvidence: false, rows: advisory, summary: advisory.map(advisoryVisualLine)

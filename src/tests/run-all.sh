@@ -274,7 +274,7 @@ provider claim scope|node --test "$ROOT/src/harness/tests/provider-claim-scope.t
 task check evidence|node --test "$ROOT/src/harness/tests/task-check-evidence.test.mjs"
 test discrimination|node --test "$ROOT/src/harness/tests/test-discrimination.test.mjs" "$ROOT/src/harness/tests/test-discrimination-verdict.test.mjs"
 benchmark evidence|node --test "$ROOT/src/harness/tests/benchmark-evidence.test.mjs"
-outcomes and lessons|node --test "$ROOT/src/harness/tests/outcomes-lessons.test.mjs" "$ROOT/src/harness/tests/review-finding-checks.test.mjs" "$ROOT/src/harness/tests/outcomes-comparison.test.mjs" "$ROOT/src/harness/tests/improvement-proposals.test.mjs" "$ROOT/src/harness/tests/model-tiers.test.mjs" "$ROOT/src/harness/tests/context-query.test.mjs" "$ROOT/src/harness/tests/ttvo-breakdown.test.mjs"
+outcomes and lessons|node --test "$ROOT/src/harness/tests/outcomes-lessons.test.mjs" "$ROOT/src/harness/tests/lesson-memory.test.mjs" "$ROOT/src/harness/tests/review-finding-checks.test.mjs" "$ROOT/src/harness/tests/outcomes-comparison.test.mjs" "$ROOT/src/harness/tests/improvement-proposals.test.mjs" "$ROOT/src/harness/tests/model-tiers.test.mjs" "$ROOT/src/harness/tests/context-query.test.mjs" "$ROOT/src/harness/tests/ttvo-breakdown.test.mjs"
 scratch router|node --test "$ROOT/src/harness/tests/scratch-router.test.mjs"
 approval package|node --test "$ROOT/src/harness/tests/approval-package.test.mjs"
 spec review|node --test "$ROOT/src/harness/tests/spec-review.test.mjs"

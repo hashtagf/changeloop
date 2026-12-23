@@ -320,11 +320,11 @@ See active changes and their next step, diagnose readiness, and read measured co
 | | |
 |---|---|
 | Slash commands | `/changes` |
-| CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `describe`, `help`, `version`, `update check` |
+| CLI commands | `changes`, `doctor`, `metrics`, `feedback`, `outcomes`, `lessons`, `lessons add`, `describe`, `help`, `version`, `update check` |
 | User states | — |
 | Runtime groups | `observability` |
-| Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs`, `src/harness/runtime/observability/pending-decisions.mjs` |
-| Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs`, `src/harness/tests/pending-decisions.test.mjs` |
+| Code | `src/harness/runtime/core/diagnostics-runtime.mjs`, `src/harness/runtime/observability/metrics-runtime.mjs`, `src/harness/runtime/observability/outcomes-runtime.mjs`, `src/harness/runtime/observability/pending-decisions.mjs`, `src/harness/runtime/observability/lesson-memory.mjs` |
+| Tests | `src/harness/tests/diagnostics-changes.test.mjs`, `src/harness/tests/outcomes-lessons.test.mjs`, `src/harness/tests/lesson-memory.test.mjs`, `src/harness/tests/pending-decisions.test.mjs` |
 | Docs | `website/docs/src/content/docs/cli.md` |
 | Specs | `openspec/specs/observability/spec.md`, `openspec/specs/runtime-observability/spec.md`, `openspec/specs/harness-behavior/spec.md`, `openspec/specs/lesson-loop/spec.md` |
 

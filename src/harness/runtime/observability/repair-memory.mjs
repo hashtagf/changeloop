@@ -1,7 +1,8 @@
 // What went wrong here before: blocker and major findings of failed AI
 // reviews in archived changes, matched to the files an EDIT or REPAIR hands
 // the agent (the same file first, then the same folder), newest first, at
-// most three. Only archived changes count (their repair landed), and a
+// most three, each with the files that changed before the next review (what
+// repaired it). Only archived changes count (their repair landed), and a
 // finding whose file no longer exists is not shown. Read-only and
 // best-effort: unreadable history gives an empty list.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -10,6 +11,7 @@ import { dirname, isAbsolute, join, relative, sep } from "node:path";
 export const MAX_PRIOR_FAILURES = 3;
 const SEVERE = new Set(["blocker", "major"]);
 const SUMMARY_CHARS = 240;
+const MAX_REPAIRED_FILES = 5;
 
 function directory(path) {
   try { return existsSync(path) ? readdirSync(path, { withFileTypes: true }) : []; }
@@ -27,29 +29,73 @@ export function archivedReviewFindings({ runtimeDir, evidenceDir }) {
     .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
     .map((entry) => json(join(runtimeDir, entry.name)))
     .filter((state) => state?.status === "archived" && state.id)
-    .flatMap((state) => failedAttempts(evidenceDir, state.id)
-      .flatMap((attempt) => severeFindings(state, attempt)));
+    .flatMap((state) => {
+      const attempts = reviewAttempts(evidenceDir, state.id);
+      return attempts.flatMap((attempt, index) => (attempt.resultStatus ?? attempt.status) === "fail"
+        ? severeFindings(state, attempt, repairedIn(attempts, index)) : []);
+    });
 }
 
-function failedAttempts(evidenceDir, id) {
+/** A change's finished review attempts, oldest first. */
+export function reviewAttempts(evidenceDir, id) {
   const attempts = join(evidenceDir, id, "review-attempts");
-  return directory(attempts).filter((file) => file.isFile())
+  return directory(attempts).filter((file) => file.isFile() && file.name.endsWith(".json"))
     .map((file) => json(join(attempts, file.name)))
-    .filter((attempt) => (attempt?.resultStatus ?? attempt?.status) === "fail");
+    .filter((attempt) => attempt && attempt.status !== "dispatched")
+    .sort((left, right) => (left.attempt || 0) - (right.attempt || 0) ||
+      String(left.completedAt || left.timestamp || "").localeCompare(String(right.completedAt || right.timestamp || "")));
 }
 
-function severeFindings(state, attempt) {
+// The files that changed between a failed review and the next one: a delta
+// review's scope is exactly that. Unknown (no delta followed) is empty.
+export function repairedIn(attempts, index) {
+  const next = attempts.slice(index + 1).find((attempt) => ["pass", "fail"].includes(attempt.resultStatus ?? attempt.status));
+  if (next?.scope?.mode !== "delta" || !Array.isArray(next.scope.paths)) return [];
+  return next.scope.paths.map((path) => String(path).replace(/^root\//, ""))
+    .filter((path) => !path.startsWith("openspec/") && !path.startsWith(".foundation/"));
+}
+
+function severeFindings(state, attempt, repaired) {
   const at = attempt.completedAt || attempt.timestamp || state.archivedAt || null;
   return (attempt.findings || [])
     .filter((finding) => SEVERE.has(finding?.severity) && typeof finding.path === "string")
     .map((finding) => ({
       change: state.id, path: finding.path.replace(/^root\//, ""), line: finding.line ?? null,
       code: finding.code || null, severity: finding.severity,
-      summary: String(finding.message || "").slice(0, SUMMARY_CHARS), at
+      summary: String(finding.message || "").slice(0, SUMMARY_CHARS), at,
+      ...(repaired.length ? { repairedIn: repaired.slice(0, MAX_REPAIRED_FILES) } : {})
     }));
 }
 
 const slash = (path) => path.split(sep).join("/");
+const under = (base, file) => {
+  const path = slash(relative(base, file));
+  return path && !path.startsWith("..") && !isAbsolute(path) ? path : null;
+};
+
+/**
+ * Files as review findings name them: relative to the workspace, or
+ * `<repository>/<path>` for a file of another selected repository.
+ * @param {{ workspace?: string | null, repositories?: Record<string, string>, files?: string[] }} input
+ */
+export function fileIdentities({ workspace = null, repositories = {}, files = [] }) {
+  const children = Object.entries(repositories).filter(([id, path]) => id !== "root" && path && path !== workspace);
+  return files.flatMap((file) => {
+    for (const [id, base] of children) {
+      const path = under(base, file);
+      if (path) return [`${id}/${path}`];
+    }
+    const path = workspace ? under(workspace, file) : null;
+    return path ? [path] : [];
+  });
+}
+
+// Whether the file an identity names still exists in its own repository.
+function identityExists(identity, workspace, repositories) {
+  const [id, ...rest] = identity.split("/");
+  return existsSync(join(workspace, identity)) ||
+    Boolean(id !== "root" && repositories[id] && rest.length && existsSync(join(repositories[id], ...rest)));
+}
 
 // The envelope's injected context builder with prior failures and the
 // self-check added beside whatever `related` returns (relatedFiles).
@@ -87,19 +133,18 @@ export function selfCheck(stores) {
 
 /**
  * @param {{ runtimeDir: string, evidenceDir: string }} stores
- * @param {{ workspace?: string | null, files?: string[] }} input
+ * @param {{ workspace?: string | null, repositories?: Record<string, string>, files?: string[] }} input
  */
-export function priorFailures(stores, { workspace = null, files = [] } = {}) {
+export function priorFailures(stores, { workspace = null, repositories = {}, files = [] } = {}) {
   if (!workspace) return { priorFailures: [] };
-  const targets = files.map((file) => slash(relative(workspace, file)))
-    .filter((path) => path && !path.startsWith("..") && !isAbsolute(path));
+  const targets = fileIdentities({ workspace, repositories, files });
   if (!targets.length) return { priorFailures: [] };
   const folders = new Set(targets.map((path) => dirname(path)));
   let rows;
   try { rows = archivedReviewFindings(stores); }
   catch (error) { return { priorFailures: [], priorFailuresStatus: `unavailable: ${error.message}` }; }
   const matched = rows.map((row) => ({ ...row, sameFile: targets.includes(row.path) }))
-    .filter((row) => (row.sameFile || folders.has(dirname(row.path))) && existsSync(join(workspace, row.path)))
+    .filter((row) => (row.sameFile || folders.has(dirname(row.path))) && identityExists(row.path, workspace, repositories))
     .sort((left, right) => Number(right.sameFile) - Number(left.sameFile) ||
       String(right.at || "").localeCompare(String(left.at || "")));
   const seen = new Set();

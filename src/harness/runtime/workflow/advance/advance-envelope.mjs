@@ -120,7 +120,9 @@ function packetSpecFiles(dir) {
 // that repository's own sandbox, never in the shared sandbox's submodule mirror.
 export function envelopeContextFiles({
   packetDir, state = /** @type {Record<string, any>} */ ({}), tasks = [], paths = [], scopedPaths = [], repairClaims = [],
-  // ({ workspace, files }) => { relatedFiles, relatedFilesStatus }, injected (quality/related-files.mjs).
+  // The failure under repair ({ change, reason, findingIds }); null on an EDIT.
+  repair = null,
+  // ({ workspace, repositories, files, repair }) => { relatedFiles, relatedFilesStatus }, injected (quality/related-files.mjs).
   related = (..._args) => ({})
 }) {
   const specs = [...packetSpecFiles(join(packetDir, "specs")), ...fixedChangeSpecFiles(packetDir, state.fixes)];
@@ -177,8 +179,18 @@ export function envelopeContextFiles({
     newFiles: [...new Set(created)].filter((file) => !existing.includes(file)),
     contextScope: { paths: "absolute", specs: specs.length ? "included" : "none" },
     // Tests and files related in code to the task's existing files; read, never writable.
-    ...related({ workspace: repositoryWorkspace(state, null), files: existing })
+    ...related({ workspace: repositoryWorkspace(state, null), files: existing, repair,
+      repositories: Object.fromEntries(Object.entries(state.repositories || {})
+        .filter(([, entry]) => entry?.path).map(([id, entry]) => [id, entry.path])) })
   };
+}
+
+// What an action repairs, from its repair graph: the paths and claims its nodes
+// carry, and for a REPAIR the failure itself, so past lessons can match it.
+export function repairSubject(id, value) {
+  const all = (field) => (value.repairGraph?.nodes || []).flatMap((node) => node[field] || []);
+  return { scopedPaths: all("paths"), repairClaims: all("claimIds"),
+    repair: value.action === "REPAIR" ? { change: id, reason: value.reason, findingIds: all("findingIds") } : null };
 }
 
 // Where a task's repository is edited: its own repository sandbox when the

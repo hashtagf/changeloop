@@ -89,6 +89,12 @@ A review finding or blocker that recurs across changes becomes a lesson:
 an architecture rule) and the path to put it in. A closed incident names the regression test that keeps it from
 coming back. The same mistake gets rarer instead of being caught by memory.
 
+The project also remembers. When a repair touches a file, or fails in a way, that
+`openspec/lessons.md` already covers, the agent is shown that lesson and what
+fixed it last time: at most two, only when they fit. When a change was hard to
+get right, Change Loop offers the agent a one-line lesson to record. The file is
+in Git, so your whole team and every agent you use learn from it.
+
 ## 9. You can see whether it helps
 
 `cloop quality readiness` scores the project in six layers: the codebase,

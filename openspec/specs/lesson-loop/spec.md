@@ -88,6 +88,47 @@ openspec/lessons.md SHALL มีบทเรียนของ contract-invalid,
 - **WHEN** รัน scorecard
 - **THEN** lesson-enforcement met
 
+### Requirement: lessons-reach-repairs
+
+REPAIR SHALL แนบบทเรียนจาก openspec/lessons.md ไม่เกิน 2 ข้อ เฉพาะข้อที่ระบุไฟล์ที่กำลังซ่อม หรือรหัสตรงกับ finding หรือ quality lane ที่ล้ม และ EDIT SHALL ไม่แนบบทเรียนชุดนี้
+
+- บทเรียนเป็นคำแนะนำ ไม่เป็น gate และไฟล์ที่อ่านไม่ได้ต้องบอกสถานะ ไม่ทำให้ขั้นตอนล้ม
+
+#### Scenario: ซ่อมไฟล์ที่เคยมีบทเรียน
+
+- **GIVEN** บทเรียนระบุ src/pay/** พร้อม Worked
+- **WHEN** REPAIR แตะ src/pay/refund.js
+- **THEN** envelope มีบทเรียนนั้นพร้อมวิธีที่แก้ได้
+
+#### Scenario: ไม่มีข้อที่ตรง
+
+- **GIVEN** ไม่มีบทเรียนที่ตรงไฟล์หรือรหัส
+- **WHEN** ได้ REPAIR
+- **THEN** ไม่มี field lessons
+
+### Requirement: lesson-offered-after-delivery
+
+ผล archived SHALL เสนอ lessonDraft ไม่เกินหนึ่งข้อ เมื่อ finding ระดับ major ขึ้นไปใช้รีวิวที่ไม่ผ่านตั้งแต่สองรอบ หรือซ้ำกับ change ก่อนหน้าโดยยังไม่มีบทเรียนของรหัสนั้น และ SHALL ไม่เปลี่ยนผลการส่งมอบ
+
+#### Scenario: finding ธรรมดาครั้งเดียว
+
+- **WHEN** change มี finding major หนึ่งข้อที่ไม่เคยเกิดมาก่อนและซ่อมในรอบเดียว
+- **THEN** ไม่มี lessonDraft
+
+### Requirement: lessons-add-verified
+
+cloop lessons add SHALL เพิ่มหนึ่งแถวเมื่อ change ถูกบันทึกไว้จริง ข้อความไม่ใช่ตัวอย่าง ไฟล์มีอยู่จริง และมีตัวตรวจหรือ judgment และ SHALL ไม่แก้แถวเดิม
+
+#### Scenario: ข้อความตัวอย่าง
+
+- **WHEN** --lesson ยังเป็น <...>
+- **THEN** คำสั่งปฏิเสธและไฟล์ไม่เปลี่ยน
+
+#### Scenario: รันซ้ำ
+
+- **WHEN** รันด้วย change และรหัสเดิม
+- **THEN** ได้ already-recorded และไม่มีแถวเพิ่ม
+
 ### Requirement: receipt-finding-code
 
 review receipt SHALL เก็บ code ของ finding ด้วยกฎเดียวกับ review attempt เพื่อให้ finding ของทั้งสองฝั่งมี digest เท่ากัน

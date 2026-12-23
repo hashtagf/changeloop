@@ -607,7 +607,13 @@ workable enforcement for it (architecture, type, lint, test), the past changes a
 new check must fail on, a starting draft, and whether the "Enforced by" column
 of `openspec/lessons.md` names a real check (a project file or
 `quality:<capability>`), a reasoned `judgment:`, or only prose; `doctor` warns
-while one lacks a check. Adopting one is an ordinary Change whose `enforces`
+while one lacks a check. Its `recorded` list says which rows of that file can
+reach a repair and which changes raised the same code after the row was written.
+A delivered (`archived`) result may carry one `lessonDraft`: a severe review
+finding that took several failed reviews, or that an earlier change also hit
+with no lesson yet. Recording it with `lessons add` is optional, edits only
+`openspec/lessons.md` in the target checkout, and never delays delivery.
+Adopting one is an ordinary Change whose `enforces`
 requires a task that changes a file that can fail. A project's
 `openspec/feature-map.json` names its features and the paths behind them:
 intake reads it as grounding beside `openspec/lessons.md`, `features --change`

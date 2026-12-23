@@ -4,6 +4,7 @@ import { jsonLines, recordedChangeIds } from "./outcomes-runtime.mjs";
 import { LESSON_CODE, enforcementKind } from "../contracts/lesson-enforcement.mjs";
 import { REVIEW_FINDING_CODE_GUIDE } from "../contracts/review-finding-codes.mjs";
 import { reclassifiedBlockerCode } from "./command-telemetry.mjs";
+import { lessonReport, lessonReportLines } from "./lesson-memory.mjs";
 
 // Lessons: blocker codes and review finding codes that recur across distinct
 // changes become advisory proposals for a permanent check, made through the
@@ -184,6 +185,7 @@ export function lessonsText(value) {
         ? `${lesson.status === "judgment" ? "judgment call" : "enforced by"} ${lesson.enforcedBy}`
         : `${lesson.status === "prose-only" ? `only prose (${lesson.enforcedBy}); ` : ""}` +
           `${lesson.suggestedCheck} (${lesson.enforcement.layer}) via ${lesson.route}: ${lesson.enforcement.how}`}`);
+  lines.push(...lessonReportLines(value.recorded));
   lines.push(`Uncoded: ${value.uncoded.blocker} blocker(s), ${value.uncoded.review} review finding(s)`);
   return lines.join("\n");
 }
@@ -221,6 +223,8 @@ export function createLessonsRuntime({
   function lessonsValue(minChanges = LESSONS_DEFAULT_MIN_CHANGES) {
     const groups = new Map();
     const uncoded = { blocker: 0, review: 0 };
+    // Review codes with the change and time they were raised, to see whether a recorded lesson stopped them.
+    const raised = [];
     const observe = (source, code, id) => {
       const key = `${source}:${code}`;
       const group = groups.get(key) || { source, code, changes: new Set(), occurrences: 0 };
@@ -240,12 +244,14 @@ export function createLessonsRuntime({
       try { attempts = reviewAttemptRecords(id) || []; } catch { attempts = []; }
       for (const attempt of attempts)
         for (const finding of Array.isArray(attempt?.findings) ? attempt.findings : []) {
-          if (validCode(finding?.code)) observe("review", finding.code, id);
-          else uncoded.review += 1;
+          if (validCode(finding?.code)) {
+            observe("review", finding.code, id);
+            raised.push({ code: finding.code, id, day: String(attempt.completedAt || attempt.timestamp || "").slice(0, 10) });
+          } else uncoded.review += 1;
         }
     }
-    const enforcedRows = lessonsDocument && existsSync(lessonsDocument)
-      ? enforcedLessons(readFileSync(lessonsDocument, "utf8")) : [];
+    const document = lessonsDocument && existsSync(lessonsDocument) ? readFileSync(lessonsDocument, "utf8") : "";
+    const enforcedRows = enforcedLessons(document);
     const lessons = [...groups.values()]
       .filter((group) => group.changes.size >= minChanges)
       .map((group) => {
@@ -283,7 +289,8 @@ export function createLessonsRuntime({
       .sort((left, right) => right.changeCount - left.changeCount ||
         (left.code < right.code ? -1 : left.code > right.code ? 1 : 0) ||
         (left.source < right.source ? -1 : 1));
-    return { version: LESSONS_SCHEMA_VERSION, minChanges, lessons, uncoded };
+    return { version: LESSONS_SCHEMA_VERSION, minChanges, lessons, uncoded,
+      recorded: lessonReport(document, projectFileExists, raised) };
   }
 
   // The (up to three) review finding codes that recurred in at least

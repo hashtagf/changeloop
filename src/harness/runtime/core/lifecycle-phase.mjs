@@ -41,6 +41,7 @@ export const PHASE_BY_COMMAND = {
   "quality-readiness": "change",
   "product-status": "change",
   "product-measure": "change",
+  "lessons-add": "change",
   preview: "change",
 
   sandbox: "build",

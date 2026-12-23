@@ -476,7 +476,14 @@ never writable scope. `relatedFilesStatus` is `built`, or why the list is empty
 `priorFailures` lists at most 3 blocker or major findings that failed AI
 reviews of archived changes raised on the same file (first) or folder, newest
 first, whose file still exists: `{ change, path, line, code, severity,
-summary, at }`. Read them to avoid repeating a past mistake; they are advisory.
+summary, at, repairedIn }`, where `repairedIn` names up to 5 files that changed
+before the next review. Read them to avoid repeating a past mistake; they are
+advisory.
+A `REPAIR` also lists `lessons` when `openspec/lessons.md` has any that fit: at
+most 2 `{ date, lesson, worked, matched }`, chosen because the row names a file
+under repair (first) or the exact code of the finding or quality lane that
+failed. An `EDIT` never carries them, and no match lists nothing. Check the
+cause against them first; ignore one that does not fit the code.
 `selfCheck` lists at most 3 `{ code, check, seen }`: the checkable finding
 codes failed AI reviews of archived changes raised most often in this project
 (`test-cannot-fail`, `silent-pass`, `missing-failure-path`, `data-integrity`,

@@ -14,6 +14,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - Every Prove quality round records why it ran in
   `.foundation/logs/<change>/quality-rounds.jsonl`: what changed since the round
   before, how that round ended, and each lane's time.
+- Project memory reaches the agent when it is stuck: a `REPAIR` lists at most two
+  lessons from `openspec/lessons.md` that name a file under repair or the exact
+  failure code, with what fixed it. Past review failures also name the files
+  that repaired them, in every selected repository.
+- A delivered change that was hard to get right, or repeated an earlier mistake,
+  offers one `lessonDraft`; `cloop lessons add` records it after checking the
+  change, files, and enforcing check, and refuses placeholders and secrets.
+- `cloop lessons` reports which recorded lessons can reach a repair and which
+  were followed by the same mistake again.
 - `cloop quality doctor` names a lane averaging 60 seconds or more that declares
   no `paths` (`provider-unscoped`), since such a lane cannot be reused.
 

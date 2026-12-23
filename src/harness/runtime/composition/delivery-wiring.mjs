@@ -32,6 +32,8 @@ import { relatedFiles } from "../quality/related-files.mjs";
 import { withQualityContext } from "../quality/quality-context.mjs";
 import { withPriorFailures } from "../observability/repair-memory.mjs";
 import { recurringReviewFindings } from "../observability/lessons-runtime.mjs";
+import { lessonDraft, withRepairLessons } from "../observability/lesson-memory.mjs";
+import { createLessonRecorder } from "../observability/lesson-record.mjs";
 import { withInvariantGaps } from "../quality/invariant-gaps.mjs";
 
 export function composeDeliveryRuntimes({
@@ -172,8 +174,10 @@ export function composeDeliveryRuntimes({
     acquire: acquireAgentLease, release: releaseAgentLease, discard: discardAgentLease,
     park: parkAgentLease
   });
+  const lessonStores = { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT, lessonsPath: join(ROOT, "openspec", "lessons.md") };
   const { advanceValue, advanceThrough, showAdvance } = createAdvanceRuntime({
-    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT, recurring: recurringReviewFindings }),
+    approvalPackageLink, onProven: landFullGate.prewarm, waitForProofOwner: waitForProcessExit, relatedFiles: withRepairLessons(withQualityContext(withInvariantGaps(withPriorFailures(relatedFiles, { runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT })), { root: ROOT, recurring: recurringReviewFindings }), lessonStores),
+    lessonDraft: (id) => lessonDraft(lessonStores, id),
     pendingApprovalDecisions: (id) => trapFailures(() => {
       const preflight = authorityPreflight(id);
       const authority = preflight.status === "READY" ? [] : preflight.blockers.map((blocker) => ({
@@ -302,9 +306,18 @@ export function composeDeliveryRuntimes({
       return Object.fromEntries((config?.repositories || []).filter((row) => row.onboardedAt)
         .map((row) => [row.id, row.onboardedAt]));
     } });
+  // A project file, or `<repository>/<path>` as review findings name another repository's file.
+  const projectPathExists = (path) => {
+    if (existsSync(join(ROOT, path))) return true;
+    const [id, ...rest] = String(path).split("/");
+    const repository = rest.length && repositoryCatalog().repositories.find((row) => row.id === id && row.path);
+    return Boolean(repository) && existsSync(join(repository.path, ...rest));
+  };
   const { lessonsValue, showLessons } = createLessonsRuntime({ runtimeDir: RUNTIME, evidenceDir: EVIDENCE_VAULT,
     logsDir: LOGS, reviewAttemptRecords, lessonsDocument: join(ROOT, "openspec", "lessons.md"),
-    projectFileExists: (path) => existsSync(join(ROOT, path)), fail: die });
+    projectFileExists: projectPathExists, fail: die });
+  const addLesson = createLessonRecorder({ lessonsPath: lessonStores.lessonsPath, pathExists: projectPathExists, fail: die,
+    changeExists: (id) => existsSync(join(RUNTIME, `${id}.json`)) });
   const pyramidReadinessCommand = createPyramidReadinessCommand({ root: ROOT, laneStates: qualityLaneStates,
     lessonsValue, outcomesValue, repositoryCatalog,
     changeStates: () => runtimeStates(RUNTIME).filter((row) => row.state).map((row) => row.state) });
@@ -363,6 +376,6 @@ export function composeDeliveryRuntimes({
   return {
     abandonChange, advanceLand, advanceThrough, advanceValue, command, lessonsValue,
     pyramidReadinessCommand, runLandGate: landGateCommand(landFullGate, { fail: die }), sessionLeases, showAdvance, showDeliveryAdvance, showDeliveryStatus, showFeatures, showContext,
-    showFeedback, showLessons, showOutcomes, showProductProgress, measureProduct, undoLand, values
+    showFeedback, showLessons, addLesson, showOutcomes, showProductProgress, measureProduct, undoLand, values
   };
 }
