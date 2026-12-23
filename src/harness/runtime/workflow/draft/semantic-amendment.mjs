@@ -9,12 +9,13 @@ import {
 } from "../validation/investigation-coverage.mjs";
 import { amendmentCompileVersion, isRecordedSemanticVersion } from "../validation/draft-version.mjs";
 import { unique } from "../../core/values.mjs";
+import { derivedOutcome } from "./semantic-draft-minimal.mjs"; import { text } from "./semantic-draft-text.mjs";
 import {
-  TASK_CONTRACT_FIELDS, amendmentList, appendRequirementToSpec, owningProvider, combinedChain,
+  TASK_CONTRACT_FIELDS, amendmentList, appendRequirementToSpec, provingProviders, combinedChain,
   hasField, keyOf, missingEvidenceIssue, removalRef, renderRequirement, reopenTask,
   replaceRequirementBlock, replaceTaskDepends, replaceTaskPaths, replaceTaskVerify,
   requirementBlocks, semanticTaskKey, stringList, taskClaims, taskCompleted,
-  taskContractOnlyAmendment, taskDepends, taskId, taskPaths, taskVerify,
+  taskContractOnlyAmendment, taskDepends, taskId, taskPaths, taskRepository, taskVerify,
   updateTaskClaimAnnotation, updateDerivedProviderCommands, withChain
 } from "./amendment-tasks.mjs";
 import {
@@ -312,7 +313,7 @@ export function compileSemanticAmendment({
   const updateKeys = new Set((amendment.updateTasks || []).map(keyOf));
   const coverageTasks = [
     ...(amendment.updateTasks || []).map((task) => ({
-      key: task.key,
+      key: task.key, repository: taskRepository(tasksByKey.get(task.key)?.line),
       outcome: `Extend ${task.key}`,
       verify: taskVerify(tasksByKey.get(task.key)?.line),
       covers: stringList(task.covers).filter((key) => changedKeys.has(key))
@@ -320,7 +321,7 @@ export function compileSemanticAmendment({
     ...(amendment.addTasks || []).map((task) => ({ ...task, dependsOn: [] })),
     // Existing tasks bound to a revised requirement keep covering it.
     ...[...tasksByKey].filter(([key]) => !updateKeys.has(key)).map(([key, row]) => ({
-      key,
+      key, repository: taskRepository(row.line),
       outcome: `Keep ${key}`,
       verify: taskVerify(row.line) || "existing",
       covers: [...revisedKeys].filter((requirement) =>
@@ -336,8 +337,9 @@ export function compileSemanticAmendment({
     version: compileVersion,
     intent: amendment.reason || "Amend the active agreement",
     impact: amendment.impact || "low",
-    requirements: [...addRequirements,
-      ...reviseRequirements.map((row) => ({ ...row, _revision: true }))],
+    // An omitted outcome is derived as in a full draft; the printed form carries none.
+    requirements: [...addRequirements, ...reviseRequirements.map((row) => ({ ...row, _revision: true }))]
+      .map((row) => text(row.outcome) || !row.description ? row : { ...row, outcome: derivedOutcome(row) }),
     tasks: coverageTasks,
     evidence: amendment.evidence,
     integrations: amendment.integrations || [],
@@ -481,31 +483,21 @@ export function compileSemanticAmendment({
   const allChain = combinedChain(nextTasks);
   const allCommand = allChain.command;
   for (const [name, config] of Object.entries(normalized.draft.execution.providers || {})) {
-    if (providers[name]) {
-      if (providers[name].command && ["command", "test-discovery"].includes(providers[name].adapter))
-        providers[name] = withChain(providers[name], providers[name].repository
-          ? combinedChain(nextTasks, providers[name].repository) : allChain);
-      continue;
-    }
+    if (providers[name]?.command && ["command", "test-discovery"].includes(providers[name].adapter))
+      providers[name] = withChain(providers[name], providers[name].repository
+        ? combinedChain(nextTasks, providers[name].repository) : allChain);
     // The agreement already names who proves this capability, and where; a
     // second provider derived here would run the same verifies somewhere else.
     const capability = providerCapability(name, config);
-    const serving = Object.keys(providers).filter((other) =>
+    const serving = providers[name] ? [name] : Object.keys(providers).filter((other) =>
       providerCapability(other, providers[other]) === capability);
-    const reused = owningProvider(serving, providers, config, nextTasks, replaceClaimIds(normalized.draft.claims
-      .filter((claim) => (claim.capabilities || []).includes(capability)).map((claim) => claim.id)));
-    if (reused) {
-      if (Array.isArray(providers[reused].claims))
-        providers[reused] = { ...providers[reused], claims: unique([
-          ...providers[reused].claims,
-          ...normalized.draft.claims.filter((claim) => (claim.capabilities || []).includes(capability))
-            .map((claim) => claim.id)
-        ]) };
-      continue;
-    }
     if (serving.length) {
-      issues.push(`amendment cannot choose which provider proves capability '${capability}': ` +
-        `${serving.join(", ")} all serve it; name one in this amendment's execution providers or set its 'repository'`);
+      const claimIds = normalized.draft.claims
+        .filter((claim) => (claim.capabilities || []).includes(capability)).map((claim) => claim.id);
+      const { proving, issue } = provingProviders(serving, providers, config, nextTasks, claimIds, capability);
+      if (issue) issues.push(issue);
+      for (const [owner, added] of proving) if (Array.isArray(providers[owner].claims))
+        providers[owner] = { ...providers[owner], claims: unique([...providers[owner].claims, ...added]) };
       continue;
     }
     providers[name] = config.command && config.repository

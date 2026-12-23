@@ -765,11 +765,13 @@ remaining verify commands, the amendment record keeps what each removed task
 promised, and a removed id is never reused.
 
 An amendment never adds a second provider for a capability the agreement
-already proves: added claims join the one provider serving that capability (or
-the one in the same repository), and an author-written command stays as
-written. When several providers serve the capability and none matches, the
-amendment is refused and names them; declare which provider proves the new
-claims in the change's execution providers, then amend again. The `AMENDED`
+already proves: added claims join the one provider serving that capability or,
+claim by claim, the one in each repository whose tasks carry the claim, so one
+amendment may change requirements in several repositories. An author-written
+command stays as written. When a claim's repository has no such provider, the
+amendment is refused and names the claim, its repositories, and the providers:
+cover it with a task in one of theirs, or declare a provider for that
+repository in the change's `execution.yaml`, then amend again. The `AMENDED`
 output lists waivers bound to the earlier contract revision, which no longer
 apply; record each again only with a new user decision.
 
