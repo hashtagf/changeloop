@@ -45,8 +45,9 @@ function world(t, config = TEST, { exit = 0 } = {}) {
     providerRepository: () => repository, repositoryById: () => repository,
     providerRepositories: () => [repository], configuredCommand,
     fileDigest: (path) => stableHash(path), pathInside: () => true, stableHash,
-    runCommand: () => {
+    runCommand: (command, args) => {
       live.proveRuns += 1;
+      live.proveCommand = [command, ...args];
       return Promise.resolve({ status: 0, signal: null, timedOut: false, error: null,
         durationMs: 5, startedAt: "2026-10-06T00:00:01.000Z", stdout: live.stdout, stderr: live.stderr,
         readinessObserved: true });
@@ -76,6 +77,15 @@ function world(t, config = TEST, { exit = 0 } = {}) {
   };
   return { runtime, root, live, receipts, spawns, check, prove, records, configs };
 }
+
+test("a node test run exits when its tests end, in a task check and in Prove", async (t) => {
+  const w = world(t, { ...TEST, command: ["node", "--test", "a.test.js"] });
+  w.check("node --test a.test.js");
+  assert.deepEqual(w.spawns[0].args, ["--test", "--test-force-exit", "a.test.js"]);
+  w.live.hash = "code-2";
+  await w.prove();
+  assert.deepEqual(w.live.proveCommand, ["node", "--test", "--test-force-exit", "a.test.js"]);
+});
 
 test("a task check that is the provider's command becomes Prove's execution", async (t) => {
   const w = world(t);

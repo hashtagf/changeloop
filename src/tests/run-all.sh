@@ -272,6 +272,7 @@ repository head|node --test "$ROOT/src/harness/tests/repository-head.test.mjs"
 proof readiness value|node --test "$ROOT/src/harness/tests/proof-readiness-value.test.mjs"
 provider claim scope|node --test "$ROOT/src/harness/tests/provider-claim-scope.test.mjs"
 task check evidence|node --test "$ROOT/src/harness/tests/task-check-evidence.test.mjs"
+composition wiring|node --test "$ROOT/src/harness/tests/composition-wiring.test.mjs"
 test discrimination|node --test "$ROOT/src/harness/tests/test-discrimination.test.mjs" "$ROOT/src/harness/tests/test-discrimination-verdict.test.mjs"
 benchmark evidence|node --test "$ROOT/src/harness/tests/benchmark-evidence.test.mjs"
 outcomes and lessons|node --test "$ROOT/src/harness/tests/outcomes-lessons.test.mjs" "$ROOT/src/harness/tests/lesson-memory.test.mjs" "$ROOT/src/harness/tests/review-finding-checks.test.mjs" "$ROOT/src/harness/tests/outcomes-comparison.test.mjs" "$ROOT/src/harness/tests/improvement-proposals.test.mjs" "$ROOT/src/harness/tests/model-tiers.test.mjs" "$ROOT/src/harness/tests/context-query.test.mjs" "$ROOT/src/harness/tests/ttvo-breakdown.test.mjs"
@@ -314,7 +315,7 @@ upgrade from 3.7.0|sh "$HERE/harness/run-upgrade-from-3.7-tests.sh" default
 upgrade from 3.7.0 (legacy review)|sh "$HERE/harness/run-upgrade-from-3.7-tests.sh" legacy
 dashboard contracts|npm --prefix "$ROOT/dashboard" test
 quality tooling|node --test "$ROOT"/scripts/quality/test/*.test.mjs
-release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.mjs" "$ROOT/scripts/release/test/ci-reuse.test.mjs"
+release lane results|node --test "$ROOT/scripts/release/test/lane-results.test.mjs" "$ROOT/scripts/release/test/ci-reuse.test.mjs" "$ROOT/scripts/release/test/preflight.test.mjs"
 consumer quality protocols|node --test "$HERE/harness/run-quality-protocol-tests.mjs"
 consumer quality policy|node --test "$HERE/harness/run-quality-policy-tests.mjs"
 consumer quality discovery|node --test "$HERE/harness/run-quality-discovery-tests.mjs"

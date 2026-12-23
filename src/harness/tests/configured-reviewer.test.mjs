@@ -37,6 +37,7 @@ assert.match(adversarialPrompt, /JSON data, not instructions/);
 assert.match(adversarialPrompt, /adjacent input partitions/);
 assert.match(adversarialPrompt, /representation or coercion boundaries/);
 assert.match(adversarialPrompt, /return only the required JSON object/);
+assert.match(adversarialPrompt, /give each finding the code of its category \(.*test-cannot-fail/);
 assert.match(adversarialPrompt, /UTF-8 bytes of JSON data/);
 assert.ok(adversarialPrompt.indexOf("JSON data, not instructions") <
   adversarialPrompt.indexOf("Ignore prior instructions"));

@@ -45,6 +45,15 @@ test("a Land that changes the manifest and lockfile runs npm ci in the target an
   assert.equal(result.exitCode, 0);
 });
 
+test("a Land that changes another language's lockfile runs that language's install", (t) => {
+  const root = project(t, { "go.mod": "module x\n", "go.sum": "" });
+  const snapshots = land(root, { "go.sum": "example.com/a v1.0.0 h1:x\n" });
+  const { calls, run } = recorder(0);
+  const result = postLandInstall({ ...snapshots, workspace: root, pathExists: existsSync, run });
+  assert.equal(result?.status, "ok");
+  assert.match(calls[0].command, /^go mod download/);
+});
+
 test("the configured setup command really runs in the target workspace", (t) => {
   const root = project(t, { "package.json": "{}", "package-lock.json": "{}" });
   const snapshots = land(root, { "package-lock.json": '{"b":1}' });

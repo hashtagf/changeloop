@@ -57,6 +57,9 @@ test("older CLI reports an available update", () => {
   });
   assert.equal(value.status, "cli-update-available");
   assert.deepEqual(value.actions.map((action) => action.type), ["upgrade-cli"]);
+  // The formula the user is told to upgrade is the one the README installs.
+  const installed = readFileSync(join(ROOT, "README.md"), "utf8").match(/brew install (\S+)/)[1];
+  assert.ok(value.actions[0].command.endsWith(`brew upgrade ${installed}`), value.actions[0].command);
 });
 
 test("project mismatch is locally knowable without release data", () => {
