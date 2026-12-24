@@ -86,12 +86,11 @@ function consumer(t) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (/^(FOUNDATION_|CLAUDE_)/.test(key)) delete env[key];
   delete env.NODE_TEST_CONTEXT;
-  const run = (...args) => spawnSync("node", [".claude/harness/foundation.mjs", ...args],
+  const start = (...args) => spawnSync("node", [".claude/harness/foundation.mjs", "start", ...args],
     { cwd: project, encoding: "utf8", env });
-  const start = (...args) => run("start", ...args);
   const drafts = () => existsSync(join(project, ".foundation/drafts"))
     ? readdirSync(join(project, ".foundation/drafts")) : [];
-  return { project, run, start, drafts };
+  return { project, start, drafts };
 }
 
 test("change start --intent starts a rapid change with one spec delta and consumes its draft", (t) => {
@@ -132,25 +131,6 @@ test("change start --intent starts from a long list of conditions, and a risk na
   const late = start("--intent", "Show the cart count; only an admin sees the total", ...flags);
   assert.match(late.stdout + late.stderr, /low-risk changes only \(the outcome names access-control\)/);
   assert.deepEqual(drafts(), []);
-});
-
-// Paid run 2026-12-23: 34 of 37 lanes read a task file again in the sandbox.
-test("the first EDIT names the task files that still match the project, and an edited one drops out", (t) => {
-  const { project, start, run } = consumer(t);
-  const started = start("--intent", "Return the cart item count", "--paths", "src/cart.js,test/cart.test.js,src/new.js",
-    "--verify", "node -e \"process.exit(1)\"", "--approve-spec", "--decision-ref", "user:go", "--through", "proven");
-  const edit = (output) => JSON.parse(output.split("\n").find((line) => line.startsWith("{") && line.includes("contextFiles")));
-  const first = edit(started.stdout);
-  assert.equal(first.action, "EDIT", started.stderr);
-  const names = (value) => (value.unchangedFiles || []).map((file) => file.slice(first.workspace.length + 1));
-  assert.deepEqual(names(first), ["src/cart.js", "test/cart.test.js"], "a file to create is not listed");
-  assert.ok(first.unchangedFiles.every((file) => first.contextFiles.includes(file)), "contextFiles keeps its meaning");
-  assert.ok(first.instructions.some((line) => /unchangedFiles have the same bytes.*edit its workspace path directly/.test(line)));
-  // Same length, other bytes: a size comparison alone would miss it.
-  const file = join(first.workspace, "src/cart.js");
-  writeFileSync(file, readFileSync(file, "utf8").replace("sum + item", "sum - item"));
-  const next = edit(run("advance", "return-the-cart-item-count", "--through", "proven").stdout);
-  assert.deepEqual(names(next), ["test/cart.test.js"]);
 });
 
 test("change start --intent refuses a change the harness does not keep rapid, and leaves no draft", (t) => {

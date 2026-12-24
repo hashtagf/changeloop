@@ -37,9 +37,6 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - An intent or outcome may name a command's argument beside its flag, such as
   `--delimiter <char>` or `wordstat <file> --json`; it no longer reads as a
   placeholder left to fill. A `verify` command keeps the strict check.
-- An `EDIT` or `REPAIR` names `unchangedFiles`: task files whose workspace copy
-  still has the project's exact bytes, so an agent that already read them edits
-  the workspace path without opening them again.
 - `change start --intent` accepts an outcome that lists several conditions: the
   first states the requirement and each other one becomes an AND line of its
   scenario. Before, it was refused for its length or a `;`, and the agent

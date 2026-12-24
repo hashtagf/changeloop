@@ -11,8 +11,8 @@ import { actionableGuidance, createAdvanceRecovery } from "./advance-recovery.mj
 
 import { bestEffort } from "../../core/best-effort.mjs";
 import {
-  advanceFailureAction, command, envelope, legacyLandSagaAction, repairSubject,
-  noProgressOutput, resume, testAdequacyInstruction, withContextFiles, withSignals
+  advanceFailureAction, command, envelope, envelopeContextFiles, legacyLandSagaAction, repairSubject,
+  noProgressOutput, resume, testAdequacyInstruction, withSignals
 } from "./advance-envelope.mjs";
 import { fixedChangeInstruction } from "./fixed-change-context.mjs"; import { recordSignal } from "../../core/signals.mjs";
 import {
@@ -114,10 +114,10 @@ export function createAdvanceRuntime({
         // routed skills, wherever the action put them. Agents choose skills
         // from the skills' own descriptions.
         const added = [value.action === "EDIT" ? testAdequacyInstruction({ workTypes: changeWorkTypes(changePath(id)), tasks })
-          : null, fixedChangeInstruction(state.fixes)];
-        return withContextFiles(value, {
+          : null, fixedChangeInstruction(state.fixes)].filter(Boolean);
+        return { ...value, ...envelopeContextFiles({
           packetDir: changePath(id), state, tasks, paths, ...repairSubject(id, value), related: relatedFiles
-        }, added);
+        }), ...(added.length ? { instructions: [...(value.instructions || []), ...added] } : {}) };
       });
     } catch { return value; }
   }

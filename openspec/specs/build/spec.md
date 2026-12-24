@@ -165,24 +165,6 @@ EDIT แบบ parallel SHALL มี instructions ให้เริ่ม worke
 - **WHEN** harness ออก EDIT
 - **THEN** ไม่มีคำสั่งเรื่อง worker
 
-### Requirement: unchanged-task-files
-
-envelope EDIT และ REPAIR SHALL ระบุ unchangedFiles เป็นไฟล์ของ task ใน workspace หลักที่ byte ตรงกับไฟล์เดียวกันของโปรเจกต์ พร้อมคำแนะนำว่าไฟล์ที่อ่านจากโปรเจกต์แล้วแก้ที่ path ใน workspace ได้โดยไม่ต้องอ่านซ้ำ
-
-- เป็นคำแนะนำ ไฟล์ยังอยู่ใน contextFiles และไม่มี field นี้เมื่อไม่มีไฟล์ที่ตรงกัน
-
-#### Scenario: เริ่ม Build
-
-- **GIVEN** workspace เพิ่งสร้างและ task มีไฟล์เดิมสองไฟล์กับไฟล์ใหม่หนึ่งไฟล์
-- **WHEN** advance ส่ง EDIT
-- **THEN** unchangedFiles มีสองไฟล์เดิมและไม่มีไฟล์ใหม่
-
-#### Scenario: แก้ไฟล์แล้ว
-
-- **GIVEN** ไฟล์หนึ่งใน workspace ถูกแก้โดยขนาดเท่าเดิม
-- **WHEN** advance ส่ง EDIT อีกครั้ง
-- **THEN** unchangedFiles ไม่มีไฟล์นั้น
-
 ### Requirement: self-check
 
 envelope EDIT SHALL มี selfCheck ไม่เกิน 3 ข้อ แต่ละข้อมี code, check และ seen (จำนวน finding blocker หรือ major ที่มีรหัสนั้นใน review ที่ fail ของ change ที่ archived) เรียงจากพบบ่อยไปน้อยเฉพาะรหัสที่มีคำแนะนำ และ SHALL ใช้ test-cannot-fail, silent-pass และ missing-failure-path ที่ seen เป็น 0 เมื่อไม่มีรหัสที่รู้จักในประวัติ
