@@ -9,6 +9,28 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- An intent or outcome may name a command's argument beside its flag, such as
+  `--delimiter <char>` or `wordstat <file> --json`; it no longer reads as a
+  placeholder left to fill. A `verify` command keeps the strict check.
+- `change start --intent` accepts an outcome that lists several conditions: the
+  first states the requirement and each other one becomes an AND line of its
+  scenario. Before, it was refused for its length or a `;`, and the agent
+  retried with a shorter outcome that dropped conditions.
+
+### Fixed
+
+- One `change amend` may change requirements in several repositories. Existing
+  tasks lost their repository while an amendment compiled, so it was refused with
+  advice no amendment field accepts, and agents split one update into many.
+- An amended requirement without an `outcome` derives it from its scenarios, as a
+  full draft does. The form `change amend --template` prints was refused for it.
+- An amendment adds its new claims to a provider that lists its `claims` even
+  when the provider has the derived name; before, they were left out silently.
+
+## [3.7.19] - 2026-12-23
+
 ### Added
 
 - Every Prove quality round records why it ran in
@@ -34,13 +56,6 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Changed
 
-- An intent or outcome may name a command's argument beside its flag, such as
-  `--delimiter <char>` or `wordstat <file> --json`; it no longer reads as a
-  placeholder left to fill. A `verify` command keeps the strict check.
-- `change start --intent` accepts an outcome that lists several conditions: the
-  first states the requirement and each other one becomes an AND line of its
-  scenario. Before, it was refused for its length or a `;`, and the agent
-  retried with a shorter outcome that dropped conditions.
 - The `test-cannot-fail` self-check names the ways a test passes without
   checking anything: a helper called with hand-built input, a claim in its name
   that nothing asserts, source text matched instead of run, or a skip in CI.
@@ -54,13 +69,6 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ### Fixed
 
-- One `change amend` may change requirements in several repositories. Existing
-  tasks lost their repository while an amendment compiled, so it was refused with
-  advice no amendment field accepts, and agents split one update into many.
-- An amended requirement without an `outcome` derives it from its scenarios, as a
-  full draft does. The form `change amend --template` prints was refused for it.
-- An amendment adds its new claims to a provider that lists its `claims` even
-  when the provider has the derived name; before, they were left out silently.
 - An `openspec/lessons.md` over 256 KiB no longer refuses every new change. Past
   32 KiB it is left out of intake grounding; repairs still search it.
 
@@ -3101,7 +3109,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.18...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.19...HEAD
+[3.7.19]: https://github.com/hashtagf/changeloop/compare/v3.7.18...v3.7.19
 [3.7.18]: https://github.com/hashtagf/changeloop/compare/v3.7.17...v3.7.18
 [3.7.17]: https://github.com/hashtagf/changeloop/compare/v3.7.16...v3.7.17
 [3.7.16]: https://github.com/hashtagf/changeloop/compare/v3.7.15...v3.7.16
