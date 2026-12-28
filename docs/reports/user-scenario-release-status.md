@@ -18,6 +18,15 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.20 candidate — 2026-12-28 (all-lane paid checkpoint on Claude Code, Sonnet 5.6)
+
+Clean `a81fc063` (CI green) ran every paid lane once on Claude Code with
+`claude-sonnet-5-6`: **37/37** archived with a passing oracle on the first run.
+Against v3.7.19 on the same host and model, wall time is −5%, all from
+`order-inventory-lifecycle` (+1% without it). n=1 per lane. See the
+[2026-12-28 checkpoint](scenario-checkpoint-candidate-a81fc063-2026-12-28.md);
+lane records in [`benchmarks/3.7.20.json`](benchmarks/3.7.20.json). US$21.98 measured.
+
 ### v3.7.19 candidate — 2026-12-23 (all-lane paid checkpoint on Claude Code, Sonnet 5.6)
 
 Clean `93e047d2` (CI green) ran every paid lane once on Claude Code with
