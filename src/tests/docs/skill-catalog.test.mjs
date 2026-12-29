@@ -15,7 +15,7 @@ const helper = join(catalog, "skill-suite-auditor/scripts/audit.mjs");
 // and reference layout are upstream's; only the guards that protect Change Loop
 // authority (forbidden instructions, audit outside assets/) still bind them.
 const VENDORED = new Set(["ux-ui-principles", "test-design"]);
-const VENDORED_SOURCE = "0a295d4e2b2c131f8dc4ee548353952990c3fb2a";
+const VENDORED_SOURCE = "bbc1119715af2eb9002ef76ed2443282b53fdcb1";
 
 test("vendored skills record their upstream release and nothing else claims to be vendored", () => {
   const marked = readdirSync(catalog).filter(name => existsSync(join(catalog, name, "VENDORED.md"))).sort();
@@ -23,7 +23,7 @@ test("vendored skills record their upstream release and nothing else claims to b
   for (const name of VENDORED) {
     const note = readFileSync(join(catalog, name, "VENDORED.md"), "utf8");
     assert.match(note, new RegExp(VENDORED_SOURCE), name);
-    assert.match(note, /release 0\.16\.0/, name);
+    assert.match(note, /release 0\.18\.1/, name);
     assert.equal(existsSync(join(catalog, name, "evals")), false, `${name}: upstream evals are not shipped`);
   }
 });

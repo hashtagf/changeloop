@@ -116,7 +116,7 @@ assert_cmd_zero "installer applies non-interactively" \
 assert_file_exists "UX principles skill installed" "$TARGET/.claude/skills/ux-ui-principles/SKILL.md"
 assert_file_exists "UX layout library installed" "$TARGET/.claude/skills/ux-ui-principles/assets/layouts/index.md"
 assert_file_contains "UX source provenance installed" \
-  "$TARGET/.claude/skills/ux-ui-principles/VENDORED.md" "0a295d4e2b2c131f8dc4ee548353952990c3fb2a"
+  "$TARGET/.claude/skills/ux-ui-principles/VENDORED.md" "bbc1119715af2eb9002ef76ed2443282b53fdcb1"
 assert_file_exists "UX router script installed" "$TARGET/.claude/skills/ux-ui-principles/scripts/look.py"
 assert_file_absent "UX upstream evals are not shipped" "$TARGET/.claude/skills/ux-ui-principles/evals"
 for retired_ux_file in references/upstream.md references/change-loop-handoff.md \
@@ -126,7 +126,7 @@ do
     "$TARGET/.claude/skills/ux-ui-principles/$retired_ux_file"
 done
 assert_file_contains "test design skill installed with provenance" \
-  "$TARGET/.claude/skills/test-design/VENDORED.md" "0a295d4e2b2c131f8dc4ee548353952990c3fb2a"
+  "$TARGET/.claude/skills/test-design/VENDORED.md" "bbc1119715af2eb9002ef76ed2443282b53fdcb1"
 for vendored_file in ux-ui-principles/SKILL.md test-design/SKILL.md \
   test-design/scripts/scaffold.py ux-ui-principles/assets/LIBRARY.md
 do

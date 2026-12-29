@@ -405,7 +405,7 @@
 
 ### Requirement: vendored-skills
 
-ระบบ SHALL ส่ง ux-ui-principles และ test-design เป็นสำเนาไม่แก้จาก hashtagf/skills release 0.16.0 (commit 0a295d4e2b2c131f8dc4ee548353952990c3fb2a) โดย SKILL.md, description และ references เป็นของต้นทาง
+ระบบ SHALL ส่ง ux-ui-principles และ test-design เป็นสำเนาไม่แก้จาก hashtagf/skills release 0.18.1 (commit bbc1119715af2eb9002ef76ed2443282b53fdcb1) โดย SKILL.md, description และ references เป็นของต้นทาง
 
 - คัดลอกเฉพาะไฟล์ที่ Git track ที่ commit นั้น; แต่ละ skill มี VENDORED.md ที่ระบุ release, commit และ path ที่ไม่ส่ง
 - ไม่ส่ง evals/ เพราะไม่มีเส้นทางใน SKILL.md, references หรือ scripts ที่ใช้ตอนรัน; ส่ง assets/ ของ ux-ui-principles เพราะ router และ scripts อ่านตอนรัน

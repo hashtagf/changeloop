@@ -9,6 +9,15 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Changed
+
+- `test-design` and `ux-ui-principles` are updated to `hashtagf/skills` 0.18.1.
+  `test-design` shows the scenario list and keeps working instead of waiting for
+  confirmation. `ux-ui-principles` opens fewer files, adds one page of UI core
+  rules with a rendered check, and drops 26 links to example files that were
+  never shipped.
+- Packet templates and the setup guide no longer name an old draft version.
+
 ## [3.7.20] - 2026-12-28
 
 ### Changed
