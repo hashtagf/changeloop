@@ -9,6 +9,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+## [3.7.21] - 2026-12-29
+
 ### Changed
 
 - `test-design` and `ux-ui-principles` are updated to `hashtagf/skills` 0.18.1.
@@ -3120,7 +3122,8 @@ project upgrades in place.
   older abandon or a Land undo left such bookkeeping behind, creating a change
   with that id moves it into the newest retirement record.
 
-[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.20...HEAD
+[Unreleased]: https://github.com/hashtagf/changeloop/compare/v3.7.21...HEAD
+[3.7.21]: https://github.com/hashtagf/changeloop/compare/v3.7.20...v3.7.21
 [3.7.20]: https://github.com/hashtagf/changeloop/compare/v3.7.19...v3.7.20
 [3.7.19]: https://github.com/hashtagf/changeloop/compare/v3.7.18...v3.7.19
 [3.7.18]: https://github.com/hashtagf/changeloop/compare/v3.7.17...v3.7.18
