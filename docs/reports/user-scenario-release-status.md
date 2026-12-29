@@ -18,6 +18,16 @@ comparison: 2026-10-08, no-harness/v3.6.0/v3.6.1/v3.6.2.
 
 ## Current scenario checkpoint
 
+### v3.7.21 candidate — 2026-12-29 (all-lane paid checkpoint on Claude Code, Sonnet 5.6)
+
+Clean `e6c70d98` (CI green) ran every paid lane once on Claude Code with
+`claude-sonnet-5-6`: **37/37** archived with a passing oracle on the first run.
+Only two on-demand skills and documentation changed since v3.7.20. Wall time is
++7% (+4% without `order-inventory-lifecycle`); no lane opened a changed skill, so
+this is not attributed to the release. n=1 per lane. See the
+[2026-12-29 checkpoint](scenario-checkpoint-candidate-e6c70d98-2026-12-29.md);
+lane records in [`benchmarks/3.7.21.json`](benchmarks/3.7.21.json). US$23.01 measured.
+
 ### v3.7.20 candidate — 2026-12-28 (all-lane paid checkpoint on Claude Code, Sonnet 5.6)
 
 Clean `a81fc063` (CI green) ran every paid lane once on Claude Code with
