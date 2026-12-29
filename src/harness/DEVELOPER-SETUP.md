@@ -4,7 +4,7 @@ Change Loop v3.7.20 front-loads material decisions so Build and Prove can run to
 bounded conclusion without repeatedly interviewing the developer. The shipped
 workflow adds:
 
-- seven primary user commands including optional `/deliver`, with semantic draft v4 validating discovery and compiling stable OpenSpec
+- seven primary user commands including optional `/deliver`, with the semantic draft validating discovery and compiling stable OpenSpec
   links and conditional artifacts instead of asking the model to maintain them;
 - optional Grounding v3 containing only non-derived material decisions, while
   legacy Grounding v2 remains readable;

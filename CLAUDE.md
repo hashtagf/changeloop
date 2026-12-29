@@ -12,7 +12,7 @@ OpenSpec-native control plane for AI-assisted changes
 (`Investigate? → Change → Build → Prove → Land`); see
 [WORKFLOW.md](WORKFLOW.md) for the lifecycle and ownership.
 
-New changes use semantic draft v4: the harness owns risk-derived discovery
+New changes use semantic draft v5: the harness owns risk-derived discovery
 coverage and decision-frontier validation, while the compiler owns stable
 cross-ledger links and creates optional artifacts only for real concerns. Drafts
 v4 and v5 are accepted. The normal host path
