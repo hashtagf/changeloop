@@ -9,6 +9,16 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 
 ## [Unreleased]
 
+### Fixed
+
+- A change in a child repository now receives every file an earlier change
+  landed there, not only the files both changes edited. Its sandbox used to hold
+  half of the earlier work, so its tests failed and the agent copied the rest in
+  by hand.
+- `sandbox sync` no longer merges a landed edit into the same sandbox copy
+  twice, which could duplicate added blocks or report a conflict with the
+  change's own later edit.
+
 ## [3.7.21] - 2026-12-29
 
 ### Changed

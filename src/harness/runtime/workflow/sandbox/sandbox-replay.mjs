@@ -235,7 +235,7 @@ export function replayContext({
     // Carried landed work is not replayed; the sync carries it again onto
     // the new base.
     pathspec: [...sandboxCodePathspec(id, nested),
-      ...(repository === "root" ? carriedExcludes(state.workspace) : [])],
+      ...carriedExcludes(repository === "root" ? state.workspace : record)],
     staging: `${record.path}.rebase`,
     patch: `${record.path}.rebase.patch`
   };

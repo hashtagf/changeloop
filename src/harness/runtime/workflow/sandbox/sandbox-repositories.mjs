@@ -335,6 +335,8 @@ export function createSandbox(context, id, flags = {}) {
   const setupRepositories = repair
     ? repairSelectedRepositories(context, id, state, repositories)
     : (isolateSelectedRepositories(context, id, state, repositories), repositories);
+  // Before setup, so an install sees the manifests an earlier change landed.
+  const carried = context.carryRepositoryLanded?.(id, state) || "";
   setupSelectedRepositories(context, state, setupRepositories);
   transitionLifecycleState(state, "building", "repository-sandboxes-created");
   context.saveRuntime(state);
@@ -342,6 +344,7 @@ export function createSandbox(context, id, flags = {}) {
   context.projectRepositories?.(id, state);
   context.clearSnapshotCache(id);
   reportMultiRepositorySandbox(context, id, state);
+  if (carried) console.log(carried.trimStart());
 }
 
 export function prepareBuildSandbox(context, id) {

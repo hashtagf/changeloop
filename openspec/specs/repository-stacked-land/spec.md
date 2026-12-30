@@ -27,11 +27,12 @@ Sandbox sync SHALL merge an earlier change's landed, uncommitted edit into the s
 - **WHEN** sandbox sync runs for bravo
 - **THEN** the file is not replayed into the sandbox and Land's target-edit stop still applies to it
 
-#### Scenario: A file the sandbox did not edit is left alone
+#### Scenario: A file the sandbox did not edit is carried
 
 - **GIVEN** alpha landed an edit to backend/other.txt and bravo's backend sandbox did not edit it
 - **WHEN** sandbox sync runs for bravo
-- **THEN** bravo's sandbox copy of backend/other.txt is unchanged
+- **THEN** bravo's sandbox copy of backend/other.txt holds alpha's landed bytes and sync reports the file as carried
+- **AND** while unchanged the file is not bravo's contribution, and Land does not write it
 
 #### Scenario: A replayed change lands
 

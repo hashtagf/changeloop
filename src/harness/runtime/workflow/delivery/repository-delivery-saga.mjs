@@ -6,7 +6,7 @@ import { createLandJournal, landEntryNoOp } from "../transaction/land-journal.mj
 import { gitRepositoryAbsent } from "../../core/git-head.mjs";
 import { deliveryTreeEntries } from "../transaction/delivery-integrity.mjs";
 import {
-  landedTargetPaths, otherLandedOutput, pendingLandedConflict, replayCarriesLanded, targetEditCarried
+  carriedLandedExcludes, landedTargetPaths, otherLandedOutput, pendingLandedConflict, replayCarriesLanded, targetEditCarried
 } from "../transaction/target-edits.mjs";
 
 export const REPOSITORY_DELIVERY_SAGA_VERSION = 1;
@@ -86,12 +86,15 @@ function assertGitInvariant(git, stableHash, repository, expected) {
       });
 }
 
-function childDiffNames(git, repository, runtime, fail) {
+// `carried` excludes landed bytes the sandbox carries unchanged: they are the
+// earlier change's Land, and projecting them could overwrite a later target edit.
+function childDiffNames(git, repository, runtime, fail, carried = []) {
+  const pathspec = carried.length ? [".", ...carried] : [];
   const tracked = git([
-    "diff", "--name-only", "-z", runtime.baseHead, "--"
+    "diff", "--name-only", "-z", runtime.baseHead, "--", ...pathspec
   ], runtime.path);
   const untracked = git([
-    "ls-files", "--others", "--exclude-standard", "-z", "--"
+    "ls-files", "--others", "--exclude-standard", "-z", "--", ...pathspec
   ], runtime.path);
   if (tracked.status !== 0 || untracked.status !== 0)
     fail(`cannot inspect '${repository.id}' sandbox projection`);
@@ -322,7 +325,8 @@ export function createRepositoryDeliverySaga({
   // One journal entry per changed path; Land adds `backup` when it stages it.
   /** @returns {Array<Record<string, any>>} */
   function childProjection(repository, record, runtime) {
-    return childDiffNames(git, repository, record, fail).map((path) => ({
+    const carried = carriedLandedExcludes(record, (path) => runtime.pathIdentity(path));
+    return childDiffNames(git, repository, record, fail, carried).map((path) => ({
       path,
       role: "code",
       before: runtime.pathIdentity(runtime.safeRootPath(path)),

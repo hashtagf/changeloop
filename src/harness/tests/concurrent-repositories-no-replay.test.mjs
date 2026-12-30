@@ -25,7 +25,7 @@ test("a file edited after the landing is not replayed into the later sandbox", (
   } finally { cleanup(w); }
 });
 
-test("a landed file the later sandbox did not edit is left alone", () => {
+test("a landed file the later sandbox did not edit is carried, not replayed", () => {
   const w = repositoriesWorld();
   try {
     const sandboxes = stackedPair(w, "backend",
@@ -33,6 +33,7 @@ test("a landed file the later sandbox did not edit is left alone", () => {
     assertArchived(w, "alpha", landTrail(w, "alpha"));
     const synced = w.cli("sandbox", "sync", "bravo");
     assert.doesNotMatch(synced.stdout, /REPLAYED backend:other\.txt/);
-    assert.equal(readFileSync(join(sandboxes.bravo, "other.txt"), "utf8"), "other base\n");
+    assert.match(synced.stdout, /CARRIED LANDED backend:other\.txt/);
+    assert.equal(readFileSync(join(sandboxes.bravo, "other.txt"), "utf8"), "other base\nalpha-edit\n");
   } finally { cleanup(w); }
 });

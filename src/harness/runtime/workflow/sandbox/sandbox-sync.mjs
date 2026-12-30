@@ -186,15 +186,47 @@ export function createSandboxSync(ctx) {
   function carryLandedOutput(id, state) {
     const workspace = state.workspace;
     if (workspace?.mode !== "worktree" || workspace.applied) return [];
+    return carryLandedWithin({ id, targetRoot: root, bag: workspace,
+      transactions: join(root, ".foundation", "transactions") });
+  }
+
+  // The writable repository sandboxes of a multi-repository change whose
+  // delivery has not started, with that repository's own Land journals.
+  function openRepositorySandboxes(state) {
+    return Object.entries(state.repositories || {})
+      .filter(([repositoryId, record]) => repositoryId !== "root" && record?.access === "write" &&
+        record.mode === "worktree" && !record.delivery && record.path && record.targetPath && record.baseHead)
+      .map(([repository, record]) => ({ repository, targetRoot: record.targetPath, bag: record,
+        transactions: repositoryDeliveryTransactions(join(root, ".foundation", "transactions"), repository) }));
+  }
+
+  // The same carry for every repository sandbox. Without it a file both
+  // changes edited was merged with landed code whose other files were missing,
+  // so the sandbox held half of the earlier change.
+  function carryRepositoryLandedOutput(id, state) {
+    return openRepositorySandboxes(state).flatMap(({ repository, ...sandbox }) =>
+      carryLandedWithin({ id, ...sandbox }).map((row) => ({ repository, ...row })));
+  }
+
+  // What earlier changes landed in `targetRoot` and the target still holds.
+  function landedWork(id, targetRoot, transactions) {
     const landed = otherLandedOutput({
-      transactions: join(root, ".foundation", "transactions"), changeId: id,
+      transactions, changeId: id,
       readJson: (path, fallback) => {
         try { return JSON.parse(readFileSync(path, "utf8")); } catch { return fallback; }
       }
     });
     const identity = (path) =>
       lstatSync(path, { throwIfNoEntry: false })?.isFile() ? fileDigest(path) : null;
-    const landedBy = landedTargetPaths({ root, paths: Object.keys(landed), landed, identity });
+    return { landed, identity,
+      landedBy: landedTargetPaths({ root: targetRoot, paths: Object.keys(landed), landed, identity }) };
+  }
+
+  // `bag` as in replayLandedWithin: the root workspace or a repository record.
+  function carryLandedWithin({ id, targetRoot, transactions, bag }) {
+    const workspace = bag;
+    const root = targetRoot;
+    const { landed, landedBy, identity } = landedWork(id, root, transactions);
     const base = workspace.baseHead || "HEAD";
     const prior = workspace.landedCarried || {};
     const carried = {};
@@ -302,7 +334,7 @@ export function createSandboxSync(ctx) {
 
   function landedCarryLine(added) {
     return added.length ? `\n  carried landed work: ${added.map((row) =>
-      `${row.path} (${row.landedBy})`).join(", ")}` : "";
+      `${replayedPath(row)} (${row.landedBy})`).join(", ")}` : "";
   }
 
   // The root sandbox's replay of earlier changes' landed, uncommitted work.
@@ -320,14 +352,8 @@ export function createSandboxSync(ctx) {
   // repository whose delivery already started is no longer replayed.
   function replayRepositoryLandedChanges(id, state) {
     const result = { merged: [], conflicts: [] };
-    for (const [repositoryId, record] of Object.entries(state.repositories || {})) {
-      if (repositoryId === "root" || record?.access !== "write" || record.mode !== "worktree" ||
-          record.delivery || !record.path || !record.targetPath || !record.baseHead) continue;
-      const replayed = replayLandedWithin({
-        id, targetRoot: record.targetPath, repository: repositoryId, bag: record,
-        transactions: repositoryDeliveryTransactions(
-          join(root, ".foundation", "transactions"), repositoryId)
-      });
+    for (const sandbox of openRepositorySandboxes(state)) {
+      const replayed = replayLandedWithin({ id, ...sandbox });
       result.merged.push(...replayed.merged);
       result.conflicts.push(...replayed.conflicts);
     }
@@ -341,15 +367,7 @@ export function createSandboxSync(ctx) {
     const workspace = bag;
     const root = targetRoot;
     const result = { merged: [], conflicts: [] };
-    const landed = otherLandedOutput({
-      transactions, changeId: id,
-      readJson: (path, fallback) => {
-        try { return JSON.parse(readFileSync(path, "utf8")); } catch { return fallback; }
-      }
-    });
-    const identity = (path) =>
-      lstatSync(path, { throwIfNoEntry: false })?.isFile() ? fileDigest(path) : null;
-    const landedBy = landedTargetPaths({ root, paths: Object.keys(landed), landed, identity });
+    const { landedBy, identity } = landedWork(id, root, transactions);
     const base = workspace.baseHead || "HEAD";
     const priorConflicts = workspace.landedConflicts || {};
     const priorResolved = workspace.landedResolved || {};
@@ -380,6 +398,11 @@ export function createSandboxSync(ctx) {
       if (replay.status === "merged") {
         writeFileSync(sandboxFile, replay.bytes);
         result.merged.push({ repository, path, landedBy: landedBy[path] });
+        // The copy now holds the landed edit. Merging it again is not always a
+        // no-op (added blocks can align differently and land twice), so later
+        // syncs treat the copy like a carried one while the target stays put.
+        workspace.landedCarriedFrom = { ...(workspace.landedCarriedFrom || {}),
+          [path]: { changeId: landedBy[path], target: targetIdentity } };
       } else if (replay.status === "conflict") {
         // Both changes rewrote the same lines. The agent's edit of the sandbox
         // copy after the conflict was reported is its merge of the two; it is
@@ -592,7 +615,8 @@ export function createSandboxSync(ctx) {
         };
       })();
     const targetCarried = movement?.conflicts?.length ? [] : carryTargetEdits(state);
-    const landedCarried = movement?.conflicts?.length ? [] : carryLandedOutput(id, state);
+    const landedCarried = movement?.conflicts?.length ? []
+      : [...carryLandedOutput(id, state), ...carryRepositoryLandedOutput(id, state)];
     const uncommittedCarried = movement?.conflicts?.length ? [] : carryTargetUncommitted(id, state);
     clearSnapshotCache(id);
     const invalidated = !priorHash || priorHash !== relevantHash(id) ||
@@ -648,7 +672,7 @@ export function createSandboxSync(ctx) {
       console.log(`CARRIED ${path}: merged the target checkout's uncommitted edit into the ` +
         "sandbox copy; the target edit is kept and evidence covering it runs again before Land.");
     for (const row of landedCarried)
-      console.log(`CARRIED LANDED ${row.path}: copied ${row.landedBy}'s landed, uncommitted ` +
+      console.log(`CARRIED LANDED ${replayedPath(row)}: copied ${row.landedBy}'s landed, uncommitted ` +
         "bytes into the sandbox; they are not this change's contribution.");
     for (const path of uncommittedCarried)
       console.log(`CARRIED UNCOMMITTED ${path}: the sandbox now matches the target checkout's ` +
@@ -666,7 +690,7 @@ export function createSandboxSync(ctx) {
   }
 
   return {
-    activeSandboxAmendment, assertAmendedSource, carryLandedOutput, landedCarryLine,
+    activeSandboxAmendment, assertAmendedSource, carryLandedOutput, carryRepositoryLandedOutput, landedCarryLine,
     sync
   };
 }

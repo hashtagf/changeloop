@@ -74,7 +74,7 @@ change แบบหลาย repository ใช้กติกาเดียว�
 agent merge สอง edit ใน sandbox copy โดยตัดสินบรรทัดที่ทั้งสอง change เขียนทับกันเอง และเก็บ edit
 ที่ Land แล้วส่วนอื่นไว้ครบ แล้ว Land จะรับไฟล์นั้น edit ที่ยังไม่ commit อย่างอื่นใน target
 ยังหยุด Land พร้อมระบุ repository และ path ไฟล์ที่ Land แล้วแต่ sandbox ของ repository ไม่ได้แก้
-จะไม่ถูก replay หรือคัดลอกเข้าไป
+จะถูกคัดลอกเข้าไป เพื่อให้ Build และ Prove ทำงานบนงานก่อนหน้าครบทุกไฟล์ และ Land จะไม่เขียนไฟล์นั้นซ้ำ
 
 มีเพียง recoverable Land transaction ของ harness ที่ apply product และ sync
 agreement ได้ Agent ไม่แก้ไฟล์เหล่านั้นนอก transaction และ Land ไม่ให้อำนาจ

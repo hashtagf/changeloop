@@ -45,6 +45,7 @@ export function unchangedManifestEntry(fileDigest, workspace, manifest, rel) {
 export function carriedInUnchanged(
   fileDigest, workspace, preexisting, rel, state = null
 ) {
+  // `state.workspace` is the record owning `workspace`: root's or a repository's.
   const copied = state?.workspace?.sandboxPreexisting;
   if (unchangedManifestEntry(fileDigest, workspace, copied, rel)) return true;
   // A copy sandbox also copies whatever the target held uncommitted at
@@ -207,6 +208,8 @@ export function createChangePolicy({
       const workspace = repository.workspacePath;
       const preexisting = repository.id === "root"
         ? state.workspace?.preexisting || null : null;
+      const owner = repository.id === "root" ? state
+        : { workspace: state.repositories?.[repository.id] };
       const sources = new Map();
       const add = (path, source) => {
         if (repository.id === "root" && path &&
@@ -228,7 +231,7 @@ export function createChangePolicy({
           committed.stdout.split("\0").filter(Boolean).forEach((path) => add(path, "committed"));
         }
         changedFilesInWorkspace(id, workspace, head)
-          .filter((path) => !carriedInUnchangedFor(workspace, preexisting, path, state))
+          .filter((path) => !carriedInUnchangedFor(workspace, preexisting, path, owner))
           .forEach((path) => add(path, "dirty"));
       } else if (repository.id === "root") {
         changedFiles(id, state)

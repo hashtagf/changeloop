@@ -89,7 +89,8 @@ reports a conflict naming the repository and path; the agent merges the two
 edits in the sandbox copy, deciding the lines both changes rewrote and keeping
 every other landed edit, and Land accepts that file. Any other uncommitted target
 edit still stops Land with the repository and path. A landed file the repository
-sandbox did not edit is neither replayed nor copied into it.
+sandbox did not edit is copied into it, so the change builds and proves on all of
+the earlier work; Land does not write that file again.
 
 Only the harness-owned recoverable Land transaction may apply product files and
 synchronize the agreement; the agent does not edit them ad hoc. Land never

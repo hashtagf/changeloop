@@ -49,8 +49,7 @@ export function changeDiffCandidatePlan(context, id, state, candidate) {
   return {
     status: "ready", repository, record,
     pathspec: [...context.codePathspec(id, nested),
-      ...(repository === "root" && context.carriedExcludes
-        ? context.carriedExcludes(state?.workspace) : [])],
+      ...(context.carriedExcludes?.(repository === "root" ? state?.workspace : record) || [])],
     indexFile,
     env: { ...context.environment, GIT_INDEX_FILE: indexFile }
   };

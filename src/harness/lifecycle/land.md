@@ -217,8 +217,12 @@ conflict on exactly the current bytes, Land returns the conflict with its
 `sandbox sync --resolve` route instead of a bare overwrite refusal. Any other
 uncommitted target edit, including one made after the landing or one whose
 resolution a later edit voided, stops Land naming the repository and path. A
-landed file the repository sandbox did not edit is neither replayed nor copied
-into it. A sync that invalidates proof also removes the proof-advance
+landed file the repository sandbox did not edit is copied into it when the
+sandbox is created and at each sync, as for the root workspace, so Build and
+Prove never run on half of an earlier change; unchanged, it is not this
+change's contribution and Land does not write it. A landed edit already merged
+into a sandbox copy is not merged again while the target stays the same.
+A sync that invalidates proof also removes the proof-advance
 checkpoint, so `advance` runs proof again instead of reporting current proof
 while the lifecycle is back in Build.
 

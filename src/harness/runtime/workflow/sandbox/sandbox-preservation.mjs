@@ -9,6 +9,7 @@ import { EXCLUDED_WORKSPACE_DIRS } from "../../core/workspace-policy.mjs";
 import { withoutGitIgnored } from "../../core/git-ignore.mjs";
 import { sandboxCodePathspec } from "../../core/workspace-surface.mjs";
 import { canonical, relativeInside } from "../../core/paths.mjs";
+import { carriedLandedExcludes } from "../transaction/target-edits.mjs";
 
 // A sandbox is the only copy of work that has not landed: commits made inside
 // it live in a detached worktree (or a copied object store) that no branch in
@@ -47,6 +48,8 @@ export function contentIdentity(path) {
   const digest = createHash("sha256").update(readFileSync(path)).digest("hex");
   return `file:${stat.mode & 0o111 ? "x" : "-"}:${digest}`;
 }
+
+const carriedDigest = (path) => contentIdentity(path)?.match(/^file:.:([0-9a-f]{64})$/)?.[1] || null;
 
 function nulList(stdout) {
   return String(stdout || "").split("\0").filter(Boolean);
@@ -179,7 +182,9 @@ export function sandboxDescriptors(root, id, state) {
       sandboxPath: record.path,
       targetPath: record.targetPath || null,
       baseHead: record.baseHead || null,
-      pathspec: ["."],
+      // Landed bytes the sync carried in are the earlier change's work: Land
+      // does not deliver them, and the target may have moved on since.
+      pathspec: [".", ...carriedLandedExcludes(record, carriedDigest)],
       nestedPaths: []
     });
   }

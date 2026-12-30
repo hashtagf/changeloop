@@ -572,7 +572,7 @@ export function createSandboxRuntime({
     repositoryCatalog,
     clearSnapshotCache,
     createSingle: withChangePhaseEdits(createSingle, { root, loadRuntime, dirtyNow: targetDirtySnapshot }),
-    projectRepositories,
+    projectRepositories, carryRepositoryLanded: (id, state) => landedCarryLine(carryRepositoryLandedOutput(id, state)),
     runSetupCommand, runSetupBatch,
     output: console,
     fail
@@ -619,7 +619,7 @@ export function createSandboxRuntime({
   });
 
   const {
-    activeSandboxAmendment, assertAmendedSource, carryLandedOutput, landedCarryLine,
+    activeSandboxAmendment, assertAmendedSource, carryLandedOutput, carryRepositoryLandedOutput, landedCarryLine,
     sync
   } = createSandboxSync({
     changeDiffIdentity, changePath, clearSnapshotCache, contractFingerprint,
