@@ -348,13 +348,16 @@ export function playwrightReportSummary(report) {
   };
 }
 
+// The command names Playwright itself, so the adapter can add its options.
+export function isDirectPlaywright(config) {
+  return config.adapter === "playwright" && config.command.some((part) =>
+    part === "playwright" || part.endsWith("/playwright") || part === "@playwright/test");
+}
+
 export function configuredCommand(provider, config) {
   const [command, ...originalArgs] = config.command;
   const args = [...originalArgs];
-  const directPlaywright = config.adapter === "playwright" &&
-    ([command, ...args].some((part) =>
-      part === "playwright" || part.endsWith("/playwright") || part === "@playwright/test"));
-  if (directPlaywright) {
+  if (isDirectPlaywright(config)) {
     if (config.project && !args.some((arg) => arg === "--project" || arg.startsWith("--project=")))
       args.push(`--project=${config.project}`);
     if (!args.some((arg) => arg === "--reporter" || arg.startsWith("--reporter=")))

@@ -3,6 +3,7 @@ import { scheduleReadyBatch } from "../core/graph-execution.mjs";
 import { advisoryVisualProviders } from "./visual-review.mjs";
 import { bestEffort } from "../core/best-effort.mjs";
 import { timedOutRerunSkip } from "./provider-timeout-rerun.mjs";
+import { browserEvidencePrecheck } from "./browser-evidence-precheck.mjs";
 
 // An advisory provider runs once per content: any current receipt, passing
 // or not, is its report, and reruns would only repeat the reviewer's cost.
@@ -137,6 +138,8 @@ export function createProviderScheduler({
   adapterResources,
   resourcesConflict,
   executeAdapter,
+  // (id, provider, config) => claim ids the provider must prove.
+  providerClaims = (..._args) => [],
   // Resolved per call: `advance` silences console.log around quiet proof,
   // and a reference captured at construction leaked into its JSON output.
   log = (...args) => console.log(...args),
@@ -155,6 +158,13 @@ export function createProviderScheduler({
     providerWorkspace, playwrightAvailability, evidence, providerCapability,
     adapterResources, advisoryProviders
   };
+  // The outcome of a run that would only waste its time, or null to run it.
+  const pointlessRun = (id, { provider, config, covers }) =>
+    timedOutRerunSkip({ receiptValidity }, id, provider, config) ||
+    (config?.adapter === "playwright" ? browserEvidencePrecheck(provider, config, {
+      claims: covers.flatMap((output) => providerClaims(id, output, config)),
+      cwd: providerWorkspace(id, provider, config)
+    }) : null);
   function executionNodes(id, hash) {
     const required = requiredProviders(id);
     const result = executionNodesOperation(executionNodeContext, id, hash);
@@ -254,7 +264,7 @@ export function createProviderScheduler({
         const started = timestamp();
         let result;
         try {
-          result = timedOutRerunSkip({ receiptValidity }, id, node.provider, node.config) ||
+          result = pointlessRun(id, node) ||
             await executeAdapter(id, node.provider, node.config, proofRunId, commandCache);
         } catch (error) {
           // A required provider's crash still ends the run; an advisory one

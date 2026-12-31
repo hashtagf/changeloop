@@ -128,6 +128,8 @@ test("a run whose tests ended long before it did is named, with its fix", () => 
   const message = lingeringMessage("npm test", run);
   assert.match(message, /finished in 7s but the run took 361s/);
   assert.match(message, /--test-force-exit right after --test/);
+  assert.match(message, /before them \(a build, services starting\).*idle after its results/s,
+    "a compiled project's build is not blamed on an open connection");
   const tap = "TAP version 13\nok 1 - serves\n  ---\n  duration_ms: 4000.5\n  type: 'test'\n  ...\n" +
     "# Subtest: x\n    ok 1 - inner\n      ---\n      duration_ms: 3999\n      ...\n1..1\n# duration_ms 95000\n";
   assert.deepEqual(lingeringTestRun(tap, 95000), { testsMs: 4001, wallMs: 95000 });
@@ -166,6 +168,29 @@ test("a Prove provider run that waited after its tests names it, unless it reuse
   assert.equal(captured((emit) => noticeLingeringProvider({ ...execution, reusedTaskCheck: { id: "x" } }, emit)).length, 0);
   assert.equal(captured((emit) => noticeLingeringProvider({ ...execution, result: { ...execution.result, durationMs: 9000 } }, emit)).length, 0);
   assert.equal(captured((emit) => noticeLingeringProvider({ built: execution.built }, emit)).length, 0);
+});
+
+test("a CRAP lane that waited after its tests is recorded and named through the quality summary", (t) => {
+  const root = project(t, "");
+  let now = 0;
+  const run = (capability) => runQualityProvider({
+    repository: { id: "root", path: root }, capability,
+    provider: { kind: "command", command: ["sh", "-c", "printf '\\342\\234\\224 suite (7000ms)\\n'"], isolation: "read-only" },
+    git: () => ({ status: 1, stdout: "" }), pathInside: () => true, clock: () => { now += 380000; return now - 380000; }
+  });
+  const crap = run("crap");
+  assert.equal(crap.status, "pass", crap.reason || crap.stderr);
+  assert.equal(crap.lingering.testsMs, 7000);
+  assert.equal(run("lint").lingering, null, "a lane that runs no tests is not judged by test times");
+  const summary = JSON.stringify({ protocol: "foundation-quality-summary-v1",
+    lanes: [{ repository: "root", capability: "test", lingering: null },
+      { repository: "root", capability: "crap", lingering: { testsMs: 7000, wallMs: 380000 } }] }, null, 2);
+  const execution = { built: { command: "cloop", args: ["quality-run"] }, result: { stdout: summary, stderr: "", durationMs: 390000 } };
+  const lines = captured((emit) => noticeLingeringProvider(execution, emit));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0].line, /^NOTICE: check `quality lane root\/crap`: its tests finished in 7s but the run took 380s/);
+  assert.equal(captured((emit) => noticeLingeringProvider({ ...execution,
+    result: { ...execution.result, stdout: `${summary.slice(0, -3)}` } }, emit)).length, 0, "an unreadable summary names nothing");
 });
 
 test("both runtime call sites route through the tested notices", () => {

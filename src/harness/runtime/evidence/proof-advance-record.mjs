@@ -7,7 +7,7 @@ import { requestSummary } from "./proof-execution-steps.mjs";
 
 export function createProofAdvanceRecord({
   activeAdvance, loadRuntime, markBlocked, memoryAdvance, now, proofAdvanceLockPath,
-  proofAdvancePath, quietAdvanceOutput, readJson, saveRuntime, statusRequests, writeJson
+  proofAdvancePath, quietAdvanceOutput, readJson, runExecutionDag, saveRuntime, statusRequests, writeJson
 }) {
   // `proof advance` may be invoked by two agents at the same time. The
   // authority store already serializes request mutations, but that is too late
@@ -55,6 +55,19 @@ export function createProofAdvanceRecord({
     const path = proofAdvancePath(id);
     const next = { ...record, progress };
     if (path) writeJson(path, next); else memoryAdvance.set(id, next);
+  }
+
+  // Runs the reserved providers. Once they all ran to their end, whatever
+  // stops this pass next (a failed check, an unwritten proof) is a result, not
+  // an interrupted run whose side effects someone must inspect.
+  async function runReservedExecution(id, ...run) {
+    const outcomes = await runExecutionDag(id, ...run);
+    const record = readAdvance(id);
+    if (record.status !== "RUNNING" || record.stage !== "execution-running") return outcomes;
+    const next = { ...record, status: "SETTLED", stage: "execution-settled", updatedAt: now() };
+    const path = proofAdvancePath(id);
+    if (path) writeJson(path, next); else memoryAdvance.set(id, next);
+    return outcomes;
   }
 
   // The progress a waiting caller sees, with the elapsed time since start.
@@ -197,7 +210,7 @@ export function createProofAdvanceRecord({
   }
 
   return {
-    withProofAdvanceLock, readAdvance, recordProofProgress, proofProgressView, writeAdvance,
+    withProofAdvanceLock, readAdvance, recordProofProgress, runReservedExecution, proofProgressView, writeAdvance,
     readinessRequests, blockedAdvanceOutcome, printOutcome, reserveProviderExecution,
     clearActiveProofRun
   };

@@ -175,9 +175,15 @@ export function browserCandidates(tooling, repository, repositoryCount, declared
     ["test:e2e", "e2e", "playwright", "test:browser"].includes(name) &&
     /playwright/.test(String(scripts[name])));
   if (!script || packageScriptRisk(tooling, script).length) return [];
+  // Only a JSON report maps tests to claims. A script that is one Playwright
+  // run takes the reporter as an argument and writes the report to a file,
+  // since a package manager prints its own lines on stdout.
+  const single = /^\s*(?:[A-Z_][A-Z0-9_]*=\S+\s+)*(?:npx\s+)?playwright\s+test\b[^;&|]*$/.test(String(scripts[script]));
+  const report = "test-results/foundation-playwright.json";
   return [providerCandidate(null, "browser", repository, repositoryCount, {
     adapter: "playwright",
-    command: packageScriptCommand(manager, script),
+    command: packageScriptCommand(manager, script, single ? ["--reporter=list,json"] : []),
+    ...(single ? { env: { PLAYWRIGHT_JSON_OUTPUT_NAME: report }, report } : {}),
     ...candidateInputs(tooling, script, repository, declaredSurface),
     inputMode: "browser-automation"
   }, `package.json#scripts.${script}`, "high", "project-owned Playwright script")];

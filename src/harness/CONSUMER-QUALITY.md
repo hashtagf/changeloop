@@ -60,10 +60,12 @@ took longer than 120s (test) or 60s (other lanes) with the onboard skill's
 more without `paths` is named too (`provider-unscoped`). Hints never fail the doctor.
 
 A `node --test`, `tsx --test`, or `npx tsx --test` provider command gains
-`--test-force-exit`, also after node options such as `--import tsx`. A test
-lane whose output shows its tests ended long before the run did records
-`lingering` in its history, and readiness `tests-fast` names the open-handle
-fix. Test time is read from node:test, vitest, jest, Playwright, go test,
+`--test-force-exit`, also after node options such as `--import tsx`. A lane
+that runs tests (`test`, `crap`, `coverage`, `integration`) and whose output
+shows its tests took less than half of the run records `lingering` in its
+history; Prove names the lane in a `slow-check` signal that covers both causes,
+a build or service start before the tests and a connection left open after
+them, and readiness `tests-fast` does so for test lanes. Test time is read from node:test, vitest, jest, Playwright, go test,
 pytest, cargo, RSpec, and JUnit XML printed to the output.
 
 ## Toolchain packs

@@ -57,12 +57,12 @@ export function createProofExecutionRuntime({
   });
 
   const {
-    withProofAdvanceLock, readAdvance, recordProofProgress, proofProgressView, writeAdvance,
+    withProofAdvanceLock, readAdvance, recordProofProgress, runReservedExecution, proofProgressView, writeAdvance,
     readinessRequests, blockedAdvanceOutcome, printOutcome, reserveProviderExecution,
     clearActiveProofRun
   } = createProofAdvanceRecord({
     activeAdvance, loadRuntime, markBlocked, memoryAdvance, now, proofAdvanceLockPath,
-    proofAdvancePath, quietAdvanceOutput, readJson, saveRuntime,
+    proofAdvancePath, quietAdvanceOutput, readJson, runExecutionDag, saveRuntime,
     statusRequests: (...args) => statusRequests(...args), writeJson
   });
 
@@ -93,7 +93,7 @@ export function createProofExecutionRuntime({
     try {
       sessions = await startTrackedServices(id, collectable.nodes, proofRunId);
       const outcomes = collectable.nodes.length
-        ? await runExecutionDag(id, collectable.nodes, proofRunId, {
+        ? await runReservedExecution(id, collectable.nodes, proofRunId, {
             quiet: options.quiet,
             onProgress: (event) => recordProofProgress(id, event)
           })
@@ -158,7 +158,7 @@ export function createProofExecutionRuntime({
       }
       sessions = await startTrackedServices(id, nodes, proofRunId);
       const outcomes = await runProofExecutionNodes(
-        { runExecutionDag, log: console.log }, id, nodes, proofRunId, options);
+        { runExecutionDag: runReservedExecution, log: console.log }, id, nodes, proofRunId, options);
       recordAdvisoryEvidence(id, hash, outcomes);
       const serviceArtifacts = stopAll(sessions)
         .map((artifact) => durableArtifact(id, "service", proofRunId, {

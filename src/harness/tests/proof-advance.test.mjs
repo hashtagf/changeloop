@@ -483,6 +483,25 @@ for (const command of ["proofCollect", "proofExecute", "proofRun"]) {
     `a crashed retained ${command} command must reserve before execution and must not be retried automatically by proof advance`);
 }
 
+// A provider that ran to its end and failed is a result, not an interrupted
+// run. When its configuration is then repaired (which does not move the
+// workspace hash), advance runs it again without asking the user to inspect
+// side effects; a consumer's change waited 13 hours on that question.
+for (const command of ["proofAdvance", "proofCollect", "proofExecute", "proofRun"]) {
+  process.exitCode = 0;
+  let failing = true;
+  const settled = fixture({ phase: "ready", runExecutionDag: async (_id, nodes) =>
+    nodes.map((node) => ({ provider: node.provider, status: failing ? "fail" : "pass" })) });
+  if (command === "proofAdvance" || command === "proofCollect")
+    await assert.rejects(quiet(() => settled.runtime[command]("change-a")), /evidence collection failed: test:fail/);
+  else await quiet(() => settled.runtime[command]("change-a"));
+  failing = false;
+  const next = await quiet(() => settled.runtime.proofAdvance("change-a"));
+  assert.notEqual(next.stage, "execution-indeterminate", `${command}: a finished failure is not an interrupted run`);
+  assert.equal(next.status, "PASS");
+}
+process.exitCode = 0;
+
 const twiceInterrupted = fixture({ phase: "ready", failExecutionCount: 2 });
 await assert.rejects(
   quiet(() => twiceInterrupted.runtime.proofAdvance("change-a")),

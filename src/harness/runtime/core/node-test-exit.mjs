@@ -114,10 +114,18 @@ export function lingeringTestRun(output, wallMs, { patterns = PACK_TOTALS } = {}
   return { testsMs: Math.round(testsMs), wallMs: Math.round(wall) };
 }
 
+// Quality lanes whose command runs the project's tests. A CRAP lane runs the
+// whole suite for its coverage: a consumer's waited over four minutes after its
+// tests on each of twenty Prove rounds while only `test` lanes were watched.
+export const TEST_RUN_CAPABILITIES = new Set(["test", "crap", "coverage", "integration"]);
+
 export function lingeringFix() {
-  return "a test leaves a server, connection, timer or database client open and the runner waits for it: " +
-    `close it in the test's after hook, or put ${FLAG} right after --test in the command or its package.json script ` +
-    "(node --test, tsx --test; jest --forceExit)";
+  // The output shows how long the tests took, not where the rest went: a
+  // compiled project spends it before its tests, an open handle after them.
+  return "the rest went to work around the tests. If it came before them (a build, services starting), cache it or " +
+    "run it once outside this command. If the run sat idle after its results, a test leaves a server, connection, " +
+    "timer or database client open: close it in the test's teardown (Node runners can also exit with their tests: " +
+    `${FLAG} right after --test for node or tsx, --forceExit for jest)`;
 }
 
 export function lingeringMessage(command, run) {
@@ -134,11 +142,21 @@ export function noticeSlowTaskCheck(command, result, durationMs, emit = emitSign
     : slowCheckMessage(command, durationMs)}`);
 }
 
+// The lanes of a quality summary that waited after their tests. Their own
+// output is inside the summary, so the provider's output cannot show it.
+function lingeringLanes(stdout) {
+  if (!String(stdout || "").includes("foundation-quality-summary-v1")) return [];
+  try { return (JSON.parse(stdout).lanes || []).filter((lane) => lane?.lingering); }
+  catch { return []; }
+}
+
 // A Prove provider run whose tests ended long before it did raises `slow-check`.
 // A reused task check already raised its own notice when it ran.
 export function noticeLingeringProvider(execution, emit = emitSignal) {
   const { result, built } = execution || {};
   if (execution?.reusedTaskCheck || !result) return;
+  for (const lane of lingeringLanes(result.stdout)) emit("slow-check",
+    `NOTICE: ${lingeringMessage(`quality lane ${lane.repository}/${lane.lane || lane.capability}`, lane.lingering)}`);
   const lingering = lingeringTestRun(`${result.stdout || ""}${result.stderr || ""}`, result.durationMs);
   if (lingering) emit("slow-check",
     `NOTICE: ${lingeringMessage([built?.command, ...(built?.args || [])].join(" "), lingering)}`);

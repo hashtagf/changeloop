@@ -14,7 +14,7 @@ import {
   cleanStatus, executableExists, laneStartFailure, normalizeProviderResult, safeOutputPath
 } from "./quality-provider.mjs";
 import { runBuiltinQualityAdapter } from "./adapter-registry.mjs";
-import { forceExitCommand, lingeringTestRun } from "../core/node-test-exit.mjs";
+import { forceExitCommand, lingeringTestRun, TEST_RUN_CAPABILITIES } from "../core/node-test-exit.mjs";
 import { providerCommandHints, slowLaneHint } from "./quality-doctor-hints.mjs";
 import { laneCostHints, unscopedLaneHints } from "./lane-cost-hints.mjs";
 import { changedStatePaths, providerHygieneHints, stateChangeRecord, stateChangeReason } from "./provider-hygiene.mjs";
@@ -99,7 +99,7 @@ export function runQualityProvider({
     }) : { status: 0, stdout: "", stderr: "" };
   const after = cleanStatus(git, repository.path);
   // A suite whose own tests ended long before the run did: readiness names the cause.
-  const lingering = capability === "test" && run
+  const lingering = TEST_RUN_CAPABILITIES.has(capability) && run
     ? lingeringTestRun(`${result.stdout || ""}${result.stderr || ""}`, elapsed(),
       { patterns: durationPatterns(durations) }) : null;
   if (before !== null && after !== null && before !== after) {

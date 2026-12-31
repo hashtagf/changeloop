@@ -126,7 +126,10 @@ provider, the limit, and `providers.<name>.timeoutMs` to raise it. While that
 receipt still binds the same workspace and provider configuration (including
 `timeoutMs`), Prove does not run the provider again: it reports the same error
 with the fix. Changing the content or the configuration runs it; so does
-`FOUNDATION_RERUN_TIMED_OUT=1` for a machine that was only briefly slow. A provider
+`FOUNDATION_RERUN_TIMED_OUT=1` for a machine that was only briefly slow. A
+provider that ran to its end and failed is a result: repairing its configuration
+runs it again without a question. Only a run that never reached its end asks
+the user to inspect side effects before a retry. A provider
 command never inherits the harness's own session state
 (`CLAUDE_FOUNDATION_PROJECT`, `FOUNDATION_WORKSPACE_ROOT`,
 `FOUNDATION_CALLER_CWD`, `FOUNDATION_CLAUDE_SESSION_ID`,
@@ -971,6 +974,14 @@ test("owner updates profile", {
   // interaction and assertions
 });
 ```
+
+Prove checks both before it starts the run. A package script with no JSON
+reporter and no `report`, or a claim id that no test source in the repository
+names, is reported at once as an `error` with its fix instead of after the whole
+suite. Reporters or claim ids the files do not spell out (a shared config, a
+helper, a template) are never guessed at: the provider runs.
+`FOUNDATION_RUN_UNBOUND_BROWSER=1` runs it in every case. Detected wiring for
+a script that is one `playwright test` command already writes the report.
 
 A successful exit without all required annotations is `inconclusive`, never
 `pass`. A skipped annotated test does not satisfy its claim or critical case.

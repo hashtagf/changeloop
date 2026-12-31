@@ -95,6 +95,7 @@ export function composeEvidenceExecution({
     adapterResources,
     resourcesConflict,
     executeAdapter,
+    providerClaims,
     maxParallelProviders,
     recordScheduler: commandPhaseRecorder.scheduler,
     timestamp: Date.now,

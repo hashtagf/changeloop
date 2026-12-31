@@ -207,6 +207,14 @@ test("browser and generic script candidates enforce owned safe commands", () => 
     scripts: { "test:browser": "playwright test" } }, repo, 1, []);
   assert.equal(browser[0].config.adapter, "playwright");
   assert.equal(browser[0].config.inputMode, "browser-automation");
+  assert.deepEqual(browser[0].config.command, ["yarn", "test:browser", "--reporter=list,json"]);
+  assert.equal(browser[0].config.report, "test-results/foundation-playwright.json");
+  assert.deepEqual(browser[0].config.env, { PLAYWRIGHT_JSON_OUTPUT_NAME: browser[0].config.report },
+    "the detected wiring writes the report the adapter reads");
+  const chained = browserCandidates({ ...base, manager: "npm", dependencies: { playwright: "1" },
+    scripts: { e2e: "playwright test && node after.mjs" } }, repo, 1, []);
+  assert.deepEqual(chained[0].config.command, ["npm", "run", "e2e"], "an argument would reach the wrong command");
+  assert.equal(chained[0].config.report, undefined);
 
   assert.deepEqual(scriptCandidates("static-analysis", null, repo, 1, []), []);
   assert.deepEqual(scriptCandidates("unknown", base, repo, 1, []), []);

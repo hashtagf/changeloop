@@ -18,6 +18,17 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - `sandbox sync` no longer merges a landed edit into the same sandbox copy
   twice, which could duplicate added blocks or report a conflict with the
   change's own later edit.
+- Prove names a CRAP, coverage, or integration quality lane whose tests took
+  less than half of its run, not only a `test` lane. The advice, in every
+  language, now covers a build or service start before the tests as well as a
+  connection left open after them.
+- A Playwright check that could not count as evidence (no JSON report, or a
+  claim no test names) is reported before it runs, not after the whole suite
+  passes. A project whose reporters or claim ids are built in code runs as
+  before. Automatic wiring of a `playwright test` script now writes that report.
+- A check that ran to its end and failed is no longer mistaken for an
+  interrupted run, so repairing its configuration continues Prove instead of
+  asking the user to inspect side effects.
 
 ## [3.7.21] - 2026-12-29
 

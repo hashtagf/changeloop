@@ -284,6 +284,7 @@ spec drift|node --test "$ROOT/src/harness/tests/spec-drift.test.mjs" "$ROOT/src/
 change phase target edits|node --test "$ROOT/src/harness/tests/change-phase-target-edits.test.mjs"
 node test force exit|node --test "$ROOT/src/harness/tests/node-test-force-exit.test.mjs"
 provider timeout rerun|node --test "$ROOT/src/harness/tests/provider-timeout-rerun.test.mjs"
+browser evidence precheck|node --test "$ROOT/src/harness/tests/browser-evidence-precheck.test.mjs"
 toolchain packs|node --test "$ROOT/src/harness/tests/toolchain-packs.test.mjs"
 quality module lanes|node --test "$ROOT/src/harness/tests/quality-module-lanes.test.mjs"
 test gap discovery|node --test "$ROOT/src/harness/tests/test-gap-discovery.test.mjs"
