@@ -53,16 +53,33 @@ Rules:
 
 Every font size and corner radius in the landing page, docs brand styles,
 demo, dashboard, and Pi team web UI is a token from one scale, defined in
-each stylesheet's `:root`:
+each stylesheet's `:root`. The landing page and docs brand styles use nothing
+smaller than 13px:
 
 - Type: `--text-<px>` on the steps 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30,
   36, 42, 48, 56, 64 (the docs site writes them in rem). Fluid headings are
   `--text-display-<n>` (their `clamp()` unchanged).
+  The landing page's display steps were redrawn on 2027-01-02.
 - Radius: `--radius-<px>` on 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, plus
   `--radius-pill` (999px) and `--radius-round` (50%). Role radii such as
   `--radius` and `--cf-radius` stay.
 - A new size or radius picks the nearest step. Relative sizes (`em`, `%`) and
   `0` stay literal. `node scripts/lint/ui-scale.mjs` reports any px/rem literal.
+
+## Landing and docs composition
+
+- The landing page leads with the proof receipt: a visitor changes an input and
+  sees the receipt expire. What it shows must match
+  `website/docs/src/content/docs/evidence/receipts.md`.
+- Headings carry their own information: no small uppercase label above them, no
+  numbers on lists that are not a sequence. The orange italic line appears once,
+  in the landing `h1`.
+- Orange marks the primary action and the moments that need the user; nothing
+  else gets it as a fill.
+- Mono is for commands, identifiers, receipts, and the wordmark. Labels use the
+  sans in sentence case. Thai text is never tracked and uses Noto Sans Thai.
+- The landing page works without its script; details that the docs own (the
+  command list, policy defaults, file tree) are linked, not repeated.
 
 ## Accessibility
 
@@ -89,6 +106,8 @@ surface is next restyled, with the owner's approval:
 
 | Date | Decision | Why |
 |---|---|---|
+| 2027-01-02 | Pi team web UI: smallest text 12px, messages 14px, labels in sentence case without letter-spacing, field borders `--gray-550`, one muted green on the city view, empty task stages narrowed | 9–11px carried most of the interface, Thai is hard to read at that size, field borders and city captions were under the contrast floor, and a board's only task could sit off screen |
+| 2027-01-02 | Landing page recomposed in the same palette and faces: 14 sections to 7, 9–12px text removed, receipt demo added, labels above headings dropped; docs labels to 13px sentence case, Noto Sans Thai loaded | The page ran 15 screens on a desktop and 27 on a phone, repeated itself, and had 53 text elements under the contrast floor |
 | 2026-11-18 | Landing contrast to WCAG AA: `--signal-dark` #d9401b→#c53a19, headline accent `--signal-strong`, ink text on the orange button, `--muted` #6b6d72→#67696e | The rendered check found them below 4.5:1 (3:1 for large text); owner chose this option from screenshots |
 | 2026-11-18 | Font sizes and radii snapped to one scale (nearest step by ratio, ties larger; 8px text became 9px, half-pixel sizes whole) | Up to 28 sizes and 13 radii per surface had no system; the largest shift is about one step |
 | 2026-11-18 | Every stylesheet color became a token; near-duplicates within ΔE 6 merged into the most used one (78 colors moved, largest ΔE 5.8) | One token source, as the UI readiness row requires; ΔE ≤ 6 is hard to see side by side |

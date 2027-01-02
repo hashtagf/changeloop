@@ -19,7 +19,12 @@
       content="Proof-Driven Development for AI coding agents. Agree with OpenSpec, build in isolation, prove claims with reusable executable evidence, and land transactionally."
     />
     <meta property="og:url" content="https://changeloop.ai/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://changeloop.ai/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Prove the change. Skip the ceremony. Change Loop for AI coding agents." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://changeloop.ai/og.png" />
     <meta name="twitter:title" content="Change Loop — Proof-Driven Development for AI coding agents" />
     <meta
       name="twitter:description"
@@ -43,659 +48,309 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317181c'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23ff5c35' stroke-width='5' stroke-linecap='round' stroke-dasharray='70.7 23.55' transform='rotate(-45 32 32)'/%3E%3Cpath d='M26.3 16.5 24.9 24.9 17.9 17.9Z' fill='%23ff5c35' stroke='%23ff5c35' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M25 33l5 5 9-11' fill='none' stroke='%23f2eee5' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,500&display=swap" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="nav" id="nav">
+    <header class="nav" id="top">
       <div class="wrap nav-inner">
         <a class="brand" href="#top" aria-label="changeloop home">
           <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17181c"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ff5c35" stroke-width="5" stroke-linecap="round" stroke-dasharray="70.7 23.55" transform="rotate(-45 32 32)"/><path d="M26.3 16.5 24.9 24.9 17.9 17.9Z" fill="#ff5c35" stroke="#ff5c35" stroke-width="2" stroke-linejoin="round"/><path d="M25 33l5 5 9-11" fill="none" stroke="#f2eee5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>change<b>loop</b></span>
         </a>
-        <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#flow">Flow</a>
-          <a href="#evidence">Evidence</a>
-          <a href="#policy">Policy</a>
-          <a href="#architecture">Architecture</a>
-          <a href="#install">Install</a>
-          <a class="nav-docs" href="./docs/">Docs</a>
-          <a
-            class="nav-github"
-            href="https://github.com/hashtagf/changeloop"
-            target="_blank"
-            rel="noopener"
-          >GitHub ↗</a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="#what-you-get">What you get</a>
+            <a href="#flow">How it works</a>
+            <a href="#evidence">Evidence</a>
+            <a href="#install">Install</a>
+            <a href="./docs/">Docs</a>
+            <a class="nav-github" href="https://github.com/hashtagf/changeloop">GitHub</a>
         </nav>
+        <details class="nav-menu" id="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Menu">
+            <a href="#what-you-get">What you get</a>
+            <a href="#flow">How it works</a>
+            <a href="#evidence">Evidence</a>
+            <a href="#install">Install</a>
+            <a href="./docs/">Docs</a>
+            <a href="./docs/th/" lang="th">เอกสารภาษาไทย</a>
+            <a href="https://github.com/hashtagf/changeloop">GitHub</a>
+          </nav>
+        </details>
       </div>
     </header>
 
-    <span id="top"></span>
     <main id="main" tabindex="-1">
       <section class="hero">
-        <div class="hero-orbit orbit-a" aria-hidden="true"></div>
-        <div class="hero-orbit orbit-b" aria-hidden="true"></div>
-        <div class="wrap hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow reveal in"><span class="live-dot"></span> OpenSpec-native change harness</p>
-            <h1 class="reveal in" data-delay="1">
-              Prove the change.<br />
-              <em>Skip the ceremony.</em>
-            </h1>
-            <p class="hero-lede reveal in" data-delay="2">
-              AI coding agents can say “done” without proof. Change Loop makes your agent agree on
-              the change first, build it in a safe copy, and show checked evidence before anything
-              touches your project.
-            </p>
-            <p class="hero-lede reveal in" data-delay="2">
-              <strong>OpenSpec holds the agreement.</strong> Your native coding agent builds it.
-              Project tools prove every promised behavior.
-            </p>
-            <div class="hero-actions reveal in" data-delay="3">
-              <a class="button primary" href="#install">Install the harness <span>→</span></a>
-              <a class="button text" href="./docs/journey/">See one change start to finish <span>→</span></a>
-              <a class="button text" href="#flow">See the loop <span>↓</span></a>
-            </div>
-            <ul class="hero-notes reveal in" data-delay="4">
-              <li>No lifecycle-agent relay</li>
-              <li>No task-size quality downgrade</li>
-              <li>No implicit commit or push</li>
-            </ul>
-          </div>
-
-          <div class="console-wrap reveal in" data-delay="2">
-            <div class="console-label">A content-bound run</div>
-            <div class="console">
-              <div class="console-bar">
-                <span class="console-dots"><i></i><i></i><i></i></span>
-                <span>profile-auth · sandbox</span>
-<span class="console-api">API 42</span>
-              </div>
-              <div class="console-body" aria-live="polite">
-                <div class="console-command">
-                  <span class="prompt">❯</span>
-              <span id="typed-command">cloop advance profile-auth --through proven</span>
-                  <span class="cursor" aria-hidden="true"></span>
-                </div>
-                <div id="console-output" class="console-output">
-                  <p><span class="dim">plan</span> 4 capabilities · 3 executions</p>
-                  <p><span class="ok">reuse</span> static-analysis <span class="dim">receipt 19d8…</span></p>
-                  <p><span class="run">run</span> test + discovery <span class="dim">one process</span></p>
-                  <p><span class="run">run</span> browser <span class="dim">chromium · 2 claims</span></p>
-                  <p><span class="ok">proof</span> workspace 7f31… <span class="pass">PASS</span></p>
-                </div>
-              </div>
-            </div>
-            <div class="console-foot">
-              <span><i class="legend reuse"></i> reusable receipt</span>
-              <span><i class="legend execute"></i> unique execution</span>
-              <span><i class="legend bound"></i> hash-bound proof</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="fact-strip" aria-label="Change Loop properties">
-        <div class="wrap facts">
-          <div class="fact reveal"><strong data-fact="hostCommands">9</strong><span>agent slash commands</span></div>
-          <div class="fact reveal" data-delay="1"><strong data-fact="adapters">6</strong><span>executable adapter types</span></div>
-          <div class="fact reveal" data-delay="2"><strong data-fact="evidenceCapabilities">29</strong><span>evidence capabilities</span></div>
-          <div class="fact reveal" data-delay="3"><strong data-fact-exempt="one task ledger is a design rule, not a count">1</strong><span>task ledger: tasks.md</span></div>
-        </div>
-      </section>
-
-      <section class="section problem">
-        <div class="wrap split-head">
-          <div>
-            <p class="eyebrow reveal">The harness, rebuilt</p>
-            <h2 class="reveal">Quality was already high.<br /><em>The control plane was too expensive.</em></h2>
-          </div>
-          <div class="split-copy reveal" data-delay="1">
-            <p>
-              Long phase chains and lifecycle personas made orchestration dominate latency and token
-              cost. Change Loop keeps judgment in one short loop and moves repeatable work into
-              deterministic execution.
-            </p>
-            <p class="callout">Rigor scales with risk and evidence—not with a task-size phase matrix.</p>
-            <p>
-              We call it <strong>Proof-Driven Development</strong>: a change is done only when current,
-              executable evidence says so. <a href="./docs/principles/">Read all eight principles →</a>
-            </p>
-          </div>
-        </div>
-
-        <div class="principle-grid wrap">
-          <article class="principle reveal">
-            <span class="index">01</span>
-            <h3>One native owner</h3>
-            <p>The coding agent reads a compact change packet and owns implementation. No relay race between PM, lead, engineer, QA, and retro personas.</p>
-          </article>
-          <article class="principle reveal" data-delay="1">
-            <span class="index">02</span>
-            <h3>Executable evidence</h3>
-            <p>Claims select provider capabilities. Provider contracts run project-owned tools and produce receipts the runtime can validate.</p>
-          </article>
-          <article class="principle reveal" data-delay="2">
-            <span class="index">03</span>
-            <h3>Reuse before rerun</h3>
-            <p>Receipts bind to code, agreement, claims, configuration, environment, protocol, and artifacts. Unchanged proof work is reused.</p>
-          </article>
-          <article class="principle reveal" data-delay="3">
-            <span class="index">04</span>
-            <h3>Transactional finish</h3>
-            <p>Land checks proof freshness, applies only the proven sandbox, verifies identity, syncs specs, archives, and safely cleans up. An interrupted or multi-repository Land resumes from its journal.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section problem" id="what-you-get">
-        <div class="wrap split-head">
-          <div>
-            <p class="eyebrow reveal">What you get</p>
-            <h2 class="reveal">You describe the outcome.<br /><em>You get proven work, not a claim.</em></h2>
-          </div>
-          <div class="split-copy reveal" data-delay="1">
-            <p>
-              Your agent does the work. Change Loop makes sure the result is agreed, safe, and proven
-              with your own tools before it reaches your project, and that the agent knows the rules
-              before it writes.
-            </p>
-            <p>
-              Also: no work is done twice, quality only goes up, recurring mistakes become checks, and
-              you can see whether it helps. <a href="./docs/what-you-get/">See all eleven →</a>
-            </p>
-          </div>
-        </div>
-
-        <div class="principle-grid wrap">
-          <article class="principle reveal">
-            <span class="index">01</span>
-            <h3>Done means proven</h3>
-            <p>A promise counts only when your tests, linters, and checks ran on the current code and passed. Unmeasured stays unmeasured.</p>
-          </article>
-          <article class="principle reveal" data-delay="1">
-            <span class="index">02</span>
-            <h3>You decide twice</h3>
-            <p>Approve the agreement before work starts and Land at the end. Setup, conflicts, and repairs go to the agent, not to you.</p>
-          </article>
-          <article class="principle reveal" data-delay="2">
-            <span class="index">03</span>
-            <h3>Your repository stays safe</h3>
-            <p>Work happens in a sandbox. Land brings in uncommitted changes you can review and undo. Nothing is committed, pushed, or deployed for you.</p>
-          </article>
-          <article class="principle reveal" data-delay="3">
-            <span class="index">04</span>
-            <h3>Rules before code</h3>
-            <p>Each task tells the agent what its files must meet: coverage, complexity, known findings, lessons, layer, and risk level. Fewer repair rounds follow.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section flow-section" id="flow">
         <div class="wrap">
-          <div class="section-head reveal">
-            <p class="eyebrow">The change loop</p>
-            <h2>Move backward when reality changes.<br />Move forward only with evidence.</h2>
-            <p>Not a waterfall. Investigation is optional; Land is the explicit completion boundary.</p>
-          </div>
+          <h1>Prove the change. <em>Skip the ceremony.</em></h1>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="lede">
+                AI coding agents can say “done” without proof. Change Loop makes your agent agree on
+                the change first, build it in a safe copy, and show checked evidence before anything
+                touches your project.
+              </p>
+              <div class="actions">
+                <a class="button primary" href="#install">Install Change Loop</a>
+                <a class="button quiet" href="./docs/journey/">See one change, start to finish</a>
+              </div>
+              <p class="fine">
+                Free and MIT-licensed. Works with Claude Code, Cursor, OpenCode, Codex, and Pi.
+                Nothing is committed or pushed for you.
+              </p>
+            </div>
 
-          <figure class="flow-figure reveal">
-            <img src="./docs/diagrams/loop-en.svg" alt="The Change Loop lifecycle: Investigate (optional), Change, Build, Prove, Land." loading="lazy" />
-            <figcaption>
-              New here? Read <a href="./docs/journey/">one change from start to finish</a>, then follow the
-              <a href="./docs/">docs reading order</a>. Unfamiliar terms are in the
-              <a href="./docs/glossary/">glossary</a>.
-            </figcaption>
-          </figure>
-
-          <div class="loop reveal" role="img" aria-label="Investigate optionally leads to Change, then Build, Prove, and Land. Change, Build, and Prove may move backward while the agreement evolves.">
-            <div class="loop-track" aria-hidden="true"></div>
-            <article class="loop-step optional">
-              <span class="step-num">00</span>
-              <span class="step-command">/investigate</span>
-              <h3>Understand</h3>
-              <p>Use only when the problem, cause, or direction is materially unclear.</p>
-              <span class="step-mode">read-only exploration</span>
-            </article>
-            <article class="loop-step">
-              <span class="step-num">01</span>
-              <span class="step-command">/change</span>
-              <h3>Agree</h3>
-              <p>State intent, requirements, task outcomes, and evidence; the harness compiles stable OpenSpec links.</p>
-              <span class="step-mode">OpenSpec contract</span>
-            </article>
-            <article class="loop-step">
-              <span class="step-num">02</span>
-              <span class="step-command">/build</span>
-              <h3>Implement</h3>
-              <p>Build from a compact packet inside an isolated Git worktree.</p>
-              <span class="step-mode">native agent</span>
-            </article>
-            <article class="loop-step">
-              <span class="step-num">03</span>
-              <span class="step-command">/prove</span>
-              <h3>Verify</h3>
-              <p>Reuse valid receipts; schedule only missing or stale evidence.</p>
-              <span class="step-mode">deterministic providers</span>
-            </article>
-            <article class="loop-step final">
-              <span class="step-num">04</span>
-              <span class="step-command">/land</span>
-              <h3>Complete</h3>
-              <p>Apply the proven diff, verify state, sync specs, and archive.</p>
-              <span class="step-mode">explicit transaction</span>
-            </article>
-          </div>
-
-          <div class="backflow reveal">
-            <span>Requirements changed?</span>
-            <code>Change ⇄ Build ⇄ Prove</code>
-            <span>Revise the same change. Sync. Invalidate stale proof.</span>
-          </div>
-
-          <div class="backflow reveal" data-delay="1">
-            <span>Outside the loop</span>
-            <code>/changes · /dev</code>
-            <span><code>/changes</code> lists active work. <code>/dev</code> composes the same workflow. The agent drives one <code>advance</code> coordinator; users never assemble the internal CLI chain.</span>
+            <figure class="console">
+              <figcaption class="console-bar">
+                <span>Example run: profile-auth</span>
+                <span class="console-api">API 42</span>
+              </figcaption>
+              <div class="console-body">
+                <p class="console-command"><span class="prompt" aria-hidden="true">❯</span> cloop advance profile-auth <span>--through proven</span></p>
+                <dl>
+                  <div><dt class="ok">reused</dt><dd>static-analysis <span class="dim">nothing it checks changed</span></dd></div>
+                  <div><dt class="run">ran</dt><dd>test, discovery <span class="dim">one process, two receipts</span></dd></div>
+                  <div><dt class="run">ran</dt><dd>browser <span class="dim">2 claims in chromium</span></dd></div>
+                </dl>
+                <p class="console-result"><span class="pass">PASS</span> Every promise has current proof. Ready for your review.</p>
+              </div>
+            </figure>
           </div>
         </div>
       </section>
 
-      <section class="section evidence-section" id="evidence">
-        <div class="wrap evidence-layout">
-          <div class="evidence-copy">
-            <p class="eyebrow reveal">Evidence, not confidence</p>
-            <h2 class="reveal">A passing command is not automatically proof.</h2>
-            <p class="reveal">
-              Every behavior the change promises (a <em>claim</em>) gets a stable ID and is checked
-              by the kinds of check (<em>capabilities</em>) that can actually demonstrate it; each
-              check leaves a recorded result (a <em>receipt</em>). Missing, stale, failed, erroneous,
-              or inconclusive evidence blocks landing.
+      <section class="section benefits" id="what-you-get">
+        <div class="wrap side">
+          <div class="side-head">
+            <h2><span>Describe the outcome.</span> <span>Get proven work.</span></h2>
+            <p>
+              Your agent does the work. Change Loop makes sure the result is agreed, safe, and
+              checked with your own tools.
             </p>
-            <p class="callout reveal">
-              The behavioral contract and ordinary derived wiring live in
-              <code>evidence.yaml</code>. Conditional <code>execution.yaml</code> overrides custom
-              commands, reports, services, or readiness—invalidating only the provider
-              fingerprints it touches.
+            <a class="more" href="./docs/what-you-get/">Everything you get</a>
+          </div>
+          <div class="benefit-list">
+            <article>
+              <h3>Done means proven</h3>
+              <p>A promise counts only when your tests, linters, and checks ran on the current code and passed. What was not measured is reported as not measured.</p>
+            </article>
+            <article>
+              <h3>You decide twice</h3>
+              <p>Approve the agreement before work starts, and authorize Land at the end. Setup, conflicts, and repairs go to the agent, not to you.</p>
+            </article>
+            <article>
+              <h3>Your repository stays safe</h3>
+              <p>Work happens in a sandbox. Land brings in uncommitted changes you can review and undo.</p>
+            </article>
+            <article>
+              <h3>The agent knows the rules before it writes</h3>
+              <p>Each task says what its files must meet: coverage, complexity, known findings, and past lessons. That means fewer repair rounds.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section flow" id="flow">
+        <div class="wrap">
+          <div class="head">
+            <h2><span>Five steps.</span> <span>Three moments need you.</span></h2>
+            <p>The agent and the harness carry everything else. If requirements change midway, revise the same change, and proof that no longer applies expires.</p>
+          </div>
+          <ol class="steps">
+            <li>
+              <code>/investigate</code>
+              <h3>Understand</h3>
+              <p>Explore an unclear problem, read-only.</p>
+              <p class="who">Optional</p>
+            </li>
+            <li class="you">
+              <code>/change</code>
+              <h3>Agree</h3>
+              <p>The agent writes what will change, what stays the same, and how it will be checked.</p>
+              <p class="who">You approve</p>
+            </li>
+            <li>
+              <code>/build</code>
+              <h3>Implement</h3>
+              <p>The agent writes code and tests in an isolated Git worktree.</p>
+              <p class="who">Agent works</p>
+            </li>
+            <li class="you">
+              <code>/prove</code>
+              <h3>Verify</h3>
+              <p>Your project’s tools check every promise. Valid results are reused.</p>
+              <p class="who">You review</p>
+            </li>
+            <li class="you">
+              <code>/land</code>
+              <h3>Complete</h3>
+              <p>The proven diff arrives in your project, uncommitted.</p>
+              <p class="who">You authorize</p>
+            </li>
+          </ol>
+          <p class="flow-command">
+            Behind every step the agent runs one resumable command:
+            <code>cloop advance &lt;id&gt; --through build|proven|archived</code>
+          </p>
+          <p class="after">
+            <a class="more" href="./docs/journey/">Follow a worked example</a>
+            <a class="more" href="./docs/glossary/">Look up a term</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section evidence" id="evidence">
+        <div class="wrap evidence-grid">
+          <div>
+            <h2>Change the code, and its proof expires.</h2>
+            <p>
+              Every behavior a change promises is a <em>claim</em>. Each check leaves a
+              <em>receipt</em> tied to the exact code and agreement it ran against. Missing, stale,
+              failed, or inconclusive evidence blocks Land.
             </p>
-
-            <div class="adapter-tabs reveal" role="tablist" aria-label="Evidence adapters">
-              <button class="adapter-tab is-active" data-adapter="command" role="tab" aria-selected="true">command</button>
-              <button class="adapter-tab" data-adapter="test-discovery" role="tab" aria-selected="false">test-discovery</button>
-              <button class="adapter-tab" data-adapter="playwright" role="tab" aria-selected="false">playwright</button>
-              <button class="adapter-tab" data-adapter="contract-digest" role="tab" aria-selected="false">contract-digest</button>
-              <button class="adapter-tab" data-adapter="benchmark" role="tab" aria-selected="false">benchmark</button>
-              <button class="adapter-tab" data-adapter="external" role="tab" aria-selected="false">external</button>
-            </div>
-
-            <div class="adapter-card reveal" id="adapter-card">
-              <div>
-                <span class="adapter-kicker" id="adapter-kicker">ONE PROVIDER · ONE COMMAND</span>
-                <h3 id="adapter-title">command</h3>
-                <p id="adapter-description">Run one deterministic project command for one evidence capability.</p>
+            <div class="try" id="try" hidden>
+              <p id="try-label">Try it. What changes after the check has passed?</p>
+              <div class="try-actions" role="group" aria-labelledby="try-label">
+                <button type="button" data-edit="code">Edit src/profile.ts</button>
+                <button type="button" data-edit="agreement">Change the agreement</button>
+                <button type="button" data-edit="readme">Edit README.md</button>
               </div>
-              <pre id="adapter-code"><code>// execution.yaml
-"static-analysis": {
-  "adapter": "command",
-  "command": ["npm", "run", "check"],
-  "timeoutMs": 120000
-}</code></pre>
             </div>
           </div>
 
-          <aside class="receipt reveal" data-delay="2">
+          <div class="receipt" id="receipt" data-state="pass">
             <div class="receipt-head">
-              <span>PROVIDER RECEIPT</span>
-              <span class="receipt-status">PASS</span>
+              <h3>Receipt: browser</h3>
+              <span class="stamp" id="receipt-status">PASS</span>
             </div>
             <dl>
-              <dt>provider</dt><dd>browser</dd>
-              <dt>adapter</dt><dd>playwright · protocol 8</dd>
-              <dt>execution</dt><dd>harness</dd>
-              <dt>claims</dt><dd>profile-view<br />profile-update</dd>
-              <dt>workspace</dt><dd>sha256:7f31…</dd>
-              <dt>environment</dt><dd>node 22 · darwin-arm64</dd>
-              <dt>input</dt><dd>browser-automation</dd>
-              <dt>artifacts</dt><dd>trace.zip · screenshot.png</dd>
-              <dt>duration</dt><dd>8.42s</dd>
+              <div><dt>Claims</dt><dd><span>profile-view,</span> <span>profile-update</span></dd></div>
+              <div><dt>Ran by</dt><dd>the harness, with Playwright</dd></div>
+              <div data-row="code"><dt>Checked files</dt><dd id="receipt-code">src/profile.ts at 7f31…</dd></div>
+              <div data-row="agreement"><dt>Agreement</dt><dd id="receipt-agreement">revision a90c…</dd></div>
+              <div><dt>Saved</dt><dd>trace.zip, screenshot.png</dd></div>
             </dl>
-            <p>Change a bound input and this receipt becomes stale. Change Loop never silently reuses mismatched evidence.</p>
-            <p><strong><code>execution: harness</code> is set only by a call site that actually ran a command.</strong> A passing receipt cannot be hand-written for a provider the harness executes; hand-recorded evidence owes an observation, provenance, and an artifact or a reference that resolves.</p>
-          </aside>
-        </div>
-
-        <div class="wrap capability-block reveal">
-          <div class="capability-head">
-            <div>
-              <p class="eyebrow">Capability catalog</p>
-              <h3>Select what the claim needs—never the full catalog by default.</h3>
+            <div class="receipt-note">
+              <p id="receipt-note" role="status">This result is current. It counts as proof.</p>
+              <button type="button" id="prove-again" hidden>Run the check again</button>
             </div>
-            <button class="catalog-toggle" id="catalog-toggle" aria-expanded="false" aria-controls="capability-list">
-              Show all 25 <span>+</span>
-            </button>
           </div>
-          <div class="capability-list" id="capability-list">
-            <span>test</span><span>discovery</span><span>browser</span><span>mutation</span>
-            <span>state-identity</span><span>integration</span><span>compatibility</span><span>performance</span>
-            <span>security-static</span><span>cross-repo-contract</span><span>review</span><span>acceptance</span>
-            <span>static-analysis</span><span>data-migration</span><span>accessibility</span><span>resilience</span>
-            <span>observability</span><span>deployment</span><span>dependency-supply-chain</span>
-            <span>concurrency</span><span>evaluation</span><span>parity</span><span>plan-check</span>
-            <span>release-health</span><span>experiment-guardrail</span>
-          </div>
+
+          <details class="catalog">
+              <summary>See all <span data-fact="evidenceCapabilities">29</span> kinds of check</summary>
+              <p>A change uses only the ones its claims need.</p>
+              <ul id="capability-list">
+                <li>test</li><li>discovery</li><li>browser</li><li>visual</li><li>accessibility</li><li>mutation</li><li>static-analysis</li><li>changed-quality</li><li>integration</li><li>compatibility</li><li>cross-repo-contract</li><li>data-migration</li><li>performance</li><li>concurrency</li><li>resilience</li><li>security-static</li><li>dependency-supply-chain</li><li>formal-verification</li><li>review</li><li>acceptance</li><li>semantic-acceptance</li><li>plan-check</li><li>parity</li><li>evaluation</li><li>state-identity</li><li>observability</li><li>deployment</li><li>release-health</li><li>experiment-guardrail</li>
+              </ul>
+              <a class="more" href="./docs/evidence/adapters/">Connect your own tools</a>
+          </details>
         </div>
       </section>
 
-      <section class="section scheduler-section">
-        <div class="wrap scheduler-grid">
-          <div class="section-head reveal">
-            <p class="eyebrow">Less waiting, less paying</p>
-            <h2>The scheduler spends work once.</h2>
-            <p>
-              Providers run from one canonical proof decision. Independent readers can execute together;
-              conflicting resources serialize; identical commands deduplicate.
-            </p>
-          </div>
-
-          <div class="schedule reveal" data-delay="1" aria-label="Provider execution schedule">
-            <div class="schedule-axis"><span>0s</span><span>4s</span><span>8s</span><span>12s</span></div>
-            <div class="schedule-row">
-              <span class="schedule-name">static</span>
-              <span class="schedule-bar reused" style="--start:0;--size:18"><b>reused</b></span>
-            </div>
-            <div class="schedule-row">
-              <span class="schedule-name">test + discovery</span>
-              <span class="schedule-bar tests" style="--start:0;--size:55"><b>one process</b></span>
-            </div>
-            <div class="schedule-row">
-              <span class="schedule-name">browser</span>
-              <span class="schedule-bar browser" style="--start:0;--size:72"><b>2 claims</b></span>
-            </div>
-            <div class="schedule-row">
-              <span class="schedule-name">mutation</span>
-              <span class="schedule-bar mutation" style="--start:73;--size:27"><b>workspace-write</b></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="wrap cost-grid">
-          <article class="cost-card reveal">
-            <span class="cost-icon">↻</span>
-            <h3>Persistent reuse</h3>
-            <p>Valid receipts survive across proof attempts while all bound inputs remain identical.</p>
-          </article>
-          <article class="cost-card reveal" data-delay="1">
-            <span class="cost-icon">≡</span>
-            <h3>In-flight dedup</h3>
-            <p>Same command, arguments, environment, working directory, timeout, and readiness run once.</p>
-          </article>
-          <article class="cost-card reveal" data-delay="2">
-            <span class="cost-icon">⇉</span>
-            <h3>Resource-aware parallelism</h3>
-            <p>Read-only work overlaps safely. Browser, server, database, and workspace writes remain exclusive.</p>
-          </article>
-          <article class="cost-card reveal" data-delay="3">
-            <span class="cost-icon">⌁</span>
-            <h3>Measured cost</h3>
-            <p>Wall time, unique executions, requests, tokens, cache, cost, and orchestrator share stay inspectable.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section policy-section" id="policy">
-        <div class="wrap policy-head">
-          <div class="section-head reveal">
-            <p class="eyebrow">Committed execution policy</p>
-            <h2>Spend judgment where the risk lives.</h2>
-            <p>
-              <code>foundation.json</code> makes model routing, budgets, escalation, and review
-              policy visible in the repository. Portable tiers describe the work; the native host
-              selects the configured model family.
-            </p>
-            <a class="policy-doc-link" href="./docs/foundation-config/">Configure the policy <span>→</span></a>
-          </div>
-          <div class="policy-limits reveal" data-delay="1" aria-label="Default execution limits">
-            <span><b>03</b> parallel agents max</span>
-            <span><b>45m</b> workspace lease</span>
-            <span><b>16K</b> global packet ceiling</span>
-          </div>
-        </div>
-
-        <div class="wrap tier-grid">
-          <article class="tier-card fast reveal">
-            <div class="tier-top"><span>FAST</span><code>haiku</code></div>
-            <h3>Scan the ground.</h3>
-            <p>Inventory, logs, and mechanical documentation.</p>
-            <small>fallback → standard</small>
-          </article>
-          <article class="tier-card standard reveal" data-delay="1">
-            <div class="tier-top"><span>STANDARD</span><code>sonnet</code></div>
-            <h3>Build the change.</h3>
-            <p>Implementation, tests, and focused investigation.</p>
-            <small>fallback → deep</small>
-          </article>
-          <article class="tier-card deep reveal" data-delay="2">
-            <div class="tier-top"><span>DEEP</span><code>opus</code></div>
-            <h3>Resolve the risk.</h3>
-            <p>Architecture, security, migration, and independent review.</p>
-            <small>no lower-confidence exit</small>
-          </article>
-        </div>
-
-        <div class="wrap review-circuit reveal">
-          <div class="review-copy">
-            <p class="eyebrow">Explicit review policy</p>
-            <h3>Start with one model. Tighten when needed.</h3>
-            <p>The shipped self + single-model policy works with Claude alone. Projects that need separation of duties can require an independent identity, another provider, or both.</p>
-          </div>
-          <div class="review-route" aria-label="Default review route">
-            <span><b>BUILD</b><small>native agent</small></span>
-            <i>→</i>
-            <span><b>FULL REVIEW</b><small>Claude Opus · fresh session</small></span>
-            <i>→</i>
-            <span><b>DELTA</b><small>fresh session · when required</small></span>
-          </div>
-        </div>
-      </section>
-
-      <section class="section architecture-section" id="architecture">
+      <section class="section reuse">
         <div class="wrap">
-          <div class="section-head reveal">
-            <p class="eyebrow">Clear ownership</p>
-            <h2>Three layers. No duplicated truth.</h2>
-            <p>The AI decides what requires judgment. The harness executes what should be deterministic.</p>
+          <div class="head">
+            <h2>Nothing is checked twice without a reason.</h2>
+            <p>Valid receipts are reused. Independent checks run together, identical commands run once, and anything that writes to the workspace waits its turn.</p>
           </div>
+          <figure class="schedule">
+            <div class="schedule-row"><span>static-analysis</span><div><b class="reused" style="--start:0;--size:16">reused</b></div></div>
+            <div class="schedule-row"><span>test, discovery</span><div><b class="tests" style="--start:0;--size:55">one process, two receipts</b></div></div>
+            <div class="schedule-row"><span>browser</span><div><b class="browser" style="--start:0;--size:72">runs alongside the tests</b></div></div>
+            <div class="schedule-row"><span>mutation</span><div><b class="writes" style="--start:72;--size:28">waits, then writes</b></div></div>
+            <figcaption>An illustrative Prove round. Time runs left to right.</figcaption>
+          </figure>
+        </div>
+      </section>
 
-          <div class="architecture reveal">
-            <article class="arch-card spec">
-              <span class="arch-label">01 · AGREEMENT</span>
-              <h3>OpenSpec</h3>
-              <p>Proposal, delta specs, design, tasks, claims, and provider contracts.</p>
-              <code>openspec/changes/&lt;id&gt;/</code>
-            </article>
-            <span class="arch-arrow" aria-hidden="true">→</span>
-            <article class="arch-card agent">
-              <span class="arch-label">02 · IMPLEMENTATION</span>
-              <h3>Native coding agent</h3>
-              <p>Reads a bounded packet, edits the sandbox, and updates one task ledger.</p>
-              <code>.foundation/sandboxes/&lt;id&gt;</code>
-            </article>
-            <span class="arch-arrow" aria-hidden="true">→</span>
-            <article class="arch-card runtime">
-              <span class="arch-label">03 · VERIFICATION</span>
-              <h3>Change Loop runtime</h3>
-              <p>Hashes, schedules, validates receipts, finalizes proof, and guards landing.</p>
-              <code>.foundation/receipts/&lt;id&gt;/</code>
-            </article>
+      <section class="section owners" id="architecture">
+        <div class="wrap side">
+          <div class="side-head">
+            <h2>Everything lives in files you can read.</h2>
+            <p>A new session resumes from the repository, not from an old conversation.</p>
+            <a class="more" href="./docs/artifacts/">Files and ownership</a>
           </div>
-
-          <div class="discovery reveal">
+          <dl class="owner-list">
             <div>
-              <p class="eyebrow">How the agent knows</p>
-              <h3>Instructions route. Commands specify. Runtime enforces.</h3>
+              <dt>OpenSpec holds the agreement</dt>
+              <dd>Requirements, design, tasks, and claims. This is the source of truth. <code>openspec/changes/&lt;id&gt;/</code></dd>
             </div>
-            <div class="discovery-chain" aria-label="Agent discovery chain">
-              <code>CLAUDE.md</code><span>loads</span>
-              <code>orchestrator.md</code><span>routes</span>
-              <code>commands/*.md</code><span>calls</span>
-              <code>cloop</code><span>runs</span>
-              <code>foundation.mjs</code><span>composes</span>
-              <code>runtime/</code>
+            <div>
+              <dt>Your coding agent builds</dt>
+              <dd>It reads a compact brief and edits an isolated copy of the project. <code>.foundation/sandboxes/&lt;id&gt;/</code></dd>
             </div>
-          </div>
+            <div>
+              <dt>Change Loop verifies</dt>
+              <dd>It runs your tools, records receipts, and guards Land. <code>.foundation/receipts/&lt;id&gt;/</code></dd>
+            </div>
+            <div id="policy">
+              <dt>You set the policy</dt>
+              <dd>Models, budgets, and who reviews are settings in your repository. <a href="./docs/foundation-config/">Configure the policy</a> <code>foundation.json</code></dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section class="section state-section">
-        <div class="wrap state-layout">
-          <div>
-            <p class="eyebrow reveal">Readable state</p>
-            <h2 class="reveal">Resume from files, not conversation history.</h2>
-            <p class="reveal">
-              The compact packet carries only what the next step consumes. Durable intent stays in
-              OpenSpec; machine lifecycle, receipts, logs, metrics, and sandboxes stay under
-              <code>.foundation/</code>.
-            </p>
-          </div>
-          <pre class="filetree reveal" data-delay="1"><code><span class="folder">openspec/changes/profile-auth/</span>
-├── proposal.md
-├── tasks.md          <i># sole task ledger</i>
-├── evidence.yaml     <i># stable claims + capabilities</i>
-├── specs/            <i># standard lane</i>
-├── design.md         <i># conditional context</i>
-├── grounding.yaml    <i># conditional decisions</i>
-├── execution.yaml    <i># conditional custom wiring</i>
-├── repositories.yaml <i># conditional multi-repo scope</i>
-└── handoffs.yaml      <i># conditional external work</i>
-
-<span class="folder">.foundation/</span>
-├── runtime/          <i># lifecycle + resolver</i>
-├── receipts/         <i># content-bound evidence</i>
-├── authority/        <i># review + acceptance requests</i>
-├── transactions/     <i># recoverable Land journals</i>
-├── logs/             <i># provider output + events</i>
-├── recovery/         <i># abandoned change records</i>
-└── sandboxes/        <i># isolated worktrees</i></code></pre>
-          <p class="callout reveal">The compiled OpenSpec packet is the source of truth. Semantic drafts and runtime actions are inputs and projections, not parallel requirement ledgers.</p>
-        </div>
-      </section>
-
-      <section class="section install-section" id="install">
+      <section class="section install" id="install">
         <div class="wrap">
-          <div class="install-head reveal">
-            <div>
-              <p class="eyebrow">Install once per project</p>
-              <h2>Bring the loop into an existing repository.</h2>
-            </div>
-            <p>Change Loop-managed workflow files refresh on update. Project-owned specs, active changes, dependencies, and runtime state stay yours.</p>
+          <div class="head">
+            <h2>Add it to a project you already have.</h2>
+            <p>You need Node.js 20.19 or later, Git, <code>jq</code>, and the OpenSpec CLI:</p>
+            <p><code>npm install -g @fission-ai/openspec@1.7.0</code></p>
           </div>
-
           <div class="install-grid">
-            <div class="install-code reveal">
-              <div class="code-tabs">
-                <div class="code-tab-list" role="tablist" aria-label="Installation method">
-                  <button class="install-tab is-active" data-install="brew" role="tab" aria-selected="true">Homebrew</button>
-                  <button class="install-tab" data-install="source" role="tab" aria-selected="false">Source</button>
+            <div class="install-code">
+              <div class="install-bar">
+                <div class="tabs" id="install-tabs" role="tablist" aria-label="Installation method" hidden>
+                  <button type="button" role="tab" id="tab-brew" aria-controls="panel-brew" aria-selected="true">Homebrew</button>
+                  <button type="button" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="false" tabindex="-1">Source</button>
                 </div>
-                <button class="copy-button" id="copy-install" type="button">Copy</button>
+                <button class="copy" id="copy-install" type="button" hidden>Copy</button>
               </div>
-              <pre><code id="install-command">brew tap hashtagf/changeloop \
+              <pre id="panel-brew" role="tabpanel" aria-labelledby="tab-brew" tabindex="0"><code>brew tap hashtagf/changeloop \
   https://github.com/hashtagf/changeloop
 brew install hashtagf/changeloop/cloop
 cloop init /path/to/project --yes</code></pre>
+              <pre id="panel-source" role="tabpanel" aria-labelledby="tab-source" tabindex="0"><code>git clone https://github.com/hashtagf/changeloop.git
+cd changeloop
+./install.sh /path/to/project</code></pre>
+              <p class="install-host">Not on Claude Code? Add <code>--host cursor</code>, <code>opencode</code>, <code>codex</code>, or <code>pi</code> to <code>cloop init</code>.</p>
+              <p class="visually-hidden" id="copy-status" role="status"></p>
             </div>
 
-            <ol class="start-steps reveal" data-delay="1">
-              <li><span>1</span><div><strong>Check readiness</strong><code>cloop doctor --stage change</code></div></li>
-              <li><span>2</span><div><strong>Define the change</strong><code>/change add profile authentication</code></div></li>
-              <li><span>3</span><div><strong>Build and prove</strong><code>/build profile-auth → /prove profile-auth</code></div></li>
-              <li><span>4</span><div><strong>Accept explicitly</strong><code>/land profile-auth</code></div></li>
-            </ol>
-          </div>
-
-          <div class="playwright-note reveal">
-            <div class="playwright-mark">REQ</div>
-            <div>
-              <strong>Before you install.</strong>
-              <p>Node.js 20.19 or later, Git for worktree isolation, <code>jq</code> for the Claude settings merge, and the OpenSpec CLI for spec synchronization and archive: <code>npm install -g @fission-ai/openspec@1.7.0</code>. Open a new agent session in the target project afterwards so the slash commands register.</p>
+            <div class="first">
+              <h3>Then make your first change</h3>
+              <ol>
+                <li>Open a new agent session in the project, so the slash commands load.</li>
+                <li>Describe what you want: <code>/change add profile authentication</code></li>
+                <li>Approve the agreement, then run <code>/build profile-auth</code>. It continues into Prove.</li>
+                <li>Review the result, then run <code>/land profile-auth</code></li>
+              </ol>
+              <a class="button primary" href="./docs/quickstart/">Open the quickstart</a>
             </div>
           </div>
-
-          <div class="playwright-note reveal">
-            <div class="playwright-mark">HOST</div>
-            <div>
-              <strong>More hosts than Claude Code.</strong>
-              <p><code>cloop init --host cursor|opencode|codex|pi</code> layers a host adapter over the same install: Cursor gets the commands and an always-on rule, OpenCode gets the commands plus a plugin that replays the live guards, Codex gets the prompts with Land gates as the enforcement, and Pi gets a project-local extension that registers the commands and bridges the built-in tool guards. Worktree sandboxes can also install their own dependencies via <code>sandbox.setupCommand</code> in <code>foundation.json</code>.</p>
-            </div>
-          </div>
-
-          <div class="playwright-note reveal">
-            <div class="playwright-mark">PW</div>
-            <div>
-              <strong>Browser proof stays project-owned.</strong>
-              <p>Install and lock <code>@playwright/test</code> and browser binaries in the application. Change Loop validates and executes the local tool; it never downloads an unpinned browser framework during proof.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section commands-section">
-        <div class="wrap command-layout">
-          <div class="section-head reveal">
-            <p class="eyebrow">Operator surface</p>
-            <h2>One coordinator for the loop. Primitives when you need them.</h2>
-          </div>
-          <div class="command-list reveal" data-delay="1">
-            <div><code>change start &lt;draft.json&gt;</code><span>compile one semantic brief into a valid OpenSpec change</span></div>
-            <div><code>change amend &lt;id&gt; &lt;amendment.json&gt;</code><span>apply a linked semantic amendment transactionally</span></div>
-            <div><code>advance &lt;id&gt; --through build|proven|archived</code><span>run the safe lifecycle chain and stop only at a real boundary</span></div>
-            <div><code>doctor --change &lt;id&gt;</code><span>check runtime, provider, and lifecycle readiness</span></div>
-            <div><code>changes</code><span>list active work and the next useful action for each</span></div>
-            <div><code>packet &lt;id&gt;</code><span>compact handoff without replaying history</span></div>
-            <div><code>evidence detect &lt;id&gt;</code><span>find project-owned providers without executing them</span></div>
-            <div><code>proof readiness &lt;id&gt;</code><span>see typed blockers and canonical next actions</span></div>
-            <div><code>proof run &lt;id&gt;</code><span>advanced primitive: run the proof phase only</span></div>
-            <div><code>authority request &lt;id&gt;</code><span>open a resumable human review or acceptance</span></div>
-            <div><code>evidence verify-ci &lt;id&gt;</code><span>verify signed CI provenance bound to the workspace</span></div>
-            <div><code>metrics &lt;id&gt;</code><span>inspect latency, execution, token, and cost data</span></div>
-            <div><code>land check &lt;id&gt;</code><span>verify the completion boundary</span></div>
-            <div><code>land archive &lt;id&gt;</code><span>apply, verify, sync, archive, clean up</span></div>
-            <div><code>land resume &lt;id&gt;</code><span>resume an interrupted or multi-repository Land</span></div>
-            <div><code>change waive &lt;id&gt; --capability &lt;c&gt;</code><span>withdraw one failed gate's enforcement on a recorded decision</span></div>
-            <div><code>change abandon &lt;id&gt;</code><span>quarantine a change that cannot be proven</span></div>
-            <div><code>describe [command]</code><span>explain the six intent commands and every advanced primitive</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="final-cta">
-        <div class="wrap final-inner reveal">
-          <p class="eyebrow">Brownfield changes, without blind spots</p>
-          <h2>Keep the quality.<br /><em>Cut the orchestration.</em></h2>
-          <p>One agreement, one implementation owner, executable evidence, and an explicit landing boundary.</p>
-          <div class="hero-actions">
-            <a class="button primary" href="https://github.com/hashtagf/changeloop" target="_blank" rel="noopener">View source <span>↗</span></a>
-            <a class="button text" href="./docs/">Read the docs <span>→</span></a>
-          </div>
+          <p class="fine">Updating refreshes only Change Loop’s own files. Your specs, active changes, and dependencies stay yours.</p>
         </div>
       </section>
     </main>
 
     <footer>
       <div class="wrap footer-inner">
-        <a class="brand" href="#top">
-          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17181c"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ff5c35" stroke-width="5" stroke-linecap="round" stroke-dasharray="70.7 23.55" transform="rotate(-45 32 32)"/><path d="M26.3 16.5 24.9 24.9 17.9 17.9Z" fill="#ff5c35" stroke="#ff5c35" stroke-width="2" stroke-linejoin="round"/><path d="M25 33l5 5 9-11" fill="none" stroke="#f2eee5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>change<b>loop</b></span>
-        </a>
         <p>OpenSpec-native software change harness. <b>v3.7.21</b> · runtime API 42 · provider protocol 13</p>
-        <div class="footer-links">
+        <nav class="footer-links" aria-label="Footer">
           <a href="./docs/">Docs</a>
-          <a href="./docs/th/">เอกสารภาษาไทย</a>
-          <a href="https://github.com/hashtagf/changeloop/blob/main/README.md">README</a>
+          <a href="./docs/th/" lang="th">เอกสารภาษาไทย</a>
+          <a href="./docs/cli/">CLI reference</a>
           <a href="https://github.com/hashtagf/changeloop/blob/main/WORKFLOW.md">Workflow</a>
           <a href="https://github.com/hashtagf/changeloop/blob/main/CHANGELOG.md">Changelog</a>
-        </div>
+          <a href="https://github.com/hashtagf/changeloop">GitHub</a>
+        </nav>
       </div>
     </footer>
 

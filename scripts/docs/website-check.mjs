@@ -171,6 +171,19 @@ export function landingStripFindings(text) {
       detail: "a fact-strip number is not a marked fact (data-fact)" }));
 }
 
+/** The landing page's list of evidence capabilities names exactly the ones the code has. */
+export function landingCapabilityFindings(text, capabilities) {
+  const list = text.match(/<ul id="capability-list">([\s\S]*?)<\/ul>/);
+  const finding = (detail) => ({ check: "facts", file: LANDING,
+    line: list ? text.slice(0, list.index).split("\n").length : 1, detail });
+  if (!list) return [finding("the capability list (ul#capability-list) is missing")];
+  const named = [...list[1].matchAll(/<li>([^<]*)<\/li>/g)].map((match) => match[1].trim());
+  return [
+    ...capabilities.filter((name) => !named.includes(name)).map((name) => finding(`the capability list omits ${name}`)),
+    ...named.filter((name) => !capabilities.includes(name)).map((name) => finding(`the capability list names ${name}, which does not exist`))
+  ];
+}
+
 // --- JSON examples ---------------------------------------------------------
 
 export async function jsonFindings(file, text, root = REPO_ROOT) {
@@ -359,6 +372,7 @@ export function nameFindings(file, text, names) {
 export async function websiteFindings(root = REPO_ROOT) {
   const pages = websitePages(root);
   const landing = readFileSync(join(root, LANDING), "utf8");
+  const { PROVIDER_CONTRACTS } = await import(join(root, "src/harness/runtime/evidence/provider-catalog.mjs"));
   const facts = await websiteFacts(root);
   const surface = cliSurface(root);
   const names = shippedNames(root);
@@ -368,6 +382,7 @@ export async function websiteFindings(root = REPO_ROOT) {
       ...await jsonFindings(page.file, page.text, root), ...nameFindings(page.file, page.text, names));
   }
   findings.push(...factFindings(LANDING, landing, facts), ...landingStripFindings(landing),
+    ...landingCapabilityFindings(landing, Object.keys(PROVIDER_CONTRACTS)),
     ...nameFindings(LANDING, landing.replace(/<code>([^<]*)<\/code>/g, "`$1`"), names));
   for (const match of landing.matchAll(/<code>(cloop [^<]*)<\/code>/g))
     findings.push(...commandFindings(LANDING, `\`${match[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">")}\``, surface));

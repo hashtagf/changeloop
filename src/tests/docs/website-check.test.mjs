@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  anchorsOf, cliSurface, commandFindings, factFindings, jsonFindings, landingStripFindings,
+  anchorsOf, cliSurface, commandFindings, factFindings, jsonFindings, landingCapabilityFindings, landingStripFindings,
   linkFindings, main, nameFindings, parityFindings, shippedNames, slugify, statedFacts
 } from "../../../scripts/docs/website-check.mjs";
 import { main as docDrift } from "../../../scripts/docs/doc-drift.mjs";
@@ -36,6 +36,15 @@ test("a stated count that drifts from the code is a finding, in digits or words"
   assert.equal(factFindings("p", "`max(1 point, 12% of the baseline)`", facts).length, 1);
   assert.equal(factFindings("p", "<!-- fact:readinessLayers -->6<!-- /fact -->", facts).length, 0);
   assert.equal(factFindings("p", '<b data-fact="missing">1</b>', facts)[0].detail, "unknown fact 'missing'");
+});
+
+test("the landing capability list names exactly the capabilities the code has", () => {
+  const list = (...names) => `<ul id="capability-list">${names.map((name) => `<li>${name}</li>`).join("")}</ul>`;
+  const details = (text) => landingCapabilityFindings(text, ["test", "visual"]).map((row) => row.detail);
+  assert.deepEqual(details(list("visual", "test")), []);
+  assert.deepEqual(details(list("test", "vibes")),
+    ["the capability list omits visual", "the capability list names vibes, which does not exist"]);
+  assert.deepEqual(details("<p>none</p>"), ["the capability list (ul#capability-list) is missing"]);
 });
 
 test("every number in the landing fact strip is a marked fact or says why it is exempt", () => {

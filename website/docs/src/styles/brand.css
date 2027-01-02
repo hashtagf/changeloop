@@ -15,12 +15,11 @@
    the landing page and the docs.
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap");
 
 :root {
   /* scale: type sizes and corner radii (DESIGN.md) */
-  --text-11: 0.6875rem;
-  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
   --text-14: 0.875rem;
   --text-16: 1rem;
   --text-18: 1.125rem;
@@ -75,8 +74,8 @@
      Tables, code, and media deliberately escape it (see below). */
   --cf-measure: 68ch;
 
-  --sl-font: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --sl-font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+  --sl-font: "Manrope", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "DM Mono", "Noto Sans Thai", ui-monospace, SFMono-Regular, monospace;
 
   --sl-content-width: 47rem;
   --sl-sidebar-width: 17.5rem;
@@ -296,11 +295,8 @@ body {
 .sl-markdown-content th {
   padding: 0 var(--cf-4) var(--cf-2) 0;
   border-bottom: var(--cf-hair) solid var(--cf-line-dark);
-  font-family: var(--sl-font-mono);
-  font-size: var(--text-12);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-13);
+  font-weight: 600;
   text-align: left;
   color: var(--cf-muted);
   white-space: nowrap;
@@ -362,11 +358,8 @@ body {
   gap: var(--cf-2);
   align-items: center;
   margin-bottom: var(--cf-2);
-  font-family: var(--sl-font-mono);
-  font-size: var(--text-12);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-13);
+  font-weight: 600;
 }
 
 .starlight-aside__content {
@@ -390,18 +383,17 @@ body {
    Chrome — header, sidebar, table of contents
    ========================================================================== */
 
-.header {
+/* The outer bar only: Starlight also names its inner row `.header`. */
+header.header {
   border-bottom: var(--cf-hair) solid var(--cf-line);
   background: var(--cf-card);
 }
 
-/* Group headings read as the landing page's eyebrow label. */
+/* Labels are plain sentence-case text: capitals and tracking cost legibility,
+   and tracking breaks Thai apart. */
 .sidebar-content .group-label .large {
-  font-family: var(--sl-font-mono);
-  font-size: var(--text-11);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-13);
+  font-weight: 600;
   color: var(--cf-muted);
 }
 
@@ -430,11 +422,8 @@ body {
 
 .right-sidebar h2,
 starlight-toc h2 {
-  font-family: var(--sl-font-mono);
-  font-size: var(--text-11);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-13);
+  font-weight: 600;
   color: var(--cf-muted);
 }
 
@@ -452,7 +441,7 @@ starlight-toc a[aria-current="true"] {
   font-weight: 600;
 }
 
-/* Previous/next: mono labels over a serif title, matching the page's own
+/* Previous/next: small labels over a serif title, matching the page's own
    hierarchy so the footer reads as part of the document. */
 .pagination-links a {
   border-color: var(--cf-line);
@@ -474,10 +463,8 @@ starlight-toc a[aria-current="true"] {
 }
 
 .pagination-links a > span > span:first-child {
-  font-family: var(--sl-font-mono);
-  font-size: var(--text-11);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-13);
+  font-weight: 600;
   color: var(--cf-muted);
 }
 
@@ -538,7 +525,7 @@ starlight-toc a[aria-current="true"] {
 /* Thai has no spaces between words, so a `ch`-based measure over-runs. Cap by
    viewport-relative width instead. */
 :root[lang="th"] .sl-markdown-content :is(p, ul, ol, blockquote) {
-  max-width: 46rem;
+  max-width: 40rem;
 }
 
 /* ==========================================================================

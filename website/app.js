@@ -1,207 +1,118 @@
+// Every part of the page reads and works without this script; it adds the
+// receipt demo, the install tabs, copying, and closing the phone menu.
 (function () {
   "use strict";
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var nav = document.getElementById("nav");
+  var byId = function (id) { return document.getElementById(id); };
 
-  function updateNav() {
-    nav.classList.toggle("is-stuck", window.scrollY > 8);
-  }
-  window.addEventListener("scroll", updateNav, { passive: true });
-  updateNav();
+  // --- Phone menu ---
+  var menu = byId("nav-menu");
+  menu.addEventListener("click", function (event) {
+    if (event.target.closest("a")) menu.open = false;
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+  document.addEventListener("click", function (event) {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
 
-  var reveals = document.querySelectorAll(".reveal:not(.in)");
-  if ("IntersectionObserver" in window && !reduceMotion) {
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
-    );
-    reveals.forEach(function (element) {
-      observer.observe(element);
-    });
-  } else {
-    reveals.forEach(function (element) {
-      element.classList.add("in");
-    });
-  }
-
-  var adapterData = {
-    command: {
-      kicker: "ONE PROVIDER · ONE COMMAND",
-      title: "command",
-      description: "Run one deterministic project command for one evidence capability.",
-      code:
-        "// execution.yaml\n" +
-        '"static-analysis": {\n' +
-        '  "adapter": "command",\n' +
-        '  "command": ["npm", "run", "check"],\n' +
-        '  "timeoutMs": 120000\n' +
-        "}"
-    },
-    "test-discovery": {
-      kicker: "ONE PROCESS · TWO RECEIPTS",
-      title: "test-discovery",
-      description: "Execute the suite once and produce both behavioral-test and discovery evidence from a structured count.",
-      code:
-        "// execution.yaml\n" +
-        '"test": {\n' +
-        '  "adapter": "test-discovery",\n' +
-        '  "command": ["npm", "test", "--", "--json"],\n' +
-        '  "report": "test-results/unit.json",\n' +
-        '  "minimum": 1\n' +
-        "}"
-    },
-    playwright: {
-      kicker: "REAL BROWSER · CLAIM MAPPING",
-      title: "playwright",
-      description: "Consume structured project-owned Playwright output and require annotations for every claim it proves. One execution may emit several capability receipts.",
-      code:
-        "// execution.yaml\n" +
-        '"browser": {\n' +
-        '  "adapter": "playwright",\n' +
-        '  "command": ["npx", "playwright", "test"],\n' +
-        '  "project": "chromium",\n' +
-        '  "outputs": ["accessibility"],\n' +
-        '  "inputMode": "browser-automation"\n' +
-        "}"
-    },
-    "contract-digest": {
-      kicker: "NO COMMAND · BYTES MUST AGREE",
-      title: "contract-digest",
-      description: "Hash one declared contract artifact in two or more repositories and pass only when every side carries identical bytes.",
-      code:
-        "// execution.yaml\n" +
-        '"cross-repo-contract": {\n' +
-        '  "adapter": "contract-digest",\n' +
-        '  "contract": {\n' +
-        '    "profile-api": "contracts/profile.v1.json",\n' +
-        '    "web": "src/contracts/profile.v1.json"\n' +
-        "  }\n" +
-        "}"
-    },
-    benchmark: {
-      kicker: "BASE VS CHANGE · MEDIAN TIME",
-      title: "benchmark",
-      description: "Time one command alternately on the original code and on the change; pass only when the change stays within the allowed slowdown. A regression is re-measured before it counts.",
-      code:
-        "// execution.yaml\n" +
-        '"performance": {\n' +
-        '  "adapter": "benchmark",\n' +
-        '  "command": ["npm", "run", "bench"],\n' +
-        '  "runs": 5,\n' +
-        '  "maxRegressionPercent": 10\n' +
-        "}"
-    },
-    external: {
-      kicker: "REMOTE OR HUMAN · EXPLICIT RECEIPT",
-      title: "external",
-      description: "Require evidence from CI, a reviewer, or another system that Change Loop must not execute locally. Signed CI envelopes are verified against the workspace.",
-      code:
-        "// execution.yaml\n" +
-        '"review": {\n' +
-        '  "adapter": "external",\n' +
-        '  "claims": ["auth-boundary"],\n' +
-        '  "ci": {\n' +
-        '    "issuer": "github-actions",\n' +
-        '    "publicKey": "-----BEGIN PUBLIC KEY-----\\n…"\n' +
-        "  }\n" +
-        "}"
-    }
+  // --- Receipt demo ---
+  // The outcomes follow docs/evidence/receipts: a changed input or agreement
+  // makes a receipt stale; an edit outside its declared inputs does not.
+  var EDITS = {
+    code: { row: "code", state: "stale", status: "STALE", text: "src/profile.ts is now c20a…",
+      note: "The code changed after this check ran. Land is blocked until it runs again." },
+    agreement: { row: "agreement", state: "stale", status: "STALE", text: "now revision e4d7…",
+      note: "The promise changed, so the old result no longer proves it. Land is blocked until it runs again." },
+    readme: { row: null, state: "pass", status: "PASS",
+      note: "Still current. This check does not depend on README.md, so its result is reused." }
   };
+  var CURRENT = { code: "src/profile.ts at 7f31…", agreement: "revision a90c…" };
+  var RERUN = { code: "src/profile.ts at c20a…", agreement: "revision e4d7…" };
+  var receipt = byId("receipt");
+  var proveAgain = byId("prove-again");
+  var edits = document.querySelectorAll("[data-edit]");
+  var stale = null;
 
-  var adapterTabs = document.querySelectorAll(".adapter-tab");
-  var adapterKicker = document.getElementById("adapter-kicker");
-  var adapterTitle = document.getElementById("adapter-title");
-  var adapterDescription = document.getElementById("adapter-description");
-  var adapterCode = document.getElementById("adapter-code");
+  function show(state, status, note, changedRow) {
+    receipt.dataset.state = state;
+    byId("receipt-status").textContent = status;
+    byId("receipt-note").textContent = note;
+    receipt.querySelectorAll("[data-row]").forEach(function (row) {
+      row.classList.toggle("is-changed", row.dataset.row === changedRow);
+    });
+  }
 
-  adapterTabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      var selected = adapterData[tab.dataset.adapter];
-      adapterTabs.forEach(function (item) {
-        var active = item === tab;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-selected", String(active));
-      });
-      adapterKicker.textContent = selected.kicker;
-      adapterTitle.textContent = selected.title;
-      adapterDescription.textContent = selected.description;
-      adapterCode.textContent = selected.code;
+  edits.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var edit = EDITS[button.dataset.edit];
+      byId("receipt-code").textContent = CURRENT.code;
+      byId("receipt-agreement").textContent = CURRENT.agreement;
+      if (edit.row) byId("receipt-" + edit.row).textContent = edit.text;
+      stale = edit.row;
+      show(edit.state, edit.status, edit.note, edit.row);
+      // On a phone the receipt sits below the buttons: bring the result into view.
+      receipt.scrollIntoView({ block: "nearest" });
     });
   });
-
-  var catalogToggle = document.getElementById("catalog-toggle");
-  var capabilityList = document.getElementById("capability-list");
-  catalogToggle.addEventListener("click", function () {
-    var expanded = catalogToggle.getAttribute("aria-expanded") === "true";
-    catalogToggle.setAttribute("aria-expanded", String(!expanded));
-    capabilityList.classList.toggle("is-expanded", !expanded);
-    catalogToggle.innerHTML = expanded ? "Show all 19 <span>+</span>" : "Show fewer <span>−</span>";
-  });
-
-  var installs = {
-    brew:
-      "brew tap hashtagf/changeloop \\\n" +
-      "  https://github.com/hashtagf/changeloop\n" +
-      "brew install hashtagf/changeloop/cloop\n" +
-      "cloop init /path/to/project --yes",
-    source:
-      "npm install -g @fission-ai/openspec@1.7.0\n" +
-      "git clone https://github.com/hashtagf/changeloop.git\n" +
-      "cd changeloop\n" +
-      "./install.sh /path/to/project"
-  };
-
-  var installTabs = document.querySelectorAll(".install-tab");
-  var installCommand = document.getElementById("install-command");
-  installTabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      installTabs.forEach(function (item) {
-        var active = item === tab;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-selected", String(active));
-      });
-      installCommand.textContent = installs[tab.dataset.install];
-    });
-  });
-
-  var copyButton = document.getElementById("copy-install");
-  copyButton.addEventListener("click", function () {
-    var value = installCommand.textContent;
-    var finish = function () {
-      copyButton.textContent = "Copied";
-      copyButton.classList.add("is-copied");
-      window.setTimeout(function () {
-        copyButton.textContent = "Copy";
-        copyButton.classList.remove("is-copied");
-      }, 1600);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(value).then(finish, finish);
+  proveAgain.addEventListener("click", function () {
+    if (receipt.dataset.state !== "stale") {
+      show("pass", "PASS", "Nothing it checks changed, so the receipt was reused. The check did not run.", null);
       return;
     }
-
-    var textarea = document.createElement("textarea");
-    textarea.value = value;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand("copy");
-    } catch (_) {
-      /* The command remains selectable when clipboard APIs are unavailable. */
-    }
-    document.body.removeChild(textarea);
-    finish();
+    byId("receipt-" + stale).textContent = RERUN[stale];
+    show("pass", "PASS", "The check ran again on what you have now. It counts as proof.", null);
   });
+  byId("try").hidden = false;
+  proveAgain.hidden = false;
+
+  // --- Install tabs ---
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panelOf = function (tab) { return byId(tab.getAttribute("aria-controls")); };
+  function select(tab, focus) {
+    tabs.forEach(function (item) {
+      var active = item === tab;
+      item.setAttribute("aria-selected", String(active));
+      item.tabIndex = active ? 0 : -1;
+      panelOf(item).hidden = !active;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { select(tab, false); });
+    tab.addEventListener("keydown", function (event) {
+      var step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      select(tabs[(index + step + tabs.length) % tabs.length], true);
+    });
+  });
+  select(tabs[0], false);
+  byId("install-tabs").hidden = false;
+
+  // --- Copy ---
+  var copy = byId("copy-install");
+  var restore = 0;
+  function report(label, message) {
+    copy.textContent = label;
+    byId("copy-status").textContent = message;
+    window.clearTimeout(restore);
+    restore = window.setTimeout(function () {
+      copy.textContent = "Copy";
+      byId("copy-status").textContent = "";
+    }, 2400);
+  }
+  copy.addEventListener("click", function () {
+    var code = panelOf(tabs.find(function (tab) { return tab.tabIndex === 0; })).querySelector("code");
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      report("Copied", "Install commands copied");
+    }, function () {
+      window.getSelection().selectAllChildren(code);
+      report("Press Ctrl or ⌘ C", "Could not copy. The commands are selected, so you can copy them.");
+    });
+  });
+  copy.hidden = !(navigator.clipboard && navigator.clipboard.writeText);
 })();

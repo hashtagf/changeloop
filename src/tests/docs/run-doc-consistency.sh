@@ -320,7 +320,7 @@ assert_file_contains "English Land continues through one coordinator" \
 assert_file_contains "Thai Land continues through one coordinator" \
   "$DOCS/th/loop/land.md" 'advance <change> --through archived'
 assert_file_contains "landing demonstrates unified lifecycle advance" \
-  "$SITE" 'cloop advance profile-auth --through proven'
+  "$SITE" 'cloop advance profile-auth <span>--through proven</span>'
 
 quality_capabilities_protocol="$(jq -r '.qualityCapabilitiesProtocol' \
   "$ROOT/src/harness/protocol.json")"
