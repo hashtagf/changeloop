@@ -11,7 +11,7 @@ const WORDS = [
   ['Read-only access.', 'สิทธิ์ดูอย่างเดียว'],
   ['Connecting', 'กำลังเชื่อมต่อ'], ['● Connected', '● เชื่อมต่อแล้ว'], ['Reconnecting', 'กำลังเชื่อมต่อใหม่'],
   ['Find project or session…', 'ค้นหาโปรเจกต์หรือ session…'], ['Find project or session', 'ค้นหาโปรเจกต์หรือ session'],
-  ['PROJECTS · FIXED ORDER', 'โปรเจกต์ · ลำดับคงที่'],
+  ['Projects', 'โปรเจกต์ทั้งหมด'],
   ['Invite ↗', 'เชิญ ↗'], ['Access', 'สิทธิ์เข้าใช้'], ['Sign out', 'ออกจากระบบ'], ['Help', 'ช่วยเหลือ'],
   ['Show projects', 'แสดงโปรเจกต์'], ['Close projects', 'ปิดรายการโปรเจกต์'],
   ['Choose a session', 'เลือก session'], ['Chat', 'แชท'], ['Tasks', 'งาน'], ['3D City', 'เมือง 3D'],
@@ -20,10 +20,10 @@ const WORDS = [
   ['A place for every thread.', 'ที่สำหรับทุกบทสนทนา'],
   ['Select a session to continue its conversation.', 'เลือก session เพื่อคุยต่อ'],
   ['Agents keep working while you switch.', 'agent ทำงานต่อระหว่างที่คุณสลับ'],
-  ['Got it', 'เข้าใจแล้ว'], ['Close', 'ปิด'], ['Cancel', 'ยกเลิก'], ['Continue', 'ดำเนินการต่อ'], ['Create', 'สร้าง'],
+  ['Got it', 'เข้าใจแล้ว'], ['Quick guide', 'เริ่มใช้งาน'], ['Close', 'ปิด'], ['Cancel', 'ยกเลิก'], ['Continue', 'ดำเนินการต่อ'], ['Create', 'สร้าง'],
   ['Working', 'กำลังทำงาน'], ['Idle', 'ว่าง'], ['Offline', 'ออฟไลน์'], ['Saved · offline', 'บันทึกไว้ · ออฟไลน์'],
   ['Main', 'หลัก'], ['Sub', 'ย่อย'], ['Parent session unavailable', 'ไม่พบ session แม่'],
-  ['LIVE SESSION', 'SESSION ที่ออนไลน์'], ['SAVED SESSION', 'SESSION ที่บันทึกไว้'],
+  ['Live session', 'session ที่ออนไลน์'], ['Saved session', 'session ที่บันทึกไว้'],
   ['Message Pi, or use an extension /command…', 'พิมพ์ถึง Pi หรือใช้ /command ของ extension…'],
   ['Resume this session in Pi to send messages…', 'เปิด session นี้ใน Pi อีกครั้งเพื่อส่งข้อความ…'],
   ['Read-only access · you can view but not send or change anything.', 'สิทธิ์ดูอย่างเดียว · ดูได้แต่ส่งหรือแก้ไขไม่ได้'],
@@ -33,21 +33,21 @@ const WORDS = [
   ['Loading conversation…', 'กำลังโหลดบทสนทนา…'], ['Loading…', 'กำลังโหลด…'],
   ['Start a conversation. Messages go to this Pi session with its existing context and extensions.', 'เริ่มบทสนทนา ข้อความจะถูกส่งไปยัง session นี้พร้อมบริบทและ extension เดิม'],
   ['Files', 'ไฟล์'], ['Git', 'Git'], ['Extensions', 'Extension'], ['Jobs', 'งานเบื้องหลัง'], ['Activity', 'กิจกรรม'],
-  ['Close inspector', 'ปิดแผงข้อมูล'], ['WORKTREE FILES', 'ไฟล์ใน WORKTREE'], ['Collapse all', 'ยุบทั้งหมด'],
+  ['Close inspector', 'ปิดแผงข้อมูล'], ['Worktree files', 'ไฟล์ใน worktree'], ['Collapse all', 'ยุบทั้งหมด'],
   ['Secrets, .git and dependency folders are hidden.', 'ซ่อนไฟล์ลับ .git และโฟลเดอร์ dependency'],
   ['Save changes', 'บันทึกการแก้ไข'], ['← Files', '← ไฟล์'],
-  ['SOURCE CONTROL', 'SOURCE CONTROL'], ['+ Branch', '+ Branch'], ['Stage all', 'Stage ทั้งหมด'],
+  ['Source control', 'Source control'], ['+ Branch', '+ Branch'], ['Stage all', 'Stage ทั้งหมด'],
   ['Working tree is clean.', 'ไม่มีการเปลี่ยนแปลง'], ['Commit message', 'ข้อความ commit'], ['Commit', 'Commit'],
-  ['WORKTREES', 'WORKTREE'], ['+ New worktree', '+ Worktree ใหม่'], ['RECENT COMMITS', 'COMMIT ล่าสุด'], ['Remove', 'ลบ'],
+  ['Worktrees', 'Worktree'], ['+ New worktree', '+ Worktree ใหม่'], ['Recent commits', 'Commit ล่าสุด'], ['Remove', 'ลบ'],
   ['New branch', 'Branch ใหม่'], ['New worktree', 'Worktree ใหม่'], ['Branch name', 'ชื่อ branch'],
   ['Creates a sibling worktree on a new branch.', 'สร้าง worktree ข้าง ๆ บน branch ใหม่'],
   ['Base', 'ฐาน'],
-  ['SESSION COMMANDS', 'คำสั่งของ SESSION'], ['TOOL & SHELL HISTORY', 'ประวัติ TOOL และ SHELL'],
-  ['BACKGROUND JOBS', 'รายการงานเบื้องหลัง'], ['Show finished', 'แสดงที่เสร็จแล้ว'], ['Hide finished', 'ซ่อนที่เสร็จแล้ว'],
-  ['SELECTED JOB', 'งานที่เลือก'], ['■ Stop job', '■ หยุดงาน'], ['Download log ↓', 'ดาวน์โหลด log ↓'],
+  ['Session commands', 'คำสั่งของ session'], ['Tool and shell history', 'ประวัติ tool และ shell'],
+  ['Background jobs', 'รายการงานเบื้องหลัง'], ['Show finished', 'แสดงที่เสร็จแล้ว'], ['Hide finished', 'ซ่อนที่เสร็จแล้ว'],
+  ['Selected job', 'งานที่เลือก'], ['■ Stop job', '■ หยุดงาน'], ['Download log ↓', 'ดาวน์โหลด log ↓'],
   ['Show saved', 'แสดงที่บันทึกไว้'], ['Hide saved', 'ซ่อนที่บันทึกไว้'],
   ['No matching sessions.', 'ไม่พบ session ที่ตรงกัน'],
-  ['PROJECT WORK', 'ภาพรวมงาน'], ['Project tasks', 'งานของโปรเจกต์'], ['Deleted tasks', 'งานในถังขยะ'],
+  ['Project tasks', 'งานของโปรเจกต์'], ['Deleted tasks', 'งานในถังขยะ'],
   ['Shared across sessions · Record the next step before you leave.', 'ใช้ร่วมกันทุก session · บันทึกขั้นต่อไปก่อนออก'],
   ['+ New task', '+ งานใหม่'], ['Project', 'โปรเจกต์'], ['Search', 'ค้นหา'], ['Status', 'สถานะ'],
   ['All statuses', 'ทุกสถานะ'], ['Trash', 'ถังขยะ'], ['Refresh', 'รีเฟรช'], ['Dependency graph', 'กราฟความเชื่อมโยง'],
@@ -87,11 +87,41 @@ const WORDS = [
   ['Write code · assemble', 'เขียนโค้ด · ประกอบงาน'], ['Prove · inspect equipment', 'พิสูจน์ · ตรวจเครื่องมือ'],
   ['Land · read findings', 'นำลง · อ่านผล'], ['Hand over documents', 'ส่งมอบ · ส่งเอกสาร'], ['Merge · assemble parts', 'รวมงาน · ประกอบชิ้นส่วน'],
   ['Pack a release', 'ออกเวอร์ชัน · แพ็กกล่อง'], ['Operate · scan monitors', 'ดูแลระบบ · ตรวจจอ'],
+  ['What should the next session do?', 'session ถัดไปควรทำอะไร'], ['Waiting for an answer, dependency or decision…', 'รอคำตอบ งานอื่น หรือการตัดสินใจ…'],
+  ['Test results, PR URL, commit, release tag or deployment reference', 'ผลทดสอบ ลิงก์ PR commit เวอร์ชัน หรืออ้างอิงการขึ้นระบบ'],
+  ['Expand image', 'ขยายภาพ'], ['Copy', 'คัดลอก'], ['Copied', 'คัดลอกแล้ว'], ['Select text to copy', 'เลือกข้อความเพื่อคัดลอก'],
+  ['Diagram source', 'โค้ดของแผนภาพ'], ['Load external image', 'โหลดภาพจากภายนอก'], ['Image unavailable', 'เปิดภาพไม่ได้'],
+  ['Diagram could not be rendered. Check its source below.', 'วาดแผนภาพไม่ได้ ดูโค้ดของแผนภาพด้านล่าง'],
+  ['Image unavailable in this worktree.', 'ไม่พบภาพนี้ใน worktree'],
+  ['Cannot reach the hub. Check the network, or whether /serve is still running.', 'ติดต่อ hub ไม่ได้ ตรวจเครือข่าย หรือดูว่า /serve ยังทำงานอยู่หรือไม่'],
+  ['Not sent. Your text is still in the box.', 'ส่งไม่สำเร็จ ข้อความยังอยู่ในช่องพิมพ์'], ['Request failed.', 'ทำรายการไม่สำเร็จ ลองอีกครั้ง'],
+  ['Nothing is staged. Press + next to a file or Stage all, then commit.', 'ยังไม่ได้เลือกไฟล์ที่จะ commit กด + ข้างไฟล์ หรือ Stage ทั้งหมด แล้ว commit อีกครั้ง'],
+  ['Git took too long and was stopped.', 'Git ใช้เวลานานเกินไปจึงถูกหยุด'], ['Git could not complete this action.', 'Git ทำรายการนี้ไม่สำเร็จ'],
+  ['Saved history · resume this session in Pi and /reload to send messages.', 'ประวัติที่บันทึกไว้ · เปิด session นี้ใน Pi แล้ว /reload เพื่อส่งข้อความ'],
+  ['Saved history. Resume this session in Pi and /reload to reconnect.', 'ประวัติที่บันทึกไว้ เปิด session นี้ใน Pi แล้ว /reload เพื่อเชื่อมต่อใหม่'],
+  ['This session is offline. Resume it in Pi and /reload to connect.', 'session นี้ออฟไลน์ เปิดใน Pi แล้ว /reload เพื่อเชื่อมต่อ'],
+  ['Session is no longer connected.', 'session นี้ไม่ได้เชื่อมต่อแล้ว'],
+  ['Pi could not accept this message. You can retry it.', 'Pi รับข้อความนี้ไม่ได้ ส่งใหม่ได้'],
+  ['The message queue is full. Wait for Pi to catch up.', 'คิวข้อความเต็ม รอให้ Pi ทำงานเดิมก่อน'],
+  ['Send up to 10 messages per minute.', 'ส่งได้ไม่เกิน 10 ข้อความต่อนาที'], ['Too many attempts. Try again in a minute.', 'ลองหลายครั้งเกินไป รอหนึ่งนาทีแล้วลองใหม่'],
+  ['File changed on disk. Reopen it before saving.', 'ไฟล์ในเครื่องเปลี่ยนไปแล้ว เปิดใหม่ก่อนบันทึก'],
+  ['Conversation unavailable. Reconnect the Pi session or choose another session.', 'เปิดบทสนทนาไม่ได้ เชื่อมต่อ session ของ Pi ใหม่ หรือเลือก session อื่น'],
+  ['Switched branch.', 'สลับ branch แล้ว'], ['Job stop requested.', 'ส่งคำขอหยุดงานแล้ว'], ['Command sent.', 'ส่งคำสั่งแล้ว'],
+  ['Showing the latest 500 lines / 32 KB. Download the log for the full output.', 'แสดง 500 บรรทัดล่าสุด / 32 KB ดาวน์โหลด log เพื่อดูทั้งหมด'],
+  ['Jobs for this session · logs update automatically. Opening this view makes no model request.', 'งานของ session นี้ · log อัปเดตเอง การเปิดหน้านี้ไม่เรียกโมเดล'],
+  ['No running background jobs. Use Show finished to review past logs.', 'ไม่มีงานที่กำลังรัน กด แสดงที่เสร็จแล้ว เพื่อดู log เก่า'],
+  ['Task saved.', 'บันทึกงานแล้ว'], ['Task moved to trash.', 'ย้ายงานไปถังขยะแล้ว'], ['Task restored.', 'กู้คืนงานแล้ว'],
+  ['Task assigned. Tell the recipient to open their task inbox.', 'มอบหมายงานแล้ว บอกผู้รับให้เปิดกล่องงาน'],
+  ['Your unsaved draft was restored. Save it or use Reload latest.', 'นำร่างที่ยังไม่บันทึกกลับมาแล้ว บันทึก หรือกด โหลดล่าสุด'],
+  ['Draft · saved after you submit', 'ร่าง · บันทึกเมื่อกดบันทึกงาน'],
+  ['No matching tasks', 'ไม่พบงานที่ตรงกัน'], ['Trash is empty', 'ถังขยะว่าง'],
+  ['No matching tasks. Create a task or adjust your filters.', 'ไม่พบงานที่ตรงกัน สร้างงานใหม่หรือปรับตัวกรอง'],
+  ['Add evidence or a reference for this status.', 'ใส่หลักฐานหรืออ้างอิงสำหรับสถานะนี้'],
   ['Language', 'ภาษา'], ['Access and invites', 'สิทธิ์เข้าใช้และลิงก์เชิญ'], ['Loading access…', 'กำลังโหลดสิทธิ์…'],
   ['Copy main invite', 'คัดลอกลิงก์เชิญหลัก'], ['Create invite', 'สร้างลิงก์เชิญ'], ['Role', 'บทบาท'], ['Expires after', 'หมดอายุหลัง'],
   ['Viewer · read only', 'ผู้ชม · ดูอย่างเดียว'], ['Member · full access', 'สมาชิก · สิทธิ์เต็ม'],
   ['1 hour', '1 ชั่วโมง'], ['24 hours', '24 ชั่วโมง'], ['7 days', '7 วัน'], ['Revoke', 'เพิกถอน'],
-  ['ACTIVE INVITES', 'ลิงก์เชิญที่ใช้ได้'], ['SIGNED-IN PEOPLE', 'คนที่เข้าใช้อยู่'], ['RECENT ACTIVITY', 'กิจกรรมล่าสุด'],
+  ['Active invites', 'ลิงก์เชิญที่ใช้ได้'], ['Signed-in people', 'คนที่เข้าใช้อยู่'], ['Recent activity', 'กิจกรรมล่าสุด'],
   ['No extra invites. Create one below.', 'ยังไม่มีลิงก์เชิญเพิ่มเติม สร้างได้ด้านล่าง'], ['No recorded changes yet.', 'ยังไม่มีการเปลี่ยนแปลงที่บันทึก'],
   ['Invites and activity are kept in hub memory and cleared by /serve stop.', 'ลิงก์เชิญและกิจกรรมเก็บในหน่วยความจำของ hub และหายเมื่อ /serve stop'],
   ['Invite link copied.', 'คัดลอกลิงก์เชิญแล้ว'], ['Invite revoked.', 'เพิกถอนลิงก์เชิญแล้ว'],
@@ -110,7 +140,7 @@ const WORDS = [
 // Templates with {n}/{s} placeholders, matched in either language.
 const TEMPLATES = [
   ['{n} live', 'ออนไลน์ {n}'], ['Show saved · {n}', 'แสดงที่บันทึกไว้ · {n}'], ['Hide saved · {n}', 'ซ่อนที่บันทึกไว้ · {n}'],
-  ['CHANGES · {n}', 'การเปลี่ยนแปลง · {n}'], ['AVAILABLE TOOLS · {n}', 'TOOL ที่ใช้ได้ · {n}'],
+  ['Changes · {n}', 'การเปลี่ยนแปลง · {n}'], ['Available tools · {n}', 'tool ที่ใช้ได้ · {n}'],
   ['{n} agents · 10 districts · choose a district or person to focus', '{n} agents · 10 ย่านงาน · เลือกย่านหรือคนเพื่อดูใกล้ ๆ'],
   ['{n} / 64 agents', '{n} / 64 agents'], ['{n}–{n} of {n} tasks', '{n}–{n} จาก {n} งาน'],
   ['Message sent to {s}.', 'ส่งข้อความถึง {s} แล้ว'], ['Moved to {s}.', 'ย้ายไป {s} แล้ว'],
@@ -145,16 +175,22 @@ export function translate(text, lang) {
 }
 
 // Browser part: translate interface text as it is rendered, skipping user content.
-const SKIP = '.message-body,.message-head strong,pre,code,textarea,.file-tree,.diff,.log-row,.job-output,.job-command,.job-command-label,.worktree-card,.task-card strong,.task-card p,.task-card-id,.task-owner,.session-name,.session-worktree,.worktree-label,.project-name,#chat-title,#session-title,#project-title,#worktree-title,#member,#model,#city-agent-name,.city-person>span,#dialog-content,.git-file,.attachment,[data-no-i18n]';
+// Diagrams are measured in a temporary SVG under <body>, so every SVG is content too.
+const SKIP = 'svg,[id^=dpi-diagram],.message-body,.message-head strong,pre,code,textarea,.file-tree,.diff,.log-row,.job-output,.job-command,.job-command-label,.worktree-card,.task-card strong,.task-card p,.task-card-id,.task-owner:not(.is-unassigned),.session-name,.session-worktree,.worktree-label,.project-name,#chat-title,#session-title,#project-title,#worktree-title,#member,#model,#city-agent-name,.city-person>span,#dialog-content,.git-file,.attachment,[data-no-i18n]';
 const ATTRS = ['placeholder', 'aria-label', 'title'];
 let current = 'en', observer;
 export const locale = () => current;
 export const t = (text) => translate(text, current);
-function skipped(node) { const element = node.nodeType === 1 ? node : node.parentElement; return !element || Boolean(element.closest(SKIP)); }
+// [data-i18n] marks an interface control that sits inside user content, such as Copy on a code block.
+function skipped(node) { const element = node.nodeType === 1 ? node : node.parentElement; return !element || (!element.closest('[data-i18n]') && Boolean(element.closest(SKIP))); }
+// A textarea's value is the user's, but its placeholder and label are ours.
+function skippedAttr(element) { return skipped(element.tagName === 'TEXTAREA' ? element.parentElement || element : element); }
+function translateAttrs(element) { if (!skippedAttr(element)) for (const name of ATTRS) { const value = element.getAttribute(name); if (value) { const next = translate(value, current); if (next !== value) element.setAttribute(name, next); } } }
 function translateNode(node) {
   if (node.nodeType === 3) { if (!skipped(node)) { const next = translate(node.nodeValue, current); if (next !== node.nodeValue) node.nodeValue = next; } return; }
-  if (node.nodeType !== 1 || skipped(node)) return;
-  for (const name of ATTRS) { const value = node.getAttribute(name); if (value) { const next = translate(value, current); if (next !== value) node.setAttribute(name, next); } }
+  if (node.nodeType !== 1) return;
+  translateAttrs(node);
+  if (skipped(node)) { for (const control of node.querySelectorAll('[data-i18n]')) translateNode(control); return; }
   for (const child of node.childNodes) translateNode(child);
 }
 export function setLocale(lang, root = document.body) {
@@ -166,10 +202,7 @@ export function setLocale(lang, root = document.body) {
     observer = new MutationObserver((records) => {
       for (const r of records) {
         if (r.type === 'characterData') translateNode(r.target);
-        else if (r.type === 'attributes') {
-          const value = r.target.getAttribute(r.attributeName);
-          if (value && !skipped(r.target)) { const next = translate(value, current); if (next !== value) r.target.setAttribute(r.attributeName, next); }
-        }
+        else if (r.type === 'attributes') translateAttrs(r.target);
         else for (const n of r.addedNodes) translateNode(n);
       }
     });

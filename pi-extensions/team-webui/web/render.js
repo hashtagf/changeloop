@@ -1,5 +1,6 @@
 import {marked,DOMPurify} from '/vendor/markdown.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const ui=node=>{node.dataset.i18n='';return node;}; // interface text inside user content; see i18n.js
 const button=(text,fn)=>{const b=el('button','render-button',text);b.type='button';b.onclick=fn;return b;};
 let mermaid,serial=0,queue=Promise.resolve(),viewer;
 const diagrams=new Map();
@@ -10,7 +11,7 @@ function openImage(src,alt) {
 }
 export function imagePreview(src,alt='Image preview') {
   const container=el('figure','image-preview'),image=el('img','message-image');image.alt=alt;image.loading='lazy';image.referrerPolicy='no-referrer';image.src=src;
-  const show=button('Expand image',()=>openImage(src,alt));image.onerror=()=>{container.replaceChildren(el('p','render-error','Image unavailable'),el('small','',alt));};container.append(image,show);return container;
+  const show=ui(button('Expand image',()=>openImage(src,alt)));image.onerror=()=>{container.replaceChildren(ui(el('p','render-error','Image unavailable')),el('small','',alt));};container.append(image,show);return container;
 }
 async function diagram(source,container) {
   if(source.length>12000){container.textContent='Diagram exceeds preview limit; source is available below.';return;}
@@ -29,7 +30,7 @@ async function diagram(source,container) {
       const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc.documentElement)],{type:'image/svg+xml'}));
       diagrams.set(source,url);while(diagrams.size>30){const key=diagrams.keys().next().value;URL.revokeObjectURL(diagrams.get(key));diagrams.delete(key);}
       if(container.isConnected)container.replaceChildren(imagePreview(url,'Mermaid diagram'));
-    }catch{if(container.isConnected)container.replaceChildren(el('p','render-error','Diagram could not be rendered. Check its source below.'));}
+    }catch{if(container.isConnected)container.replaceChildren(ui(el('p','render-error','Diagram could not be rendered. Check its source below.')));}
   });
 }
 export function renderMarkdown(text,parent,{streaming=false,loadLocalImage}={}) {
@@ -47,18 +48,18 @@ export function renderMarkdown(text,parent,{streaming=false,loadLocalImage}={}) 
     const slot=el('div','image-slot');image.replaceWith(slot);
     if(/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(src)&&src.length<7000000)slot.append(imagePreview(src,alt));
     else if(/^https?:\/\//i.test(src)) {
-      slot.append(el('span','',alt),button('Load external image',()=>{slot.replaceChildren(imagePreview(src,alt));}));
+      slot.append(el('span','',alt),ui(button('Load external image',()=>{slot.replaceChildren(imagePreview(src,alt));})));
     }else if(src && loadLocalImage && !/^[a-z][a-z0-9+.-]*:/i.test(src)&&!src.startsWith('//')) {
-      const load=button('Preview '+alt,async()=>{load.disabled=true;try{const value=await loadLocalImage(src);slot.replaceChildren(imagePreview(value,alt));}catch{slot.replaceChildren(el('p','render-error','Image unavailable in this worktree.'));}});slot.append(load);
+      const load=button('Preview '+alt,async()=>{load.disabled=true;try{const value=await loadLocalImage(src);slot.replaceChildren(imagePreview(value,alt));}catch{slot.replaceChildren(ui(el('p','render-error','Image unavailable in this worktree.')));}});slot.append(load);
     }else slot.textContent=alt+' · unsupported image source';
   }
   for(const table of fragment.querySelectorAll('table')){const wrap=el('div','markdown-table');table.replaceWith(wrap);wrap.append(table);wrap.tabIndex=0;}
   for(const code of fragment.querySelectorAll('pre > code')) {
     const source=code.textContent,lang=(code.className.match(/language-([^\s]+)/)||[])[1]||'code',pre=code.parentElement;
-    const block=el('section','code-block'),bar=el('div','code-toolbar');bar.append(el('span','',lang),button('Copy',async e=>{try{await navigator.clipboard.writeText(source);e.target.textContent='Copied';}catch{e.target.textContent='Select text to copy';}}));
+    const block=el('section','code-block'),bar=el('div','code-toolbar');bar.append(el('span','',lang),ui(button('Copy',async e=>{try{await navigator.clipboard.writeText(source);e.target.textContent='Copied';}catch{e.target.textContent='Select text to copy';}})));
     pre.replaceWith(block);block.append(bar);
     if(lang.toLowerCase()==='mermaid'){
-      const preview=el('div','mermaid-preview'),details=el('details');details.append(el('summary','','Diagram source'),pre);block.append(preview,details);
+      const preview=el('div','mermaid-preview'),details=el('details');details.append(ui(el('summary','','Diagram source')),pre);block.append(preview,details);
       if(streaming)preview.textContent='Diagram preview appears when this response finishes.';else requestAnimationFrame(()=>void diagram(source,preview));
     }else block.append(pre);
   }

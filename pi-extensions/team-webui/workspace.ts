@@ -10,7 +10,7 @@ const blocked = /(^|\/)(\.git|\.ssh|\.gnupg|auth\.json|\.env(?:\..*)?|.*\.(?:pem
 const digest = data => createHash("sha256").update(data).digest("hex");
 export async function git(cwd, args) {
   try { return (await exec("git", ["-C", cwd, ...args], { timeout: 20000, maxBuffer: 2 * 1024 * 1024, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } })).stdout; }
-  catch (e) { throw problem(409, String(e.stderr || e.message).slice(0, 1500)); }
+  catch (e) { throw problem(409, String(e.stderr || e.stdout || (e.killed ? "Git took too long and was stopped." : "Git could not complete this action.")).slice(0, 1500)); }
 }
 export async function describe(cwd) {
   try {
@@ -99,7 +99,11 @@ export async function workspace(root, action, data: any = {}) {
   }
   if (action === "commit") {
     if (typeof data.message !== "string" || !data.message.trim() || data.message.length > 4000) throw problem(400, "Enter a commit message.");
-    return { text: await git(root, ["commit", "-m", data.message]) };
+    try { return { text: await git(root, ["commit", "-m", data.message]) }; }
+    catch (e) {
+      if ((await git(root, ["diff", "--cached", "--name-only"])).trim()) throw e;
+      throw problem(409, "Nothing is staged. Press + next to a file or Stage all, then commit.");
+    }
   }
   if (action === "switch") {
     if (typeof data.branch !== "string" || data.branch.startsWith("-")) throw problem(400, "Choose a branch.");

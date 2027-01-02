@@ -47,7 +47,7 @@ test("interface labels translate both ways; unknown and user text stay unchanged
   assert.equal(translate(" Idle ", "th"), " ว่าง ");
   assert.equal(translate("6 live", "th"), "ออนไลน์ 6");
   assert.equal(translate("ออนไลน์ 6", "en"), "6 live");
-  assert.equal(translate("CHANGES · 3", "th"), "การเปลี่ยนแปลง · 3");
+  assert.equal(translate("Changes · 3", "th"), "การเปลี่ยนแปลง · 3");
   assert.equal(translate("1–1 of 1 tasks", "th"), "1–1 จาก 1 งาน");
   assert.equal(translate("Collect test and review evidence.", "th"), "ขั้นตรวจหลักฐาน: เก็บผลทดสอบและรีวิว");
   assert.equal(translate("something the user typed", "th"), "something the user typed");

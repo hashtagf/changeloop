@@ -112,6 +112,8 @@ with sync_playwright() as p:
     assert option.get_attribute("title").startswith("/")
     ok("WEBUI-01 project select shows name and short path")
     expect(page.locator("[data-stage=land] .task-stage-count")).to_have_text("1")
+    card = page.locator(".task-card").first.bounding_box(); edge = page.locator("#task-columns").bounding_box()
+    assert card["x"] + card["width"] <= edge["x"] + edge["width"] + 1, "the only task opens off screen"
     page.locator("[data-stage=land]").click(); page.wait_for_timeout(700)
     box = page.locator(".task-column[data-status=land]").bounding_box(); board = page.locator("#task-columns").bounding_box()
     assert box["x"] >= board["x"] - 1 and box["x"] + 50 <= board["x"] + board["width"], (box, board)
@@ -128,10 +130,38 @@ with sync_playwright() as p:
     expect(page.locator("#messages")).to_contain_text("Rich response")
     page.locator("#view-tasks").click()
     page.screenshot(path=str(out / "usability-tasks-th.png"))
+    expect(page.locator(".task-owner").first).to_have_text("ยังไม่มอบหมาย")
     page.locator("#locale").select_option("en")
     expect(page.locator(".task-heading h1")).to_have_text("Project tasks")
     assert page.evaluate("document.documentElement.lang") == "en"
+    # A Thai reader gets a Thai composer and controls, while diagram text stays as the author wrote it.
+    thai = browser.new_page(viewport={"width": 1366, "height": 768}, locale="th-TH")
+    thai.add_init_script("window.svgBlobs=[];const make=URL.createObjectURL;URL.createObjectURL=b=>{if(b.type==='image/svg+xml')window.svgBlobs.push(b);return make.call(URL,b);};")
+    login(thai)
+    expect(thai.locator("#prompt")).to_have_attribute("placeholder", re.compile("^พิมพ์ถึง Pi"))
+    expect(thai.locator("#messages .mermaid-preview").first.get_by_role("button", name="ขยายภาพ")).to_be_visible()
+    svg = thai.evaluate("async () => (await Promise.all(window.svgBlobs.map(b => b.text()))).join('')")
+    assert "Build" in svg and "พัฒนา" not in svg, "diagram text was translated"
+    thai.close()
     ok("WEBUI-06 EN/TH toggle with matching html lang; chat untouched")
+
+    # Failure and recovery: say what happened, keep the work, and clear the notice once it is over.
+    page.locator("#view-chat").click(); page.locator("#prompt").fill("keep me")
+    fail = lambda r: r.fulfill(status=500, content_type="application/json", body='{"error":"Request failed."}')
+    page.route("**/message", fail); page.locator("#send").click()
+    expect(page.locator("#toast")).to_contain_text("Your text is still in the box"); expect(page.locator("#prompt")).to_have_value("keep me")
+    page.unroute("**/message"); page.locator("#prompt").fill("")
+    page.route("**/state*", lambda r: r.abort())
+    expect(page.locator("#banner")).to_contain_text("Cannot reach the hub")
+    page.unroute("**/state*")
+    expect(page.locator("#banner")).to_be_hidden(); expect(page.locator("#connection")).to_contain_text("Connected")
+    page.locator("#view-tasks").click(); page.locator("#task-add").click(); page.locator("#task-form [name=title]").fill("Kept title")
+    page.route("**/api/tasks", lambda r: fail(r) if r.request.method == "POST" else r.continue_())
+    page.locator("#task-dialog").evaluate("d=>d.scrollTo(0,d.scrollHeight)"); page.locator("#task-save").click()
+    expect(page.locator("#task-edit-error")).to_be_in_viewport(); expect(page.locator("#task-form [name=title]")).to_have_value("Kept title")
+    page.unroute("**/api/tasks"); page.locator("#task-close").click(); page.evaluate("sessionStorage.clear()")
+    page.locator("#task-search").fill("no-such-task"); expect(page.locator("#task-count")).to_have_text("No matching tasks"); page.locator("#task-search").fill("")
+    ok("failures keep typed work, stay visible and clear after recovery")
 
     # WEBUI-07 access dialog: create viewer invite, audit, revoke
     page.locator("#invite").click(); expect(page.locator("#access-dialog")).to_be_visible()
@@ -152,6 +182,8 @@ with sync_playwright() as p:
     page.locator(f"[data-invite-id='{created['id']}'] button").click()
     expect(page.locator(f"[data-invite-id='{created['id']}']")).to_have_count(0)
     assert viewer.request.get(base + "/api/state").status == 401
+    expect(page.locator("#toast")).to_have_text("Invite revoked.")
+    assert page.locator("#toast").evaluate("t=>t.matches(':popover-open')"), "the toast is behind the dialog"
     page.locator("#access-close").click(); viewer_ctx.close()
     ok("WEBUI-07 viewer is read-only, audited and revocable")
 
@@ -188,6 +220,9 @@ with sync_playwright() as p:
     phone.locator("#show-sidebar").tap(); phone.locator(".session.selected").tap()
     expect(phone.locator("#sidebar")).to_be_hidden()
     ok("WEBUI-03/14 readable mobile header, 44px targets, drawer closes on current session")
+    phone.locator("#show-sidebar").tap(); expect(phone.locator("#sidebar")).to_be_visible(); phone.touchscreen.tap(375, 400)
+    expect(phone.locator("#sidebar")).to_be_hidden()
+    ok("a tap outside the phone project list closes it")
     phone.locator("#view-tasks").tap()
     expect(phone.locator(".task-column")).to_have_count(1)
     expect(phone.locator(".task-column")).to_have_attribute("data-status", "land")

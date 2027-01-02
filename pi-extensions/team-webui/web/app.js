@@ -38,10 +38,18 @@ $("view-city").addEventListener("click",()=>void setView("city"));
 let collapsed;try{collapsed=new Set(JSON.parse(localStorage.getItem("pi-nav-collapsed")||"[]"));}catch{collapsed=new Set();}
 const draft=key=>{if(!drafts.has(key))drafts.set(key,{text:"",files:[],id:crypto.randomUUID()});return drafts.get(key);};
 const current=()=>catalog.find(s=>s.key===selected);
-const toast=message=>{$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,6000);};
+// A popover sits above an open dialog; showing it again moves it over a dialog opened since.
+const toast=message=>{
+  const box=$("toast");box.textContent=message;box.hidden=false;
+  if(box.showPopover){if(box.matches(":popover-open"))box.hidePopover();box.showPopover();}
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(box.hidePopover&&box.matches(":popover-open"))box.hidePopover();box.hidden=true;},6000);
+};
+let pollFailed=false;
 const banner=message=>{$("banner").textContent=message||"";$("banner").hidden=!message;};
 async function api(path,body){
-  const response=await fetch(path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+  let response;
+  try{response=await fetch(path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});}
+  catch{throw Object.assign(Error("Cannot reach the hub. Check the network, or whether /serve is still running."),{unreachable:true});}
   let value;try{value=await response.json();}catch{throw Error("Server returned an unreadable response.");}
   if(response.status===401){
     // A failed login explains the code problem; elsewhere 401 means the access ended.
@@ -68,7 +76,7 @@ async function connect(){
   stream.addEventListener("state",e=>{
     const snapshot=JSON.parse(e.data);
     catalog=snapshot.sessions||[];cityConnected=true;city?.update(catalog,selected);city?.setConnected(true);
-    $("connection").textContent="● Connected";$("connection").classList.add("online");
+    showConnected();
     if(!catalog.some(s=>s.key===selected)||(!state&&!showSaved&&!current()?.online)){
       const first=catalog.find(s=>s.online)||(showSaved?catalog[0]:undefined);
       if(first)void switchSession(first.key);else emptyWorkspace();
@@ -76,7 +84,7 @@ async function connect(){
     else if(!state&&!loading)void switchSession(selected);
     renderProjects();updateAvailability();
   });
-  stream.onerror=()=>{cityConnected=false;city?.setConnected(false);$("connection").textContent="Reconnecting";$("connection").classList.remove("online");};
+  stream.onerror=()=>{cityConnected=false;city?.setConnected(false);showReconnecting();};
 }
 function renderProjects(){
   const query=$("search").value.trim().toLowerCase();
@@ -157,16 +165,22 @@ async function switchSession(key){
   catch(e){if(generation===selectionGeneration&&selected===key){banner(e.message);$("messages").replaceChildren(el("div","empty","Conversation unavailable. Reconnect the Pi session or choose another session."));}}
   finally{if(generation===selectionGeneration)loading=false;}
 }
+function sessionBanner(){banner(state?.notice||(state&&!current()?.online?"Saved history. Resume this session in Pi and /reload to reconnect.":""));}
+const showConnected=()=>{$("connection").textContent="● Connected";$("connection").classList.add("online");};
+const showReconnecting=()=>{$("connection").textContent="Reconnecting";$("connection").classList.remove("online");};
+// The next successful poll clears this banner; see loadState.
+function pollError(e){pollFailed=true;banner(e.message);if(e.unreachable)showReconnecting();}
 async function loadState(key=selected,generation=selectionGeneration){
   if(!key)return;
   const result=await request("state"+(revision&&key===selected?"?since="+revision:""),undefined,key);
+  if(pollFailed){pollFailed=false;sessionBanner();if(stream?.readyState===1)showConnected();}
   if(key!==selected||generation!==selectionGeneration||result.unchanged)return;
   state=result;revision=result.revision;
   const row=current();$("project-title").textContent=row?.project||state.project;$("session-title").textContent=state.sessionName||row?.sessionName||"Untitled session";
-  $("chat-title").textContent=state.sessionName||row?.sessionName||"Untitled session";$("worktree-title").textContent=(row?.branch||row?.worktree||"main")+" / "+(row?.online?"LIVE SESSION":"SAVED SESSION");
+  $("chat-title").textContent=state.sessionName||row?.sessionName||"Untitled session";$("worktree-title").textContent=(row?.branch||row?.worktree||"main")+" / "+(row?.online?"Live session":"Saved session");
   $("model").textContent=[state.provider,state.model].filter(Boolean).join(" · ");
   $("agent-status").textContent=row?.online?(state.busy?"Working":"Idle"):"Offline";$("agent-status").className="pill"+(state.busy?" busy":"");
-  banner(state.notice||(!row?.online?"Saved history. Resume this session in Pi and /reload to reconnect.":""));
+  sessionBanner();
   renderMessages();updateAvailability();renderExtensionUI();
 }
 function updateAvailability(){
@@ -282,8 +296,9 @@ async function sendMessage(){
     d.text="";d.files=[];d.id=crypto.randomUUID();
     if(key===selected){$("prompt").value="";renderAttachments();}
     toast(text.startsWith("/")?"Command sent.":"Message sent to "+(current()?.sessionName||"Pi")+".");
-    await loadState(key);
-  }finally{$("send").removeAttribute("aria-busy");$("composer").dataset.state="ready";updateAvailability();}
+    await loadState(key).catch(pollError);
+  }catch(e){throw Error(t("Not sent. Your text is still in the box.")+(e.message==="Request failed."?"":" "+t(e.message)));}
+  finally{$("send").removeAttribute("aria-busy");$("composer").dataset.state="ready";updateAvailability();}
 }
 // In-app branch/worktree dialog; validates names before any request is sent.
 function gitDialog(kind){
@@ -317,7 +332,7 @@ async function renderFiles(key){
   const expanded=expandedFolders.get(key)||new Set();expandedFolders.set(key,expanded);
   const container=$("inspector-body"),toolbar=el("div","inspector-toolbar"),tree=el("div","file-tree");
   tree.setAttribute('role','tree');tree.setAttribute('aria-label','Worktree files');
-  toolbar.append(el("strong","","WORKTREE FILES"),button("Collapse all",()=>{expanded.clear();return renderFiles(key);},"quiet"),button("↻",()=>renderFiles(key),"quiet"));
+  toolbar.append(el("strong","","Worktree files"),button("Collapse all",()=>{expanded.clear();return renderFiles(key);},"quiet"),button("↻",()=>renderFiles(key),"quiet"));
   container.replaceChildren(toolbar,tree);
   async function populate(parent,path,depth){
     parent.textContent='Loading…';
@@ -366,14 +381,14 @@ async function showFile(key,path){
 async function renderGit(key){
   const result=await request("git",undefined,key);if(key!==selected||tab!=="git")return;gitState=result;
   const c=$("inspector-body");c.replaceChildren();
-  const toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","SOURCE CONTROL"),button("↻",()=>renderGit(key),"quiet"));c.append(toolbar);
+  const toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","Source control"),button("↻",()=>renderGit(key),"quiet"));c.append(toolbar);
   const branch=el("div","git-branch"),select=el("select");select.setAttribute("aria-label","Git branch");
   select.disabled=readOnly();
   for(const name of result.branches){const option=el("option","",name);option.value=name;option.selected=name===result.branch;select.append(option);}
   if(!result.branches.length)select.append(el("option","",result.branch));
   select.addEventListener("change",()=>run(async()=>{await request("switch",{branch:select.value},key);toast("Switched branch.");await renderGit(key);}));
   branch.append(select,button("+ Branch",async()=>{const name=await gitDialog("branch");if(!name)return;await request("switch",{branch:name,create:true},key);await renderGit(key);},"mutates"));c.append(branch);
-  const changeHead=el("div","inspector-toolbar");changeHead.append(el("div","section-label","CHANGES · "+result.changes.length));
+  const changeHead=el("div","inspector-toolbar");changeHead.append(el("div","section-label","Changes · "+result.changes.length));
   if(result.changes.length)changeHead.append(button("Stage all",async()=>{await request("stage",{paths:result.changes.map(x=>x.path)},key);await renderGit(key);},"quiet mutates"));
   c.append(changeHead);
   if(!result.changes.length)c.append(el("div","empty","Working tree is clean."));
@@ -390,13 +405,13 @@ async function renderGit(key){
   const commit=el("form","commit-box mutates"),message=el("input");message.placeholder="Commit message";message.setAttribute("aria-label","Commit message");
   const submit=el("button","primary","Commit");submit.type="submit";
   commit.append(message,submit);commit.addEventListener("submit",e=>{e.preventDefault();void run(async()=>{submit.disabled=true;try{const r=await request("commit",{message:message.value},key);toast(r.text||"Committed.");await renderGit(key);}finally{submit.disabled=false;}});});c.append(commit);
-  c.append(el("div","section-label","WORKTREES"));
+  c.append(el("div","section-label","Worktrees"));
   for(const w of result.worktrees){
     const card=el("div","worktree-card");card.append(el("strong","",w.branch),el("small","",w.path));
     if(w.path!==current()?.root&&w.path!==result.worktrees[0]?.path&&!catalog.some(s=>s.online&&s.root===w.path))card.append(button("Remove",async()=>{if(!confirm("Remove clean worktree "+w.path+"?"))return;await request("worktree-remove",{path:w.path},key);await renderGit(key);},"quiet mutates"));
     c.append(card);
   }
-  c.append(button("+ New worktree",async()=>{const name=await gitDialog("worktree");if(!name)return;const r=await request("worktree-add",{branch:name},key);toast("Created "+shortPath(r.path));await renderGit(key);},"quiet mutates"),el("div","section-label","RECENT COMMITS"));
+  c.append(button("+ New worktree",async()=>{const name=await gitDialog("worktree");if(!name)return;const r=await request("worktree-add",{branch:name},key);toast("Created "+shortPath(r.path));await renderGit(key);},"quiet mutates"),el("div","section-label","Recent commits"));
   for(const line of result.log)c.append(el("div","log-row",line));
 }
 const jobSelections=new Map(),stoppingJobs=new Set();
@@ -431,7 +446,7 @@ function renderJobs(force=false){
     jobsFingerprint=fingerprint;
     const oldLog=c.querySelector(".job-output"),oldScroll=oldLog?.scrollTop,outerScroll=c.scrollTop;
     const focus=document.activeElement?.dataset.jobId,view=el("div","background-view");
-    const toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","BACKGROUND JOBS"),button(showJobHistory?"Hide finished":"Show finished",()=>{showJobHistory=!showJobHistory;renderJobs(true);},"quiet"));view.append(toolbar);
+    const toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","Background jobs"),button(showJobHistory?"Hide finished":"Show finished",()=>{showJobHistory=!showJobHistory;renderJobs(true);},"quiet"));view.append(toolbar);
     view.append(el("p","file-hint","Jobs for this session · logs update automatically. Opening this view makes no model request."));
     const list=el("div","job-list");
     for(const job of rows){
@@ -442,7 +457,7 @@ function renderJobs(force=false){
     view.append(list);
     if(!rows.length)view.append(el("div","empty",data.notice|| (showJobHistory?"No saved jobs in this session.":"No running background jobs. Use Show finished to review past logs.")));
     if(detail){
-      view.append(el("div","section-label","SELECTED JOB"),el("pre","job-command",detail.command));
+      view.append(el("div","section-label","Selected job"),el("pre","job-command",detail.command));
       view.append(el("div","job-meta",jobStatus(detail)+" · "+jobDuration(detail)+(detail.exitCode!=null?" · exit "+detail.exitCode:"")));
       const controls=el("div","job-controls");
       if(runningJob(detail)){
@@ -473,19 +488,19 @@ function selectInspectorTab(next){
 }
 
 function renderExtensions(){
-  const c=$("inspector-body");c.replaceChildren(el("div","section-label","SESSION COMMANDS"));
+  const c=$("inspector-body");c.replaceChildren(el("div","section-label","Session commands"));
   c.append(el("p","file-hint","Commands, skills and tools run in the connected Pi process. Custom terminal panels appear as a keyboard-driven view; terminal-specific features may require Pi TUI."));
   for(const command of state?.commands||[]){
     const row=button("",()=>{$("prompt").value="/"+command.name+" ";draft(selected).text=$("prompt").value;$("prompt").focus();if(innerWidth<1050)setInspector(false);},"command-row");
     row.append(el("strong","","/"+command.name),el("small","",command.description||command.source));c.append(row);
   }
   if(!state?.commands?.length)c.append(el("div","empty","No extension commands available for this session."));
-  c.append(el("div","section-label","AVAILABLE TOOLS · "+(state?.availableTools?.length||0)));
+  c.append(el("div","section-label","Available tools · "+(state?.availableTools?.length||0)));
   for(const tool of state?.availableTools||[]){const row=el("div","command-row");row.append(el("strong","",tool.name),el("small","",(tool.description||"").slice(0,180)));c.append(row);}
 }
 async function renderActivity(key){
   const result=await request("activity",undefined,key);if(key!==selected||tab!=="activity")return;
-  const c=$("inspector-body"),toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","TOOL & SHELL HISTORY"),button("↻",()=>renderActivity(key),"quiet"));c.replaceChildren(toolbar);
+  const c=$("inspector-body"),toolbar=el("div","inspector-toolbar");toolbar.append(el("strong","","Tool and shell history"),button("↻",()=>renderActivity(key),"quiet"));c.replaceChildren(toolbar);
   for(const entry of result.entries||[]){
     c.append(callCard(entry,key,"inspector"));
   }
@@ -555,6 +570,12 @@ $("stop").addEventListener("click",()=>void run(async()=>{await request("abort",
 $("toggle-inspector").addEventListener("click",()=>setInspector(!inspecting));
 $("close-inspector").addEventListener("click",()=>setInspector(false));
 $("show-sidebar").addEventListener("click",()=>$("sidebar").classList.add("open"));
+// On a phone the project list covers the page: a tap outside only closes it.
+document.addEventListener("click",e=>{
+  const side=$("sidebar");
+  if(!side.classList.contains("open")||!matchMedia("(max-width:700px)").matches||side.contains(e.target)||e.target.closest("dialog,#show-sidebar"))return;
+  e.preventDefault();e.stopPropagation();side.classList.remove("open");$("show-sidebar").focus();
+},true);
 $("close-sidebar").addEventListener("click",()=>$("sidebar").classList.remove("open"));
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>selectInspectorTab(b.dataset.tab)));
 $("open-background").addEventListener("click",()=>{if(inspecting&&tab==="jobs")setInspector(false);else selectInspectorTab("jobs");});
@@ -576,7 +597,7 @@ async function renderAccess(){
   const roleLabel=el("label","","Role"),hoursLabel=el("label","","Expires after");roleLabel.htmlFor="invite-role";hoursLabel.htmlFor="invite-hours";
   form.append(roleLabel,roleSelect,hoursLabel,hours,submit);
   form.onsubmit=e=>{e.preventDefault();void run(async()=>{const r=await api("/api/access",{action:"create",role:roleSelect.value,hours:Number(hours.value)});await copy(r.url);await renderAccess();});};
-  body.append(el("div","section-label","ACTIVE INVITES"));
+  body.append(el("div","section-label","Active invites"));
   if(!data.invites.length)body.append(el("p","file-hint","No extra invites. Create one below."));
   for(const invite of data.invites){
     const row=el("div","access-row");row.dataset.inviteId=invite.id;
@@ -584,9 +605,9 @@ async function renderAccess(){
       button("Revoke",async()=>{await api("/api/access",{action:"revoke",id:invite.id});toast(t("Invite revoked."));await renderAccess();},"quiet"));
     body.append(row);
   }
-  body.append(form,el("div","section-label","SIGNED-IN PEOPLE"));
+  body.append(form,el("div","section-label","Signed-in people"));
   for(const m of data.members)body.append(el("div","access-row",m.name+" · "+t(m.role)));
-  body.append(el("div","section-label","RECENT ACTIVITY"));
+  body.append(el("div","section-label","Recent activity"));
   const log=el("ol","audit-list");log.setAttribute("aria-label","Recent activity");
   for(const e of data.audit.slice(0,50))log.append(el("li","",new Date(e.at).toLocaleTimeString()+" · "+e.name+" ("+t(e.role)+") · "+e.action+" · "+e.status));
   if(!data.audit.length)body.append(el("p","file-hint","No recorded changes yet."));else body.append(log);
@@ -597,7 +618,7 @@ $("access-close").addEventListener("click",()=>$("access-dialog").close());
 $("help").addEventListener("click",()=>$("help-dialog").showModal());
 $("tips-help").addEventListener("click",()=>$("help-dialog").showModal());
 $("help-close").addEventListener("click",()=>$("help-dialog").close());
-$("tips-done").addEventListener("click",()=>{localStorage.setItem("pi-tips-done","1");$("welcome-tips").hidden=true;});
+$("tips-done").addEventListener("click",()=>{localStorage.setItem("pi-tips-done","1");$("welcome-tips").hidden=true;if(matchMedia("(pointer:fine)").matches&&!$("composer-area").hidden)$("prompt").focus();});
 $("locale").addEventListener("change",()=>setLocale($("locale").value));
 $("skip-link").addEventListener("click",e=>{e.preventDefault();const target=$("conversation").hidden?$("welcome"):$("prompt");if(target===$("welcome"))target.tabIndex=-1;target.focus();});
 $("logout").addEventListener("click",()=>void run(async()=>{await api("/api/logout",{});drafts.clear();state=undefined;join();}));
@@ -616,7 +637,7 @@ $("projects").addEventListener("keydown",e=>{
 let polling=false;
 setInterval(()=>{
  if(selected&&!loading&&!$("workspace").hidden){
-  if(!polling){polling=true;loadState().catch(e=>banner(e.message)).finally(()=>polling=false);}
+  if(!polling){polling=true;loadState().catch(pollError).finally(()=>polling=false);}
   if(!jobsPolling){jobsPolling=true;refreshJobs().catch(e=>{if(inspecting&&tab==="jobs")$("inspector-body").replaceChildren(el("div","empty",e.message),button("Retry",()=>refreshJobs(true)));}).finally(()=>jobsPolling=false);}
  }
 },1200);

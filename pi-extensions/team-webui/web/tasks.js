@@ -50,13 +50,14 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
     dialogRequest = 0,
     loadingTask = false,
     readOnly = false,
-    stage = '';
+    stage = '',
+    shownProject = '';
   const narrow = matchMedia('(max-width: 720px)');
   const root = el('section', 'task-board');
   root.id = 'task-board';
   root.hidden = true;
   root.setAttribute('aria-label', 'Project task board');
-  root.innerHTML = `<div class="task-heading"><div><div class="eyebrow">PROJECT WORK</div><h1>Project tasks</h1><p>Shared across sessions · Record the next step before you leave.</p></div><button id="task-add" class="primary mutates" disabled>+ New task</button></div>
+  root.innerHTML = `<div class="task-heading"><div><h1>Project tasks</h1><p>Shared across sessions · Record the next step before you leave.</p></div><button id="task-add" class="primary mutates" disabled>+ New task</button></div>
     <div class="task-filters"><label>Project<select id="task-project"></select></label><label class="task-search">Search<input id="task-search" type="search" placeholder="Title, description or owner…"></label><label>Status<select id="task-filter"><option value="">All statuses</option></select></label><button id="task-trash-toggle" aria-pressed="false">Trash</button><button id="task-refresh">Refresh</button><button id="task-graph-toggle" aria-pressed="false">Dependency graph</button></div>
     <div id="task-feedback" role="status" class="task-feedback"></div><div id="task-stages" class="task-stages" role="group" aria-label="Stages"></div><div id="task-columns" class="task-columns" tabindex="0" aria-label="Kanban columns; scroll horizontally"></div>
     <div id="task-graph" class="task-graph" hidden></div><div class="task-footer"><span id="task-count"></span><div><button id="task-prev">Previous</button><button id="task-next">Next</button></div></div>
@@ -67,13 +68,13 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
   dialog.id = 'task-dialog';
   dialog.setAttribute('aria-labelledby', 'task-dialog-title');
   dialog.innerHTML = `<form id="task-form"><div class="task-dialog-heading"><h2 id="task-dialog-title">New task</h2><button type="button" id="task-close" aria-label="Close task">×</button></div>
-    <div id="task-edit-error" class="task-error" role="alert"></div><p id="task-workflow" class="task-note"></p>
+    <p id="task-workflow" class="task-note"></p>
     <label>Title<input name="title" maxlength="240" required></label><div class="task-form-row"><label>Status<select name="status"></select></label><label>Owner session<select name="ownerSessionId"></select></label></div>
     <details><summary>Dependencies · required milestones</summary><div id="task-dependencies"></div></details><button type="button" id="task-handoff" class="mutates">Hand off to selected session</button><label>Description<textarea name="description" rows="3" maxlength="12000"></textarea></label>
     <label>Next step<textarea name="nextStep" rows="2" maxlength="4000" placeholder="What should the next session do?"></textarea></label>
     <label>Blocker<textarea name="blocker" rows="2" maxlength="4000" placeholder="Waiting for an answer, dependency or decision…"></textarea></label>
     <label>Evidence / references<textarea name="evidence" rows="2" maxlength="12000" placeholder="Test results, PR URL, commit, release tag or deployment reference"></textarea></label>
-    <div class="task-save-row"><small id="task-version">Draft</small><button id="task-reload" type="button">Reload latest</button><button id="task-delete" class="mutates" type="button">Move to trash</button><button id="task-save" class="primary mutates" type="submit">Save task</button></div>
+    <div class="task-save-row"><div id="task-edit-error" class="task-error" role="alert"></div><small id="task-version">Draft</small><button id="task-reload" type="button">Reload latest</button><button id="task-delete" class="mutates" type="button">Move to trash</button><button id="task-save" class="primary mutates" type="submit">Save task</button></div>
     <details><summary>Change history</summary><ol id="task-history"></ol></details></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector('form'),
@@ -494,6 +495,7 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
       const col = el('section', 'task-column');
       col.dataset.status = status;
       col.setAttribute('aria-label', labels[status]);
+      col.title = descriptions[status] || '';
       const cards = data.tasks.filter((t) => t.status === status),
         head = el('div', 'task-column-head'),
         description = el('p', 'task-stage-desc', descriptions[status] || '');
@@ -533,7 +535,9 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
         if (task.nextStep) card.append(el('p', '', task.nextStep));
         if (task.blocker)
           card.append(el('span', 'task-blocked', 'Blocked · ' + task.blocker));
-        card.append(el('span', 'task-owner', task.ownerName || 'Unassigned'));
+        card.append(
+          el('span', task.ownerName ? 'task-owner' : 'task-owner is-unassigned', task.ownerName || 'Unassigned'),
+        );
         card.onclick = () => void safe(() => openTask(task));
         card.ondragstart = (event) => {
           drag = task;
@@ -548,6 +552,7 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
         };
         col.append(card);
       }
+      if (!cards.length) col.classList.add('is-empty');
       if (!cards.length)
         col.append(el('p', 'task-stage-empty', 'No tasks in this stage'));
       col.ondragover = (event) => {
@@ -641,13 +646,24 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
     }
     board.replaceChildren(...columns);
     board.scrollLeft = left;
+    // First view of a project opens on the first stage that holds work.
+    if (shownProject !== project && data.tasks.length && root.offsetParent) {
+      shownProject = project;
+      const first = board.querySelector('.task-column:not(.is-empty)');
+      if (first && first.offsetLeft + first.offsetWidth > board.offsetLeft + board.clientWidth)
+        board.scrollLeft = first.offsetLeft - board.offsetLeft;
+    }
     if (focused)
       [...board.querySelectorAll('[data-task-id]')]
         .find((n) => n.dataset.taskId === focused)
         ?.focus({ preventScroll: true });
     $('task-count').textContent = data.total
       ? `${data.offset + 1}–${data.offset + data.tasks.length} of ${data.total} tasks`
-      : 'No tasks yet';
+      : $('task-search').value.trim() || $('task-filter').value
+        ? 'No matching tasks'
+        : trashMode
+          ? 'Trash is empty'
+          : 'No tasks yet';
     $('task-prev').disabled = !offset;
     $('task-next').disabled = data.nextOffset === null;
   }
@@ -701,7 +717,9 @@ export function createTaskBoard({ api, catalog, preferredProject, toast }) {
         ? warnings.join(' · ')
         : data.total
           ? 'Saved on this machine · shared across sessions'
-          : 'No matching tasks. Create a task or adjust your filters.',
+          : $('task-search').value.trim() || $('task-filter').value
+            ? 'No matching tasks. Create a task or adjust your filters.'
+            : 'Saved on this machine · shared across sessions',
       warnings.length > 0,
     );
     render();

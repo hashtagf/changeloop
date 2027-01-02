@@ -44,6 +44,7 @@ test("git supports diff, stage, unstage, commit, branches and safe worktree life
   assert.match((await workspace(root,"diff",{path:"notes.txt"})).text,/changed/);
   await workspace(root,"stage",{paths:["notes.txt"]});assert.equal((await workspace(root,"git")).changes[0].status,"M ");
   await workspace(root,"unstage",{paths:["notes.txt"]});assert.equal((await workspace(root,"git")).changes[0].status," M");
+  await assert.rejects(workspace(root,"commit",{message:"Nothing staged"}),e=>e.status===409&&/^Nothing is staged/.test(e.message)&&!e.message.includes(root));
   await workspace(root,"stage",{paths:["notes.txt"]});await workspace(root,"commit",{message:"Web edit"});
   assert.equal((await workspace(root,"git")).changes.length,0);
   await workspace(root,"switch",{branch:"feature",create:true});assert.equal((await workspace(root,"git")).branch,"feature");
