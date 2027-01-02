@@ -29,7 +29,9 @@
       "languages": ["php"],
       "extensions": [".php"],
       "markers": ["composer.json"],
-      "capabilities": ["test", "static-analysis", "coverage", "complexity", "crap", "automated-mutation", "semantic-mutation"]
+      "capabilities": ["test", "static-analysis", "coverage", "complexity", "crap", "automated-mutation", "semantic-mutation"],
+      "durations": [{ "pattern": "^Time: ((?:\\d+:)+\\d+(?:\\.\\d+)?), Memory:", "flags": "gm" },
+        { "pattern": "^ +Duration: (\\d[\\d,]*(?:\\.\\d+)?)(s)\\s*$", "flags": "gm" }]
     },
     {
       "id": "script-bash",
@@ -69,7 +71,8 @@
       "commands": {
         "test": [{ "command": ["flutter", "test"], "requires": ["test"] }],
         "static-analysis": [{ "command": ["flutter", "analyze"] }]
-      }
+      },
+      "durations": [{ "pattern": "^(\\d+:\\d+) \\+\\d+(?: [~-]\\d+)*: (?:All tests passed!|Some tests failed\\.)", "flags": "gm" }]
     },
     {
       "id": "toolchain-jvm-gradle",
@@ -91,7 +94,8 @@
       "commands": {
         "test": [{ "command": ["./mvnw", "test"], "requires": ["mvnw"] }, { "command": ["mvn", "test"] }],
         "static-analysis": [{ "command": ["mvn", "-q", "compile"] }]
-      }
+      },
+      "durations": [{ "pattern": "\\bTests run: \\d+, .*\\bTime elapsed: (\\d[\\d,]*(?:\\.\\d+)?) (s)(?:ec)?\\b", "flags": "gm" }]
     },
     {
       "id": "toolchain-rust",

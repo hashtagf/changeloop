@@ -236,6 +236,34 @@ test("go test, pytest, cargo, RSpec and JUnit XML times count as the tests' own 
     { testsMs: 4000, wallMs: 90000 }, "the top-level time, not its suites again");
 });
 
+// Lines as Maven Surefire 3, PHPUnit 9 and 11, Pest 5, and `dart test` printed them.
+test("Maven, PHPUnit, Pest and Dart times count as the tests' own time", () => {
+  const maven = (first) => "[INFO] Running ATest\n" +
+    `[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: ${first} s -- in ATest\n` +
+    "[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.917 s <<< FAILURE! -- in BTest\n" +
+    "[ERROR] BTest.b -- Time elapsed: 0.7 s <<< FAILURE!\n" +
+    "[INFO] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0\n[INFO] Total time:  28.965 s\n";
+  assert.deepEqual(lingeringTestRun(maven("1.970"), 90000), { testsMs: 3887, wallMs: 90000 },
+    "each class once: not its failing tests again, nor the whole build's time");
+  assert.equal(lingeringTestRun(maven("1,234.5"), 1300000), null, "a grouped number is read whole");
+  const phpunit = (time) => `.    1 / 1 (100%)\n\nTime: ${time}, Memory: 22.98 MB\n\nOK (1 test, 1 assertion)\n`;
+  assert.deepEqual(lingeringTestRun(phpunit("00:01.207"), 90000), { testsMs: 1207, wallMs: 90000 });
+  assert.equal(lingeringTestRun(phpunit("01:02:03.5"), 3800000), null, "hours count");
+  const pest = "  \u001b[32;1m\u2713\u001b[39;22m a   \u001b[90m1.21s\u001b[39m  \n\n  \u001b[90mTests:\u001b[39m    1 passed (1 assertions)\n" +
+    "  \u001b[90mDuration:\u001b[39m \u001b[39m1.23s\u001b[39m\n";
+  assert.deepEqual(lingeringTestRun(pest, 90000), { testsMs: 1230, wallMs: 90000 }, "the total, not each test's own time again");
+  const dart = (end) => `00:00 +0: test/a_test.dart: a\r00:02 +1: test/a_test.dart: b\r${end}\n`;
+  assert.deepEqual(lingeringTestRun(dart("00:02 +2: All tests passed!"), 90000), { testsMs: 2000, wallMs: 90000 },
+    "the last line only, not each progress line");
+  assert.deepEqual(lingeringTestRun(dart("01:05 +2 ~1 -1: Some tests failed."), 200000), { testsMs: 65000, wallMs: 200000 });
+});
+
+test("runners that print no usable test time are never judged", () => {
+  assert.equal(lingeringTestRun("> Task :test\n\nBUILD SUCCESSFUL in 4m 8s\n", 248000), null, "Gradle prints the build's time only");
+  assert.equal(lingeringTestRun("Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: < 1 ms - App.dll (net8.0)\n",
+    90000), null, "the .NET 8 SDK printed this for a test that took 1.2s");
+});
+
 test("node options before --test still get the flag, in a shell line and in argv", () => {
   assert.equal(forceExitLine("node --import tsx --test tests/"), "node --import tsx --test --test-force-exit tests/");
   assert.equal(forceExitLine("node -r x --test"), "node -r x --test --test-force-exit");

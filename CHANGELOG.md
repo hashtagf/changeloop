@@ -21,7 +21,8 @@ For 3.5.30 and earlier releases, see [docs/changelog-history.md](docs/changelog-
 - Prove names a CRAP, coverage, or integration quality lane whose tests took
   less than half of its run, not only a `test` lane. The advice, in every
   language, now covers a build or service start before the tests as well as a
-  connection left open after them.
+  connection left open after them. Test time is now also read from Maven,
+  PHPUnit, Pest, and Dart output, so Java, PHP, and Dart projects get it too.
 - A Playwright check that could not count as evidence (no JSON report, or a
   claim no test names) is reported before it runs, not after the whole suite
   passes. A project whose reporters or claim ids are built in code runs as

@@ -65,8 +65,11 @@ that runs tests (`test`, `crap`, `coverage`, `integration`) and whose output
 shows its tests took less than half of the run records `lingering` in its
 history; Prove names the lane in a `slow-check` signal that covers both causes,
 a build or service start before the tests and a connection left open after
-them, and readiness `tests-fast` does so for test lanes. Test time is read from node:test, vitest, jest, Playwright, go test,
-pytest, cargo, RSpec, and JUnit XML printed to the output.
+them, and readiness `tests-fast` does so for test lanes. Test time is read from
+node:test, vitest, jest, Playwright, go test, pytest, cargo, RSpec, Maven
+Surefire, PHPUnit, Pest, Dart/Flutter, and JUnit XML printed to the output. Gradle
+prints no test time and the .NET 8 SDK can print one far too short, so those runs are
+not judged.
 
 ## Toolchain packs
 
@@ -86,7 +89,7 @@ A project adds a language, or replaces a shipped pack by `id`, in
 `"toolchains": [ ... ]` of `quality/foundation-quality.json`; its repositories
 then use the pack id as a profile, and `quality discover`/`init` use it. A
 malformed pack fails the config, naming the field; a duration pattern needs a
-capture group for the number (a second one may name the unit). A project pack
+capture group for the number or clock (`01:02.5`; a second group may name the unit). A project pack
 replaces a shipped pack of the same id whole, durations included; its time
 patterns are read for quality lanes (Prove reads the shipped ones). A pack
 without markers or extensions is a profile named by hand, never detected.

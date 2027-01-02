@@ -77,7 +77,15 @@ const RUNNER_TOTALS = [
 ];
 const UNIT_MS = { ms: 1, s: 1000, seconds: 1000, m: 60000, h: 3600000 };
 const ANSI = /\u001b\[[0-9;]*m/g;
-// go test, pytest, cargo and RSpec times come from the shipped toolchain packs.
+
+// A captured time in ms: a number with its unit, or a clock (`01:02.5`,
+// `1:01:02`) as PHPUnit and Dart print it.
+function capturedMs(value, unit) {
+  const parts = value.replaceAll(",", "").split(":").map(Number);
+  const amount = parts.reduce((total, part) => total * 60 + part, 0);
+  return amount * (parts.length > 1 ? 1000 : UNIT_MS[unit || "s"] || 1000);
+}
+// go test, pytest, cargo, RSpec, Maven, PHPUnit, Pest and Dart times come from the shipped toolchain packs.
 const PACK_TOTALS = SHIPPED_DURATION_PATTERNS;
 
 // JUnit XML printed to the output: the top-level `testsuites` time, else the
@@ -104,7 +112,7 @@ export function lingeringTestRun(output, wallMs, { patterns = PACK_TOTALS } = {}
     }
   for (const pattern of [...RUNNER_TOTALS, ...patterns])
     for (const match of text.matchAll(pattern)) {
-      testsMs += Number(match[1]) * (UNIT_MS[match[2] || "s"] || 1000);
+      testsMs += capturedMs(match[1], match[2]);
       count += 1;
     }
   const junit = junitMs(text);
